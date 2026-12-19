@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { liveRoomService, type LiveStatus } from '@/services/live-room';
 import { useAuth } from '@/contexts/AuthContext';
+import { PB_FEATURES } from '@/config/features';
 
 // Module-level cache so multiple components share the same data
 let cachedStatus: LiveStatus | null = null;
@@ -9,7 +10,9 @@ const BASE_INTERVAL = 30_000; // 30 seconds
 const MAX_INTERVAL = 5 * 60_000; // 5 minutes max backoff
 
 export function useLiveStatus() {
-  const { user, isPremium } = useAuth();
+  const { user, isPremium: premium } = useAuth();
+  // The Live Room is hidden for v1: no polling while its flag is off.
+  const isPremium = PB_FEATURES.liveRoom && premium;
   const [status, setStatus] = useState<LiveStatus | null>(cachedStatus);
   const failCountRef = useRef<number>(0);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);

@@ -13,6 +13,7 @@ PowerBase is a private commerce community (one community, four leagues: ESMG, SF
 
 - **Branches:** `main`, `opus` (Claude), `astra` (GPT/Codex). Work only on your own branch. Never push to the `upstream` remote (Roost).
 - **Ownership:** touch only files your current phase owns (docs/DEV_PLAN.md §3). Shell and registry files, `src/ui/`, `src/game/` and `package.json` belong to Opus. If you need a change there, ask in your handoff note.
+- **Hide, never delete Roost code.** Roost features not used in v1 stay in the repository behind flags (`src/config/features.ts`, docs/DEV_PLAN.md §2). Never delete Roost pages, components, services, tests, routes or tables; change Roost code in place only where a PowerBase feature needs it.
 - **New feature code** goes in `src/features/<feature>/` and `server/src/routes/<feature>.ts`.
 - **Migrations:** `supabase/migrations/YYYYMMDDHHMMSS_<owner>_<what>.sql`. Never edit a migration already on `main`. Every new table enables RLS with policies in the same file.
 - **Types:** regenerate `src/types/database.ts` with `npx supabase gen types typescript --local > src/types/database.ts`; never edit it by hand.

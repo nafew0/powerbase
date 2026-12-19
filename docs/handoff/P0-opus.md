@@ -30,10 +30,13 @@ Checked: `npm run check` (14 files, 68 tests), `vite build`, `server` build, and
 
 ## For Astra (P2)
 
-- Delete the unhooked code: `src/pages/{Showcase,ShowcaseDetail,ShowcaseSubmit,FeatureRequests,FeatureRequestList,FeatureRequestDetail,Activations,LiveRoom,Upgrade}.tsx`, `src/pages/auth/SubscriptionRequired.tsx`, `src/pages/admin/{Subscriptions,Showcases,Activations,LiveRoom}.tsx`, `src/components/{showcase,feature-requests,live-room}/`, the matching services and hooks (`useLiveStatus`, `useSubscription`), `src/components/auth/FeatureRoute.tsx`, and `server/src/routes/{stripe-api,stripe-webhook,activation-api,live-room}.ts` plus `server/src/services/stripe.ts`. Then drop their tables in your migration.
-- Premium logic: `ProtectedRoute` (`requirePremium`), `SideNav`'s locked items and `/upgrade` links, `GroupCard`, `GroupDetail`. When it is gone, tell Opus to remove the `/upgrade` and `/subscription-required` routes from `App.tsx` (Opus owns that file).
-- Links still pointing at hidden or removed pages, in files you own during P2: `Home.tsx` (Live banner and `useLiveStatus`, which causes the only 404 left in the console), `PostFeed.tsx` (`/explore`), `MemberCard.tsx` and `Profile.tsx` (message buttons), `GroupCard.tsx` and `GroupDetail.tsx` (`/upgrade`), `GroupHeader.tsx`, `CompactGroupHeader.tsx`, `GroupSettings.tsx`, `GlobalSearch.tsx`, `LeaderboardCard.tsx` and `Leaderboard.tsx` (`/classrooms/...`, which still works through the redirect but should become `/leagues/...`).
-- `src/types/database.ts` will change when you drop tables; regenerate it.
+> **Updated 19 December 2026 (Nafew's decision): hide, never delete.** The earlier list of files to delete is withdrawn. Opus has registered Showcase, Roadmap, Live Room, Activations, Stripe/premium, Calendar and Explore again behind flags that are off (`src/config/features.ts`, server `FEATURE_*`), and switched chat on for every member. The current P2 is in `docs/DEV_PLAN.md` §4.
+
+- Delete nothing. Leave the hidden features' pages, components, services, hooks, server routes and tables as they are.
+- Premium prompts in kept screens: wrap them in `PB_FEATURES.payments` (off), don't remove them: `GroupCard.tsx` and `GroupDetail.tsx` (premium lock, `/upgrade`), `CreateGroupModal.tsx` (premium option), `MemberCard.tsx` (`ProBadge`), `SideNav`'s locked items if any show.
+- Links in kept screens, in files you own during P2: `PostFeed.tsx` (`/explore`: show only when `PB_FEATURES.explore` is on), `GroupHeader.tsx`, `CompactGroupHeader.tsx`, `GroupSettings.tsx`, `GlobalSearch.tsx`, `LeaderboardCard.tsx` and `Leaderboard.tsx` (`/classrooms/...` works through the redirect but should become `/leagues/...`).
+- `MemberCard.tsx` and `Profile.tsx` message buttons now work (chat is on): keep them.
+- Home's Live banner: `useLiveStatus` no longer polls while `liveRoom` is off, so the 404 is gone; leave the banner code.
 
 ## Requests for Astra
 

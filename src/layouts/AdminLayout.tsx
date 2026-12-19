@@ -19,6 +19,10 @@ import {
     ClipboardList,
     Flag,
     BarChart3,
+    CreditCard,
+    Key,
+    Rocket,
+    Radio,
 } from 'lucide-react';
 import { PB_FEATURES, type PbFeature } from '../config/features';
 import { useState } from 'react';
@@ -51,6 +55,11 @@ const allNavItems: NavItem[] = [
     { path: '/admin/announcements', label: 'Announcements', icon: Megaphone },
     { path: '/admin/backups', label: 'Backups', icon: Database },
     { path: '/admin/site-settings', label: 'Site Settings', icon: Settings },
+    // Roost admin pages hidden for v1 (flags off, code kept)
+    { path: '/admin/subscriptions', label: 'Subscriptions', icon: CreditCard, pbFeature: 'payments' },
+    { path: '/admin/activations', label: 'Activations', icon: Key, pbFeature: 'activations', moderatorAccess: true },
+    { path: '/admin/showcases', label: 'Showcases', icon: Rocket, pbFeature: 'showcase', moderatorAccess: true },
+    { path: '/admin/live-room', label: 'Live Room', icon: Radio, pbFeature: 'liveRoom' },
 ];
 
 const navItems = allNavItems.filter((item) => !item.pbFeature || PB_FEATURES[item.pbFeature]);

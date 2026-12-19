@@ -18,6 +18,8 @@ Updated 19 December 2026. Product decisions come from `docs/product/17_PowerBase
 
 ## 2. What happens to Roost's existing features
 
+**Rule (Nafew, 19 December 2026): hide, never delete.** Nothing from Roost is deleted: no pages, components, services, tests, server routes or tables. Features PowerBase does not use in v1 are hidden behind flags in `src/config/features.ts` (and `FEATURE_*` variables on the server) and come back by turning the flag on. Rewrite or overwrite Roost code only where a PowerBase feature needs that screen or rule to behave differently, and then change it in place (or override a database function in a new migration) rather than removing it.
+
 | Roost feature | Decision | Who |
 | --- | --- | --- |
 | Feed, posts, comments, reactions, mentions | **Keep**, add leagues and reporting | Astra |
@@ -30,11 +32,12 @@ Updated 19 December 2026. Product decisions come from `docs/product/17_PowerBase
 | Announcements, admin users, content, categories, backups, site settings, bans, 2FA, account deletion | **Keep** | |
 | Search | **Keep**, point it at members, posts and requests | Astra |
 | Follows | **Keep**, low priority | |
-| Messages (direct chat) | **Hide** for v1 (feature flag); revisit in v2 | Opus hides |
-| Calendar and events | **Hide** for v1; announcements cover events | Opus hides |
-| Explore | **Hide**; Home covers it | Opus hides |
-| Guide page | **Replace** with "How PowerBase works" | Opus |
-| Showcase, Live Room, Roadmap and Issues, Activations, Stripe, subscriptions, premium, Upgrade | **Remove** (code, routes, tables). Activations stores WordPress passwords in plain text and must go. | Opus unhooks, Astra deletes |
+| Messages (direct chat) | **Keep, on for v1** (decided 19 December 2026), open to every approved member with no premium check. Approved members only (P3), "Message" button on profiles (P4), report and block in chat (P8), restyle (P9) | Opus switched on; Astra P3, P4, P8; Opus P9 |
+| Calendar and events | **Hide** for v1 (flag `calendar`); announcements cover events | Opus hid |
+| Explore | **Hide** (flag `explore`); Home covers it | Opus hid |
+| Guide page | **Replace** with "How PowerBase works"; the Roost page stays in the code | Opus |
+| Showcase, Live Room, Roadmap and Issues, Activations | **Hide** (flags `showcase`, `liveRoom`, `roadmap`, `activations`; site settings `disabled`; server `FEATURE_LIVE_ROOM`, `FEATURE_ACTIVATIONS`). Code, routes and tables stay. Activations stores WordPress passwords in plain text: fix that before it is ever turned on | Opus hid |
+| Stripe, subscriptions, premium membership, Upgrade page | **Hide** (flag `payments`, server `FEATURE_PAYMENTS`). While payments are off there are no paid tiers: pages Roost kept for premium members are open to every member, and no screen shows premium or upgrade prompts (P2) | Opus hid; Astra P2 for prompts in kept screens |
 
 ## 3. Rules that keep the two branches from colliding
 
@@ -54,7 +57,8 @@ Updated 19 December 2026. Product decisions come from `docs/product/17_PowerBase
 | `src/types/database.ts` | Generated | Never edit by hand (3.3) |
 | `docs/` (plans, design, contract, product spec), `AGENTS.md`, `CLAUDE.md` | Opus | Astra proposes changes in the handoff note |
 | `ios/` | Opus | |
-| Existing Roost files under `src/components`, `src/pages`, `src/services` | The owner listed for the current phase in section 4 | One owner at a time; ownership passes only at a merge |
+| Existing Roost files under `src/components`, `src/pages`, `src/services` | The owner listed for the current phase in section 4 | One owner at a time; ownership passes only at a merge. Change them in place when a phase needs it; never delete them (section 2) |
+| Roost files of hidden features (Showcase, Live Room, Roadmap, Activations, Stripe, Calendar, Explore) | Nobody in v1 | Left as they are. Keep them compiling and their tests passing; fix only what a shared change breaks |
 
 If Astra is truly blocked on a registry file, it may make the one-line change and flag it in the handoff note; Opus resolves it at merge.
 
@@ -135,7 +139,7 @@ flowchart LR
 3. Create `src/features/` with one folder per feature (`join`, `leagues`, `directory`, `profile-business`, `contacts`, `points`, `checklist`, `requests`, `moderation`, `library`, `me`, `leaderboard`, `admin-powerbase`), each with a stub page.
 4. Register every new route, nav item and admin page now, behind feature flags in `src/config/app.ts`, so later phases only fill in folders.
 5. Register server router stubs (`server/src/routes/join.ts`, `invites.ts`, `qr.ts`, `requests.ts`, `moderation.ts`) in `server/src/index.ts`.
-6. Unhook the features to hide or remove (section 2) from routes, navigation and the admin menu; turn them off in `site_settings` with a migration.
+6. Unhook the features to hide (section 2) from routes, navigation and the admin menu; turn them off in `site_settings` with a migration. (Updated 19 December 2026: they are registered again behind flags that are off, so no code is lost, and chat is on.)
 7. Add known dependencies once: `motion`, `canvas-confetti`, `qrcode`, `@types/canvas-confetti`, `@types/qrcode`.
 8. Add `supabase/seed.sql` (empty skeleton) and `scripts/dev/alt-supabase.sh` for the second local stack.
 9. Write the **reward contract** (`docs/REWARD_CONTRACT.md`): the `point_activities` action types and the `achievements` keys the engine must emit, which the screens listen to.
@@ -152,20 +156,24 @@ flowchart LR
 
 **Done when:** every remaining Roost screen shows the HONEST look in Night and Day; the design kit page works on a phone; the logo and icon are approved by Dylan.
 
-### P2 Cleanup, leagues and data foundation (Astra, M)
+### P2 Tidy-up, leagues and data foundation (Astra, M)
 
-1. Delete the removed features completely: pages, components, services, tests, server routes, Stripe code, premium checks, and their tables in a migration (`_astra_remove_unused.sql`).
-2. Leagues: seed ESMG, SFLBL, DFWBL and MIBL as groups; only admins create groups; a member can join several; every post belongs to one league; the feed can filter by league (`league` logic and a plain filter control from `src/ui/`).
-3. Lookup tables, admin-editable: `trades` (8 regional trades, 5 ESMG expert subjects, "Other") and `markets` (areas per league).
-4. `seed.sql` with demo members, posts in every league, trades and markets.
+Rewritten 19 December 2026: hide, never delete (section 2). Opus has already registered every hidden Roost feature behind a flag that is off and switched chat on, so P2 deletes nothing.
 
-**Done when:** the removed features leave no code or tables behind; `npx supabase db reset` builds a clean database with demo data; posts carry a league.
+1. **Tidy the kept screens, don't delete.** With `PB_FEATURES.payments` off, no kept screen may show premium, "Pro", upgrade or subscription prompts. Wrap them in the flag; leave the code. Known places: the premium-league option in `src/components/groups/CreateGroupModal.tsx`, the premium lock and `/upgrade` link in `src/components/groups/GroupCard.tsx`, and `ProBadge` in `src/components/members/MemberCard.tsx`. Search for others (`isPremium`, `ProBadge`, `Crown`, `/upgrade`). Also rename leftover "classroom" wording and `/classrooms/` links in kept screens to leagues (`/leagues/`).
+2. **No drops in the database.** Do not drop or empty any Roost table, function or policy. If a Roost rule must behave differently, override it in a new migration (`CREATE OR REPLACE`) and say so in the handoff note.
+3. **Leagues:** seed ESMG, SFLBL, DFWBL and MIBL as groups (not premium); only admins create groups; a member can join several; every post belongs to one league; the feed can filter by league (`league` logic and a plain filter control from `src/ui/`).
+4. **Lookup tables, admin-editable:** `trades` (8 regional trades, 5 ESMG expert subjects, "Other") and `markets` (areas per league).
+5. **`seed.sql`:** demo members, posts in every league, trades, markets, and two or three short demo chats between members so the Messages screen is not empty.
+6. **Chat check:** two demo members can message each other in real time; the unread count in the top bar updates. Report anything broken in the handoff note (fixing chat's look is Opus's P9).
+
+**Done when:** no Roost file or table was deleted, and each hidden feature still comes back when its flag is turned on (spot-check one, then turn it off again); no premium or upgrade prompt shows anywhere while payments are off; `npx supabase db reset` builds a clean database with demo data; posts carry a league; chat works between two demo members; `npm run check` passes, hidden features' tests included.
 
 ### P3 Joining, approval, invites and QR (Astra, L)
 
-1. Sign in with an email code (Supabase one-time code). Remove password sign-up and sign-in screens.
+1. Sign in with an email code (Supabase one-time code). Hide the password sign-up and sign-in screens behind a flag (ask Opus to add it); do not delete them. Admins keep a way in while testing.
 2. Application flow (screen plan in DESIGN.md §8): find, offer or both; leagues; trade and primary area if offering; the value question (1–2 sentences); how you heard about us; source code from the QR link.
-3. `member_status` (pending, approved, declined) enforced in the database: pending members can read rules and the library only.
+3. `member_status` (pending, approved, declined) enforced in the database: pending members can read rules and the library only. Chat is for approved members only: tighten the `messages` policies in a new migration so pending, declined, banned or removed accounts can neither send nor read.
 4. Admin approval queue with approve and decline; email and in-app notice on the decision.
 5. Email invites from admins (server route using the Supabase invite API): invited people skip the queue, get the "Invited by Dylan" mark, an unlocked full profile and the week-one exemption. Invites expire after 14 days and can be resent.
 6. QR sources: admin creates a labelled source and downloads its QR code (PNG and SVG); the join count per source is stored.
@@ -179,6 +187,7 @@ flowchart LR
 3. Badges data: `trade_badges` (one holder per trade per league, set by admins), `verified` (admins only), `invited`.
 4. Directory (replaces Members): search by name, trade, area and league; ordering: badge holders, verified and invited, full profiles, basic listings.
 5. Saved contacts with a private note.
+6. A "Message" button on profiles and directory cards that opens chat with that member (`/messages/<userId>`), next to the contact methods.
 
 **Done when:** Maya can find Arif by "videographer" and "Miami", save him with a note, and nobody but Maya sees the note; a member cannot unlock the full profile early by any route.
 
@@ -208,7 +217,7 @@ Starts on mock data from the contract while P5 is in progress; finishes after P5
 
 1. `service_requests`, `request_interests`, `request_recommendations`; a buyer has at most 3 open requests.
 2. Routing: the badge holder for the trade in that league has 24 hours alone (pg_cron opens it after that); then every member with that trade whose primary or other areas include the request's area; no badge holder means open at once.
-3. Providers tap "Interested" with a short note; the buyer sees interested providers' profiles and contact buttons; the buyer's own contact details are never exposed (row level security).
+3. Providers tap "Interested" with a short note; the buyer sees interested providers' profiles, contact buttons and a "Message" button; the buyer's own contact details are never exposed (row level security). Providers cannot start a chat with the buyer from the request; the buyer messages first.
 4. Admin recommendation, shown with the admin's name.
 5. Follow-ups on days 3 and 7 ("Did you connect?"), closing on day 14; answers stored for the metrics.
 6. Requests tab: New, Mine, For me, with the countdown ring.
@@ -217,8 +226,8 @@ Starts on mock data from the contract while P5 is in progress; finishes after P5
 
 ### P8 Moderation and notifications (Astra, M)
 
-1. Report a post, comment or member; block a member; admin reports queue; hide content; warnings and removals log with reasons.
-2. Notification types: application decision, invite, request routed, interest received, recommendation, follow-up, week-one messages, announcement; email for the important ones; preferences, including the 8 pm ET streak reminder (opt-out).
+1. Report a post, comment, chat message or member; block a member (blocked members cannot message each other); admin reports queue; hide content; warnings and removals log with reasons.
+2. Notification types: new chat message (Roost's, kept), application decision, invite, request routed, interest received, recommendation, follow-up, week-one messages, announcement; email for the important ones; preferences, including the 8 pm ET streak reminder (opt-out).
 3. Data views for the admin metrics (members approved, requests with an interested provider within 48 hours, connections confirmed, week-two return, admin time proxy).
 
 **Done when:** a reported post can be hidden by an admin and the reason is logged; each notification type reaches the right person.
@@ -228,11 +237,11 @@ Starts on mock data from the contract while P5 is in progress; finishes after P5
 1. Library from the learn-mode code: rules, welcome guide, sales examples; Reasons We Market when Dylan approves.
 2. "How PowerBase works" page.
 3. Admin dashboard: the five weekly numbers and QR source counts.
-4. Polish pass over every Astra screen (Opus owns those files during this phase; Astra works only on tests in P10).
+4. Polish pass over every Astra screen and the chat screens (Opus owns those files during this phase; Astra works only on tests in P10). Hidden Roost screens are not restyled.
 
 ### P10 Tests and security (Astra, M)
 
-Playwright end-to-end tests for each main flow; pgTAP tests for every security policy on new tables; a check that a member's private data (notes, buyer contact, pending applications) cannot be read by anyone else. Opus reviews the security findings.
+Playwright end-to-end tests for each main flow; pgTAP tests for every security policy on new tables; a check that a member's private data (notes, buyer contact, pending applications, other people's chats) cannot be read by anyone else. Opus reviews the security findings.
 
 ### P11 Launch (Opus and Nafew, S)
 
@@ -262,7 +271,7 @@ A phase is never half-merged.
 | --- | --- | --- |
 | i0 Setup | Xcode project, design tokens and fonts from DESIGN.md, sound and haptics engine, email-code sign-in, the application flow and waiting screen | P1, P3 |
 | i1 Feed | Home feed, league filter, post, comment, react, images | P2 |
-| i2 Directory | Directory, profiles (basic and full), saved contacts | P4 |
+| i2 Directory and chat | Directory, profiles (basic and full), saved contacts, direct chat | P4 (chat: P8 for report and block) |
 | i3 Game | Me page, leaderboard, all reward tiers with haptics, Monday ceremony | P5, P6 |
 | i4 Requests | New, Mine, For me, countdown, interest, follow-ups | P7 |
 | i5 Safety and push | Report and block (required by Apple for apps with posts), account deletion, push notifications (APNs, needs a `device_tokens` table and a sender, owned by Opus) | P8 |

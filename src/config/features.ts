@@ -7,8 +7,10 @@
 // A flag is read from `VITE_FEATURE_<NAME>` ("true"/"false"). When the
 // variable is not set, PowerBase features are ON in development (so stubs
 // and work in progress are reachable locally) and OFF in production builds
-// until the release sets them. Roost features hidden for v1 default to OFF
-// everywhere.
+// until the release sets them. Roost features kept for v1 (chat) default to
+// ON everywhere. Roost features hidden for v1 default to OFF everywhere: their
+// code, routes, tables and server routers all stay in the repository and come
+// back by setting the flag (docs/DEV_PLAN.md §2). Nothing from Roost is deleted.
 //
 // These flags only decide what the app shows. Anything that protects data
 // must also be enforced in the database (AGENTS.md, security invariants).
@@ -23,6 +25,7 @@ function flag(value: EnvValue, defaultValue: boolean): boolean {
 const env = import.meta.env;
 const inDevelopment = Boolean(env.DEV);
 const powerbase = (value: EnvValue) => flag(value, inDevelopment);
+const keptFromRoost = (value: EnvValue) => flag(value, true);
 const hiddenInV1 = (value: EnvValue) => flag(value, false);
 
 export const PB_FEATURES = {
@@ -52,10 +55,20 @@ export const PB_FEATURES = {
     // Development only: never shipped
     designKit: inDevelopment, // P1 Opus
 
-    // Roost features hidden for v1 (docs/DEV_PLAN.md §2)
+    // Roost features kept for v1
+    messages: keptFromRoost(env.VITE_FEATURE_MESSAGES), // direct chat, open to every member
+
+    // Roost features hidden for v1 (docs/DEV_PLAN.md §2). Hidden, not deleted.
     explore: hiddenInV1(env.VITE_FEATURE_EXPLORE),
     calendar: hiddenInV1(env.VITE_FEATURE_CALENDAR),
-    messages: hiddenInV1(env.VITE_FEATURE_MESSAGES),
+    showcase: hiddenInV1(env.VITE_FEATURE_SHOWCASE),
+    roadmap: hiddenInV1(env.VITE_FEATURE_ROADMAP),
+    liveRoom: hiddenInV1(env.VITE_FEATURE_LIVE_ROOM),
+    activations: hiddenInV1(env.VITE_FEATURE_ACTIVATIONS), // stores WordPress passwords in plain text: fix before turning on
+    // Stripe, premium membership, the Upgrade page and admin Subscriptions.
+    // While this is off there are no paid tiers: pages Roost kept for premium
+    // members are open to every signed-in member.
+    payments: hiddenInV1(env.VITE_FEATURE_PAYMENTS),
 } as const;
 
 export type PbFeature = keyof typeof PB_FEATURES;

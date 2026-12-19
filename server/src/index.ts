@@ -16,6 +16,19 @@ import { qrRouter } from './routes/qr.js';
 import { requestsRouter } from './routes/requests.js';
 import { moderationRouter } from './routes/moderation.js';
 import { siteSettingsRouter } from './routes/site-settings.js';
+// Roost routers hidden for v1 (docs/DEV_PLAN.md §2): kept, mounted only when
+// their FEATURE_* variable is "true".
+import { stripeWebhookRouter } from './routes/stripe-webhook.js';
+import { stripeApiRouter } from './routes/stripe-api.js';
+import { activationApiRouter } from './routes/activation-api.js';
+import { liveRoomRouter } from './routes/live-room.js';
+
+const serverFeature = (name: string) => process.env[name]?.toLowerCase() === 'true';
+const SERVER_FEATURES = {
+  payments: serverFeature('FEATURE_PAYMENTS'),
+  activations: serverFeature('FEATURE_ACTIVATIONS'),
+  liveRoom: serverFeature('FEATURE_LIVE_ROOM'),
+};
 import { initRedis, closeRedis, isRedisAvailable, isRedisConfigured } from './lib/redis.js';
 import {
   apiRateLimiter,
@@ -112,6 +125,11 @@ const adminLimiter = USE_REDIS_RATE_LIMIT
       keyGenerator: extractUserIdFromToken,
     });
 
+// Stripe webhook needs the raw body for signature verification: mount BEFORE the JSON parser
+if (SERVER_FEATURES.payments) {
+  app.use('/api/webhooks/stripe', express.raw({ type: 'application/json' }), stripeWebhookRouter);
+}
+
 // Body parsing
 app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 app.use(express.json({ limit: '1mb' }));
@@ -143,6 +161,11 @@ app.use('/api/invites', adminLimiter, invitesRouter);
 app.use('/api/qr', adminLimiter, qrRouter);
 app.use('/api/requests', requestsRouter);
 app.use('/api/moderation', moderationRouter);
+
+// Roost routers hidden for v1
+if (SERVER_FEATURES.payments) app.use('/api/stripe', adminLimiter, stripeApiRouter);
+if (SERVER_FEATURES.activations) app.use('/api/activations', adminLimiter, activationApiRouter);
+if (SERVER_FEATURES.liveRoom) app.use('/api/live-room', liveRoomRouter);
 
 // Error handling middleware
 app.use((err: Error & { type?: string; status?: number }, req: express.Request, res: express.Response, _next: express.NextFunction) => {
