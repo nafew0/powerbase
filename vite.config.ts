@@ -20,12 +20,13 @@ export default defineConfig(({ command, mode }) => {
             '@': path.resolve(__dirname, './src'),
         },
     },
+    // macOS reserves port 5000 for AirPlay Receiver, so default to 5173.
     server: {
-        port: 5000,
+        port: Number(env.DEV_PORT) || 5173,
         open: false,
     },
     preview: {
-        port: 5000,
+        port: Number(env.DEV_PORT) || 5173,
     },
     build: {
         outDir: 'dist',
