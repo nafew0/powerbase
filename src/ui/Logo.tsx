@@ -57,10 +57,10 @@ export function Logo({ size = 32, wordmark = true, tagline = false, className = 
             <LogoTile size={size} />
             {wordmark && (
                 <span className="flex flex-col leading-none">
-                    <span className="font-display font-semibold tracking-tight text-gold-metal" style={{ fontSize: size * 0.72 }}>
+                    <span className="pb-logo-type font-display font-semibold tracking-tight text-gold-metal" style={{ fontSize: size * 0.72 }}>
                         PowerBase
                     </span>
-                    {tagline && <span className="mt-1 font-narrow text-[10px] uppercase tracking-eyebrow text-pb-muted">Powered by HONEST</span>}
+                    {tagline && <span className="pb-logo-type mt-1 font-narrow text-[10px] uppercase tracking-eyebrow text-pb-muted">Powered by HONEST</span>}
                 </span>
             )}
         </span>

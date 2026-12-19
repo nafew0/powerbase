@@ -100,6 +100,23 @@
     letter-spacing: -0.015em;
   }
 
+  /* Same visual size as Roost (docs/DESIGN.md §3). Font sizes stay Roost's
+     Tailwind steps; these scale the HONEST fonts so their letters are as tall
+     as Inter's at the same size. Bodoni Moda's lowercase is 16% shorter than
+     Inter's (x-height 0.460 vs 0.546) and Archivo Narrow's capitals 6% shorter
+     (cap height 0.686 vs 0.728). Browsers without support fall back to the
+     unadjusted fonts. */
+  h1, h2, .font-display {
+    font-size-adjust: ex-height 0.546;
+  }
+  .font-narrow, .btn, .eyebrow {
+    font-size-adjust: cap-height 0.728;
+  }
+  /* The approved logo keeps its drawn size */
+  .pb-logo-type {
+    font-size-adjust: none;
+  }
+
   :focus-visible {
     @apply outline-none ring-2 ring-pb-focus ring-offset-2 ring-offset-pb-bg;
   }
