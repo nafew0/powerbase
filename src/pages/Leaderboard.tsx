@@ -32,9 +32,9 @@ export default function Leaderboard() {
             lookup(slug, userId).then(result => {
                 if (!active) return;
                 setGroup(result);
-                if (!result) setGroupError('Classroom not found');
+                if (!result) setGroupError('League not found');
             }).catch(() => {
-                if (active) setGroupError('Unable to load this classroom');
+                if (active) setGroupError('Unable to load this league');
             }).finally(() => { if (active) setGroupLoading(false); });
         }
         return () => { active = false; };
@@ -53,9 +53,9 @@ export default function Leaderboard() {
 
     if (slug && (groupLoading || !group || groupError)) {
         return <div className="max-w-5xl mx-auto p-8 text-center text-surface-700 dark:text-surface-300">
-            {groupLoading ? <Loader2 aria-label="Loading classroom leaderboard" className="w-8 h-8 mx-auto animate-spin text-primary-600 dark:text-primary-400" /> : <>
-                <h1 className="text-xl font-semibold mb-4">{groupError || 'Classroom not found'}</h1>
-                <Link to="/classrooms" className="btn btn-secondary">Back to Classrooms</Link>
+            {groupLoading ? <Loader2 aria-label="Loading league leaderboard" className="w-8 h-8 mx-auto animate-spin text-primary-600 dark:text-primary-400" /> : <>
+                <h1 className="text-xl font-semibold mb-4">{groupError || 'League not found'}</h1>
+                <Link to="/leagues" className="btn btn-secondary">Back to Leagues</Link>
             </>}
         </div>;
     }
@@ -67,11 +67,11 @@ export default function Leaderboard() {
                 <div className="mb-8">
                     {groupId && (
                         <Link
-                            to={`/classrooms/${group!.slug}`}
+                            to={`/leagues/${group!.slug}`}
                             className="flex items-center gap-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 mb-4 transition-colors"
                         >
                             <ArrowLeft size={20} />
-                            <span>Back to Classroom</span>
+                            <span>Back to League</span>
                         </Link>
                     )}
 

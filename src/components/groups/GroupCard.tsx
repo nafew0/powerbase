@@ -1,3 +1,4 @@
+import { PB_FEATURES } from '@/config/features';
 import { APP_CONFIG } from '@/config/app';
 import { Link } from 'react-router-dom';
 import { Users, Lock, Globe, Crown } from 'lucide-react';
@@ -11,7 +12,7 @@ interface GroupCardProps {
 }
 
 export default function GroupCard({ group, onJoin, onLeave, userIsPremium = true }: GroupCardProps) {
-    const isPremiumGroup = group.is_premium ?? false;
+    const isPremiumGroup = PB_FEATURES.payments && group.is_premium;
     const canAccess = !isPremiumGroup || userIsPremium;
 
     const handleAction = (e: React.MouseEvent) => {
@@ -31,7 +32,7 @@ export default function GroupCard({ group, onJoin, onLeave, userIsPremium = true
     };
 
     // Link destination: upgrade page if premium group and user not premium
-    const linkTo = canAccess ? `/classrooms/${group.slug}` : '/upgrade';
+    const linkTo = canAccess ? `/leagues/${group.slug}` : '/upgrade';
 
     return (
         <Link
@@ -136,7 +137,7 @@ export default function GroupCard({ group, onJoin, onLeave, userIsPremium = true
                             : 'bg-primary-600 text-white hover:bg-primary-700'}
                     `}
                 >
-                    {group.is_member ? 'Leave Classroom' : 'Join Classroom'}
+                    {group.is_member ? 'Leave League' : 'Join League'}
                 </button>
             )}
 

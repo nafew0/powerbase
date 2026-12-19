@@ -51,7 +51,7 @@ export default function DefaultGroupLayout({
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                         {/* Main content area */}
                         <div className="lg:col-span-2">
-                            {activeTab === 'feed' && <PostFeed groupId={group.id} />}
+                            {activeTab === 'feed' && <PostFeed groupId={group.id} canPost={group.is_member} />}
                             {activeTab === 'assets' && (
                                 <GroupAssets groupId={group.id} userRole={group.user_role} />
                             )}
@@ -79,11 +79,11 @@ export default function DefaultGroupLayout({
                             <Lock className="w-8 h-8 text-surface-400 dark:text-surface-500" />
                         </div>
                         <h3 className="text-lg font-medium text-surface-900 dark:text-surface-50 mb-2">
-                            This is a private classroom
+                            This is a private league
                         </h3>
                         <p className="text-surface-500 dark:text-surface-400 max-w-md mx-auto">
-                            You need to be a member to see the content of this classroom.
-                            Request to join or contact the classroom admin.
+                            You need to be a member to see the content of this league.
+                            Request to join or contact the league admin.
                         </p>
                     </div>
                 </div>

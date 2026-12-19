@@ -4,7 +4,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { APP_CONFIG } from '@/config/app';
 import { useLiveStatus } from '@/hooks';
 import { getMembersCount, getOnlineUsersCount } from '@/services/profile';
-import { PostFeed } from '@/components/feed';
+import LeagueFeed from '@/features/leagues/LeagueFeed';
 import { LeaderboardCard } from '@/components/leaderboard';
 import { CommunityMembersWidget } from '@/components/members/CommunityMembersWidget';
 import { AnnouncementBanner } from '@/components/admin';
@@ -107,12 +107,12 @@ export default function Home() {
                             Welcome back, {profile?.display_name || 'there'}! 👋
                         </h1>
                         <p className="text-surface-500 dark:text-surface-400 mt-1 text-xs   md:text-base">
-                            {APP_CONFIG.demo.enabled ? 'Explore the feed, meet the members, and find your next classroom.' : 'What would you like to share with the community today?'}
+                            {APP_CONFIG.demo.enabled ? 'Explore the feed, meet the members, and find your next league.' : 'What would you like to share with the community today?'}
                         </p>
                     </div>
 
                     {/* Post feed (handles its own trigger and modal) */}
-                    <PostFeed feedMode="home" />
+                    <LeagueFeed />
                 </div>
             </div>
         </>

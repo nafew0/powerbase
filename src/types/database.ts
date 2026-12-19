@@ -3,7 +3,25 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 
 export type Database = {
 
-  "public": {
+  "graphql_public": {
+          Tables: {
+            [_ in never]: never
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "graphql":
+{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        },"public": {
           Tables: {
             "activation_product_secrets": {
                   Row: {
@@ -467,14 +485,14 @@ isOneToOne: false
                   ]
                 },"groups": {
                   Row: {
-                    "avatar_url": string | null,"cover_url": string | null,"created_at": string | null,"created_by": string,"description": string | null,"id": string,"is_premium": boolean | null,"is_private": boolean | null,"layout_mode": string,"name": string,"slug": string,"updated_at": string | null
+                    "avatar_url": string | null,"cover_url": string | null,"created_at": string | null,"created_by": string | null,"description": string | null,"id": string,"is_premium": boolean | null,"is_private": boolean | null,"layout_mode": string,"name": string,"slug": string,"updated_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "avatar_url"?: string | null,"cover_url"?: string | null,"created_at"?: string | null,"created_by": string,"description"?: string | null,"id"?: string,"is_premium"?: boolean | null,"is_private"?: boolean | null,"layout_mode"?: string,"name": string,"slug": string,"updated_at"?: string | null
+                    "avatar_url"?: string | null,"cover_url"?: string | null,"created_at"?: string | null,"created_by"?: string | null,"description"?: string | null,"id"?: string,"is_premium"?: boolean | null,"is_private"?: boolean | null,"layout_mode"?: string,"name": string,"slug": string,"updated_at"?: string | null
                   }
                   Update: {
-                    "avatar_url"?: string | null,"cover_url"?: string | null,"created_at"?: string | null,"created_by"?: string,"description"?: string | null,"id"?: string,"is_premium"?: boolean | null,"is_private"?: boolean | null,"layout_mode"?: string,"name"?: string,"slug"?: string,"updated_at"?: string | null
+                    "avatar_url"?: string | null,"cover_url"?: string | null,"created_at"?: string | null,"created_by"?: string | null,"description"?: string | null,"id"?: string,"is_premium"?: boolean | null,"is_private"?: boolean | null,"layout_mode"?: string,"name"?: string,"slug"?: string,"updated_at"?: string | null
                   }
                   Relationships: [
                     {
@@ -615,6 +633,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"markets": {
+                  Row: {
+                    "group_id": string,"id": string,"name": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "group_id": string,"id"?: string,"name": string
+                  }
+                  Update: {
+                    "group_id"?: string,"id"?: string,"name"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "markets_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "groups"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"messages": {
                   Row: {
                     "content": string,"created_at": string | null,"id": string,"is_read": boolean | null,"read_at": string | null,"recipient_id": string,"sender_id": string
@@ -749,14 +787,14 @@ isOneToOne: false
                   ]
                 },"posts": {
                   Row: {
-                    "author_id": string,"category_id": string | null,"content": string,"created_at": string | null,"group_id": string | null,"id": string,"is_edited": boolean | null,"is_pinned": boolean | null,"title": string | null,"updated_at": string | null
+                    "author_id": string,"category_id": string | null,"content": string,"created_at": string | null,"group_id": string,"id": string,"is_edited": boolean | null,"is_pinned": boolean | null,"title": string | null,"updated_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "author_id": string,"category_id"?: string | null,"content": string,"created_at"?: string | null,"group_id"?: string | null,"id"?: string,"is_edited"?: boolean | null,"is_pinned"?: boolean | null,"title"?: string | null,"updated_at"?: string | null
+                    "author_id": string,"category_id"?: string | null,"content": string,"created_at"?: string | null,"group_id": string,"id"?: string,"is_edited"?: boolean | null,"is_pinned"?: boolean | null,"title"?: string | null,"updated_at"?: string | null
                   }
                   Update: {
-                    "author_id"?: string,"category_id"?: string | null,"content"?: string,"created_at"?: string | null,"group_id"?: string | null,"id"?: string,"is_edited"?: boolean | null,"is_pinned"?: boolean | null,"title"?: string | null,"updated_at"?: string | null
+                    "author_id"?: string,"category_id"?: string | null,"content"?: string,"created_at"?: string | null,"group_id"?: string,"id"?: string,"is_edited"?: boolean | null,"is_pinned"?: boolean | null,"title"?: string | null,"updated_at"?: string | null
                   }
                   Relationships: [
                     {
@@ -1037,6 +1075,20 @@ isOneToOne: false
                   Relationships: [
 
                   ]
+                },"trades": {
+                  Row: {
+                    "id": string,"name": string,"scope": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: string,"name": string,"scope": string
+                  }
+                  Update: {
+                    "id"?: string,"name"?: string,"scope"?: string
+                  }
+                  Relationships: [
+
+                  ]
                 }
           }
           Views: {
@@ -1227,36 +1279,6 @@ isOneToOne: false
                            },
 "update_leaderboard_entry":
 { Args: { "p_group_id"?: string,"p_period_end"?: string,"p_period_start"?: string,"p_user_id": string }; Returns: undefined
-                           },
-"uuid_generate_v1":
-{ Args: Record<PropertyKey, never>; Returns: string
-                           },
-"uuid_generate_v1mc":
-{ Args: Record<PropertyKey, never>; Returns: string
-                           },
-"uuid_generate_v3":
-{ Args: { "name": string,"namespace": string }; Returns: string
-                           },
-"uuid_generate_v4":
-{ Args: Record<PropertyKey, never>; Returns: string
-                           },
-"uuid_generate_v5":
-{ Args: { "name": string,"namespace": string }; Returns: string
-                           },
-"uuid_nil":
-{ Args: Record<PropertyKey, never>; Returns: string
-                           },
-"uuid_ns_dns":
-{ Args: Record<PropertyKey, never>; Returns: string
-                           },
-"uuid_ns_oid":
-{ Args: Record<PropertyKey, never>; Returns: string
-                           },
-"uuid_ns_url":
-{ Args: Record<PropertyKey, never>; Returns: string
-                           },
-"uuid_ns_x500":
-{ Args: Record<PropertyKey, never>; Returns: string
                            }
           }
           Enums: {
@@ -1374,111 +1396,13 @@ export type CompositeTypes<
   : never
 
 export const Constants = {
-  "public": {
+  "graphql_public": {
+          Enums: {
+
+          }
+        },"public": {
           Enums: {
             "activation_request_status": ["pending", "in_progress", "completed", "rejected"],"announcement_scope": ["global", "group"],"announcement_type": ["info", "warning", "success", "error"],"asset_type": ["image", "video", "document", "other"],"feature_request_status": ["under_review", "planned", "in_progress", "released", "declined", "duplicate"],"feature_request_type": ["feature_request", "bug_report", "improvement"],"group_role": ["admin", "moderator", "member"],"notification_type": ["new_comment", "new_reaction", "new_message", "new_follower", "mention", "group_invite", "group_join", "event_reminder", "comment_reply"],"point_action_type": ["post_created", "comment_created", "reaction_given", "reaction_received", "event_attended", "daily_login", "profile_completed", "manual_adjustment", "showcase_approved"],"reactable_type": ["post", "comment", "showcase", "feature_request"],"reaction_type": ["like", "love", "fire", "clap", "think", "haha"],"rsvp_status": ["going", "maybe", "not_going"],"showcase_category": ["web_app", "mobile_app", "saas", "tool", "api", "website", "game", "extension", "other"],"showcase_status": ["pending", "approved", "rejected", "featured"],"user_role": ["user", "moderator", "admin", "superadmin"]
           }
         }
 } as const
-
-// Application-facing aliases layered on top of the generated schema types.
-export type Profile = Tables<'profiles'>
-export type Group = Tables<'groups'>
-export type GroupMember = Tables<'group_members'>
-export type Post = Tables<'posts'>
-export type Comment = Tables<'comments'>
-export type Follow = Tables<'follows'>
-export type Reaction = Tables<'reactions'>
-export type Message = Tables<'messages'>
-export type Notification = Tables<'notifications'>
-export type Asset = Tables<'assets'>
-export type Recording = Tables<'recordings'>
-export type Module = Tables<'modules'>
-export type LessonCompletion = Tables<'lesson_completions'>
-export type Event = Tables<'events'>
-export type EventAttendee = Tables<'event_attendees'>
-export type LeaderboardEntry = Tables<'leaderboard_entries'>
-export type PointActivity = Tables<'point_activities'>
-export type Category = Tables<'categories'>
-export type Showcase = Tables<'showcases'>
-export type ShowcaseImage = Tables<'showcase_images'>
-export type ShowcaseTag = Tables<'showcase_tags'>
-export type ShowcaseTagRelation = Tables<'showcase_tag_relations'>
-export type ShowcaseReview = Tables<'showcase_reviews'>
-export type FeatureRequest = Tables<'feature_requests'>
-export type FeatureRequestComment = Tables<'feature_request_comments'>
-export type ActivationProduct = Tables<'activation_products'>
-export type ActivationRequest = Tables<'activation_requests'>
-export type ActivationUsage = Tables<'activation_usage'>
-
-export type ProfileInsert = TablesInsert<'profiles'>
-export type GroupInsert = TablesInsert<'groups'>
-export type GroupMemberInsert = TablesInsert<'group_members'>
-export type PostInsert = TablesInsert<'posts'>
-export type CommentInsert = TablesInsert<'comments'>
-export type FollowInsert = TablesInsert<'follows'>
-export type ReactionInsert = TablesInsert<'reactions'>
-export type MessageInsert = TablesInsert<'messages'>
-export type NotificationInsert = TablesInsert<'notifications'>
-export type AssetInsert = TablesInsert<'assets'>
-export type RecordingInsert = TablesInsert<'recordings'>
-export type ModuleInsert = TablesInsert<'modules'>
-export type LessonCompletionInsert = TablesInsert<'lesson_completions'>
-export type EventInsert = TablesInsert<'events'>
-export type EventAttendeeInsert = TablesInsert<'event_attendees'>
-export type LeaderboardEntryInsert = TablesInsert<'leaderboard_entries'>
-export type PointActivityInsert = TablesInsert<'point_activities'>
-export type CategoryInsert = TablesInsert<'categories'>
-export type ShowcaseInsert = TablesInsert<'showcases'>
-export type ShowcaseImageInsert = TablesInsert<'showcase_images'>
-export type ShowcaseTagInsert = TablesInsert<'showcase_tags'>
-export type ShowcaseTagRelationInsert = TablesInsert<'showcase_tag_relations'>
-export type ShowcaseReviewInsert = TablesInsert<'showcase_reviews'>
-export type FeatureRequestInsert = TablesInsert<'feature_requests'>
-export type FeatureRequestCommentInsert = TablesInsert<'feature_request_comments'>
-export type ActivationProductInsert = TablesInsert<'activation_products'>
-export type ActivationRequestInsert = TablesInsert<'activation_requests'>
-export type ActivationUsageInsert = TablesInsert<'activation_usage'>
-
-export type ProfileUpdate = TablesUpdate<'profiles'>
-export type GroupUpdate = TablesUpdate<'groups'>
-export type GroupMemberUpdate = TablesUpdate<'group_members'>
-export type PostUpdate = TablesUpdate<'posts'>
-export type CommentUpdate = TablesUpdate<'comments'>
-export type FollowUpdate = TablesUpdate<'follows'>
-export type ReactionUpdate = TablesUpdate<'reactions'>
-export type MessageUpdate = TablesUpdate<'messages'>
-export type NotificationUpdate = TablesUpdate<'notifications'>
-export type AssetUpdate = TablesUpdate<'assets'>
-export type RecordingUpdate = TablesUpdate<'recordings'>
-export type ModuleUpdate = TablesUpdate<'modules'>
-export type EventUpdate = TablesUpdate<'events'>
-export type EventAttendeeUpdate = TablesUpdate<'event_attendees'>
-export type LeaderboardEntryUpdate = TablesUpdate<'leaderboard_entries'>
-export type PointActivityUpdate = TablesUpdate<'point_activities'>
-export type CategoryUpdate = TablesUpdate<'categories'>
-export type ShowcaseUpdate = TablesUpdate<'showcases'>
-export type ShowcaseImageUpdate = TablesUpdate<'showcase_images'>
-export type ShowcaseTagUpdate = TablesUpdate<'showcase_tags'>
-export type ShowcaseTagRelationUpdate = TablesUpdate<'showcase_tag_relations'>
-export type ShowcaseReviewUpdate = TablesUpdate<'showcase_reviews'>
-export type FeatureRequestUpdate = TablesUpdate<'feature_requests'>
-export type FeatureRequestCommentUpdate = TablesUpdate<'feature_request_comments'>
-export type ActivationProductUpdate = TablesUpdate<'activation_products'>
-export type ActivationRequestUpdate = TablesUpdate<'activation_requests'>
-export type ActivationUsageUpdate = TablesUpdate<'activation_usage'>
-
-export type UserRole = Enums<'user_role'>
-export type GroupRole = Enums<'group_role'>
-export type ReactionType = Enums<'reaction_type'>
-export type RSVPStatus = Enums<'rsvp_status'>
-export type PointActionType = Enums<'point_action_type'>
-export type AssetType = Enums<'asset_type'>
-export type NotificationType = Enums<'notification_type'>
-export type ReactableType = Enums<'reactable_type'>
-export type ShowcaseStatus = Enums<'showcase_status'>
-export type ShowcaseCategory = Enums<'showcase_category'>
-export type ActivationRequestStatus = Enums<'activation_request_status'>
-export type FeatureRequestStatus = Enums<'feature_request_status'>
-export type FeatureRequestType = Enums<'feature_request_type'>
-export type MembershipType = 'free' | 'premium'

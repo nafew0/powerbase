@@ -1,3 +1,4 @@
+import { PB_FEATURES } from '@/config/features';
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Loader2, Crown, ArrowLeft } from 'lucide-react';
@@ -27,13 +28,13 @@ export default function GroupDetail() {
             setError(null);
             const data = await getGroupBySlug(slug, user?.id);
             if (!data) {
-                setError('Classroom not found');
+                setError('League not found');
             } else {
                 setGroup(data);
             }
         } catch (err) {
             console.error('Error fetching group:', err);
-            setError('Failed to load classroom');
+            setError('Failed to load league');
         } finally {
             setIsLoading(false);
         }
@@ -58,7 +59,7 @@ export default function GroupDetail() {
             } : null);
         } catch (err) {
             console.error('Error joining group:', err);
-            alert('Failed to join classroom');
+            alert('Failed to join league');
         } finally {
             setIsJoining(false);
         }
@@ -67,7 +68,7 @@ export default function GroupDetail() {
     const handleLeave = async () => {
         if (!user || !group) return;
 
-        if (!confirm('Are you sure you want to leave this classroom?')) return;
+        if (!confirm('Are you sure you want to leave this league?')) return;
 
         try {
             setIsLeaving(true);
@@ -81,7 +82,7 @@ export default function GroupDetail() {
             } : null);
         } catch (err) {
             console.error('Error leaving group:', err);
-            alert(err instanceof Error ? err.message : 'Failed to leave classroom');
+            alert(err instanceof Error ? err.message : 'Failed to leave league');
         } finally {
             setIsLeaving(false);
         }
@@ -100,16 +101,16 @@ export default function GroupDetail() {
             <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
                 <div className="text-center py-12">
                     <h2 className="text-xl font-semibold text-surface-900 dark:text-surface-50 mb-2">
-                        {error || 'Classroom not found'}
+                        {error || 'League not found'}
                     </h2>
                     <p className="text-surface-500 dark:text-surface-400 mb-4">
-                        The classroom you're looking for doesn't exist or you don't have access.
+                        The league you're looking for doesn't exist or you don't have access.
                     </p>
                     <button
-                        onClick={() => navigate('/classrooms')}
+                        onClick={() => navigate('/leagues')}
                         className="px-4 py-2 text-primary-600 dark:text-primary-400 font-medium hover:bg-primary-50 dark:hover:bg-primary-900/20 rounded-lg transition-colors"
                     >
-                        Browse Classrooms
+                        Browse Leagues
                     </button>
                 </div>
             </div>
@@ -117,7 +118,7 @@ export default function GroupDetail() {
     }
 
     // Check if premium group requires upgrade
-    const isPremiumGroup = group.is_premium ?? false;
+    const isPremiumGroup = PB_FEATURES.payments && group.is_premium;
     const requiresUpgrade = isPremiumGroup && !isPremium;
 
     // Show upgrade page for premium groups when user is not premium
@@ -129,13 +130,13 @@ export default function GroupDetail() {
                         <Crown className="w-10 h-10 text-white" />
                     </div>
                     <h1 className="text-2xl font-bold text-surface-900 dark:text-surface-100 mb-2">
-                        Premium Classroom
+                        Premium League
                     </h1>
                     <p className="text-surface-500 dark:text-surface-400 mb-2">
-                        <span className="font-semibold text-surface-700 dark:text-surface-300">{group.name}</span> is a premium-only classroom.
+                        <span className="font-semibold text-surface-700 dark:text-surface-300">{group.name}</span> is a premium-only league.
                     </p>
                     <p className="text-surface-500 dark:text-surface-400 mb-6">
-                        Upgrade to premium to access this classroom and all its content.
+                        Upgrade to premium to access this league and all its content.
                     </p>
 
                     {group.description && (
@@ -155,11 +156,11 @@ export default function GroupDetail() {
                             <span>Upgrade to Premium</span>
                         </Link>
                         <button
-                            onClick={() => navigate('/classrooms')}
+                            onClick={() => navigate('/leagues')}
                             className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-surface-100 dark:bg-surface-800 text-surface-700 dark:text-surface-300 font-medium rounded-lg hover:bg-surface-200 dark:hover:bg-surface-700 transition-colors"
                         >
                             <ArrowLeft className="w-5 h-5" />
-                            <span>Back to Classrooms</span>
+                            <span>Back to Leagues</span>
                         </button>
                     </div>
                 </div>

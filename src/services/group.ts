@@ -7,7 +7,7 @@ export interface GroupWithDetails extends Group {
     member_count: number;
     is_member: boolean;
     user_role: GroupRole | null;
-    creator: Pick<Profile, 'id' | 'username' | 'display_name' | 'avatar_url'>;
+    creator: Pick<Profile, 'id' | 'username' | 'display_name' | 'avatar_url'> | null;
 }
 
 // Group member with profile info
@@ -26,7 +26,7 @@ export interface GetGroupsOptions {
 
 // Raw query result type
 interface RawGroupResult extends Group {
-    creator: Pick<Profile, 'id' | 'username' | 'display_name' | 'avatar_url'>;
+    creator: Pick<Profile, 'id' | 'username' | 'display_name' | 'avatar_url'> | null;
 }
 
 /**

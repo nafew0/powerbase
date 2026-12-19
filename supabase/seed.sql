@@ -1,8 +1,70 @@
--- PowerBase local demo data. Runs after every `npx supabase db reset`.
--- Owner: Astra (P2 fills this in). Local development only; never run in production.
---
--- Planned contents (docs/DEV_PLAN.md P2):
---   * the four leagues: ESMG, SFLBL, DFWBL, MIBL
---   * trades and markets
---   * demo members (one admin, providers and buyers in each league)
---   * a few posts and comments in every league
+-- Local demo only. The auth trigger creates each profile. Business fields arrive in P4.
+INSERT INTO trades (scope,name) VALUES
+ ('regional','Real Estate Agency / Brokerage'),('regional','Videographer'),('regional','Content Creator'),
+ ('regional','P&C Insurance Agent'),('regional','Life Insurance Agent'),('regional','Health Insurance Agent'),
+ ('regional','Contractor'),('regional','Builder'),('esmg','Marketing'),('esmg','Sales'),('esmg','CRM'),
+ ('esmg','Digital Marketing'),('esmg','Website'),('all','Other');
+
+-- Sample areas pending Dylan's list.
+INSERT INTO markets (group_id,name)
+SELECT g.id, unnest(CASE slug
+ WHEN 'esmg' THEN ARRAY['Worldwide','United States','Canada','United Kingdom','Bangladesh']
+ WHEN 'sflbl' THEN ARRAY['Miami','Fort Lauderdale','Boca Raton','West Palm Beach','Hollywood']
+ WHEN 'dfwbl' THEN ARRAY['Dallas','Fort Worth','McKinney','Plano','Arlington']
+ WHEN 'mibl' THEN ARRAY['Detroit','Ann Arbor','Kalamazoo','Lansing','Grand Rapids']
+ END) FROM groups g;
+
+DO $$
+DECLARE
+    person record;
+    uid uuid;
+    league uuid;
+    thread uuid;
+    provider uuid;
+    buyer uuid;
+    item record;
+BEGIN
+    FOR person IN SELECT * FROM (VALUES
+        ('arif','Arif Khan','sflbl','Videographer in Miami. I film local businesses at work.'),
+        ('maya','Maya Reyes','sflbl','Looking for help launching my Miami café.'),
+        ('noah','Noah Hill','dfwbl','Builder in Fort Worth specializing in small shops.'),
+        ('ella','Ella Kim','dfwbl','Looking for a builder for a second location.'),
+        ('imani','Imani Lee','mibl','Detroit contractor specializing in historic homes.'),
+        ('ben','Ben Patel','mibl','Looking for local help renovating a duplex.'),
+        ('sara','Sara Ali','esmg','I help small teams organize leads in their CRM.'),
+        ('leo','Leo Moore','esmg','Looking for a better sales workflow.')
+    ) AS people(handle,full_name,slug,bio) LOOP
+        uid := gen_random_uuid();
+        INSERT INTO auth.users (id,instance_id,aud,role,email,encrypted_password,email_confirmed_at,
+            raw_app_meta_data,raw_user_meta_data,created_at,updated_at,confirmation_token,recovery_token,email_change_token_new,email_change)
+        VALUES (uid,'00000000-0000-0000-0000-000000000000','authenticated','authenticated',person.handle||'@example.test',
+            extensions.crypt('PowerBaseDemo1!',extensions.gen_salt('bf')),now(),
+            '{"provider":"email","providers":["email"]}',jsonb_build_object('username',person.handle,'display_name',person.full_name),
+            now(),now(),'','','','');
+        INSERT INTO auth.identities (provider_id,user_id,identity_data,provider,created_at,updated_at)
+        VALUES (uid::text,uid,jsonb_build_object('sub',uid,'email',person.handle||'@example.test','email_verified',true),'email',now(),now());
+        UPDATE profiles SET bio=person.bio WHERE id=uid;
+        INSERT INTO group_members (group_id,user_id)
+        SELECT id,uid FROM groups WHERE slug=person.slug OR (slug='esmg' AND person.handle IN ('arif','maya'));
+    END LOOP;
+
+    FOR item IN SELECT * FROM (VALUES
+        ('esmg','sara','leo','How do you follow up?','I keep one next step and a date on every lead. What works for your team?','We use a shared inbox. I want to try the date idea this week.',4),
+        ('mibl','imani','ben','Restoring Detroit homes','We saved the original oak floors in a 1920s duplex this week.','What should I look for before deciding to refinish mine?',3),
+        ('dfwbl','noah','ella','Planning a second shop','Measure your largest delivery before you set the width of the back door.','Our coffee roaster barely fit through the first shop door!',2),
+        ('sflbl','arif','maya','A morning in Miami','I film cafés before opening so the team can work without a camera in the way.','Could we get a shot of the first batch of bread coming out?',1)
+    ) AS topics(slug,seller,client,title,body,reply,hours) LOOP
+        SELECT id INTO league FROM groups WHERE slug=item.slug;
+        SELECT id INTO provider FROM profiles WHERE username=item.seller;
+        SELECT id INTO buyer FROM profiles WHERE username=item.client;
+        INSERT INTO posts (group_id,author_id,title,content,created_at)
+        VALUES (league,provider,item.title,item.body,now()-make_interval(hours=>item.hours)) RETURNING id INTO thread;
+        INSERT INTO comments (post_id,author_id,content,created_at)
+        VALUES (thread,buyer,item.reply,now()-make_interval(hours=>item.hours)+interval '5 minutes');
+        IF item.hours <= 3 THEN
+            INSERT INTO messages (sender_id,recipient_id,content,is_read,read_at,created_at) VALUES
+            (buyer,provider,'Could we talk about your post this week?',true,now()-interval '25 minutes',now()-interval '30 minutes'),
+            (provider,buyer,'Absolutely. Would Thursday morning work?',false,null,now()-interval '20 minutes');
+        END IF;
+    END LOOP;
+END $$;

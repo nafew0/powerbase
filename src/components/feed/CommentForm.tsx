@@ -1,3 +1,4 @@
+import { useRewardContext } from '@/game';
 import { APP_CONFIG } from '@/config/app';
 import { useState, useRef, useCallback } from 'react';
 import { Send, Loader2, Smile } from 'lucide-react';
@@ -25,6 +26,7 @@ export default function CommentForm({
     onCancel,
     isReply = false,
 }: CommentFormProps) {
+    const { rememberOrigin } = useRewardContext();
     const [content, setContent] = useState(initialValue);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [mentionQuery, setMentionQuery] = useState<string | null>(null);
@@ -191,6 +193,7 @@ export default function CommentForm({
                             )}
                             <button
                                 type="submit"
+                                onClick={event => { if (!initialValue) rememberOrigin(event.currentTarget); }}
                                 disabled={!content.trim() || isSubmitting}
                                 className="flex items-center gap-2 px-4 py-2 bg-primary-600 text-white
                                            text-sm font-medium rounded-lg

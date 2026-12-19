@@ -1,3 +1,4 @@
+import { PB_FEATURES } from '@/config/features';
 import { useState, useRef } from 'react';
 import { useSiteSettings } from '@/contexts/SiteSettingsContext';
 import {
@@ -53,10 +54,10 @@ export default function AdminSiteSettings() {
                 primary_color: form.primary_color,
                 support_email: form.support_email,
                 support_url: form.support_url,
-                feature_live_room: form.feature_live_room,
-                feature_activations: form.feature_activations,
-                feature_roadmap: form.feature_roadmap,
-                feature_showcase: form.feature_showcase,
+                ...(PB_FEATURES.liveRoom && { feature_live_room: form.feature_live_room }),
+                ...(PB_FEATURES.activations && { feature_activations: form.feature_activations }),
+                ...(PB_FEATURES.roadmap && { feature_roadmap: form.feature_roadmap }),
+                ...(PB_FEATURES.showcase && { feature_showcase: form.feature_showcase }),
             });
             setMessage({ type: 'success', text: 'Settings saved successfully!' });
         } catch (err) {
@@ -369,6 +370,7 @@ export default function AdminSiteSettings() {
             </div>
 
             {/* Feature Modules */}
+            {(PB_FEATURES.liveRoom || PB_FEATURES.activations || PB_FEATURES.roadmap || PB_FEATURES.showcase) && (
             <div className="card p-6">
                 <div className="flex items-center gap-2 mb-4">
                     <Puzzle className="w-5 h-5 text-primary-500" />
@@ -380,11 +382,11 @@ export default function AdminSiteSettings() {
 
                 <div className="space-y-3">
                     {([
-                        { key: 'feature_live_room' as const, name: 'Live Room', description: 'Live streaming sessions with chat', icon: Radio },
-                        { key: 'feature_activations' as const, name: 'Activations', description: 'Product activation and license management', icon: Key },
-                        { key: 'feature_roadmap' as const, name: 'Roadmap & Issues', description: 'Feature requests and bug reports from users', icon: Lightbulb },
-                        { key: 'feature_showcase' as const, name: 'Showcase', description: 'Member project gallery with reviews and voting', icon: Rocket },
-                    ]).map(feature => {
+                        { enabled: PB_FEATURES.liveRoom, key: 'feature_live_room' as const, name: 'Live Room', description: 'Live streaming sessions with chat', icon: Radio },
+                        { enabled: PB_FEATURES.activations, key: 'feature_activations' as const, name: 'Activations', description: 'Product activation and license management', icon: Key },
+                        { enabled: PB_FEATURES.roadmap, key: 'feature_roadmap' as const, name: 'Roadmap & Issues', description: 'Feature requests and bug reports from users', icon: Lightbulb },
+                        { enabled: PB_FEATURES.showcase, key: 'feature_showcase' as const, name: 'Showcase', description: 'Member project gallery with reviews and voting', icon: Rocket },
+                    ]).filter(feature => feature.enabled).map(feature => {
                         const Icon = feature.icon;
                         const value = (form[feature.key] || 'all') as FeatureAccess;
                         return (
@@ -404,14 +406,14 @@ export default function AdminSiteSettings() {
                                     className="px-3 py-1.5 bg-white dark:bg-surface-800 border border-surface-200 dark:border-surface-700 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent"
                                 >
                                     <option value="all">Everyone</option>
-                                    <option value="premium_only">Premium Only</option>
+                                    {PB_FEATURES.payments && <option value="premium_only">Premium Only</option>}
                                     <option value="disabled">Disabled</option>
                                 </select>
                             </div>
                         );
                     })}
                 </div>
-            </div>
+            </div>)}
         </div>
     );
 }

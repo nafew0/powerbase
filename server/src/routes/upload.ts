@@ -135,7 +135,7 @@ async function canReadPrivateKey(userId: string, key: string): Promise<boolean> 
         supabaseAdmin.from('group_members').select('id').eq('group_id', groupId).eq('user_id', userId).maybeSingle(),
         supabaseAdmin.from('groups').select('is_premium').eq('id', groupId).single(),
       ]);
-      if (membership && (!group?.is_premium || profile?.membership_type === 'premium' || profile?.role === 'moderator')) return true;
+      if (membership && (process.env.FEATURE_PAYMENTS?.toLowerCase() !== 'true' || !group?.is_premium || profile?.membership_type === 'premium' || profile?.role === 'moderator')) return true;
     }
   }
 

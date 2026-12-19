@@ -1,3 +1,4 @@
+import { PB_FEATURES } from '@/config/features';
 import { APP_CONFIG } from '@/config/app';
 import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
@@ -372,7 +373,7 @@ export default function Settings() {
                 {/* Sidebar Navigation */}
                 <div className="lg:w-56 flex-shrink-0">
                     <nav className="lg:sticky lg:top-6 space-y-1">
-                        {TABS.map((tab) => {
+                        {TABS.filter(tab => PB_FEATURES.payments || tab.id !== 'subscription').map((tab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
                             return (
@@ -746,7 +747,7 @@ export default function Settings() {
                     )}
 
                     {/* Subscription Tab */}
-                    {activeTab === 'subscription' && (
+                    {PB_FEATURES.payments && activeTab === 'subscription' && (
                         <div className="card shadow-none p-6 sm:p-8">
                             <h2 className="text-lg font-semibold text-surface-900 dark:text-surface-100 mb-6">
                                 Subscription Status

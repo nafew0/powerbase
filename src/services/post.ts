@@ -4,6 +4,7 @@ import type { Post, PostInsert, PostUpdate, Profile, Category, ReactionType } fr
 
 // Extended post type with author and category info
 export interface PostWithDetails extends Post {
+    league?: { name: string; description: string | null } | null;
     author: Pick<Profile, 'id' | 'username' | 'display_name' | 'avatar_url' | 'membership_type' | 'role'>;
     category: Pick<Category, 'id' | 'name' | 'slug' | 'color'> | null;
     comment_count: number;
@@ -67,7 +68,7 @@ export async function getPosts(
         .select(`
       *,
       author:profiles!author_id(id, username, display_name, avatar_url, membership_type, role),
-      category:categories!category_id(id, name, slug, color)
+      league:groups!group_id(name, description), category:categories!category_id(id, name, slug, color)
     `)
         .range(offset, offset + limit);
 
@@ -208,7 +209,7 @@ export async function getPostById(postId: string): Promise<PostWithDetails | nul
             .select(`
           *,
           author:profiles!author_id(id, username, display_name, avatar_url, membership_type, role),
-          category:categories!category_id(id, name, slug, color)
+          league:groups!group_id(name, description), category:categories!category_id(id, name, slug, color)
         `)
             .eq('id', postId)
             .single();

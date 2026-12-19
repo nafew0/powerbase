@@ -1,3 +1,4 @@
+import { PB_FEATURES } from '@/config/features';
 import { supabase } from './supabase';
 import type { Profile, Post, Group, Category } from '@/types';
 
@@ -120,7 +121,7 @@ export async function searchPosts(
     // Filter based on premium access
     const filteredPosts = rawPosts.filter((post) => {
         // If post is in a premium group and user is not premium, exclude it
-        if (post.group?.is_premium && !isPremium) {
+        if (PB_FEATURES.payments && post.group?.is_premium && !isPremium) {
             return false;
         }
         return true;

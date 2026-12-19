@@ -1,3 +1,4 @@
+import { PB_FEATURES } from '@/config/features';
 import { Crown, Shield, ShieldCheck } from 'lucide-react';
 import type { UserRole } from '@/types';
 
@@ -13,6 +14,7 @@ interface ProBadgeProps {
  * Shows a golden badge with crown icon for premium members
  */
 export function ProBadge({ size = 'sm', className = '', absolute = false }: ProBadgeProps) {
+    if (!PB_FEATURES.payments) return null;
     const sizeClasses = {
         xs: 'text-[10px] px-1.5 py-0.5 gap-0.5',
         sm: 'text-xs px-2 py-0.5 gap-1',
