@@ -106,7 +106,7 @@ function App() {
                 {/* Auth routes */}
                 <Route element={<AuthLayout />}>
                     <Route path="/login" element={<Login />} />
-                    <Route path="/signup" element={APP_CONFIG.features.signup ? <Signup /> : <Navigate to="/login" replace />} />
+                    <Route path="/signup" element={APP_CONFIG.features.signup && PB_FEATURES.passwordAuth ? <Signup /> : <Navigate to="/login" replace />} />
                     <Route path="/forgot-password" element={<ForgotPassword />} />
                     <Route path="/reset-password" element={<ResetPassword />} />
                 </Route>

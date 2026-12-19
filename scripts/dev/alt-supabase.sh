@@ -34,6 +34,8 @@ sed -E \
 
 ln -sfn "$ROOT/supabase/migrations" "$ALT/supabase/migrations"
 ln -sfn "$ROOT/supabase/seed.sql" "$ALT/supabase/seed.sql"
+# Auth email templates (config.toml content_path entries), from P3
+ln -sfn "$ROOT/supabase/templates" "$ALT/supabase/templates"
 
 cd "$ROOT"
 exec npx supabase --workdir "$ALT" "$@"
