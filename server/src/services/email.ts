@@ -1,3 +1,4 @@
+import { renderEmail } from './email-theme.js';
 import nodemailer, { type Transporter } from 'nodemailer';
 
 // HTML escape function to prevent XSS in email templates
@@ -89,6 +90,19 @@ class EmailService {
       console.error('Failed to send email:', error);
       return false;
     }
+  }
+
+  async sendApplicationDecision(to: string, approved: boolean, reason: string) {
+    const title = approved ? 'Welcome to PowerBase' : 'Your PowerBase application';
+    const message = approved ? 'You’re approved. Your leagues are ready.' : 'Your application was declined.';
+    const url = process.env.FRONTEND_URL || 'http://localhost:5173';
+    return this.sendEmail({
+      to, subject: title, text: [message, reason, url].filter(Boolean).join('\n\n'),
+      html: renderEmail({
+        title, bodyHtml: `<p>${message}</p>${reason ? `<p>${escapeHtml(reason)}</p>` : ''}`,
+        cta: { label: approved ? 'Open PowerBase' : 'View decision', url: url + (approved ? '/' : '/join') },
+      }),
+    });
   }
 
   async sendWelcomeEmail(params: {

@@ -21,7 +21,7 @@ export async function enforceAccountStatus(req: Request, res: Response, next: Ne
 
   const { data: profile, error: profileError } = await supabaseAdmin
     .from('profiles')
-    .select('is_banned, ban_expires_at, two_factor_enabled')
+    .select('is_banned, ban_expires_at, two_factor_enabled, member_status, role')
     .eq('id', data.user.id)
     .single();
   if (profileError || !profile) return res.status(403).json({ error: 'Account profile is unavailable' });
@@ -31,5 +31,14 @@ export async function enforceAccountStatus(req: Request, res: Response, next: Ne
   if (profile.two_factor_enabled && tokenAal(token) !== 'aal2') {
     return res.status(403).json({ error: 'Two-factor verification required', code: 'MFA_REQUIRED' });
   }
+  // Downstream service-role routes bypass RLS. Only onboarding avatars are
+  // needed before approval. The upload handler verifies the multipart folder.
+  if (profile.member_status !== 'approved' && !['admin', 'superadmin', 'moderator'].includes(profile.role)) {
+    if (profile.member_status !== 'pending' || req.path !== '/upload/file' || req.method !== 'POST') {
+      return res.status(403).json({ error: 'Membership approval required' });
+    }
+    res.locals.avatarOnly = true;
+  }
+  if (['admin', 'superadmin'].includes(profile.role)) res.locals.adminId = data.user.id;
   return next();
 }

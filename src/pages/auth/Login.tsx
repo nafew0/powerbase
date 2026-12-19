@@ -1,3 +1,5 @@
+import { PB_FEATURES } from '@/config/features';
+import EmailCode from '@/features/join/EmailCode';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { supabase } from '@/services/supabase';
@@ -7,6 +9,17 @@ import { APP_CONFIG } from '@/config/app';
 type LoginStep = 'credentials' | '2fa' | 'email-not-confirmed';
 
 export default function Login() {
+    const [passwordMode, switchMode] = useState(false);
+    return <>
+        {PB_FEATURES.passwordAuth && passwordMode ? <PasswordLogin /> : <EmailCode />}
+        {PB_FEATURES.passwordAuth && <button type="button" className="mt-4 min-h-11 w-full text-sm text-pb-accent-text"
+            onClick={() => switchMode(!passwordMode)}>
+            {passwordMode ? 'Use an email code' : 'Use a password'}
+        </button>}
+    </>;
+}
+
+function PasswordLogin() {
     const navigate = useNavigate();
 
     // Form state
@@ -168,12 +181,12 @@ export default function Login() {
                 {/* Instructions */}
                 <div className="bg-surface-50 dark:bg-surface-800/50 rounded-lg p-4 mb-6">
                     <p className="text-sm text-surface-600 dark:text-surface-400 mb-3">
-                        We've sent a confirmation link to your email. Please:
+                        Check your email for a six-digit code.
                     </p>
                     <ol className="text-sm text-surface-600 dark:text-surface-400 space-y-2 list-decimal list-inside">
                         <li>Check your inbox (and spam folder)</li>
-                        <li>Click the confirmation link</li>
-                        <li>Return here and try logging in again</li>
+                        <li><Link className="underline" to="/join">Choose “I have a code” on the join page</Link></li>
+                        <li>Enter your email and code</li>
                     </ol>
                 </div>
 

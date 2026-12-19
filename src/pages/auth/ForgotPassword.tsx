@@ -1,3 +1,5 @@
+import { PB_FEATURES } from '@/config/features';
+import { Navigate } from 'react-router-dom';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Mail, Loader2, ArrowLeft, Check } from 'lucide-react';
@@ -5,6 +7,10 @@ import { Mail, Loader2, ArrowLeft, Check } from 'lucide-react';
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
 export default function ForgotPassword() {
+    return PB_FEATURES.passwordAuth ? <PasswordForm /> : <Navigate to="/login" replace />;
+}
+
+function PasswordForm() {
     const [email, setEmail] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);

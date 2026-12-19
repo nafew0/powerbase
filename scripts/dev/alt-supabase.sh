@@ -35,7 +35,10 @@ sed -E \
 ln -sfn "$ROOT/supabase/migrations" "$ALT/supabase/migrations"
 ln -sfn "$ROOT/supabase/seed.sql" "$ALT/supabase/seed.sql"
 # Auth email templates (config.toml content_path entries), from P3
-ln -sfn "$ROOT/supabase/templates" "$ALT/supabase/templates"
+# The CLI rejects templates symlinked outside the alternate project root.
+if [[ -L "$ALT/supabase/templates" ]]; then unlink "$ALT/supabase/templates"; fi
+mkdir -p "$ALT/supabase/templates"
+cp "$ROOT"/supabase/templates/*.html "$ALT/supabase/templates/"
 
 cd "$ROOT"
 exec npx supabase --workdir "$ALT" "$@"

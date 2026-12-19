@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, CheckCircle, Loader2, XCircle, AlertCircle, Mail } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { isUsernameAvailable, isValidUsername } from '@/services/profile';
-import { APP_CONFIG } from '@/config/app';
 
 // Password strength calculation
 interface PasswordStrength {
@@ -272,7 +271,7 @@ export default function Signup() {
                         Check your email
                     </h1>
                     <p className="text-surface-600 dark:text-surface-400 text-sm mb-4">
-                        We've sent a confirmation link to:
+                        We sent a confirmation code to
                     </p>
                     <p className="font-medium text-surface-900 dark:text-surface-100 mb-6 break-all">
                         {confirmationEmail}
@@ -283,10 +282,11 @@ export default function Signup() {
                         </p>
                         <ol className="list-decimal list-inside space-y-1">
                             <li>Open the email we just sent</li>
-                            <li>Click the confirmation link</li>
-                            <li>Start using {APP_CONFIG.name}!</li>
+                            <li>Choose “I have a code” on the join page</li>
+                            <li>Enter your email and code</li>
                         </ol>
                     </div>
+                    <Link className="btn-primary mb-4" to="/join">Enter code</Link>
                     <p className="text-xs text-surface-500 dark:text-surface-400 mb-4">
                         Didn't receive the email? Check your spam folder or{' '}
                         <button
