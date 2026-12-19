@@ -24,7 +24,7 @@ import { supabase } from '@/services/supabase';
 import { APP_CONFIG } from '@/config/app';
 import { getUnreadMessageCount } from '@/services/message';
 import { getUnreadNotificationCount } from '@/services/notification';
-import { useLiveStatus } from '@/hooks';
+import { PB_FEATURES } from '@/config/features';
 import NotificationCenter from '@/components/notifications/NotificationCenter';
 import NotificationBadge from '@/components/notifications/NotificationBadge';
 import GlobalSearch from '@/components/search/GlobalSearch';
@@ -39,7 +39,6 @@ function TopNav() {
     const { settings: siteSettings, getFeatureAccess } = useSiteSettings();
     const location = useLocation();
     const navTabs = getNavigationItems(getFeatureAccess);
-    const { isLive } = useLiveStatus();
     const [isSearchOpen, setIsSearchOpen] = useState(false);
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
@@ -138,7 +137,7 @@ function TopNav() {
 
                     {/* Search bar - Desktop (takes more space now) */}
                     <div className="hidden md:flex flex-1 max-w-full lg:max-w-4xl">
-                        <GlobalSearch className="w-full" placeholder="Search members, posts, classrooms..." />
+                        <GlobalSearch className="w-full" placeholder="Search members, posts, leagues..." />
                     </div>
 
                     {/* Right section */}
@@ -153,24 +152,26 @@ function TopNav() {
                             <Search className="w-5 h-5" />
                         </button>
 
-                        {/* Messages */}
-                        <Link
-                            to={isPremium ? "/messages" : "/upgrade"}
-                            className={`p-2 rounded-lg relative ${isPremium
-                                ? 'text-surface-600 dark:text-surface-400 hover:bg-surface-100 dark:hover:bg-surface-800'
-                                : 'text-surface-400 dark:text-surface-500 hover:bg-amber-50 dark:hover:bg-amber-900/20'
-                            }`}
-                            title={isPremium ? "Messages" : "Messages (Premium)"}
-                        >
-                            <MessageSquare className="w-5 h-5" />
-                            {isPremium ? (
-                                <NotificationBadge count={unreadMessages} />
-                            ) : (
-                                <span className="absolute -top-1 -right-1 w-4 h-4 bg-amber-500 rounded-full flex items-center justify-center">
-                                    <Crown className="w-2.5 h-2.5 text-white" />
-                                </span>
-                            )}
-                        </Link>
+                        {/* Messages (hidden for v1) */}
+                        {PB_FEATURES.messages && (
+                            <Link
+                                to={isPremium ? "/messages" : "/upgrade"}
+                                className={`p-2 rounded-lg relative ${isPremium
+                                    ? 'text-surface-600 dark:text-surface-400 hover:bg-surface-100 dark:hover:bg-surface-800'
+                                    : 'text-surface-400 dark:text-surface-500 hover:bg-amber-50 dark:hover:bg-amber-900/20'
+                                }`}
+                                title={isPremium ? "Messages" : "Messages (Premium)"}
+                            >
+                                <MessageSquare className="w-5 h-5" />
+                                {isPremium ? (
+                                    <NotificationBadge count={unreadMessages} />
+                                ) : (
+                                    <span className="absolute -top-1 -right-1 w-4 h-4 bg-amber-500 rounded-full flex items-center justify-center">
+                                        <Crown className="w-2.5 h-2.5 text-white" />
+                                    </span>
+                                )}
+                            </Link>
+                        )}
 
                         {/* Notifications */}
                         <div className="relative">
@@ -192,21 +193,6 @@ function TopNav() {
                                 onUnreadCountChange={setUnreadNotifications}
                             />
                         </div>
-
-                        {/* Live Now indicator */}
-                        {isLive && (
-                            <Link
-                                to="/live"
-                                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold transition-colors animate-pulse"
-                                title="A live session is happening now!"
-                            >
-                                <span className="relative flex h-2 w-2">
-                                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
-                                    <span className="relative inline-flex rounded-full h-2 w-2 bg-white"></span>
-                                </span>
-                                LIVE
-                            </Link>
-                        )}
 
                         {/* Dark mode toggle */}
                         <button
@@ -334,7 +320,7 @@ function TopNav() {
                     <div className="md:hidden py-3 border-t border-surface-100 dark:border-surface-700">
                         <GlobalSearch
                             className="w-full"
-                            placeholder="Search members, posts, classrooms..."
+                            placeholder="Search members, posts, leagues..."
                             autoFocus
                             onClose={() => setIsSearchOpen(false)}
                         />

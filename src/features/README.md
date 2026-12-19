@@ -1,0 +1,28 @@
+# PowerBase features
+
+Every PowerBase screen lives in one folder here. Phase 0 registered all of their routes, navigation items, admin menu items and server routers, so a phase only works inside its folders. Routes end in `/*`, so a feature adds its own sub-pages with a nested `<Routes>` inside its page.
+
+Flags are in `src/config/features.ts` (`VITE_FEATURE_<NAME>`). Unset flags are on in development and off in production builds.
+
+| Folder | Owner | Phase | Routes | Flag |
+| --- | --- | --- | --- | --- |
+| `join/` | Astra | P3 | `/join/*` (public), `/admin/applications/*`, `/admin/invites/*`, `/admin/qr/*` | `join`, `adminApplications`, `adminInvites`, `adminQr` |
+| `leagues/` | Astra | P2 | `/admin/leagues/*`; members use `/leagues`, `/leagues/:slug` (Roost group pages) | `leagues`, `adminLeagues` |
+| `directory/` | Astra | P4 | `/directory/*` | `directory` |
+| `profile-business/` | Astra | P4 | `/admin/badges/*`; business fields extend `/profile/:username` | `adminBadges` |
+| `contacts/` | Astra | P4 | `/contacts/*` | `contacts` |
+| `points/` | Astra | P5 | `/admin/points/*`, `/admin/week-one/*` | `adminPoints`, `adminWeekOne` |
+| `checklist/` | Astra (data, P5), Opus (screens, P6) | P5, P6 | shown inside Me and Home | — |
+| `requests/` | Astra | P7 | `/requests/*`, `/admin/requests/*` | `requests`, `adminRequests` |
+| `moderation/` | Astra | P8 | `/admin/reports/*` | `adminReports` |
+| `alerts/` | Astra | P8 | `/alerts/*` | `alerts` |
+| `me/` | Opus | P6 | `/me/*` | `me` |
+| `leaderboard/` | Opus | P6 | `/leaderboard` (Roost page until P6) | — |
+| `library/` | Opus | P9 | `/library/*`, `/how-it-works` | `library`, `howItWorks` |
+| `admin-powerbase/` | Opus | P9 | `/admin/metrics/*` | `adminMetrics` |
+| `design-kit/` | Opus | P1 | `/design-kit/*` (development only) | `designKit` |
+| `_shared/` | Opus | P0 | `PhaseStub` placeholder | — |
+
+Server routers registered in `server/src/index.ts`: `/api/join` (`routes/join.ts`), `/api/invites` (`routes/invites.ts`), `/api/qr` (`routes/qr.ts`), `/api/requests` (`routes/requests.ts`), `/api/moderation` (`routes/moderation.ts`). They answer 501 until their phase fills them in.
+
+Need a route, navigation item, flag or dependency that is not here? Ask in your handoff note instead of editing the shell files (DEV_PLAN.md §3.1).
