@@ -56,11 +56,11 @@ Checked: `npm run check` (16 files, 75 tests, including new tests for sound sett
 
 ## Requests
 
-- Nafew: please show Dylan the logo and icon drafts (`/design-kit`, `public/logo-hd.png`, `public/og-image.jpg`) and get a yes or changes.
+- Done: Dylan approved the logo, icons and design system on 19 December 2026.
 
 ## Known gaps
 
-- The logo and icon are drafts until Dylan approves them. The social image has no wordmark yet.
+- The social image has no wordmark yet.
 - The main bundle grew from about 335 KB to 477 KB (107 KB to 161 KB gzipped) with the animation and confetti libraries. Fine for now; P9 can lazy-load the overlays.
 - `PointsPill` adds up point rows in the browser; P6 replaces this with the leaderboard views.
 - Sound on/off is remembered per browser, not per member account.

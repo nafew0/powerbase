@@ -1,6 +1,6 @@
 # PowerBase Design Rules
 
-Every screen in PowerBase, on the web and on iOS, follows this file. Opus owns it. Astra follows it and asks Opus (through the handoff note) when something is missing instead of inventing a new pattern.
+Every screen in PowerBase, on the web and on iOS, follows this file. Approved by Dylan on 19 December 2026. Opus owns it. Astra follows it and asks Opus (through the handoff note) when something is missing instead of inventing a new pattern.
 
 The brand comes from HONEST (source of truth: `Honest Kingdom/hnst-web/brand.config.ts` and `Honest Kingdom/HONEST Style Guide/HONEST-Style-Guide.html`). The game layer is PowerBase's own.
 
@@ -229,8 +229,8 @@ These are the layouts to build to. Page owners follow them; Opus does a polish p
 
 | Asset | Plan | Status |
 | --- | --- | --- |
-| Logo | Draft built (P1): the mark (a Didone-style gold "P" drawn as paths, wrapped by HONEST's arc and starburst from `hnst-web/components/ui/logo/paths.ts`) plus "PowerBase" in Bodoni Moda with the gold-metal gradient, and optional "POWERED BY HONEST". Components: `Logo`, `LogoMark`, `LogoTile` in `src/ui/Logo.tsx`. On Day the mark sits on a void tile. | Built, **waiting for Dylan's approval** |
-| App icon and favicon | Draft built: the mark on a `nebula-deep` → `void` rounded tile. Source `scripts/brand/icon.svg`; `scripts/brand/build-icons.sh` regenerates every size. | Built, waiting for Dylan's approval |
+| Logo | Draft built (P1): the mark (a Didone-style gold "P" drawn as paths, wrapped by HONEST's arc and starburst from `hnst-web/components/ui/logo/paths.ts`) plus "PowerBase" in Bodoni Moda with the gold-metal gradient, and optional "POWERED BY HONEST". Components: `Logo`, `LogoMark`, `LogoTile` in `src/ui/Logo.tsx`. On Day the mark sits on a void tile. | **Approved by Dylan** (19 Dec 2026) |
+| App icon and favicon | Draft built: the mark on a `nebula-deep` → `void` rounded tile. Source `scripts/brand/icon.svg`; `scripts/brand/build-icons.sh` regenerates every size. | **Approved by Dylan** (19 Dec 2026) |
 | Favicon set | `favicon.ico` (16, 32, 48), PNG 16–96, `apple-touch-icon.png` 180, `android-chrome` 192 and 512, `site.webmanifest` (name, short name, `theme_color` `#0e0e14`, `background_color` `#0e0e14`) | Replace every file in `public/` that Roost ships |
 | Social image | `public/og-image.jpg`, 1200 × 630: the mark on the nebula. No text yet (the name comes from the page title); add the wordmark once the logo is approved. | Built (draft) |
 | Email header | Logo on `void`, gold button style, used by every email the server sends | Opus (`server/src/services/email-theme.ts`) |

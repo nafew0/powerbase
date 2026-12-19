@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <!-- PowerBase app icon (draft for Dylan's approval). docs/DESIGN.md §10.
+  <!-- PowerBase app icon (approved by Dylan, 19 Dec 2026). docs/DESIGN.md §10.
        Gold "P" drawn as paths (no font), wrapped by the HONEST arc and starburst
        (scripts/brand/starburst.path, from hnst-web/components/ui/logo/paths.ts). -->
   <defs>
