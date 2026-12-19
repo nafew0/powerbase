@@ -83,15 +83,16 @@ siteSettingsRouter.get('/manifest.webmanifest', async (_req: Request, res: Respo
     }
 
     const manifest = {
-      name: settings.site_name || 'Roost',
-      short_name: settings.site_name || 'Roost',
-      description: settings.site_description || 'A community platform for learning, building, and growing together',
+      name: settings.site_name || 'PowerBase',
+      short_name: settings.site_name || 'PowerBase',
+      description: settings.site_description || 'A private commerce community.',
       icons: [
         { src: '/android-chrome-192x192.png', sizes: '192x192', type: 'image/png' },
         { src: '/android-chrome-512x512.png', sizes: '512x512', type: 'image/png' },
       ],
-      theme_color: settings.primary_color || '#0ea5e9',
-      background_color: '#ffffff',
+      // HONEST void (docs/DESIGN.md §10)
+      theme_color: '#0e0e14',
+      background_color: '#0e0e14',
       display: 'standalone',
       start_url: '/',
     };

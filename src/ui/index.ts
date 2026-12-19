@@ -1,0 +1,18 @@
+// PowerBase UI kit (docs/DESIGN.md §6). Owned by Opus; feature phases use these
+// components and ask for variants instead of restyling them locally.
+export { Avatar } from './Avatar';
+export { Badge, type BadgeKind } from './Badge';
+export { Button } from './Button';
+export { Card } from './Card';
+export { Chip } from './Chip';
+export { Coin } from './Coin';
+export { Countdown } from './Countdown';
+export { EmptyState } from './EmptyState';
+export { Logo, LogoMark, LogoTile } from './Logo';
+export { Modal } from './Modal';
+export { ProgressBar, ProgressRing } from './Progress';
+export { Skeleton } from './Skeleton';
+export { StatCounter } from './StatCounter';
+export { StreakFlame } from './StreakFlame';
+export { Tabs } from './Tabs';
+export { HONEST, EASE, DURATION, SPRING_REWARD, LEAGUE_COLORS } from './tokens';

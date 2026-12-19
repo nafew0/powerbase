@@ -141,7 +141,7 @@ flowchart LR
 
 **Done when:** the app runs with only the kept features visible, all stub routes open, both branches exist, and `npm run check` passes.
 
-### P1 Brand, design kit and shell (Opus, L)
+### P1 Brand, design kit and shell (Opus, L) — built 19 December 2026, logo waiting for Dylan's approval; see `docs/handoff/P1-opus.md`
 
 1. HONEST tokens in `tailwind.config.js` and `src/index.css` for Night (default) and Day; fonts; restyle Roost's shared classes (`.btn`, `.card`, `.input`, `.badge`) so older screens pick up the look at once.
 2. `src/ui/` components and `src/game/` reward layer: confetti, coin burst, points toast, celebration overlay, badge reveal, podium reveal, Web Audio sounds, the sound toggle, reduced-motion handling, and the `useRewards()` hook that listens to Realtime.

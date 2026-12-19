@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- PowerBase app icon (draft for Dylan's approval). docs/DESIGN.md §10.
+       Gold "P" drawn as paths (no font), wrapped by the HONEST arc and starburst
+       (scripts/brand/starburst.path, from hnst-web/components/ui/logo/paths.ts). -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a2b55"/>
+      <stop offset="0.55" stop-color="#1c1530"/>
+      <stop offset="1" stop-color="#0e0e14"/>
+    </linearGradient>
+    <linearGradient id="metal" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0.03" stop-color="#7a6542"/>
+      <stop offset="0.35" stop-color="#958464"/>
+      <stop offset="0.6" stop-color="#c1b38d"/>
+      <stop offset="0.8" stop-color="#e2d7bb"/>
+      <stop offset="1" stop-color="#c1b38d"/>
+    </linearGradient>
+    <linearGradient id="flare" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#958464"/>
+      <stop offset="0.6" stop-color="#c1b38d"/>
+      <stop offset="0.85" stop-color="#efe8d6"/>
+      <stop offset="1" stop-color="#c1b38d"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="114" fill="url(#bg)"/>
+  <g transform="translate(46 64) scale(2.35) translate(-140 0)"><path d="M289.92,25.01l-21.35,7.07c-.05-.11-.09-.22-.15-.32l23.35-22.53-24.89,20.76c-.13-.1-.26-.18-.4-.26l8.96-20.58-10.32,19.92c-.18-.06-.37-.11-.56-.16l.51-28.9-2.6,28.8c-.22.03-.44.06-.66.11l-8.13-19.79,6.69,20.35c-.11.06-.23.11-.34.18l-23.47-24.45,14.56,17.37c-27.88-19.29-66.34-17.68-92.61,6.02-1.18,1.06-2.3,2.15-3.39,3.27,30.67-24.4,75.42-21.02,102.03,8.47,26.61,29.49,25.38,74.36-2.04,102.36,1.22-.97,2.42-1.98,3.6-3.04,26.18-23.62,31.78-61.54,15.64-91.2l15.47,16.11-21.87-26.09c.09-.11.15-.23.23-.34l19.8,8.56-19.09-9.96c.06-.17.11-.34.15-.51l30.36.62-30.21-2.65c-.02-.23-.05-.45-.1-.68l20.84-8.5Z" fill="url(#flare)"/></g>
+  <path fill-rule="evenodd" fill="url(#metal)" transform="translate(-14 22)" d="M118 140H285C340 140 364 172 364 206C364 240 340 272 285 272H215V364H252V372H112V364H150V148H118Z M215 148V264H270C304 264 318 242 318 206C318 170 304 148 270 148Z"/>
+</svg>

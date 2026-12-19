@@ -1,4 +1,3 @@
-import { createPrimaryPalette } from '@/lib/branding';
 import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
 import { supabase } from '@/services/supabase';
 
@@ -23,19 +22,19 @@ export interface SiteSettings {
 }
 
 const DEFAULT_SETTINGS: SiteSettings = {
-  site_name: import.meta.env.VITE_APP_NAME || 'Roost',
-  site_tagline: import.meta.env.VITE_APP_TAGLINE || 'Learn, Build, Grow Together',
-  site_description: import.meta.env.VITE_APP_DESCRIPTION || 'A community platform for learning, building, and growing together.',
-  primary_color: '#0ea5e9',
+  site_name: import.meta.env.VITE_APP_NAME || 'PowerBase',
+  site_tagline: import.meta.env.VITE_APP_TAGLINE || 'Do business with the people you know',
+  site_description: import.meta.env.VITE_APP_DESCRIPTION || 'A private commerce community.',
+  primary_color: '#c1b38d',
   logo_url: '',
   logo_dark_url: '',
   favicon_url: '',
   support_email: '',
   support_url: '',
-  feature_live_room: 'premium_only',
-  feature_activations: 'premium_only',
-  feature_roadmap: 'all',
-  feature_showcase: 'all',
+  feature_live_room: 'disabled',
+  feature_activations: 'disabled',
+  feature_roadmap: 'disabled',
+  feature_showcase: 'disabled',
 };
 
 interface SiteSettingsContextType {
@@ -49,15 +48,6 @@ interface SiteSettingsContextType {
 }
 
 const SiteSettingsContext = createContext<SiteSettingsContextType | null>(null);
-
-function applyPrimaryColor(hex: string) {
-  const palette = createPrimaryPalette(hex);
-  if (!palette) return;
-  for (const [shade, { color, rgb }] of Object.entries(palette)) {
-    document.documentElement.style.setProperty(`--color-primary-${shade}`, color);
-    document.documentElement.style.setProperty(`--color-primary-${shade}-rgb`, rgb);
-  }
-}
 
 function applyFavicon(url: string) {
   if (!url) return;
@@ -99,11 +89,12 @@ export function SiteSettingsProvider({ children }: { children: ReactNode }) {
         if (!merged.site_tagline) merged.site_tagline = DEFAULT_SETTINGS.site_tagline;
 
         setSettings(merged);
-        applyPrimaryColor(merged.primary_color);
+        // PowerBase uses the fixed HONEST gold scale (src/index.css, docs/DESIGN.md §2),
+        // so the admin primary colour setting no longer recolours the app.
         applyFavicon(merged.favicon_url);
 
         // Update document title
-        document.title = `${merged.site_name} - Community Platform`;
+        document.title = merged.site_name;
       }
     } catch (error) {
       console.error('Error loading site settings:', error);
@@ -138,7 +129,6 @@ export function SiteSettingsProvider({ children }: { children: ReactNode }) {
     // Apply changes immediately
     const newSettings = { ...settings, ...updates };
     setSettings(newSettings);
-    applyPrimaryColor(newSettings.primary_color);
     applyFavicon(newSettings.favicon_url);
     document.title = `${newSettings.site_name} - Community Platform`;
   }, [settings]);
