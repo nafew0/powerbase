@@ -97,17 +97,19 @@ Write colours only as tokens. Never put a hex value in a component. Tokens are C
 
 Load from Google Fonts in `index.html`: Bodoni Moda (500, 600), Inter (400, 500, 600, 700), Archivo Narrow (500, 600). Remove Roost's Noto Nastaliq Urdu.
 
-| Style | Font | Phone | Desktop | Use |
-| --- | --- | --- | --- | --- |
-| Display | Bodoni Moda 500, −0.025em | 44 | 72 | Hero numbers: total points, rank, ceremony titles |
-| H1 | Bodoni Moda 500, −0.02em | 32 | 44 | Page titles |
-| H2 | Bodoni Moda 500 | 24 | 30 | Section titles, card titles on the dashboard |
-| H3 | Inter 600 | 18 | 20 | Card titles in lists |
-| Body | Inter 400, line height 1.6 | 15 | 16 | Posts, descriptions |
-| Small | Inter 400 | 13 | 13 | Times, helper text |
-| Eyebrow | Archivo Narrow 600, CAPS, +0.18em | 12 | 12 | Labels above titles ("THIS WEEK") |
-| Button | Archivo Narrow 600, CAPS, +0.06em | 15 | 15 | All buttons |
-| Number (small) | Inter 600, `tabular-nums` | — | — | Counters in lists and tables, so digits don't jump |
+**Sizes are Roost's (Nafew, 19 December 2026).** Text uses the same Tailwind size steps Roost uses, so PowerBase reads at the same size as Roost. The HONEST fonts are scaled with `font-size-adjust` in `src/index.css` so their letters are as tall as Inter's at the same size (Bodoni Moda's lowercase is naturally 16% shorter, Archivo Narrow's capitals 6% shorter). Use the classes below; don't add sizes in pixels. The logo is exempt (`.pb-logo-type`).
+
+| Style | Font | Size (Tailwind) | Use |
+| --- | --- | --- | --- |
+| Page title (`h1`) | Bodoni Moda 500, −0.015em | `text-2xl` (24px) | One per page |
+| Section title (`h2`) | Bodoni Moda 500 | `text-lg` (18px); `text-xl` (20px) for a page's main sections | Section titles, dashboard card titles |
+| Card title (`h3`) | Inter 600 | `text-lg` (18px) or `text-base` (16px) | Card titles in lists |
+| Body | Inter 400 | `text-sm` (14px); `text-base` (16px) for long reading such as a post on its own page | Posts, descriptions |
+| Small | Inter 400 | `text-xs` (12px) | Times, helper text |
+| Eyebrow | Archivo Narrow 600, CAPS, +0.18em | `text-xs` (12px) | Labels above titles ("THIS WEEK") |
+| Button | Archivo Narrow 600, CAPS, +0.06em | `text-sm` (14px); `text-base` for the large size | All buttons |
+| Number (small) | Inter 600, `tabular-nums` | Same as the text around it | Counters in lists and tables, so digits don't jump |
+| Display | Bodoni Moda 500, −0.025em | `text-4xl` to `text-6xl` | Game moments only: hero points on the Me page, rank, ceremony titles. Roost has no equivalent |
 
 **Brand writing:** HONEST is always all caps. PowerBase is one word with a capital B. League names stay as acronyms (ESMG, SFLBL, DFWBL, MIBL) with the full name as a tooltip or subtitle.
 
