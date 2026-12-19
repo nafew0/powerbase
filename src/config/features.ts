@@ -52,7 +52,7 @@ export const PB_FEATURES = {
     // Development only: never shipped
     designKit: inDevelopment, // P1 Opus
 
-    // Roost features hidden for v1 (DEV_PLAN.md §2)
+    // Roost features hidden for v1 (docs/DEV_PLAN.md §2)
     explore: hiddenInV1(env.VITE_FEATURE_EXPLORE),
     calendar: hiddenInV1(env.VITE_FEATURE_CALENDAR),
     messages: hiddenInV1(env.VITE_FEATURE_MESSAGES),

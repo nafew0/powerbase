@@ -25,4 +25,4 @@ Flags are in `src/config/features.ts` (`VITE_FEATURE_<NAME>`). Unset flags are o
 
 Server routers registered in `server/src/index.ts`: `/api/join` (`routes/join.ts`), `/api/invites` (`routes/invites.ts`), `/api/qr` (`routes/qr.ts`), `/api/requests` (`routes/requests.ts`), `/api/moderation` (`routes/moderation.ts`). They answer 501 until their phase fills them in.
 
-Need a route, navigation item, flag or dependency that is not here? Ask in your handoff note instead of editing the shell files (DEV_PLAN.md §3.1).
+Need a route, navigation item, flag or dependency that is not here? Ask in your handoff note instead of editing the shell files (docs/DEV_PLAN.md §3.1).

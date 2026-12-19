@@ -174,7 +174,7 @@ function App() {
                     </Route>
                 </Route>
 
-                {/* Hidden for v1 (DEV_PLAN.md §2): direct messages and the calendar */}
+                {/* Hidden for v1 (docs/DEV_PLAN.md §2): direct messages and the calendar */}
                 <Route element={<ProtectedRoute requirePremium />}>
                     <Route element={<MainLayout />}>
                         {PB_FEATURES.messages && <Route path="/messages" element={<Messages />} />}

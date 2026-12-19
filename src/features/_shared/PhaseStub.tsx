@@ -17,7 +17,7 @@ export default function PhaseStub({ title, phase, owner, summary }: PhaseStubPro
                 </p>
                 <h1 className="mt-2 text-2xl font-semibold text-surface-900 dark:text-surface-50">{title}</h1>
                 <p className="mt-3 text-surface-600 dark:text-surface-300">{summary}</p>
-                <p className="mt-4 text-sm text-surface-500">Coming in {phase}. See DEV_PLAN.md.</p>
+                <p className="mt-4 text-sm text-surface-500">Coming in {phase}. See docs/DEV_PLAN.md.</p>
             </div>
         </section>
     );
