@@ -66,3 +66,8 @@ One row per member and step: `user_id`, `step_key` (`welcome_post_comment`, `bas
 - `point_activities`, `achievements`, `member_streaks` and `checklist_progress` are in the `supabase_realtime` publication.
 - Row level security: a member reads only their own rows in all four tables. Leaderboard views expose only display name, avatar, points and rank.
 - Only the database (triggers and `SECURITY DEFINER` functions) writes these tables. Clients never insert points.
+
+## 7. Switching the screens on (P5)
+
+Until P5's migration creates `achievements`, `member_streaks` and `checklist_progress`, `src/game/useRewards.ts` neither reads nor subscribes to them (otherwise every page logs 404s). When P5 regenerates `src/types/database.ts` with all three tables, the type check fails on `REWARD_TABLES_READY` in that file: change `false` to `true` there (a one-line change in an Opus file; mention it in the handoff note).
+

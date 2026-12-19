@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { supabase } from '@/services/supabase';
 import { useRewardContext } from './RewardProvider';
 import { ACHIEVEMENTS, type AchievementKey, type ChecklistStep } from './contract';
+import type { Database } from '@/types/database';
 import { ACHIEVEMENT_COPY, CHECKLIST_COPY } from './copy';
 
 // The P5 tables (achievements, member_streaks, checklist_progress) are not in
@@ -14,6 +15,14 @@ type LooseClient = {
     };
 };
 const loose = supabase as unknown as LooseClient;
+
+// Until P5 creates the reward tables, reading them only produces 404s in the
+// console, so the reads and subscriptions wait for them. This switch checks
+// itself: once P5 regenerates src/types/database.ts with all three tables,
+// `false` no longer type-checks and the build asks for `true`
+// (docs/REWARD_CONTRACT.md §7).
+type RewardTablesExist = 'achievements' | 'member_streaks' | 'checklist_progress' extends keyof Database['public']['Tables'] ? true : false;
+const REWARD_TABLES_READY: RewardTablesExist = false;
 
 /**
  * Listens to the reward rows the points engine writes (docs/REWARD_CONTRACT.md)
@@ -63,7 +72,8 @@ export function useRewards(userId: string | undefined): void {
                 }),
         ];
 
-        channels.forEach(channel => channel.subscribe());
+        const active = REWARD_TABLES_READY ? channels : channels.slice(0, 1);
+        active.forEach(channel => channel.subscribe());
         return () => {
             channels.forEach(channel => void supabase.removeChannel(channel));
         };
@@ -86,6 +96,7 @@ export function usePointsSummary(userId: string | undefined): { total: number | 
             const { data } = await supabase.from('point_activities').select('points').eq('user_id', userId);
             if (!cancelled) setTotal((data ?? []).reduce((sum, row) => sum + (row.points ?? 0), 0));
 
+            if (!REWARD_TABLES_READY) return;
             const streakResult = await loose.from('member_streaks').select('current_streak').eq('user_id', userId);
             const current = Number(streakResult.data?.[0]?.current_streak ?? 0);
             if (!cancelled && !streakResult.error) setStreak(current);

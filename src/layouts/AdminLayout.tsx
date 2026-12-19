@@ -1,4 +1,4 @@
-import { NavLink, Outlet, Navigate } from 'react-router-dom';
+import { NavLink, Outlet, Navigate, useLocation } from 'react-router-dom';
 import {
     LayoutDashboard,
     Users,
@@ -25,7 +25,7 @@ import {
     Radio,
 } from 'lucide-react';
 import { PB_FEATURES, type PbFeature } from '../config/features';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 
 type NavItem = {
@@ -64,8 +64,25 @@ const allNavItems: NavItem[] = [
 
 const navItems = allNavItems.filter((item) => !item.pbFeature || PB_FEATURES[item.pbFeature]);
 
+// Below this width the expanded sidebar leaves too little room for the page,
+// so it starts collapsed and folds again after choosing a page.
+const NARROW = '(max-width: 767px)';
+const isNarrow = () => typeof window !== 'undefined' && window.matchMedia(NARROW).matches;
+
 export default function AdminLayout() {
-    const [collapsed, setCollapsed] = useState(false);
+    const [collapsed, setCollapsed] = useState(isNarrow);
+    const { pathname } = useLocation();
+
+    useEffect(() => {
+        if (isNarrow()) setCollapsed(true);
+    }, [pathname]);
+
+    useEffect(() => {
+        const query = window.matchMedia(NARROW);
+        const onChange = (event: MediaQueryListEvent) => { if (event.matches) setCollapsed(true); };
+        query.addEventListener('change', onChange);
+        return () => query.removeEventListener('change', onChange);
+    }, []);
     const { isPlatformAdmin, profile } = useAuth();
     const isModerator = profile?.role === 'moderator';
 
@@ -81,10 +98,20 @@ export default function AdminLayout() {
 
     return (
         <div className="h-screen bg-gray-50 dark:bg-surface-950 flex overflow-hidden">
-            {/* Sidebar - Fixed height with sticky positioning */}
+            {/* Phones: the open sidebar slides over the page; tapping outside closes it */}
+            {!collapsed && (
+                <button
+                    type="button"
+                    aria-label="Close menu"
+                    onClick={() => setCollapsed(true)}
+                    className="fixed inset-0 z-30 bg-black/40 md:hidden"
+                />
+            )}
+
+            {/* Sidebar - Fixed height with sticky positioning (fixed over the page on phones) */}
             <aside
                 className={`bg-gray-900 dark:bg-surface-900 text-white transition-all duration-300 ${collapsed ? 'w-16' : 'w-64'
-                    } flex flex-col h-screen sticky top-0 flex-shrink-0`}
+                    } flex flex-col h-screen flex-shrink-0 fixed inset-y-0 left-0 z-40 md:sticky md:top-0 md:z-auto`}
             >
                 {/* Header */}
                 <div className="h-16 flex items-center justify-between px-4 border-b border-gray-700 dark:border-surface-700 flex-shrink-0">
@@ -143,8 +170,8 @@ export default function AdminLayout() {
             </aside>
 
             {/* Main content - Scrollable independently */}
-            <main className="flex-1 overflow-y-auto">
-                <div className="max-w-5xl mx-auto p-6">
+            <main className="flex-1 overflow-y-auto ml-16 md:ml-0">
+                <div className="max-w-5xl mx-auto p-4 md:p-6">
                     <Outlet />
                 </div>
             </main>
