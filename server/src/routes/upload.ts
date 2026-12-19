@@ -76,6 +76,7 @@ uploadRouter.post('/file', upload.single('file'), async (req, res) => {
   if (!user) return res.status(401).json({ error: 'Authentication required' });
   if (!req.file) return res.status(400).json({ error: 'A file is required' });
   const folder = String(req.body.folder || 'uploads');
+  if (res.locals.avatarOnly && (folder !== `avatars/${user.id}` || !ALLOWED_IMAGE_TYPES.includes(req.file.mimetype))) return res.status(403).end();
   if (!ALLOWED_FOLDER.test(folder)) return res.status(400).json({ error: 'Invalid upload folder' });
   if (!ALLOWED_TYPES.has(req.file.mimetype)) return res.status(400).json({ error: `File type not allowed: ${req.file.mimetype}` });
   const typeLimit = folder.startsWith('avatars/') ? 5 * 1024 * 1024 : ALLOWED_IMAGE_TYPES.includes(req.file.mimetype) ? 10 * 1024 * 1024 : MAX_FILE_SIZE;

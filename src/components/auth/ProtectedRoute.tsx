@@ -1,4 +1,4 @@
-import { Navigate, Outlet } from 'react-router-dom';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { Loader2 } from 'lucide-react';
 
@@ -11,7 +11,9 @@ export default function ProtectedRoute({
     redirectTo = '/login',
     requirePremium = false,
 }: ProtectedRouteProps) {
-    const { isAuthenticated, isLoading: authLoading, isBanned, isPremium, isPremiumLoading, isEmailConfirmed } = useAuth();
+    const { profile, isPlatformModerator, isAuthenticated, isLoading: authLoading, isBanned, isPremium, isPremiumLoading, isEmailConfirmed } = useAuth();
+
+    const { pathname } = useLocation();
 
     // Determine if we need to wait for loading
     const isLoading = authLoading || (requirePremium && isPremiumLoading);
@@ -41,6 +43,13 @@ export default function ProtectedRoute({
     // Redirect to banned page if user is banned
     if (isBanned) {
         return <Navigate to="/banned" replace />;
+    }
+
+    if (!isPlatformModerator && (!profile || profile.member_status !== 'approved' ||
+        (profile.invited_at && !profile.welcome_completed_at))) {
+        const destination = pathname === '/library' ? '/join/library'
+            : pathname === '/how-it-works' ? '/join/rules' : '/join';
+        return <Navigate to={destination} replace />;
     }
 
     // Check for premium requirement

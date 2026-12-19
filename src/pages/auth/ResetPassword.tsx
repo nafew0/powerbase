@@ -1,3 +1,5 @@
+import { PB_FEATURES } from '@/config/features';
+import { Navigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Lock, Loader2, Eye, EyeOff, Check, AlertCircle } from 'lucide-react';
@@ -5,6 +7,10 @@ import { Lock, Loader2, Eye, EyeOff, Check, AlertCircle } from 'lucide-react';
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
 export default function ResetPassword() {
+    return PB_FEATURES.passwordAuth ? <PasswordForm /> : <Navigate to="/login" replace />;
+}
+
+function PasswordForm() {
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
     const token = searchParams.get('token');

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { Mail, RefreshCw, LogOut, CheckCircle } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/services/supabase';
@@ -68,7 +68,7 @@ export default function ConfirmEmail() {
 
                     {/* Description */}
                     <p className="text-surface-600 dark:text-surface-400 mb-6">
-                        We've sent a confirmation link to:
+                        We sent a six-digit code to
                     </p>
 
                     {/* Email display */}
@@ -81,12 +81,12 @@ export default function ConfirmEmail() {
                     {/* Instructions */}
                     <div className="text-left bg-surface-50 dark:bg-surface-700/50 rounded-lg p-4 mb-6">
                         <p className="text-sm text-surface-600 dark:text-surface-400 mb-3">
-                            Please check your inbox and:
+                            To confirm your email
                         </p>
                         <ol className="text-sm text-surface-600 dark:text-surface-400 space-y-2 list-decimal list-inside">
                             <li>Open the email from {APP_CONFIG.name}</li>
-                            <li>Click the confirmation link</li>
-                            <li>Return here and refresh the page</li>
+                            <li><Link className="underline" to="/join">Choose “I have a code” on the join page</Link></li>
+                            <li>Enter your email and code</li>
                         </ol>
                     </div>
 

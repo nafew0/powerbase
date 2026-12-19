@@ -43,7 +43,7 @@ BEGIN
             now(),now(),'','','','');
         INSERT INTO auth.identities (provider_id,user_id,identity_data,provider,created_at,updated_at)
         VALUES (uid::text,uid,jsonb_build_object('sub',uid,'email',person.handle||'@example.test','email_verified',true),'email',now(),now());
-        UPDATE profiles SET bio=person.bio WHERE id=uid;
+        UPDATE profiles SET member_status='approved',bio=person.bio WHERE id=uid;
         INSERT INTO group_members (group_id,user_id)
         SELECT id,uid FROM groups WHERE slug=person.slug OR (slug='esmg' AND person.handle IN ('arif','maya'));
     END LOOP;
@@ -66,5 +66,37 @@ BEGIN
             (buyer,provider,'Could we talk about your post this week?',true,now()-interval '25 minutes',now()-interval '30 minutes'),
             (provider,buyer,'Absolutely. Would Thursday morning work?',false,null,now()-interval '20 minutes');
         END IF;
+    END LOOP;
+END $$;
+
+-- P3. All addresses are local fixtures. The bootstrap script creates the
+-- separate superadmin. Use a regular demo admin for invitation attribution.
+UPDATE profiles SET role='admin' WHERE username='sara';
+INSERT INTO qr_sources(code,label,created_by) SELECT 'meetup','Miami meetup',id FROM profiles WHERE username='sara';
+INSERT INTO invites(name,email,league_ids,invited_by)
+SELECT 'Jamie Reed','jamie@example.test',ARRAY[g.id],p.id FROM groups g,profiles p
+WHERE g.slug='esmg' AND p.username='sara';
+
+DO $$
+DECLARE person record; uid uuid;
+BEGIN
+    FOR person IN SELECT * FROM (VALUES
+        ('jules','Jules Cole','sflbl','meetup','A business card'),
+        ('amina','Amina Clark','dfwbl',NULL,'A colleague'),
+        ('rory','Rory Shah','mibl',NULL,'A local event')
+    ) AS people(handle,full_name,slug,source,heard) LOOP
+        uid:=gen_random_uuid();
+        INSERT INTO auth.users (id,instance_id,aud,role,email,encrypted_password,email_confirmed_at,
+            raw_app_meta_data,raw_user_meta_data,created_at,updated_at,confirmation_token,recovery_token,email_change_token_new,email_change)
+        VALUES (uid,'00000000-0000-0000-0000-000000000000','authenticated','authenticated',person.handle||'@example.test',
+            extensions.crypt('PowerBaseDemo1!',extensions.gen_salt('bf')),now(),
+            '{"provider":"email","providers":["email"]}',jsonb_build_object('username',person.handle,'display_name',person.full_name),
+            now(),now(),'','','','');
+        INSERT INTO auth.identities (provider_id,user_id,identity_data,provider,created_at,updated_at)
+        VALUES (uid::text,uid,jsonb_build_object('sub',uid,'email',person.handle||'@example.test','email_verified',true),'email',now(),now());
+        INSERT INTO applications(user_id,email,name,league_ids,intent,contribution,heard_from,source_code)
+        SELECT uid,person.handle||'@example.test',person.full_name,ARRAY[g.id],'find',
+            'I will share detailed referrals for the local businesses I hire.',person.heard,person.source
+        FROM groups g WHERE g.slug=person.slug;
     END LOOP;
 END $$;

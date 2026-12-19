@@ -167,6 +167,56 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"applications": {
+                  Row: {
+                    "avatar_url": string | null,"contribution": string | null,"email": string,"heard_from": string | null,"intent": string,"invite_id": string | null,"league_ids": (string)[],"market_id": string | null,"name": string,"reason": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"source_code": string | null,"status": Database["public"]['Enums']["member_status"],"submitted_at": string,"trade_id": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "avatar_url"?: string | null,"contribution"?: string | null,"email": string,"heard_from"?: string | null,"intent": string,"invite_id"?: string | null,"league_ids": (string)[],"market_id"?: string | null,"name": string,"reason"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"source_code"?: string | null,"status"?: Database["public"]['Enums']["member_status"],"submitted_at"?: string,"trade_id"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "avatar_url"?: string | null,"contribution"?: string | null,"email"?: string,"heard_from"?: string | null,"intent"?: string,"invite_id"?: string | null,"league_ids"?: (string)[],"market_id"?: string | null,"name"?: string,"reason"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"source_code"?: string | null,"status"?: Database["public"]['Enums']["member_status"],"submitted_at"?: string,"trade_id"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "applications_invite_id_fkey"
+      columns: ["invite_id"]
+isOneToOne: true
+      referencedRelation: "invites"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "applications_market_id_fkey"
+      columns: ["market_id"]
+isOneToOne: false
+      referencedRelation: "markets"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "applications_reviewed_by_fkey"
+      columns: ["reviewed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "applications_source_code_fkey"
+      columns: ["source_code"]
+isOneToOne: false
+      referencedRelation: "qr_sources"
+      referencedColumns: ["code"]
+    },{
+      foreignKeyName: "applications_trade_id_fkey"
+      columns: ["trade_id"]
+isOneToOne: false
+      referencedRelation: "trades"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "applications_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"assets": {
                   Row: {
                     "asset_type": Database["public"]['Enums']["asset_type"],"created_at": string | null,"feature_request_id": string | null,"file_size": number | null,"file_url": string,"filename": string,"id": string,"message_id": string | null,"mime_type": string | null,"post_id": string | null,"storage_key": string | null,"uploaded_by": string
@@ -503,6 +553,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"invites": {
+                  Row: {
+                    "accepted_at": string | null,"accepted_by": string | null,"email": string,"expires_at": string,"id": string,"invited_by": string | null,"league_ids": (string)[],"name": string,"revoked_at": string | null,"sent_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accepted_at"?: string | null,"accepted_by"?: string | null,"email": string,"expires_at"?: string,"id"?: string,"invited_by"?: string | null,"league_ids": (string)[],"name": string,"revoked_at"?: string | null,"sent_at"?: string
+                  }
+                  Update: {
+                    "accepted_at"?: string | null,"accepted_by"?: string | null,"email"?: string,"expires_at"?: string,"id"?: string,"invited_by"?: string | null,"league_ids"?: (string)[],"name"?: string,"revoked_at"?: string | null,"sent_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "invites_accepted_by_fkey"
+      columns: ["accepted_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "invites_invited_by_fkey"
+      columns: ["invited_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"leaderboard_entries": {
                   Row: {
                     "created_at": string | null,"group_id": string | null,"id": string,"period_end": string,"period_start": string,"rank": number | null,"total_points": number | null,"updated_at": string | null,"user_id": string
@@ -819,19 +895,45 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "avatar_url": string | null,"ban_expires_at": string | null,"ban_reason": string | null,"banned_at": string | null,"banned_by": string | null,"bio": string | null,"cover_url": string | null,"created_at": string | null,"display_name": string,"id": string,"is_banned": boolean | null,"is_online": boolean | null,"last_seen_at": string | null,"location": string | null,"membership_type": string | null,"role": Database["public"]['Enums']["user_role"] | null,"two_factor_enabled": boolean | null,"updated_at": string | null,"username": string,"website": string | null
+                    "avatar_url": string | null,"ban_expires_at": string | null,"ban_reason": string | null,"banned_at": string | null,"banned_by": string | null,"bio": string | null,"cover_url": string | null,"created_at": string | null,"display_name": string,"id": string,"invited_at": string | null,"invited_by": string | null,"is_banned": boolean | null,"is_online": boolean | null,"last_seen_at": string | null,"location": string | null,"member_status": Database["public"]['Enums']["member_status"],"membership_type": string | null,"role": Database["public"]['Enums']["user_role"] | null,"two_factor_enabled": boolean | null,"updated_at": string | null,"username": string,"website": string | null,"welcome_completed_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "avatar_url"?: string | null,"ban_expires_at"?: string | null,"ban_reason"?: string | null,"banned_at"?: string | null,"banned_by"?: string | null,"bio"?: string | null,"cover_url"?: string | null,"created_at"?: string | null,"display_name": string,"id": string,"is_banned"?: boolean | null,"is_online"?: boolean | null,"last_seen_at"?: string | null,"location"?: string | null,"membership_type"?: string | null,"role"?: Database["public"]['Enums']["user_role"] | null,"two_factor_enabled"?: boolean | null,"updated_at"?: string | null,"username": string,"website"?: string | null
+                    "avatar_url"?: string | null,"ban_expires_at"?: string | null,"ban_reason"?: string | null,"banned_at"?: string | null,"banned_by"?: string | null,"bio"?: string | null,"cover_url"?: string | null,"created_at"?: string | null,"display_name": string,"id": string,"invited_at"?: string | null,"invited_by"?: string | null,"is_banned"?: boolean | null,"is_online"?: boolean | null,"last_seen_at"?: string | null,"location"?: string | null,"member_status"?: Database["public"]['Enums']["member_status"],"membership_type"?: string | null,"role"?: Database["public"]['Enums']["user_role"] | null,"two_factor_enabled"?: boolean | null,"updated_at"?: string | null,"username": string,"website"?: string | null,"welcome_completed_at"?: string | null
                   }
                   Update: {
-                    "avatar_url"?: string | null,"ban_expires_at"?: string | null,"ban_reason"?: string | null,"banned_at"?: string | null,"banned_by"?: string | null,"bio"?: string | null,"cover_url"?: string | null,"created_at"?: string | null,"display_name"?: string,"id"?: string,"is_banned"?: boolean | null,"is_online"?: boolean | null,"last_seen_at"?: string | null,"location"?: string | null,"membership_type"?: string | null,"role"?: Database["public"]['Enums']["user_role"] | null,"two_factor_enabled"?: boolean | null,"updated_at"?: string | null,"username"?: string,"website"?: string | null
+                    "avatar_url"?: string | null,"ban_expires_at"?: string | null,"ban_reason"?: string | null,"banned_at"?: string | null,"banned_by"?: string | null,"bio"?: string | null,"cover_url"?: string | null,"created_at"?: string | null,"display_name"?: string,"id"?: string,"invited_at"?: string | null,"invited_by"?: string | null,"is_banned"?: boolean | null,"is_online"?: boolean | null,"last_seen_at"?: string | null,"location"?: string | null,"member_status"?: Database["public"]['Enums']["member_status"],"membership_type"?: string | null,"role"?: Database["public"]['Enums']["user_role"] | null,"two_factor_enabled"?: boolean | null,"updated_at"?: string | null,"username"?: string,"website"?: string | null,"welcome_completed_at"?: string | null
                   }
                   Relationships: [
                     {
       foreignKeyName: "profiles_banned_by_fkey"
       columns: ["banned_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "profiles_invited_by_fkey"
+      columns: ["invited_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"qr_sources": {
+                  Row: {
+                    "code": string,"created_at": string,"created_by": string | null,"label": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code"?: string,"created_at"?: string,"created_by"?: string | null,"label": string
+                  }
+                  Update: {
+                    "code"?: string,"created_at"?: string,"created_by"?: string | null,"label"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "qr_sources_created_by_fkey"
+      columns: ["created_by"]
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
@@ -1113,6 +1215,9 @@ isOneToOne: false
 "check_group_membership":
 { Args: { "p_group_id": string,"p_user_id": string }; Returns: boolean
                            },
+"claim_invite":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
 "cleanup_expired_reset_tokens":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
@@ -1240,6 +1345,9 @@ isOneToOne: false
 "is_user_banned":
 { Args: { "user_uuid": string }; Returns: boolean
                            },
+"join_choices":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "mark_all_notifications_read":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
@@ -1249,11 +1357,17 @@ isOneToOne: false
 "mark_notification_email_sent":
 { Args: { "p_notification_id": string }; Returns: undefined
                            },
+"onboarding_allowed":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
 "process_activation_request":
 { Args: { "p_admin_notes"?: string,"p_processor_id": string,"p_request_id": string,"p_status": Database["public"]['Enums']["activation_request_status"] }; Returns: boolean
                            },
 "request_activation":
 { Args: { "p_notes"?: string,"p_product_id": string,"p_user_id": string,"p_website_url": string,"p_wp_password": string,"p_wp_username": string }; Returns: string
+                           },
+"review_application":
+{ Args: { "p_actor": string,"p_approve": boolean,"p_reason": string,"p_user": string }; Returns: string
                            },
 "search_posts":
 { Args: { "p_group_id"?: string,"p_search_term": string }; Returns: {
@@ -1267,6 +1381,9 @@ isOneToOne: false
                            },
 "setup_first_admin":
 { Args: { "admin_email": string }; Returns: string
+                           },
+"submit_join":
+{ Args: { "p_avatar": string,"p_contribution": string,"p_heard": string,"p_intent": string,"p_leagues": (string)[],"p_market": string,"p_name": string,"p_source": string,"p_trade": string }; Returns: undefined
                            },
 "toggle_comment_vote":
 { Args: { "p_comment_id": string,"p_user_id": string,"p_vote_type": string }; Returns: Json
@@ -1282,7 +1399,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "activation_request_status": "pending"|"in_progress"|"completed"|"rejected","announcement_scope": "global"|"group","announcement_type": "info"|"warning"|"success"|"error","asset_type": "image"|"video"|"document"|"other","feature_request_status": "under_review"|"planned"|"in_progress"|"released"|"declined"|"duplicate","feature_request_type": "feature_request"|"bug_report"|"improvement","group_role": "admin"|"moderator"|"member","notification_type": "new_comment"|"new_reaction"|"new_message"|"new_follower"|"mention"|"group_invite"|"group_join"|"event_reminder"|"comment_reply","point_action_type": "post_created"|"comment_created"|"reaction_given"|"reaction_received"|"event_attended"|"daily_login"|"profile_completed"|"manual_adjustment"|"showcase_approved","reactable_type": "post"|"comment"|"showcase"|"feature_request","reaction_type": "like"|"love"|"fire"|"clap"|"think"|"haha","rsvp_status": "going"|"maybe"|"not_going","showcase_category": "web_app"|"mobile_app"|"saas"|"tool"|"api"|"website"|"game"|"extension"|"other","showcase_status": "pending"|"approved"|"rejected"|"featured","user_role": "user"|"moderator"|"admin"|"superadmin"
+            "activation_request_status": "pending"|"in_progress"|"completed"|"rejected","announcement_scope": "global"|"group","announcement_type": "info"|"warning"|"success"|"error","asset_type": "image"|"video"|"document"|"other","feature_request_status": "under_review"|"planned"|"in_progress"|"released"|"declined"|"duplicate","feature_request_type": "feature_request"|"bug_report"|"improvement","group_role": "admin"|"moderator"|"member","member_status": "pending"|"approved"|"declined","notification_type": "new_comment"|"new_reaction"|"new_message"|"new_follower"|"mention"|"group_invite"|"group_join"|"event_reminder"|"comment_reply"|"application_decision","point_action_type": "post_created"|"comment_created"|"reaction_given"|"reaction_received"|"event_attended"|"daily_login"|"profile_completed"|"manual_adjustment"|"showcase_approved","reactable_type": "post"|"comment"|"showcase"|"feature_request","reaction_type": "like"|"love"|"fire"|"clap"|"think"|"haha","rsvp_status": "going"|"maybe"|"not_going","showcase_category": "web_app"|"mobile_app"|"saas"|"tool"|"api"|"website"|"game"|"extension"|"other","showcase_status": "pending"|"approved"|"rejected"|"featured","user_role": "user"|"moderator"|"admin"|"superadmin"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -1402,7 +1519,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "activation_request_status": ["pending", "in_progress", "completed", "rejected"],"announcement_scope": ["global", "group"],"announcement_type": ["info", "warning", "success", "error"],"asset_type": ["image", "video", "document", "other"],"feature_request_status": ["under_review", "planned", "in_progress", "released", "declined", "duplicate"],"feature_request_type": ["feature_request", "bug_report", "improvement"],"group_role": ["admin", "moderator", "member"],"notification_type": ["new_comment", "new_reaction", "new_message", "new_follower", "mention", "group_invite", "group_join", "event_reminder", "comment_reply"],"point_action_type": ["post_created", "comment_created", "reaction_given", "reaction_received", "event_attended", "daily_login", "profile_completed", "manual_adjustment", "showcase_approved"],"reactable_type": ["post", "comment", "showcase", "feature_request"],"reaction_type": ["like", "love", "fire", "clap", "think", "haha"],"rsvp_status": ["going", "maybe", "not_going"],"showcase_category": ["web_app", "mobile_app", "saas", "tool", "api", "website", "game", "extension", "other"],"showcase_status": ["pending", "approved", "rejected", "featured"],"user_role": ["user", "moderator", "admin", "superadmin"]
+            "activation_request_status": ["pending", "in_progress", "completed", "rejected"],"announcement_scope": ["global", "group"],"announcement_type": ["info", "warning", "success", "error"],"asset_type": ["image", "video", "document", "other"],"feature_request_status": ["under_review", "planned", "in_progress", "released", "declined", "duplicate"],"feature_request_type": ["feature_request", "bug_report", "improvement"],"group_role": ["admin", "moderator", "member"],"member_status": ["pending", "approved", "declined"],"notification_type": ["new_comment", "new_reaction", "new_message", "new_follower", "mention", "group_invite", "group_join", "event_reminder", "comment_reply", "application_decision"],"point_action_type": ["post_created", "comment_created", "reaction_given", "reaction_received", "event_attended", "daily_login", "profile_completed", "manual_adjustment", "showcase_approved"],"reactable_type": ["post", "comment", "showcase", "feature_request"],"reaction_type": ["like", "love", "fire", "clap", "think", "haha"],"rsvp_status": ["going", "maybe", "not_going"],"showcase_category": ["web_app", "mobile_app", "saas", "tool", "api", "website", "game", "extension", "other"],"showcase_status": ["pending", "approved", "rejected", "featured"],"user_role": ["user", "moderator", "admin", "superadmin"]
           }
         }
 } as const

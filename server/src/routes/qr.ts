@@ -1,11 +1,13 @@
 import { Router } from 'express';
+import { supabaseAdmin } from '../lib/supabase.js';
+import { requireJoinAdmin } from './join.js';
 
-// QR join sources and their counts (/api/qr).
-// Registered in Phase 0 so P3 (Astra) only fills in this file.
-// Every handler must verify the caller from the bearer token (see routes/account.ts)
-// and never trust user, role or membership ids sent by the client.
 export const qrRouter = Router();
-
-qrRouter.get('/', (_req, res) => {
-    res.status(501).json({ error: 'Not implemented yet (P3)' });
+qrRouter.use(requireJoinAdmin);
+qrRouter.post('/', async (req, res) => {
+  const label = typeof req.body?.label === 'string' ? req.body.label.trim() : '';
+  if (!label || label.length > 80) return res.status(400).json({ error: 'Enter a label of up to 80 characters.' });
+  const { error } = await supabaseAdmin.from('qr_sources').insert({ label, created_by: res.locals.adminId });
+  if (error) return res.status(400).json({ error: 'Could not create a QR source.' });
+  return res.status(201).json({ ok: true });
 });
