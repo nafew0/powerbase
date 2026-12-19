@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run a second, independent local Supabase stack for a parallel worktree
 # (for example PowerBase/app-astra), without changing the committed
-# supabase/config.toml. DEV_PLAN.md §3.4.
+# supabase/config.toml. docs/DEV_PLAN.md §3.4.
 #
 # The alternate stack uses project id "powerbase-alt" and moves every port
 # from 543xx to 553xx (API http://127.0.0.1:55321, database 55322,

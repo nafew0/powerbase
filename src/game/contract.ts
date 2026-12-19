@@ -1,4 +1,4 @@
-// TypeScript mirror of src/game/CONTRACT.md. The points engine (P5) writes
+// TypeScript mirror of docs/REWARD_CONTRACT.md. The points engine (P5) writes
 // these rows; the game screens (P1, P6) read them. Keep both files in step.
 
 export const POINT_ACTIONS = {

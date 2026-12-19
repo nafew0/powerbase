@@ -98,8 +98,7 @@ backups/
 *.pid
 *.seed
 *.pid.lock
-# Docs
-docs/
+# PowerBase keeps its plans and handoff notes in docs/ (tracked).
 
 # Alternate local Supabase stack (scripts/dev/alt-supabase.sh)
 .supabase-alt/

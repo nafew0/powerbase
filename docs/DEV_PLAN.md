@@ -1,6 +1,6 @@
 # PowerBase Development Plan
 
-Updated 19 December 2026. Product decisions come from `../17_PowerBase_Plan_BN.md`; design rules from `DESIGN.md`; the base code is a fork of Roost (`upstream` remote, never pushed to).
+Updated 19 December 2026. Product decisions come from `docs/product/17_PowerBase_Plan_BN.md` (full spec: `docs/product/01`–`16`); design rules from `docs/DESIGN.md`; the base code is a fork of Roost (`upstream` remote, never pushed to).
 
 ## 1. Team and branches
 
@@ -51,7 +51,7 @@ Updated 19 December 2026. Product decisions come from `../17_PowerBase_Plan_BN.m
 | `supabase/migrations/` | Per file (3.2) | |
 | `supabase/seed.sql` | Astra | Demo data for local work |
 | `src/types/database.ts` | Generated | Never edit by hand (3.3) |
-| `DESIGN.md`, `DEV_PLAN.md`, `AGENTS.md`, `CLAUDE.md` | Opus | Astra proposes changes in the handoff note |
+| `docs/` (plans, design, contract, product spec), `AGENTS.md`, `CLAUDE.md` | Opus | Astra proposes changes in the handoff note |
 | `ios/` | Opus | |
 | Existing Roost files under `src/components`, `src/pages`, `src/services` | The owner listed for the current phase in section 4 | One owner at a time; ownership passes only at a merge |
 
@@ -137,7 +137,7 @@ flowchart LR
 6. Unhook the features to hide or remove (section 2) from routes, navigation and the admin menu; turn them off in `site_settings` with a migration.
 7. Add known dependencies once: `motion`, `canvas-confetti`, `qrcode`, `@types/canvas-confetti`, `@types/qrcode`.
 8. Add `supabase/seed.sql` (empty skeleton) and `scripts/dev/alt-supabase.sh` for the second local stack.
-9. Write the **reward contract** (`src/game/CONTRACT.md`): the `point_activities` action types and the `achievements` keys the engine must emit, which the screens listen to.
+9. Write the **reward contract** (`docs/REWARD_CONTRACT.md`): the `point_activities` action types and the `achievements` keys the engine must emit, which the screens listen to.
 
 **Done when:** the app runs with only the kept features visible, all stub routes open, both branches exist, and `npm run check` passes.
 

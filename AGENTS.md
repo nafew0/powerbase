@@ -2,14 +2,17 @@
 
 PowerBase is a private commerce community (one community, four leagues: ESMG, SFLBL, DFWBL, MIBL) built on a fork of Roost. Read these before any work:
 
-1. `DEV_PLAN.md`: phases, who owns what, branch and merge rules.
-2. `DESIGN.md`: the only design rules. Tokens only, no hex values in components.
-3. `../17_PowerBase_Plan_BN.md` (Bengali): the product decisions.
+1. `docs/DEV_PLAN.md`: phases, who owns what, branch and merge rules.
+2. `docs/DESIGN.md`: the only design rules. Tokens only, no hex values in components.
+3. `docs/product/17_PowerBase_Plan_BN.md` (Bengali): the product decisions. The full product spec from Dylan's team is `docs/product/01`–`16`.
+4. `docs/REWARD_CONTRACT.md`: what the points engine writes and the game screens read.
+
+`docs/README.md` lists every document.
 
 ## Working rules
 
 - **Branches:** `main`, `opus` (Claude), `astra` (GPT/Codex). Work only on your own branch. Never push to the `upstream` remote (Roost).
-- **Ownership:** touch only files your current phase owns (DEV_PLAN.md §3). Shell and registry files, `src/ui/`, `src/game/` and `package.json` belong to Opus. If you need a change there, ask in your handoff note.
+- **Ownership:** touch only files your current phase owns (docs/DEV_PLAN.md §3). Shell and registry files, `src/ui/`, `src/game/` and `package.json` belong to Opus. If you need a change there, ask in your handoff note.
 - **New feature code** goes in `src/features/<feature>/` and `server/src/routes/<feature>.ts`.
 - **Migrations:** `supabase/migrations/YYYYMMDDHHMMSS_<owner>_<what>.sql`. Never edit a migration already on `main`. Every new table enables RLS with policies in the same file.
 - **Types:** regenerate `src/types/database.ts` with `npx supabase gen types typescript --local > src/types/database.ts`; never edit it by hand.

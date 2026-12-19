@@ -4,7 +4,7 @@ import { PB_FEATURES, type PbFeature } from '@/config/features';
 import type { FeatureAccess } from '@/contexts/SiteSettingsContext';
 
 // Roost features controlled from the admin site settings. PowerBase keeps the
-// mechanism, but no v1 navigation item uses it (DEV_PLAN.md §2).
+// mechanism, but no v1 navigation item uses it (docs/DEV_PLAN.md §2).
 type FeatureKey = 'live_room' | 'activations' | 'roadmap' | 'showcase';
 
 export interface NavItem {
@@ -15,11 +15,11 @@ export interface NavItem {
     featureKey?: FeatureKey;
     /** PowerBase feature flag (src/config/features.ts) that must be on. */
     pbFeature?: PbFeature;
-    /** One of the five phone tabs (DESIGN.md §5); the rest show on desktop only. */
+    /** One of the five phone tabs (docs/DESIGN.md §5); the rest show on desktop only. */
     tab?: boolean;
 }
 
-// Order matches DESIGN.md §5: Home, Directory, Requests, Alerts, Me, then
+// Order matches docs/DESIGN.md §5: Home, Directory, Requests, Alerts, Me, then
 // Leaderboard and Library on wider screens.
 const items: NavItem[] = [
     { name: 'Home', href: '/', icon: Home, tab: true },
