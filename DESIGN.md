@@ -1,0 +1,245 @@
+# PowerBase Design Rules
+
+Every screen in PowerBase, on the web and on iOS, follows this file. Opus owns it. Astra follows it and asks Opus (through the handoff note) when something is missing instead of inventing a new pattern.
+
+The brand comes from HONEST (source of truth: `Honest Kingdom/hnst-web/brand.config.ts` and `Honest Kingdom/HONEST Style Guide/HONEST-Style-Guide.html`). The game layer is PowerBase's own.
+
+## 1. The idea in one paragraph
+
+**A calm night sky with loud rewards.** The everyday interface looks like HONEST: deep void, soft violet nebula, one warm champagne gold, big serif numbers, quiet text, smooth ease-out motion. When a member earns something, the calm breaks on purpose: coins fly, the counter rolls, the streak flame flares, gold confetti falls and a chime plays. The contrast is what makes a reward feel like a reward. If everything sparkles, nothing does.
+
+**Rule of thumb:** chrome is calm, rewards are loud, losses are gentle.
+
+> HONEST's own guide says "nothing bounces, flashes, spins or snaps". That rule stays for the chrome (navigation, pages, forms, lists). Only the celebration layer in section 7 may use springs, bursts, spins and overshoot.
+
+## 2. Colour
+
+Write colours only as tokens. Never put a hex value in a component. Tokens are CSS variables defined in `src/index.css` and mapped in `tailwind.config.js` (Opus owns both files).
+
+### 2.1 Palette (HONEST, exact values)
+
+| Token | Hex | Use |
+| --- | --- | --- |
+| `void` | `#0e0e14` | Night page background |
+| `void-2` | `#1a1a22` | Night cards and surfaces |
+| `void-3` | `#2a2a32` | Night raised surfaces, borders, input outlines |
+| `void-deep` | `#08080c` | Night deepest wells, bottom tab bar, overlays |
+| `starlight` | `#f5f3ef` | Night main text; Day page background |
+| `silver` | `#b0b0b8` | Night secondary text; Silver badge |
+| `gold` | `#c1b38d` | The one warm light: points, main buttons, links, highlights |
+| `gold-metal-1` | `#4f3921` | Metal shadow; Day-theme text accent (passes contrast on Starlight) |
+| `gold-metal-2` | `#958464` | Metal mid |
+| `gold-metal-4` | `#92805f` | Metal falloff |
+| `gold-frontier` | `#b78f65` | Warmer gold: Bronze badge, SFLBL accent |
+| `emberwood` | `#a2682c` | Bronze badge shadow (decorative only) |
+| `nebula-glow` | `#8b6fc0` | Atmosphere, celebration glow, ESMG accent |
+| `nebula-haze` | `#5a4a67` | Atmosphere mid haze |
+| `nebula-deep` | `#2a1f3d` | Atmosphere shadow, overlay tint |
+| `nebula-tint` | `#b8a4e3` | Rim light on badges and avatars |
+| `nebula-teal` | `#2fa6c8` | Atmosphere wisps, DFWBL accent |
+| `nebula-rose` | `#e8708c` | Atmosphere hot core, MIBL accent |
+| `amber` | `#e07040` | Streak flame only (at most 5% of any screen) |
+| `success` | `#7fb685` | Done, approved, connected |
+| `warning` | `#e8a040` | Needs attention, first-week warning |
+| `danger` | `#d9675b` | Errors, delete, report |
+
+### 2.2 Two themes
+
+| Role token | Night (default) | Day |
+| --- | --- | --- |
+| `bg` | `void` | `starlight` |
+| `surface` | `void-2` | `#fbfaf7` |
+| `surface-raised` | `void-3` | `#ffffff` at 70% over `starlight` |
+| `border` | `void-3` | `#e4dfd4` |
+| `text` | `starlight` | `void` |
+| `text-muted` | `silver` | `#6b6a72` |
+| `accent` (fills: buttons, coins, progress) | `gold` with `void` text | `gold` with `void` text |
+| `accent-text` (links, highlighted words) | `gold` | `gold-metal-1` |
+| `atmosphere` | nebula gradient, 60–100% | nebula gradient at 8–12%, warm |
+
+- **Night is the default**, because it is the HONEST look and glows read best on it. Day exists for members who want it (the theme toggle Roost already has). It is soft and warm, never pure white.
+- **Never put gold text on Starlight.** Gold on Starlight fails contrast; Day uses `gold-metal-1` for text and keeps `gold` for fills.
+- Gold covers at most about 10% of a screen. Most of every screen is background and surface.
+
+### 2.3 Fixed meaning colours
+
+| Thing | Colour |
+| --- | --- |
+| Points, coins, the main button | `gold` |
+| Streak flame | `amber` core, `gold` outer |
+| Gold badge (#1 of the week) | gold-metal gradient |
+| Silver badge (#2–5) | `silver` with `starlight` highlight |
+| Bronze badge (50+ points that week) | `gold-frontier` into `emberwood` |
+| Verified | `success` check inside a gold ring |
+| Invited by Dylan | `nebula-tint` star |
+| Badge holder (trade moderator) | gold-metal shield |
+| League ESMG / SFLBL / DFWBL / MIBL | `nebula-glow` / `gold-frontier` / `nebula-teal` / `nebula-rose`, used only as a 3 px chip edge or dot, never as a fill |
+
+### 2.4 Gradients
+
+| Name | Stops | Use |
+| --- | --- | --- |
+| `gold-metal` | `#4f3921` 3% → `#958464` 30% → `#c1b38d` 54% → `#92805f` 100% | Logo, badges, the big points number, primary button sheen |
+| `nebula-gas` | `#2a1f3d` → `#5a4a67` → `#8b6fc0` | Page atmosphere, celebration backdrop |
+| `nebula-sunset` | `#5a4a67` → `#e07040` | Streak screens only |
+
+## 3. Type
+
+Load from Google Fonts in `index.html`: Bodoni Moda (500, 600), Inter (400, 500, 600, 700), Archivo Narrow (500, 600). Remove Roost's Noto Nastaliq Urdu.
+
+| Style | Font | Phone | Desktop | Use |
+| --- | --- | --- | --- | --- |
+| Display | Bodoni Moda 500, −0.025em | 44 | 72 | Hero numbers: total points, rank, ceremony titles |
+| H1 | Bodoni Moda 500, −0.02em | 32 | 44 | Page titles |
+| H2 | Bodoni Moda 500 | 24 | 30 | Section titles, card titles on the dashboard |
+| H3 | Inter 600 | 18 | 20 | Card titles in lists |
+| Body | Inter 400, line height 1.6 | 15 | 16 | Posts, descriptions |
+| Small | Inter 400 | 13 | 13 | Times, helper text |
+| Eyebrow | Archivo Narrow 600, CAPS, +0.18em | 12 | 12 | Labels above titles ("THIS WEEK") |
+| Button | Archivo Narrow 600, CAPS, +0.06em | 15 | 15 | All buttons |
+| Number (small) | Inter 600, `tabular-nums` | — | — | Counters in lists and tables, so digits don't jump |
+
+**Brand writing:** HONEST is always all caps. PowerBase is one word with a capital B. League names stay as acronyms (ESMG, SFLBL, DFWBL, MIBL) with the full name as a tooltip or subtitle.
+
+## 4. Shape, space and depth
+
+- Spacing on a 4 px grid. Page padding 16 px on phones, 24–32 px on desktop.
+- Radius: 12 px for inputs and chips, 16 px for cards, 24 px for sheets and modals, full for avatars and pills.
+- **Depth comes from borders and glow, not shadows.** Roost's rule stays: cards use a 1 px `border`, no `shadow-*`. Only gold elements may glow (a soft `gold` outer glow at 20–35%), for example the main button on hover or an unlocked badge.
+- Glass: overlays and the top bar on Night may use `void-2` at 70% with backdrop blur 16 px.
+- Atmosphere: a fixed, very soft nebula gradient sits behind the page (Night: visible; Day: barely there). Never behind long text without a solid surface.
+
+## 5. Layout
+
+- **Mobile first.** Design for 375 px, then widen.
+- **Below 768 px:** top bar (logo, points coin, streak flame, avatar) and a bottom tab bar with five tabs: **Home, Directory, Requests, Alerts, Me**. The middle of the bar never holds a floating "create" button; posting starts from Home.
+- **768–1023 px:** the same with wider content.
+- **1024 px and up:** left side navigation with the same five destinations plus Leaderboard and Library, a centre column (max 680 px for feeds) and a right rail (this week's top five, your streak, your checklist).
+- The admin area keeps a desktop sidebar layout and does not need the game layer.
+
+## 6. Components
+
+Opus builds these in `src/ui/` (plain components) and `src/game/` (reward and motion pieces). Astra composes pages from them and does not restyle them locally. If a page needs a variant, request it.
+
+| Component | Notes |
+| --- | --- |
+| `Button` | `primary` (gold fill, void text, sheen sweep on hover), `secondary` (border, gold text), `ghost`, `danger`. Press scales to 0.97 in 120 ms. |
+| `Card` | Border, 16 px radius, optional `interactive` (border turns gold-metal-2 on hover). |
+| `Chip` | League chip (coloured edge), trade chip, market chip. |
+| `Avatar` | Ring colour shows the member's best badge this week; optional verified and invited marks. |
+| `Badge` | Gold, Silver, Bronze, verified, invited, badge holder. SVG in gold metal, with a `locked` state (grey, with a shimmer). |
+| `StatCounter` | Rolling digits (each digit slides), Bodoni for big numbers, Inter tabular for small ones. |
+| `ProgressRing` / `ProgressBar` | Gold fill on `void-3` track; animates from the old value to the new one; small burst when it reaches 100%. |
+| `StreakFlame` | Flame icon whose size and flicker grow with the streak day; grey when today's post is still missing. |
+| `PointsPill` | Coin icon plus number in the top bar; the target for flying coins. |
+| `Countdown` | Ring that empties over time (the 24-hour request window). |
+| `EmptyState` | Small nebula illustration, one line of copy, one action. |
+| `Skeleton` | `void-2` block with a slow gold sheen. |
+| `Tabs`, `Sheet`, `Modal`, `Toast`, `BottomTabBar`, `TopBar`, `SideNav` | Shell pieces. |
+| `CelebrationOverlay`, `Confetti`, `CoinBurst`, `PointsToast`, `BadgeReveal`, `PodiumReveal` | The reward layer (section 7). |
+
+A dev-only page at `/design-kit` shows every component and lets you fire every celebration. Check it before building a screen.
+
+## 7. The game layer
+
+### 7.1 Reward tiers
+
+| Tier | When | What the member sees | Sound | Length |
+| --- | --- | --- | --- | --- |
+| **1. Tick** | Any points earned (comment +3, post +5 and up, first comment +5) | "+3" floats up from the button; one to three gold coins arc into the top-bar `PointsPill`; the counter rolls up and the pill pulses once | Short coin chime | 0.6–0.9 s |
+| **2. Streak** | First post of a new day that grows the streak | The top-bar flame flares, the day number flips over, a toast says "Day 4 streak, +8" | Rising two-note chime | 1.2 s |
+| **3. Milestone** | Checklist step done, first post, full profile unlocked, first saved contact, a request gets its first interested provider | Gold burst behind the item, light confetti (40 pieces, gold and violet), the checklist tick draws itself | Short three-note arpeggio | 2 s |
+| **4. Achievement** | Week-one target (50 points), streak 7 / 14 / 30, any weekly badge, full checklist complete | Full-screen overlay: nebula backdrop dims the app, light rays turn slowly behind the badge, the badge flips in with a spring, heavy confetti (150 pieces), the title in Bodoni, then "Share" and "Continue" | Fanfare (about 1.5 s) | 3–4 s, tap to skip |
+| **5. Ceremony** | First visit after the week closes (Monday, Eastern Time) | A short sequence: "Week 12 results", the podium rises with places 5 to 1, then the member's own place and badge | Drum roll into fanfare | 6–8 s, skippable, once per week |
+
+Rules:
+
+- Only one tier 4 or 5 on screen at a time; others wait in a queue.
+- Several tier 1 events within one second merge into one ("+9").
+- **Losses are gentle.** A broken streak shows a grey flame and "New streak starts with your next post". No sad sound, no red.
+- Warnings (the first-week check) are calm and specific: what to do next, not a scolding.
+- Every reward also appears in the member's point history, so nothing is only a flash.
+
+### 7.2 Live feel
+
+- Counters, leaderboards and request statuses update in real time through Supabase Realtime. Changed rows slide to their new place (FLIP animation, 420 ms) and show a small up or down arrow for 5 seconds.
+- Online members show a soft pulsing dot.
+- New posts arrive as a "3 new posts" pill at the top of the feed, not by jumping the list.
+
+### 7.3 Motion tokens
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `ease-out` (default) | `cubic-bezier(0.19, 1, 0.22, 1)` | Page and sheet transitions, reveals |
+| `ease-out-soft` | `cubic-bezier(0.33, 1, 0.68, 1)` | Scroll-linked moves |
+| `ease-in-out` | `cubic-bezier(0.65, 0, 0.35, 1)` | Things that start and stop on screen |
+| `spring-reward` | stiffness 400, damping 18 | Celebration layer only (badge flip, coin landing) |
+| Durations | 120 press, 200 hover, 300 small, 420 open, 700 reveal, 1400 big | |
+| Stagger | 80 ms between list items, 60 ms between text blocks | |
+| Reveal | Fade in while rising 12–16 px, 700 ms | |
+
+### 7.4 Libraries
+
+- `motion` (Framer Motion) for components, layout and FLIP animations.
+- `canvas-confetti` for confetti, with HONEST colours only (gold, gold-frontier, nebula-glow, nebula-tint, starlight).
+- Sounds are synthesised with the Web Audio API in `src/game/sound.ts` (no audio files, no licences). If real audio files are added later, they must be CC0.
+- On iOS: SwiftUI animations, `CoreHaptics` for a haptic on every tier (light for 1, medium for 2–3, heavy pattern for 4–5), the same sound design, and a native confetti emitter.
+
+### 7.5 Sound and motion settings
+
+- Sound is on by default. It plays only after the member's first tap on the page (browser rule). A speaker toggle sits in the Me page and in the top-bar menu; the choice is saved per member.
+- Keep volumes low (peak around −14 dB); nothing should startle someone in an office.
+- **Reduced motion:** if the device asks for reduced motion, tiers 1–3 become simple fades and number changes, tiers 4–5 become a static card with the badge, and there is no confetti.
+- Every sound has a visual equivalent, so nothing is lost with sound off.
+
+## 8. Screens
+
+These are the layouts to build to. Page owners follow them; Opus does a polish pass after each phase merges.
+
+- **Join (apply):** full-screen nebula backdrop, the PowerBase logo, one question per step (email → code → name and photo → "Find services / Offer services / Both" → leagues → trade and area → the value question → how you heard about us). A gold progress bar at the top. Finishing plays a tier 3 milestone and shows the waiting screen.
+- **Waiting for approval:** calm card, "Dylan or Lexi will review your application", links to the rules and the library.
+- **Home:** composer card, league filter chips, feed. Right rail on desktop: top five this week, your streak, your checklist.
+- **Directory:** search field, trade and area filters, results as cards (avatar, name, trade, primary area, one-line offer, badges, a "Save" star). Badge holders first.
+- **Profile:** header with avatar ring, name, badges, league chips; contact buttons; offer; areas; photos. When the full profile is locked, the locked sections show a blurred preview and "Unlocks at 7 days and 75 points: 18 points to go" with a progress bar.
+- **Requests:** three tabs: New, Mine, For me. A request card shows the trade, area, status, the 24-hour countdown ring while it is with the badge holder, and interested providers as avatars.
+- **Me:** big Bodoni points number, this week's points, the streak flame, rank this week, week-one progress ring (until day 7), checklist, full-profile progress, saved contacts, point history, settings.
+- **Leaderboard:** This week and All time tabs; podium for the top three; rows with rank change arrows; your own row pinned at the bottom if you are off screen.
+- **Admin:** plain, fast, desktop-first tables. No celebrations.
+
+## 9. Voice and copy
+
+- Short, warm, direct. Speak to the member ("You earned…").
+- Game words are fine: "streak", "level up", "unlocked", "your rank".
+- Numbers are always exact: "+8 points (Day 4 streak)", never "some points".
+- Never shame. "0 points this week, here are two ways to start" instead of "You are inactive".
+
+## 10. Brand assets (rebrand plan)
+
+| Asset | Plan | Status |
+| --- | --- | --- |
+| Logo | "PowerBase" wordmark in Bodoni Moda 600 filled with the `gold-metal` gradient, with the HONEST starburst at the top right of the "B" (reusing the starburst paths from `hnst-web/components/ui/logo/paths.ts`). Optional line under it: "POWERED BY HONEST" in Archivo Narrow caps, Starlight. Dark backgrounds only; on Day the logo sits on a `void` pill. | Opus drafts, **Dylan approves** |
+| App icon and favicon | Gold-metal starburst over a small gold "P" on a `nebula-deep` → `void` gradient, in the style of the HONEST app icons | Opus drafts, Dylan approves |
+| Favicon set | `favicon.ico` (16, 32, 48), PNG 16–96, `apple-touch-icon.png` 180, `android-chrome` 192 and 512, `site.webmanifest` (name, short name, `theme_color` `#0e0e14`, `background_color` `#0e0e14`) | Replace every file in `public/` that Roost ships |
+| Social image | 1200 × 630, nebula backdrop, logo, "Do business with the people you know" | Opus |
+| Email header | Logo on `void`, gold button style, used by every email the server sends | Opus (`server/src/services/email-theme.ts`) |
+| Site settings | `site_name` PowerBase, tagline, `primary_color` `#c1b38d`, logo URLs | Seeded by migration |
+| iOS | App icon 1024 and the asset catalog generated from the same artwork | Opus, iOS phase |
+
+Remove Roost's own logos (`public/logo-*.png`, `public/demo/`, `public/guide-screenshots/`) once replacements are in.
+
+## 11. Accessibility
+
+- Text contrast at least 4.5:1 (gold on void is 9.25:1; never gold on starlight).
+- A visible gold focus ring (2 px, offset 2 px) on every focusable element.
+- Tap targets at least 44 × 44 px.
+- Celebrations never block the keyboard: Escape closes, focus returns to where it was.
+- Screen readers hear rewards as a polite announcement ("You earned 3 points").
+
+## 12. Don'ts
+
+- No hex values in components; tokens only.
+- No shadows on cards; borders and gold glow only.
+- No bright saturated colours outside the palette, and no rainbow confetti.
+- No celebration for admin actions or for things the member did not do.
+- No sound without a visual equivalent, and no autoplaying sound before the first tap.
+- No Apple logos, Apple icons or the words "App Store" inside the app's own artwork.
