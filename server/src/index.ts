@@ -156,7 +156,8 @@ app.use('/api/upload', uploadRouter);
 app.use('/api/site-settings', siteSettingsRouter);
 
 // PowerBase routers (registered in Phase 0; owners fill them in their phase)
-app.use('/api/join', authLimiterMiddleware, joinRouter);
+// Admin decisions on applications (P3); applicants never call this API.
+app.use('/api/join', adminLimiter, joinRouter);
 app.use('/api/invites', adminLimiter, invitesRouter);
 app.use('/api/qr', adminLimiter, qrRouter);
 app.use('/api/requests', requestsRouter);
