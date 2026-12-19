@@ -14,7 +14,7 @@ The brand comes from HONEST (source of truth: `Honest Kingdom/hnst-web/brand.con
 
 ## 2. Colour
 
-Write colours only as tokens. Never put a hex value in a component. Tokens are CSS variables defined in `src/index.css` and mapped in `tailwind.config.js` (Opus owns both files).
+Write colours only as tokens. Never put a hex value in a component. Tokens are CSS variables defined in `src/index.css` and mapped in `tailwind.config.js` (Opus owns both files). Canvas and SVG code that cannot use classes imports `HONEST` from `src/ui/tokens.ts`.
 
 ### 2.1 Palette (HONEST, exact values)
 
@@ -53,12 +53,12 @@ Write colours only as tokens. Never put a hex value in a component. Tokens are C
 | `border` | `void-3` | `#e4dfd4` |
 | `text` | `starlight` | `void` |
 | `text-muted` | `silver` | `#6b6a72` |
-| `accent` (fills: buttons, coins, progress) | `gold` with `void` text | `gold` with `void` text |
-| `accent-text` (links, highlighted words) | `gold` | `gold-metal-1` |
+| `accent` (fills: buttons, progress) | `gold` with `void` text (9.25:1) | deep gold `#7a6542` with Starlight text (5.0:1) |
+| `accent-text` (links, highlighted words) | `gold` | `gold-metal-1` (9.8:1) |
 | `atmosphere` | nebula gradient, 60–100% | nebula gradient at 8–12%, warm |
 
 - **Night is the default**, because it is the HONEST look and glows read best on it. Day exists for members who want it (the theme toggle Roost already has). It is soft and warm, never pure white.
-- **Never put gold text on Starlight.** Gold on Starlight fails contrast; Day uses `gold-metal-1` for text and keeps `gold` for fills.
+- **Never put gold text on Starlight.** Gold on Starlight fails contrast, and so does void text on a light-gold button, so Day uses deeper golds: `#7a6542` for fills and `gold-metal-1` for text. Coins, badges and the logo keep the full gold-metal gradient in both themes.
 - Gold covers at most about 10% of a screen. Most of every screen is background and surface.
 
 ### 2.3 Fixed meaning colours
@@ -75,7 +75,17 @@ Write colours only as tokens. Never put a hex value in a component. Tokens are C
 | Badge holder (trade moderator) | gold-metal shield |
 | League ESMG / SFLBL / DFWBL / MIBL | `nebula-glow` / `gold-frontier` / `nebula-teal` / `nebula-rose`, used only as a 3 px chip edge or dot, never as a fill |
 
-### 2.4 Gradients
+### 2.4 Tokens in code
+
+| Tailwind name | What it is |
+| --- | --- |
+| `pb-bg`, `pb-surface`, `pb-raised`, `pb-border`, `pb-text`, `pb-muted`, `pb-accent`, `pb-on-accent`, `pb-accent-text`, `pb-focus` | The theme roles in §2.2; they switch between Night and Day by themselves. Use these first. |
+| `honest-void`, `honest-gold`, `honest-nebula-glow`, … | The fixed palette in §2.1, same in both themes. |
+| `primary-*`, `surface-*`, `gray-*`, `success`, `warning`, `danger`, `error`, `info` | Roost's names, re-pointed at HONEST values so older screens follow the brand. New code should prefer `pb-*`. |
+| `font-display`, `font-narrow`, `tracking-eyebrow`, `tracking-button`, `ease-out-expo`, `duration-420` … | Type and motion tokens. |
+| `.eyebrow`, `.text-gold-metal`, `.glass`, `.num` | Helper classes in `src/index.css`. |
+
+### 2.5 Gradients
 
 | Name | Stops | Use |
 | --- | --- | --- |
@@ -138,7 +148,9 @@ Opus builds these in `src/ui/` (plain components) and `src/game/` (reward and mo
 | `Tabs`, `Sheet`, `Modal`, `Toast`, `BottomTabBar`, `TopBar`, `SideNav` | Shell pieces. |
 | `CelebrationOverlay`, `Confetti`, `CoinBurst`, `PointsToast`, `BadgeReveal`, `PodiumReveal` | The reward layer (section 7). |
 
-A dev-only page at `/design-kit` shows every component and lets you fire every celebration. Check it before building a screen.
+A dev-only page at `/design-kit` shows every component and lets you fire every celebration. Check it before building a screen. Import components from `@/ui` and the reward API from `@/game`.
+
+**Rewards from screens.** Points come from the database (docs/REWARD_CONTRACT.md); screens never add points themselves. When the member presses a button that will earn points (post, comment), call `rememberOrigin(event.currentTarget)` from `useRewardContext()`: the coins then fly from that button when the points arrive. Call `celebrate()` directly only for moments the database does not send.
 
 ## 7. The game layer
 
@@ -187,7 +199,7 @@ Rules:
 
 ### 7.5 Sound and motion settings
 
-- Sound is on by default. It plays only after the member's first tap on the page (browser rule). A speaker toggle sits in the Me page and in the top-bar menu; the choice is saved per member.
+- Sound is on by default. It plays only after the member's first tap on the page (browser rule). A speaker toggle sits in the account menu (and on the Me page from P6); the choice is saved in the browser.
 - Keep volumes low (peak around −14 dB); nothing should startle someone in an office.
 - **Reduced motion:** if the device asks for reduced motion, tiers 1–3 become simple fades and number changes, tiers 4–5 become a static card with the badge, and there is no confetti.
 - Every sound has a visual equivalent, so nothing is lost with sound off.
@@ -217,10 +229,10 @@ These are the layouts to build to. Page owners follow them; Opus does a polish p
 
 | Asset | Plan | Status |
 | --- | --- | --- |
-| Logo | "PowerBase" wordmark in Bodoni Moda 600 filled with the `gold-metal` gradient, with the HONEST starburst at the top right of the "B" (reusing the starburst paths from `hnst-web/components/ui/logo/paths.ts`). Optional line under it: "POWERED BY HONEST" in Archivo Narrow caps, Starlight. Dark backgrounds only; on Day the logo sits on a `void` pill. | Opus drafts, **Dylan approves** |
-| App icon and favicon | Gold-metal starburst over a small gold "P" on a `nebula-deep` → `void` gradient, in the style of the HONEST app icons | Opus drafts, Dylan approves |
+| Logo | Draft built (P1): the mark (a Didone-style gold "P" drawn as paths, wrapped by HONEST's arc and starburst from `hnst-web/components/ui/logo/paths.ts`) plus "PowerBase" in Bodoni Moda with the gold-metal gradient, and optional "POWERED BY HONEST". Components: `Logo`, `LogoMark`, `LogoTile` in `src/ui/Logo.tsx`. On Day the mark sits on a void tile. | Built, **waiting for Dylan's approval** |
+| App icon and favicon | Draft built: the mark on a `nebula-deep` → `void` rounded tile. Source `scripts/brand/icon.svg`; `scripts/brand/build-icons.sh` regenerates every size. | Built, waiting for Dylan's approval |
 | Favicon set | `favicon.ico` (16, 32, 48), PNG 16–96, `apple-touch-icon.png` 180, `android-chrome` 192 and 512, `site.webmanifest` (name, short name, `theme_color` `#0e0e14`, `background_color` `#0e0e14`) | Replace every file in `public/` that Roost ships |
-| Social image | 1200 × 630, nebula backdrop, logo, "Do business with the people you know" | Opus |
+| Social image | `public/og-image.jpg`, 1200 × 630: the mark on the nebula. No text yet (the name comes from the page title); add the wordmark once the logo is approved. | Built (draft) |
 | Email header | Logo on `void`, gold button style, used by every email the server sends | Opus (`server/src/services/email-theme.ts`) |
 | Site settings | `site_name` PowerBase, tagline, `primary_color` `#c1b38d`, logo URLs | Seeded by migration |
 | iOS | App icon 1024 and the asset catalog generated from the same artwork | Opus, iOS phase |

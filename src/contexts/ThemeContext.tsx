@@ -16,7 +16,8 @@ const STORAGE_KEY = 'theme-preference';
 export function ThemeProvider({ children }: { children: ReactNode }) {
     const [theme, setThemeState] = useState<Theme>(() => {
         const stored = localStorage.getItem(STORAGE_KEY);
-        return (stored as Theme) || 'system';
+        // Night (dark) is PowerBase's default look (docs/DESIGN.md §2.2).
+        return (stored as Theme) || 'dark';
     });
 
     const [resolvedTheme, setResolvedTheme] = useState<'light' | 'dark'>(() => {
@@ -24,7 +25,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         if (stored === 'light' || stored === 'dark') {
             return stored;
         }
-        return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        if (stored === 'system') {
+            return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        return 'dark';
     });
 
     useEffect(() => {

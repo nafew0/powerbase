@@ -1,18 +1,27 @@
 import { Link, useLocation } from 'react-router-dom';
+import { motion } from 'motion/react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useSidebar } from '@/contexts/SidebarContext';
-import { APP_CONFIG } from '@/config/app';
 import { useSiteSettings } from '@/contexts/SiteSettingsContext';
-import { Settings, Shield, LogOut, ChevronLeft, ChevronRight, Crown } from 'lucide-react';
+import { Settings, Shield, LogOut, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Avatar } from '@/ui/Avatar';
+import { Logo, LogoTile } from '@/ui/Logo';
+import { EASE } from '@/ui/tokens';
 import { getNavigationItems } from './items';
 
+function isActivePath(pathname: string, href: string) {
+    return href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
+}
+
+/** Desktop navigation, 1024 px and up (docs/DESIGN.md §5). */
 export default function SideNav() {
-    const { user, profile, signOut, isPremium } = useAuth();
+    const { user, profile, signOut } = useAuth();
     const location = useLocation();
     const { isCollapsed, toggleSidebar } = useSidebar();
-    const { settings: siteSettings, getFeatureAccess } = useSiteSettings();
-
+    const { getFeatureAccess } = useSiteSettings();
     const navItems = getNavigationItems(getFeatureAccess);
+    const isAdmin = profile?.role && ['admin', 'superadmin', 'moderator'].includes(profile.role);
+    const name = profile?.display_name || user?.email || 'Member';
 
     const handleSignOut = async () => {
         try {
@@ -22,205 +31,98 @@ export default function SideNav() {
         }
     };
 
+    const itemClass = (active: boolean) =>
+        `relative flex items-center rounded-xl text-sm font-medium transition-colors duration-200 ${
+            isCollapsed ? 'justify-center p-2.5' : 'gap-3 px-3 py-2.5'
+        } ${active ? 'text-pb-accent-text' : 'text-pb-muted hover:bg-pb-raised/60 hover:text-pb-text'}`;
+
     return (
         <aside
-            className={`
-                hidden lg:flex flex-col fixed left-0 top-0 bottom-0 bg-white dark:bg-surface-900 border-r border-surface-200 dark:border-surface-700 z-40
-                transition-all duration-300 ease-in-out
-                ${isCollapsed ? 'w-16' : 'w-64'}
-            `}
+            className={`glass fixed bottom-0 left-0 top-0 z-40 hidden flex-col border-r border-pb-border transition-all duration-300 ease-out-expo lg:flex ${
+                isCollapsed ? 'w-16' : 'w-64'
+            }`}
         >
-            {/* Logo */}
-            <div className={`flex items-center h-16 border-b border-surface-200 dark:border-surface-700 ${isCollapsed ? 'justify-center px-2' : 'justify-between px-4'}`}>
-                <Link to="/" className={`flex items-center ${isCollapsed ? '' : 'gap-3'}`}>
-                    {/* Light mode logo */}
-                    <img
-                        src={siteSettings.logo_url || '/logo-square-sm.png'}
-                        alt={siteSettings.site_name || APP_CONFIG.name}
-                        className="w-10 h-10 rounded-lg flex-shrink-0 object-cover dark:hidden"
-                    />
-                    {/* Dark mode logo */}
-                    <img
-                        src={siteSettings.logo_dark_url || siteSettings.logo_url || '/logo-square-sm-dark.png'}
-                        alt={siteSettings.site_name || APP_CONFIG.name}
-                        className="w-10 h-10 rounded-xl flex-shrink-0 object-cover hidden dark:block"
-                    />
-                    {!isCollapsed && (
-                        <span className="font-bold text-xl text-surface-900 dark:text-surface-50 whitespace-nowrap">
-                            {siteSettings.site_name || APP_CONFIG.name}
-                        </span>
-                    )}
+            <div className={`flex h-16 items-center border-b border-pb-border ${isCollapsed ? 'justify-center px-2' : 'justify-between px-4'}`}>
+                <Link to="/" aria-label="PowerBase home">
+                    {isCollapsed ? <LogoTile size={30} /> : <Logo size={34} />}
                 </Link>
                 {!isCollapsed && (
-                    <button
-                        onClick={toggleSidebar}
-                        className="p-1.5 rounded-lg text-surface-400 hover:bg-surface-100 dark:hover:bg-surface-800 hover:text-surface-600 dark:hover:text-surface-300 transition-colors"
-                        title="Collapse sidebar"
-                    >
-                        <ChevronLeft className="w-5 h-5" />
+                    <button onClick={toggleSidebar} className="btn-ghost p-1.5" title="Collapse sidebar" aria-label="Collapse sidebar">
+                        <ChevronLeft className="h-5 w-5" />
                     </button>
                 )}
             </div>
 
-            {/* Expand button when collapsed */}
             {isCollapsed && (
-                <div className="px-2 py-3 border-b border-surface-100 dark:border-surface-800">
-                    <button
-                        onClick={toggleSidebar}
-                        className="w-full p-2 rounded-lg text-surface-400 hover:bg-surface-100 dark:hover:bg-surface-800 hover:text-surface-600 dark:hover:text-surface-300 transition-colors flex items-center justify-center"
-                        title="Expand sidebar"
-                    >
-                        <ChevronRight className="w-5 h-5" />
+                <div className="border-b border-pb-border px-2 py-3">
+                    <button onClick={toggleSidebar} className="btn-ghost w-full p-2" title="Expand sidebar" aria-label="Expand sidebar">
+                        <ChevronRight className="h-5 w-5" />
                     </button>
                 </div>
             )}
 
-            {/* Navigation */}
-            <nav className={`flex-1 py-4 overflow-y-auto ${isCollapsed ? 'px-2' : 'px-3'}`}>
+            <nav aria-label="Main" className={`flex-1 overflow-y-auto py-4 ${isCollapsed ? 'px-2' : 'px-3'}`}>
                 <div className="space-y-1">
-                    {navItems.map((item) => {
-                        const isActive = location.pathname === item.href ||
-                            (item.href !== '/' && location.pathname.startsWith(item.href));
-                        const isLocked = item.premiumOnly && !isPremium;
-
-                        // Show locked state for premium-only items when user is not premium
-                        if (isLocked) {
-                            return (
-                                <Link
-                                    key={item.name}
-                                    to="/upgrade"
-                                    title={isCollapsed ? `${item.name} (Premium)` : undefined}
-                                    className={`
-                                        flex items-center rounded-lg text-sm font-medium transition-all
-                                        ${isCollapsed ? 'justify-center p-2.5' : 'gap-3 px-3 py-2.5'}
-                                        text-surface-400 dark:text-surface-500 hover:bg-amber-50 dark:hover:bg-amber-900/20 hover:text-amber-600 dark:hover:text-amber-400
-                                    `}
-                                >
-                                    <item.icon className="w-5 h-5 flex-shrink-0" />
-                                    {!isCollapsed && (
-                                        <>
-                                            <span className="flex-1">{item.name}</span>
-                                            <Crown className="w-4 h-4 text-amber-500" />
-                                        </>
-                                    )}
-                                </Link>
-                            );
-                        }
-
+                    {navItems.map(item => {
+                        const active = isActivePath(location.pathname, item.href);
                         return (
                             <Link
                                 key={item.name}
                                 to={item.href}
                                 title={isCollapsed ? item.name : undefined}
-                                className={`
-                                    flex items-center rounded-lg text-sm font-medium transition-all
-                                    ${isCollapsed ? 'justify-center p-2.5' : 'gap-3 px-3 py-2.5'}
-                                    ${isActive
-                                        ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300'
-                                        : 'text-surface-600 dark:text-surface-400 hover:bg-surface-50 dark:hover:bg-surface-800 hover:text-surface-900 dark:hover:text-surface-100'
-                                    }
-                                `}
+                                aria-current={active ? 'page' : undefined}
+                                className={itemClass(active)}
                             >
-                                <item.icon className={`w-5 h-5 flex-shrink-0 ${isActive ? 'text-primary-600 dark:text-primary-400' : ''}`} />
-                                {!isCollapsed && <span>{item.name}</span>}
+                                {active && (
+                                    <motion.span
+                                        layoutId="sidenav-active"
+                                        className="absolute inset-0 rounded-xl border border-primary-500/40 bg-pb-accent/10"
+                                        transition={{ duration: 0.42, ease: EASE.out }}
+                                    />
+                                )}
+                                <item.icon className="relative h-5 w-5 flex-shrink-0" />
+                                {!isCollapsed && <span className="relative">{item.name}</span>}
                             </Link>
                         );
                     })}
                 </div>
 
-                {/* Admin section */}
-                {profile?.role && ['admin', 'superadmin', 'moderator'].includes(profile.role) && (
-                    <div className={`mt-6 pt-6 border-t border-surface-100 dark:border-surface-800 ${isCollapsed ? '' : ''}`}>
-                        {!isCollapsed && (
-                            <p className="px-3 mb-2 text-xs font-semibold text-surface-400 uppercase tracking-wider">
-                                Admin
-                            </p>
-                        )}
+                {isAdmin && (
+                    <div className="mt-6 border-t border-pb-border pt-6">
+                        {!isCollapsed && <p className="eyebrow mb-2 px-3">Admin</p>}
                         <Link
                             to="/admin"
-                            title={isCollapsed ? 'Admin Panel' : undefined}
-                            className={`
-                                flex items-center rounded-lg text-sm font-medium transition-all
-                                ${isCollapsed ? 'justify-center p-2.5' : 'gap-3 px-3 py-2.5'}
-                                ${location.pathname.startsWith('/admin')
-                                    ? 'bg-purple-50 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300'
-                                    : 'text-purple-600 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-900/20'
-                                }
-                            `}
+                            title={isCollapsed ? 'Admin panel' : undefined}
+                            className={itemClass(location.pathname.startsWith('/admin'))}
                         >
-                            <Shield className="w-5 h-5 flex-shrink-0" />
-                            {!isCollapsed && <span>Admin Panel</span>}
+                            <Shield className="h-5 w-5 flex-shrink-0" />
+                            {!isCollapsed && <span>Admin panel</span>}
                         </Link>
                     </div>
                 )}
             </nav>
 
-            {/* User profile section */}
-            <div className={`border-t border-surface-200 dark:border-surface-700 ${isCollapsed ? 'p-2' : 'p-3'}`}>
+            <div className={`border-t border-pb-border ${isCollapsed ? 'p-2' : 'p-3'}`}>
                 {isCollapsed ? (
-                    // Collapsed: just avatar with tooltip
                     <div className="flex flex-col items-center gap-2">
-                        <Link
-                            to="/profile"
-                            title={profile?.display_name || 'Profile'}
-                            className="w-10 h-10 rounded-full bg-primary-100 dark:bg-primary-900/50 flex items-center justify-center overflow-hidden hover:ring-2 hover:ring-primary-200 dark:hover:ring-primary-700 transition-all"
-                        >
-                            {profile?.avatar_url ? (
-                                <img
-                                    src={profile.avatar_url}
-                                    alt={profile.display_name}
-                                    className="w-full h-full object-cover"
-                                />
-                            ) : (
-                                <span className="text-primary-600 dark:text-primary-400 font-medium">
-                                    {profile?.display_name?.charAt(0) || user?.email?.charAt(0) || '?'}
-                                </span>
-                            )}
+                        <Link to="/profile" title={name}>
+                            <Avatar name={name} src={profile?.avatar_url} size={40} />
                         </Link>
-                        <Link
-                            to="/settings"
-                            title="Settings"
-                            className="p-2 rounded-lg text-surface-600 dark:text-surface-400 hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors"
-                        >
-                            <Settings className="w-4 h-4" />
+                        <Link to="/settings" title="Settings" className="btn-ghost p-2">
+                            <Settings className="h-4 w-4" />
                         </Link>
-                        <button
-                            onClick={handleSignOut}
-                            title="Sign out"
-                            className="p-2 rounded-lg text-error hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
-                        >
-                            <LogOut className="w-4 h-4" />
+                        <button onClick={handleSignOut} title="Sign out" className="btn-ghost p-2 text-danger">
+                            <LogOut className="h-4 w-4" />
                         </button>
                     </div>
                 ) : (
-                    // Expanded: full profile section
-                    <>
-                        <div className="flex items-center gap-3 p-2 rounded-lg hover:bg-surface-50 dark:hover:bg-surface-800 transition-colors">
-                            <Link to="/profile" className="flex items-center gap-3 flex-1 min-w-0">
-                                <div className="w-10 h-10 rounded-full bg-primary-100 dark:bg-primary-900/50 flex items-center justify-center flex-shrink-0 overflow-hidden">
-                                    {profile?.avatar_url ? (
-                                        <img
-                                            src={profile.avatar_url}
-                                            alt={profile.display_name}
-                                            className="w-full h-full object-cover"
-                                        />
-                                    ) : (
-                                        <span className="text-primary-600 dark:text-primary-400 font-medium">
-                                            {profile?.display_name?.charAt(0) || user?.email?.charAt(0) || '?'}
-                                        </span>
-                                    )}
-                                </div>
-                                <div className="flex-1 min-w-0">
-                                    <p className="text-sm font-medium text-surface-900 dark:text-surface-50 truncate">
-                                        {profile?.display_name || 'User'}
-                                    </p>
-                                    <p className="text-xs text-surface-500 dark:text-surface-400 truncate">
-                                        @{profile?.username || 'username'}
-                                    </p>
-                                </div>
-                            </Link>
-                        </div>
-                    </>
+                    <Link to="/profile" className="flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-pb-raised/60">
+                        <Avatar name={name} src={profile?.avatar_url} size={40} />
+                        <span className="min-w-0 flex-1">
+                            <span className="block truncate text-sm font-medium text-pb-text">{name}</span>
+                            <span className="block truncate text-xs text-pb-muted">@{profile?.username || 'member'}</span>
+                        </span>
+                    </Link>
                 )}
             </div>
         </aside>

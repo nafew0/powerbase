@@ -5,10 +5,10 @@ const envFlag = (value: string | boolean | undefined, defaultValue = false) => {
 
 // App configuration - customize your community
 export const APP_CONFIG = {
-  name: import.meta.env.VITE_APP_NAME || 'Roost',
-  tagline: import.meta.env.VITE_APP_TAGLINE || 'Learn, Build, Grow Together',
-  description: import.meta.env.VITE_APP_DESCRIPTION || 'A community platform for learning, building, and growing together.',
-  url: import.meta.env.VITE_APP_URL || 'http://localhost:5000',
+  name: import.meta.env.VITE_APP_NAME || 'PowerBase',
+  tagline: import.meta.env.VITE_APP_TAGLINE || 'Do business with the people you know',
+  description: import.meta.env.VITE_APP_DESCRIPTION || 'A private commerce community.',
+  url: import.meta.env.VITE_APP_URL || 'http://localhost:5173',
   apiUrl: import.meta.env.VITE_API_URL || 'http://localhost:3000',
   // Public, read-only demonstration credentials. Never use this account on a real community.
   demo: {
@@ -18,8 +18,8 @@ export const APP_CONFIG = {
   },
   logo: {
     square: '/logo-square-sm.png',
-    wide: '/logo-wide.png',
-    favicon: '/favicon.ico',
+    mark: '/brand/mark.svg',
+    favicon: '/favicon.svg',
   },
   support: {
     email: import.meta.env.VITE_SUPPORT_EMAIL || '',
