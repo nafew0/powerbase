@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
-import { Navigate, Routes, Route } from 'react-router-dom';
+import { Navigate, Routes, Route, useParams } from 'react-router-dom';
 import { APP_CONFIG } from './config/app';
+import { PB_FEATURES } from './config/features';
 
 // Loading component for suspense fallback
 const PageLoader = () => (
@@ -9,28 +10,20 @@ const PageLoader = () => (
     </div>
 );
 
-// Lazy-loaded Pages
+// Lazy-loaded Pages (kept from Roost)
 const Home = lazy(() => import('./pages/Home'));
 const Explore = lazy(() => import('./pages/Explore'));
 const Profile = lazy(() => import('./pages/Profile'));
 const Settings = lazy(() => import('./pages/Settings'));
-const Classrooms = lazy(() => import('./pages/Groups'));
-const ClassroomDetail = lazy(() => import('./pages/GroupDetail'));
-const ClassroomSettings = lazy(() => import('./pages/GroupSettings'));
+const Leagues = lazy(() => import('./pages/Groups'));
+const LeagueDetail = lazy(() => import('./pages/GroupDetail'));
+const LeagueSettings = lazy(() => import('./pages/GroupSettings'));
 const Messages = lazy(() => import('./pages/Messages'));
 const Leaderboard = lazy(() => import('./pages/Leaderboard'));
 const Calendar = lazy(() => import('./pages/Calendar'));
 const Members = lazy(() => import('./pages/Members'));
 const Guide = lazy(() => import('./pages/Guide'));
-const Showcase = lazy(() => import('./pages/Showcase'));
-const ShowcaseDetail = lazy(() => import('./pages/ShowcaseDetail'));
-const ShowcaseSubmit = lazy(() => import('./pages/ShowcaseSubmit'));
 const PostDetail = lazy(() => import('./pages/PostDetail'));
-const FeatureRequests = lazy(() => import('./pages/FeatureRequests'));
-const FeatureRequestList = lazy(() => import('./pages/FeatureRequestList'));
-const FeatureRequestDetail = lazy(() => import('./pages/FeatureRequestDetail'));
-const Activations = lazy(() => import('./pages/Activations'));
-const LiveRoom = lazy(() => import('./pages/LiveRoom'));
 const Upgrade = lazy(() => import('./pages/Upgrade'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
@@ -43,18 +36,37 @@ const ConfirmEmail = lazy(() => import('./pages/auth/ConfirmEmail'));
 const Banned = lazy(() => import('./pages/auth/Banned'));
 const SubscriptionRequired = lazy(() => import('./pages/auth/SubscriptionRequired'));
 
-// Lazy-loaded Admin Pages
+// Lazy-loaded Admin Pages (kept from Roost)
 const AdminDashboard = lazy(() => import('./pages/admin/Dashboard'));
 const AdminUsers = lazy(() => import('./pages/admin/Users'));
 const AdminContent = lazy(() => import('./pages/admin/Content'));
 const AdminCategories = lazy(() => import('./pages/admin/Categories'));
 const AdminAnnouncements = lazy(() => import('./pages/admin/Announcements'));
-const AdminSubscriptions = lazy(() => import('./pages/admin/Subscriptions'));
-const AdminShowcases = lazy(() => import('./pages/admin/Showcases'));
 const AdminBackups = lazy(() => import('./pages/admin/Backups'));
-const AdminActivations = lazy(() => import('./pages/admin/Activations'));
-const AdminLiveRoom = lazy(() => import('./pages/admin/LiveRoom'));
 const AdminSiteSettings = lazy(() => import('./pages/admin/SiteSettings'));
+
+// PowerBase feature pages (src/features). Each feature owns everything below
+// its route (routes end in /*), so phases add sub-pages inside their folder
+// without editing this file. Ownership and phases: src/features/README.md.
+const JoinPage = lazy(() => import('./features/join/JoinPage'));
+const DirectoryPage = lazy(() => import('./features/directory/DirectoryPage'));
+const SavedContactsPage = lazy(() => import('./features/contacts/SavedContactsPage'));
+const RequestsPage = lazy(() => import('./features/requests/RequestsPage'));
+const AlertsPage = lazy(() => import('./features/alerts/AlertsPage'));
+const MePage = lazy(() => import('./features/me/MePage'));
+const LibraryPage = lazy(() => import('./features/library/LibraryPage'));
+const HowItWorksPage = lazy(() => import('./features/library/HowItWorksPage'));
+const DesignKitPage = lazy(() => import('./features/design-kit/DesignKitPage'));
+const AdminApplicationsPage = lazy(() => import('./features/join/AdminApplicationsPage'));
+const AdminInvitesPage = lazy(() => import('./features/join/AdminInvitesPage'));
+const AdminQrPage = lazy(() => import('./features/join/AdminQrPage'));
+const AdminLeaguesPage = lazy(() => import('./features/leagues/AdminLeaguesPage'));
+const AdminBadgesPage = lazy(() => import('./features/profile-business/AdminBadgesPage'));
+const AdminPointsPage = lazy(() => import('./features/points/AdminPointsPage'));
+const AdminWeekOnePage = lazy(() => import('./features/points/AdminWeekOnePage'));
+const AdminRequestsPage = lazy(() => import('./features/requests/AdminRequestsPage'));
+const AdminReportsPage = lazy(() => import('./features/moderation/AdminReportsPage'));
+const AdminMetricsPage = lazy(() => import('./features/admin-powerbase/AdminMetricsPage'));
 
 // Layouts - not lazy loaded for better UX
 import MainLayout from './layouts/MainLayout';
@@ -64,7 +76,12 @@ import AdminLayout from './layouts/AdminLayout';
 // Components
 import ProtectedRoute from './components/auth/ProtectedRoute';
 import AdminRoute from './components/auth/AdminRoute';
-import FeatureRoute from './components/auth/FeatureRoute';
+
+// Old Roost "classroom" links keep working while P2 renames them to leagues.
+function ClassroomRedirect({ suffix = '' }: { suffix?: string }) {
+    const { slug } = useParams();
+    return <Navigate to={slug ? `/leagues/${slug}${suffix}` : '/leagues'} replace />;
+}
 
 function App() {
     return (
@@ -78,16 +95,17 @@ function App() {
                     <Route path="/reset-password" element={<ResetPassword />} />
                 </Route>
 
+                {/* Joining (P3): public application flow and the waiting screen */}
+                {PB_FEATURES.join && <Route path="/join/*" element={<JoinPage />} />}
+
                 {/* Email confirmation pending route */}
                 <Route path="/confirm-email" element={<ConfirmEmail />} />
 
                 {/* Banned user route - accessible when authenticated but banned */}
                 <Route path="/banned" element={<Banned />} />
 
-                {/* Subscription required route - accessible when authenticated but no subscription */}
+                {/* Roost premium routes, removed with Stripe in P2 */}
                 <Route path="/subscription-required" element={<SubscriptionRequired />} />
-
-                {/* Upgrade page - accessible when authenticated but not premium */}
                 <Route path="/upgrade" element={<Upgrade />} />
 
                 {/* Admin routes */}
@@ -104,47 +122,64 @@ function App() {
                     <Route path="content" element={<AdminContent />} />
                     <Route path="categories" element={<AdminCategories />} />
                     <Route path="announcements" element={<AdminAnnouncements />} />
-                    <Route path="subscriptions" element={<AdminSubscriptions />} />
-                    <Route path="showcases" element={<AdminShowcases />} />
                     <Route path="backups" element={<AdminBackups />} />
-                    <Route path="activations" element={<AdminActivations />} />
-                    <Route path="live-room" element={<AdminLiveRoom />} />
                     <Route path="site-settings" element={<AdminSiteSettings />} />
+                    {PB_FEATURES.adminApplications && <Route path="applications/*" element={<AdminApplicationsPage />} />}
+                    {PB_FEATURES.adminInvites && <Route path="invites/*" element={<AdminInvitesPage />} />}
+                    {PB_FEATURES.adminQr && <Route path="qr/*" element={<AdminQrPage />} />}
+                    {PB_FEATURES.adminLeagues && <Route path="leagues/*" element={<AdminLeaguesPage />} />}
+                    {PB_FEATURES.adminBadges && <Route path="badges/*" element={<AdminBadgesPage />} />}
+                    {PB_FEATURES.adminPoints && <Route path="points/*" element={<AdminPointsPage />} />}
+                    {PB_FEATURES.adminWeekOne && <Route path="week-one/*" element={<AdminWeekOnePage />} />}
+                    {PB_FEATURES.adminRequests && <Route path="requests/*" element={<AdminRequestsPage />} />}
+                    {PB_FEATURES.adminReports && <Route path="reports/*" element={<AdminReportsPage />} />}
+                    {PB_FEATURES.adminMetrics && <Route path="metrics/*" element={<AdminMetricsPage />} />}
                 </Route>
 
                 {/* Protected routes - available to all authenticated users */}
                 <Route element={<ProtectedRoute />}>
                     <Route element={<MainLayout />}>
                         <Route path="/" element={<Home />} />
-                        <Route path="/explore" element={<Explore />} />
-                        <Route path="/classrooms" element={<Classrooms />} />
-                        <Route path="/classrooms/:slug" element={<ClassroomDetail />} />
-                        <Route path="/classrooms/:slug/settings" element={<ClassroomSettings />} />
+                        {PB_FEATURES.explore && <Route path="/explore" element={<Explore />} />}
+
+                        {/* Leagues are Roost groups (P2 Astra) */}
+                        <Route path="/leagues" element={<Leagues />} />
+                        <Route path="/leagues/:slug" element={<LeagueDetail />} />
+                        <Route path="/leagues/:slug/settings" element={<LeagueSettings />} />
+                        <Route path="/classrooms" element={<ClassroomRedirect />} />
+                        <Route path="/classrooms/:slug" element={<ClassroomRedirect />} />
+                        <Route path="/classrooms/:slug/settings" element={<ClassroomRedirect suffix="/settings" />} />
+                        <Route path="/classrooms/:slug/leaderboard" element={<ClassroomRedirect suffix="/leaderboard" />} />
+
                         {APP_CONFIG.features.leaderboard && <Route path="/leaderboard" element={<Leaderboard />} />}
-                        {APP_CONFIG.features.leaderboard && <Route path="/classrooms/:slug/leaderboard" element={<Leaderboard />} />}
+                        {APP_CONFIG.features.leaderboard && <Route path="/leagues/:slug/leaderboard" element={<Leaderboard />} />}
+
+                        {/* Roost members page stays until the directory replaces it (P4) */}
                         <Route path="/members" element={<Members />} />
                         <Route path="/profile" element={<Profile />} />
                         <Route path="/profile/:username" element={<Profile />} />
                         <Route path="/settings" element={<Settings />} />
                         <Route path="/guide" element={<Guide />} />
-                        <Route path="/showcase" element={<FeatureRoute feature="showcase"><Showcase /></FeatureRoute>} />
-                        <Route path="/showcase/submit" element={<FeatureRoute feature="showcase">{APP_CONFIG.demo.enabled ? <Navigate to="/showcase" replace /> : <ShowcaseSubmit />}</FeatureRoute>} />
-                        <Route path="/showcase/:id" element={<FeatureRoute feature="showcase"><ShowcaseDetail /></FeatureRoute>} />
                         <Route path="/post/:postId" element={<PostDetail />} />
-                        <Route path="/roadmap" element={<FeatureRoute feature="roadmap"><FeatureRequests /></FeatureRoute>} />
-                        <Route path="/roadmap/all" element={<FeatureRoute feature="roadmap"><FeatureRequestList /></FeatureRoute>} />
-                        <Route path="/roadmap/:id" element={<FeatureRoute feature="roadmap"><FeatureRequestDetail /></FeatureRoute>} />
+
+                        {/* PowerBase member features */}
+                        {PB_FEATURES.directory && <Route path="/directory/*" element={<DirectoryPage />} />}
+                        {PB_FEATURES.contacts && <Route path="/contacts/*" element={<SavedContactsPage />} />}
+                        {PB_FEATURES.requests && <Route path="/requests/*" element={<RequestsPage />} />}
+                        {PB_FEATURES.alerts && <Route path="/alerts/*" element={<AlertsPage />} />}
+                        {PB_FEATURES.me && <Route path="/me/*" element={<MePage />} />}
+                        {PB_FEATURES.library && <Route path="/library/*" element={<LibraryPage />} />}
+                        {PB_FEATURES.howItWorks && <Route path="/how-it-works" element={<HowItWorksPage />} />}
+                        {PB_FEATURES.designKit && <Route path="/design-kit/*" element={<DesignKitPage />} />}
                     </Route>
                 </Route>
 
-                {/* Premium-only routes - requires premium membership */}
+                {/* Hidden for v1 (DEV_PLAN.md §2): direct messages and the calendar */}
                 <Route element={<ProtectedRoute requirePremium />}>
                     <Route element={<MainLayout />}>
-                        <Route path="/messages" element={<Messages />} />
-                        <Route path="/messages/:userId" element={<Messages />} />
-                        <Route path="/calendar" element={<Calendar />} />
-                        <Route path="/activations" element={<FeatureRoute feature="activations"><Activations /></FeatureRoute>} />
-                        <Route path="/live" element={<FeatureRoute feature="live_room"><LiveRoom /></FeatureRoute>} />
+                        {PB_FEATURES.messages && <Route path="/messages" element={<Messages />} />}
+                        {PB_FEATURES.messages && <Route path="/messages/:userId" element={<Messages />} />}
+                        {PB_FEATURES.calendar && <Route path="/calendar" element={<Calendar />} />}
                     </Route>
                 </Route>
                 <Route path="*" element={<NotFound />} />

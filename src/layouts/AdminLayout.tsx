@@ -7,13 +7,20 @@ import {
     Megaphone,
     ChevronLeft,
     Shield,
-    CreditCard,
-    Rocket,
     Database,
-    Key,
-    Radio,
     Settings,
+    UserCheck,
+    MailPlus,
+    QrCode,
+    Map,
+    BadgeCheck,
+    Coins,
+    CalendarCheck,
+    ClipboardList,
+    Flag,
+    BarChart3,
 } from 'lucide-react';
+import { PB_FEATURES, type PbFeature } from '../config/features';
 import { useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 
@@ -23,21 +30,30 @@ type NavItem = {
     icon: typeof LayoutDashboard;
     end?: boolean;
     moderatorAccess?: boolean; // true = moderators can see this item
+    pbFeature?: PbFeature; // PowerBase feature flag that must be on (src/config/features.ts)
 };
 
-const navItems: NavItem[] = [
+const allNavItems: NavItem[] = [
     { path: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
+    { path: '/admin/metrics', label: 'Weekly metrics', icon: BarChart3, pbFeature: 'adminMetrics' },
+    { path: '/admin/applications', label: 'Applications', icon: UserCheck, pbFeature: 'adminApplications' },
+    { path: '/admin/invites', label: 'Invites', icon: MailPlus, pbFeature: 'adminInvites' },
+    { path: '/admin/qr', label: 'QR codes', icon: QrCode, pbFeature: 'adminQr' },
     { path: '/admin/users', label: 'Users', icon: Users },
+    { path: '/admin/leagues', label: 'Leagues & areas', icon: Map, pbFeature: 'adminLeagues' },
+    { path: '/admin/badges', label: 'Badges', icon: BadgeCheck, pbFeature: 'adminBadges' },
+    { path: '/admin/points', label: 'Points', icon: Coins, pbFeature: 'adminPoints' },
+    { path: '/admin/week-one', label: 'Week-one review', icon: CalendarCheck, pbFeature: 'adminWeekOne' },
+    { path: '/admin/requests', label: 'Requests', icon: ClipboardList, pbFeature: 'adminRequests', moderatorAccess: true },
+    { path: '/admin/reports', label: 'Reports', icon: Flag, pbFeature: 'adminReports', moderatorAccess: true },
     { path: '/admin/content', label: 'Content', icon: FileText, moderatorAccess: true },
     { path: '/admin/categories', label: 'Categories', icon: Tag },
     { path: '/admin/announcements', label: 'Announcements', icon: Megaphone },
-    { path: '/admin/subscriptions', label: 'Subscriptions', icon: CreditCard },
-    { path: '/admin/activations', label: 'Activations', icon: Key, moderatorAccess: true },
-    { path: '/admin/showcases', label: 'Showcases', icon: Rocket, moderatorAccess: true },
-    { path: '/admin/live-room', label: 'Live Room', icon: Radio },
     { path: '/admin/backups', label: 'Backups', icon: Database },
     { path: '/admin/site-settings', label: 'Site Settings', icon: Settings },
 ];
+
+const navItems = allNavItems.filter((item) => !item.pbFeature || PB_FEATURES[item.pbFeature]);
 
 export default function AdminLayout() {
     const [collapsed, setCollapsed] = useState(false);

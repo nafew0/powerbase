@@ -127,7 +127,7 @@ flowchart LR
 
 **Rough calendar:** Astra's line (P2 → P3 → P4 → P5 → P7 → P8 → P10) is the critical path, about 9–10 weeks before launch with review time. Opus fills the gaps with reviews and the iOS app. Agents can move faster than these sizes; review and Nafew's testing set the real pace.
 
-### P0 Foundation (Opus, S)
+### P0 Foundation (Opus, S) — done 19 December 2026, see `docs/handoff/P0-opus.md`
 
 1. Commit the local setup to `main`; create `opus` and `astra`; block pushes to the Roost `upstream`.
 2. Write `AGENTS.md` (rules for every agent), point `CLAUDE.md` to it, add `DESIGN.md` and this plan.

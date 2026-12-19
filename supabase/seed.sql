@@ -1,0 +1,8 @@
+-- PowerBase local demo data. Runs after every `npx supabase db reset`.
+-- Owner: Astra (P2 fills this in). Local development only; never run in production.
+--
+-- Planned contents (DEV_PLAN.md P2):
+--   * the four leagues: ESMG, SFLBL, DFWBL, MIBL
+--   * trades and markets
+--   * demo members (one admin, providers and buyers in each league)
+--   * a few posts and comments in every league

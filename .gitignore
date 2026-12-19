@@ -100,3 +100,6 @@ backups/
 *.pid.lock
 # Docs
 docs/
+
+# Alternate local Supabase stack (scripts/dev/alt-supabase.sh)
+.supabase-alt/

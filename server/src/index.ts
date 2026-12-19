@@ -3,17 +3,18 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import { rateLimit } from 'express-rate-limit';
-import { stripeWebhookRouter } from './routes/stripe-webhook.js';
-import { stripeApiRouter } from './routes/stripe-api.js';
 import { healthRouter } from './routes/health.js';
 import passwordResetRouter from './routes/password-reset.js';
 import emailPreviewRouter from './routes/email-preview.js';
 import { accountRouter } from './routes/account.js';
 import { notificationsRouter } from './routes/notifications.js';
 import { backupRouter } from './routes/backup.js';
-import { activationApiRouter } from './routes/activation-api.js';
 import { uploadRouter } from './routes/upload.js';
-import { liveRoomRouter } from './routes/live-room.js';
+import { joinRouter } from './routes/join.js';
+import { invitesRouter } from './routes/invites.js';
+import { qrRouter } from './routes/qr.js';
+import { requestsRouter } from './routes/requests.js';
+import { moderationRouter } from './routes/moderation.js';
 import { siteSettingsRouter } from './routes/site-settings.js';
 import { initRedis, closeRedis, isRedisAvailable, isRedisConfigured } from './lib/redis.js';
 import {
@@ -111,9 +112,6 @@ const adminLimiter = USE_REDIS_RATE_LIMIT
       keyGenerator: extractUserIdFromToken,
     });
 
-// Stripe webhook needs raw body for signature verification — mount BEFORE JSON parser
-app.use('/api/webhooks/stripe', express.raw({ type: 'application/json' }), stripeWebhookRouter);
-
 // Body parsing
 app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 app.use(express.json({ limit: '1mb' }));
@@ -131,17 +129,20 @@ const authLimiterMiddleware = USE_REDIS_RATE_LIMIT
 
 // Routes
 app.use('/api/health', healthRouter);
-app.use('/api/stripe', adminLimiter, stripeApiRouter);
 app.use('/api/auth', authLimiterMiddleware, passwordResetRouter);
 app.use('/api/auth', authLimiterMiddleware, accountRouter);
 app.use('/api/notifications', notificationsRouter);
 app.use('/api/email-preview', emailPreviewRouter); // Dev only - disabled in production
 app.use('/api/backup', backupRouter);
-app.use('/api/activations', adminLimiter, activationApiRouter);
 app.use('/api/upload', uploadRouter);
 app.use('/api/site-settings', siteSettingsRouter);
 
-app.use('/api/live-room', liveRoomRouter);
+// PowerBase routers (registered in Phase 0; owners fill them in their phase)
+app.use('/api/join', authLimiterMiddleware, joinRouter);
+app.use('/api/invites', adminLimiter, invitesRouter);
+app.use('/api/qr', adminLimiter, qrRouter);
+app.use('/api/requests', requestsRouter);
+app.use('/api/moderation', moderationRouter);
 
 // Error handling middleware
 app.use((err: Error & { type?: string; status?: number }, req: express.Request, res: express.Response, _next: express.NextFunction) => {

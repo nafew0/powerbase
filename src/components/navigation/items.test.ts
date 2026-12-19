@@ -1,25 +1,38 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+
+vi.mock('@/config/features', () => ({
+    PB_FEATURES: {
+        directory: true,
+        requests: true,
+        alerts: false,
+        me: true,
+        library: true,
+    },
+}));
+
 import { getNavigationItems } from './items';
 
 describe('shared desktop and mobile navigation', () => {
-    it('includes every enabled feature with access for all members', () => {
+    it('lists the PowerBase destinations in DESIGN.md order', () => {
         const items = getNavigationItems(() => 'all');
-        expect(items.find(item => item.href === '/roadmap')?.name).toBe('Roadmap & Issues');
-        expect(items.find(item => item.href === '/live')?.premiumOnly).toBe(false);
-        expect(items.find(item => item.href === '/activations')?.premiumOnly).toBe(false);
-        expect(items.find(item => item.href === '/calendar')?.premiumOnly).toBe(true);
+        expect(items.map(item => item.href)).toEqual(['/', '/directory', '/requests', '/me', '/leaderboard', '/library']);
     });
 
-    it('omits disabled feature modules from both menus', () => {
-        const items = getNavigationItems(() => 'disabled');
-        expect(items.some(item => item.featureKey)).toBe(false);
-        expect(items.some(item => item.href === '/messages')).toBe(true);
+    it('hides items whose PowerBase feature flag is off', () => {
+        const items = getNavigationItems(() => 'all');
+        expect(items.some(item => item.href === '/alerts')).toBe(false);
     });
 
-    it('does not retain access rules from a previous settings lookup', () => {
-        const open = getNavigationItems(() => 'all');
-        const premium = getNavigationItems(() => 'premium_only');
-        expect(premium.filter(item => item.featureKey).every(item => item.premiumOnly)).toBe(true);
-        expect(open.filter(item => item.featureKey).every(item => !item.premiumOnly)).toBe(true);
+    it('marks the phone tabs and keeps the rest for wider screens', () => {
+        const items = getNavigationItems(() => 'all');
+        expect(items.filter(item => item.tab).map(item => item.name)).toEqual(['Home', 'Directory', 'Requests', 'Me']);
+        expect(items.find(item => item.href === '/library')?.tab).toBeUndefined();
+    });
+
+    it('does not show any removed or hidden Roost feature', () => {
+        const hrefs = getNavigationItems(() => 'all').map(item => item.href);
+        for (const removed of ['/showcase', '/live', '/activations', '/roadmap', '/messages', '/calendar', '/explore', '/classrooms']) {
+            expect(hrefs).not.toContain(removed);
+        }
     });
 });
