@@ -10,7 +10,8 @@ Updated 19 December 2026. Product decisions come from `docs/product/17_PowerBase
 | **Opus** (Claude) | `opus` | About 40% of the web, 100% of iOS | Foundation, design system, branding, game layer, shell, dashboards, reviews and merges, launch, the iOS app |
 | **Nafew** | `main` | | Decides, tests, approves merges, provides accounts and keys |
 
-- Only three branches: `main`, `opus`, `astra`. No `dev` branch.
+- **Hub repository:** https://github.com/nafew0/powerbase (remote `origin`). Roost stays as `upstream`, which is never pushed to.
+- Only three branches: `main`, `opus`, `astra`. No `dev` branch. Each developer pushes only their own branch; only Opus pushes `main`, after review.
 - Astra's work reaches `main` only through Opus's review (section 5).
 - Opus's own work reaches `main` after Nafew's OK. Astra may give Opus's branch a second look when asked.
 - After anything merges into `main`, both branches merge `main` back in before starting new work: `git merge main`. Never rebase a branch someone else has reviewed.
@@ -85,7 +86,7 @@ Each developer works in its own folder:
 | `PowerBase/app-opus` (git worktree) | `opus` | 5174 | 3001 | shares the default stack |
 | `PowerBase/app-astra` (git worktree or Codex's own clone) | `astra` | 5175 | 3002 | its own stack on ports 55321… (`scripts/dev/alt-supabase.sh`, Phase 0) |
 
-Ports are set with `DEV_PORT` in `.env.local` and `PORT` in `server/.env`. If Astra runs in Codex's cloud instead of on this Mac, it uses its own Supabase there, and the shared GitHub remote (section 9) is required.
+Ports are set with `DEV_PORT` in `.env.local` and `PORT` in `server/.env`. `scripts/dev/create-local-admin.sh` (add `--alt` for the second stack) creates the local superadmin and writes its login into `server/.env`; run it after every `db reset`. If Astra runs in Codex's cloud instead of on this Mac, it works from a clone of the hub repository with its own local Supabase there.
 
 ## 4. Web phases
 
@@ -141,7 +142,7 @@ flowchart LR
 
 **Done when:** the app runs with only the kept features visible, all stub routes open, both branches exist, and `npm run check` passes.
 
-### P1 Brand, design kit and shell (Opus, L) — built 19 December 2026, logo waiting for Dylan's approval; see `docs/handoff/P1-opus.md`
+### P1 Brand, design kit and shell (Opus, L) — done 19 December 2026; logo and design system approved by Dylan; see `docs/handoff/P1-opus.md`
 
 1. HONEST tokens in `tailwind.config.js` and `src/index.css` for Night (default) and Day; fonts; restyle Roost's shared classes (`.btn`, `.card`, `.input`, `.badge`) so older screens pick up the look at once.
 2. `src/ui/` components and `src/game/` reward layer: confetti, coin burst, points toast, celebration overlay, badge reveal, podium reveal, Web Audio sounds, the sound toggle, reduced-motion handling, and the `useRewards()` hook that listens to Realtime.
@@ -239,16 +240,17 @@ Supabase Cloud project and migration push; production email (SMTP provider) and 
 
 ## 5. Review and merge (Opus reviews Astra)
 
-Astra finishes a phase with a **handoff note** at `docs/handoff/<phase>-astra.md`: what changed, migrations added, how to test, screenshots (phone and desktop), anything requested from Opus, known gaps.
+Astra finishes a phase with a **handoff note** at `docs/handoff/<phase>-astra.md`: what changed, migrations added, how to test, screenshots (phone and desktop), anything requested from Opus, known gaps. Astra commits it on `astra`, pushes `astra` to `origin`, and opens a pull request from `astra` into `main` titled `P<n>: <phase name>`, with the handoff note as its description.
 
 Opus then, in the `PowerBase/app` folder on `main`:
 
-1. `git merge --no-commit --no-ff astra`, then `npx supabase db reset` and regenerate types.
+1. `git fetch origin` and `git merge --no-commit --no-ff origin/astra`, then `npx supabase db reset` and regenerate types.
 2. Runs `npm run check`, the feature's tests, and `npm run build`.
 3. Reads every migration and security policy; checks that no other owner's files were touched.
 4. Tries the flows in the browser at 375 px and desktop, in Night and Day.
 5. Checks the screens against DESIGN.md.
-6. Either commits the merge (and tells Nafew), or aborts and writes `docs/handoff/<phase>-review.md` with numbered fixes. Astra fixes on `astra` and asks again.
+6. Either commits the merge, pushes `main` (which closes the pull request) and tells Nafew, or aborts and writes `docs/handoff/<phase>-review.md` with numbered fixes, also posted as a review comment on the pull request. Astra fixes on `astra`, pushes, and asks again.
+7. After every merge, both branches take `main` back: `git fetch origin && git merge origin/main`.
 
 A phase is never half-merged.
 
@@ -278,8 +280,6 @@ iOS work fills Opus's time while Astra builds P4 to P10. The web launch comes fi
 
 ## 8. Open items for Nafew
 
-- Create a private GitHub repository for the fork and add it as `origin`, so Astra (Codex) and Opus share branches.
-- Dylan's approval of the logo and app icon drafts (P1).
 - Hosting choice for the API server at launch (P11).
 - Privacy policy and terms text (P11).
 - Apple Developer account before i6.

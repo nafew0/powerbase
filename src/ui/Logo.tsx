@@ -47,7 +47,7 @@ interface LogoProps {
 }
 
 /**
- * PowerBase logo (draft, docs/DESIGN.md §10): the mark plus "PowerBase" in
+ * PowerBase logo (approved, docs/DESIGN.md §10): the mark plus "PowerBase" in
  * Bodoni Moda with the gold-metal gradient. Dark backgrounds only; on Day it
  * sits on a void pill.
  */
