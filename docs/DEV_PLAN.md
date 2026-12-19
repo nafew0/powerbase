@@ -171,7 +171,7 @@ Rewritten 19 December 2026: hide, never delete (section 2). Opus has already reg
 
 ### P3 Joining, approval, invites and QR (Astra, L)
 
-1. Sign in with an email code (Supabase one-time code). Hide the password sign-up and sign-in screens behind a flag (ask Opus to add it); do not delete them. Admins keep a way in while testing.
+1. Sign in with an email code (Supabase one-time code). Hide the password sign-up and sign-in screens behind `PB_FEATURES.passwordAuth` (added by Opus: on in development, off in production); do not delete them. Email templates for the code go in `supabase/templates/` with `[auth.email.template.*]` entries in `supabase/config.toml` (Astra may edit the auth sections of that file in P3).
 2. Application flow (screen plan in DESIGN.md §8): find, offer or both; leagues; trade and primary area if offering; the value question (1–2 sentences); how you heard about us; source code from the QR link.
 3. `member_status` (pending, approved, declined) enforced in the database: pending members can read rules and the library only. Chat is for approved members only: tighten the `messages` policies in a new migration so pending, declined, banned or removed accounts can neither send nor read.
 4. Admin approval queue with approve and decline; email and in-app notice on the decision.

@@ -52,6 +52,11 @@ export const PB_FEATURES = {
     adminReports: powerbase(env.VITE_FEATURE_ADMIN_REPORTS), // P8 Astra
     adminMetrics: powerbase(env.VITE_FEATURE_ADMIN_METRICS), // P9 Opus
 
+    // Password sign-in and sign-up (Roost's screens). PowerBase signs in with
+    // an emailed code (P3); the password screens stay for local work and are
+    // off in production unless this is set.
+    passwordAuth: powerbase(env.VITE_FEATURE_PASSWORD_AUTH), // P3 Astra
+
     // Development only: never shipped
     designKit: inDevelopment, // P1 Opus
 
