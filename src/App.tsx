@@ -27,6 +27,17 @@ const PostDetail = lazy(() => import('./pages/PostDetail'));
 const Upgrade = lazy(() => import('./pages/Upgrade'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
+// Roost pages hidden for v1 (docs/DEV_PLAN.md §2). Kept, registered behind
+// their flags in src/config/features.ts, and never deleted.
+const Showcase = lazy(() => import('./pages/Showcase'));
+const ShowcaseDetail = lazy(() => import('./pages/ShowcaseDetail'));
+const ShowcaseSubmit = lazy(() => import('./pages/ShowcaseSubmit'));
+const FeatureRequests = lazy(() => import('./pages/FeatureRequests'));
+const FeatureRequestList = lazy(() => import('./pages/FeatureRequestList'));
+const FeatureRequestDetail = lazy(() => import('./pages/FeatureRequestDetail'));
+const Activations = lazy(() => import('./pages/Activations'));
+const LiveRoom = lazy(() => import('./pages/LiveRoom'));
+
 // Lazy-loaded Auth Pages
 const Login = lazy(() => import('./pages/auth/Login'));
 const Signup = lazy(() => import('./pages/auth/Signup'));
@@ -44,6 +55,10 @@ const AdminCategories = lazy(() => import('./pages/admin/Categories'));
 const AdminAnnouncements = lazy(() => import('./pages/admin/Announcements'));
 const AdminBackups = lazy(() => import('./pages/admin/Backups'));
 const AdminSiteSettings = lazy(() => import('./pages/admin/SiteSettings'));
+const AdminSubscriptions = lazy(() => import('./pages/admin/Subscriptions'));
+const AdminShowcases = lazy(() => import('./pages/admin/Showcases'));
+const AdminActivations = lazy(() => import('./pages/admin/Activations'));
+const AdminLiveRoom = lazy(() => import('./pages/admin/LiveRoom'));
 
 // PowerBase feature pages (src/features). Each feature owns everything below
 // its route (routes end in /*), so phases add sub-pages inside their folder
@@ -76,6 +91,7 @@ import AdminLayout from './layouts/AdminLayout';
 // Components
 import ProtectedRoute from './components/auth/ProtectedRoute';
 import AdminRoute from './components/auth/AdminRoute';
+import FeatureRoute from './components/auth/FeatureRoute';
 
 // Old Roost "classroom" links keep working while P2 renames them to leagues.
 function ClassroomRedirect({ suffix = '' }: { suffix?: string }) {
@@ -104,9 +120,9 @@ function App() {
                 {/* Banned user route - accessible when authenticated but banned */}
                 <Route path="/banned" element={<Banned />} />
 
-                {/* Roost premium routes, removed with Stripe in P2 */}
-                <Route path="/subscription-required" element={<SubscriptionRequired />} />
-                <Route path="/upgrade" element={<Upgrade />} />
+                {/* Roost premium routes: hidden with Stripe until payments are turned on */}
+                {PB_FEATURES.payments && <Route path="/subscription-required" element={<SubscriptionRequired />} />}
+                {PB_FEATURES.payments && <Route path="/upgrade" element={<Upgrade />} />}
 
                 {/* Admin routes */}
                 <Route
@@ -134,6 +150,10 @@ function App() {
                     {PB_FEATURES.adminRequests && <Route path="requests/*" element={<AdminRequestsPage />} />}
                     {PB_FEATURES.adminReports && <Route path="reports/*" element={<AdminReportsPage />} />}
                     {PB_FEATURES.adminMetrics && <Route path="metrics/*" element={<AdminMetricsPage />} />}
+                    {PB_FEATURES.payments && <Route path="subscriptions" element={<AdminSubscriptions />} />}
+                    {PB_FEATURES.showcase && <Route path="showcases" element={<AdminShowcases />} />}
+                    {PB_FEATURES.activations && <Route path="activations" element={<AdminActivations />} />}
+                    {PB_FEATURES.liveRoom && <Route path="live-room" element={<AdminLiveRoom />} />}
                 </Route>
 
                 {/* Protected routes - available to all authenticated users */}
@@ -171,15 +191,29 @@ function App() {
                         {PB_FEATURES.library && <Route path="/library/*" element={<LibraryPage />} />}
                         {PB_FEATURES.howItWorks && <Route path="/how-it-works" element={<HowItWorksPage />} />}
                         {PB_FEATURES.designKit && <Route path="/design-kit/*" element={<DesignKitPage />} />}
+
+                        {/* Direct chat, kept from Roost and open to every member */}
+                        {PB_FEATURES.messages && <Route path="/messages" element={<Messages />} />}
+                        {PB_FEATURES.messages && <Route path="/messages/:userId" element={<Messages />} />}
+
+                        {/* Roost pages hidden for v1 (flags off) */}
+                        {PB_FEATURES.showcase && <Route path="/showcase" element={<FeatureRoute feature="showcase"><Showcase /></FeatureRoute>} />}
+                        {PB_FEATURES.showcase && <Route path="/showcase/submit" element={<FeatureRoute feature="showcase">{APP_CONFIG.demo.enabled ? <Navigate to="/showcase" replace /> : <ShowcaseSubmit />}</FeatureRoute>} />}
+                        {PB_FEATURES.showcase && <Route path="/showcase/:id" element={<FeatureRoute feature="showcase"><ShowcaseDetail /></FeatureRoute>} />}
+                        {PB_FEATURES.roadmap && <Route path="/roadmap" element={<FeatureRoute feature="roadmap"><FeatureRequests /></FeatureRoute>} />}
+                        {PB_FEATURES.roadmap && <Route path="/roadmap/all" element={<FeatureRoute feature="roadmap"><FeatureRequestList /></FeatureRoute>} />}
+                        {PB_FEATURES.roadmap && <Route path="/roadmap/:id" element={<FeatureRoute feature="roadmap"><FeatureRequestDetail /></FeatureRoute>} />}
                     </Route>
                 </Route>
 
-                {/* Hidden for v1 (docs/DEV_PLAN.md §2): direct messages and the calendar */}
-                <Route element={<ProtectedRoute requirePremium />}>
+                {/* Roost premium-only pages (hidden for v1). Without payments there
+                    are no paid tiers, so the premium check applies only when
+                    payments are turned on. */}
+                <Route element={<ProtectedRoute requirePremium={PB_FEATURES.payments} />}>
                     <Route element={<MainLayout />}>
-                        {PB_FEATURES.messages && <Route path="/messages" element={<Messages />} />}
-                        {PB_FEATURES.messages && <Route path="/messages/:userId" element={<Messages />} />}
                         {PB_FEATURES.calendar && <Route path="/calendar" element={<Calendar />} />}
+                        {PB_FEATURES.activations && <Route path="/activations" element={<FeatureRoute feature="activations"><Activations /></FeatureRoute>} />}
+                        {PB_FEATURES.liveRoom && <Route path="/live" element={<FeatureRoute feature="live_room"><LiveRoom /></FeatureRoute>} />}
                     </Route>
                 </Route>
                 <Route path="*" element={<NotFound />} />
