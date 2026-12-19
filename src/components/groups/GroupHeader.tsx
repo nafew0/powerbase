@@ -58,7 +58,7 @@ export default function GroupHeader({
                         <>
                             {canEditSettings && (
                                 <Link
-                                    to={`/classrooms/${group.slug}/settings`}
+                                    to={`/leagues/${group.slug}/settings`}
                                     className="flex items-center gap-2 px-4 py-2 rounded-lg bg-surface-100 dark:bg-surface-800 text-surface-700 dark:text-surface-300 hover:bg-surface-200 dark:hover:bg-surface-700 transition-colors text-sm font-medium"
                                 >
                                     <Settings className="w-4 h-4" />
@@ -84,7 +84,7 @@ export default function GroupHeader({
                                 className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary-600 text-white hover:bg-primary-700 transition-colors text-sm font-medium disabled:opacity-50"
                             >
                                 <UserPlus className="w-4 h-4" />
-                                {isJoining ? 'Joining...' : 'Join Classroom'}
+                                {isJoining ? 'Joining...' : 'Join League'}
                             </button>
                         )
                     )}
@@ -135,7 +135,7 @@ export default function GroupHeader({
                     </div>
 
                     {/* Creator info */}
-                    <div className="flex items-center gap-2 mt-4 pt-4 border-t border-surface-100 dark:border-surface-700">
+                    {group.creator && (<div className="flex items-center gap-2 mt-4 pt-4 border-t border-surface-100 dark:border-surface-700">
                         <span className="text-sm text-surface-500 dark:text-surface-400">Created by</span>
                         <Link
                             to={`/profile/${group.creator.username}`}
@@ -156,7 +156,7 @@ export default function GroupHeader({
                                 {group.creator.display_name}
                             </span>
                         </Link>
-                    </div>
+                    </div>)}
                 </div>
             </div>
         </div>

@@ -1,4 +1,7 @@
 import { useState, useEffect, useCallback, lazy, Suspense } from 'react';
+import { useRewardContext } from '@/game';
+import { getGroups, type GroupWithDetails } from '@/services/group';
+import { Link } from 'react-router-dom';
 import { createPortal } from 'react-dom';
 import { X, Image as ImageIcon, Link as LinkIcon, Loader2, Trash2, Upload } from 'lucide-react';
 import { useDropzone } from 'react-dropzone';
@@ -20,12 +23,30 @@ interface CreatePostModalProps {
 
 export default function CreatePostModal({
     isOpen,
-    groupId,
+    groupId: fixedLeague,
     onClose,
     onSuccess,
     editingPost = null,
 }: CreatePostModalProps) {
-    const { user, profile } = useAuth();
+    const { user, profile, isPlatformAdmin } = useAuth();
+    const userId = user?.id;
+    const { rememberOrigin } = useRewardContext();
+    const [options, setOptions] = useState<GroupWithDetails[]>();
+    const [choice, choose] = useState('');
+    const groupId = editingPost?.group_id || fixedLeague || choice;
+    useEffect(() => {
+        if (!isOpen || fixedLeague || editingPost || !userId) return;
+        let active = true;
+        choose('');
+        setOptions(undefined);
+        getGroups({ userId, includePrivate: true, limit: 100 }).then(({ groups }) => {
+            if (!active) return;
+            const joined = groups.filter(g => g.is_member || isPlatformAdmin);
+            setOptions(joined);
+            if (joined.length === 1) choose(joined[0].id);
+        }).catch(() => { if (active) setError('Could not load your leagues. Please try again.'); });
+        return () => { active = false; };
+    }, [userId, isPlatformAdmin, isOpen, editingPost, fixedLeague]);
 
     const [content, setContent] = useState('');
     const [title, setTitle] = useState('');
@@ -43,7 +64,9 @@ export default function CreatePostModal({
     // Fetch categories
     useEffect(() => {
         if (isOpen) {
-            getCategories(groupId || undefined).then(setCategories);
+            let active = true;
+            getCategories(groupId || undefined).then(rows => { if (active) setCategories(rows); });
+            return () => { active = false; };
         }
     }, [isOpen, groupId]);
 
@@ -164,7 +187,7 @@ export default function CreatePostModal({
 
     const handleSubmit = async () => {
         const strippedContent = content.replace(/<[^>]*>/g, '').trim();
-        if (!user || (!strippedContent && !content.includes('<img') && assets.length === 0)) return;
+        if (!user || !groupId || (!strippedContent && !content.includes('<img') && assets.length === 0)) return;
 
         setIsSubmitting(true);
         setError(null);
@@ -182,7 +205,7 @@ export default function CreatePostModal({
                     content: content.trim(),
                     title: title.trim() || null,
                     author_id: user.id,
-                    group_id: groupId ?? null,
+                    group_id: groupId,
                     category_id: categoryId,
                 });
             }
@@ -256,6 +279,18 @@ export default function CreatePostModal({
                         </div>
                     </div>
 
+                    {!fixedLeague && !editingPost && (options?.length === 0 ? (
+                        <Link to="/leagues" className="btn-secondary">Join a league to post</Link>
+                    ) : (
+                        <label className="block text-sm text-pb-muted">
+                            League
+                            <select className="input mt-1 w-full" value={choice} disabled={isUploading || isSubmitting}
+                                onChange={event => { choose(event.target.value); setCategoryId(null); }}>
+                                <option value="" disabled>{options ? 'Choose a league' : 'Loading leagues…'}</option>
+                                {options?.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
+                            </select>
+                        </label>
+                    ))}
                     <div className="space-y-1">
                         <input
                             type="text"
@@ -393,8 +428,11 @@ export default function CreatePostModal({
 
                     <div className="flex items-center gap-3">
                         <button
-                            onClick={handleSubmit}
-                            disabled={isSubmitting || isUploading || (!content.replace(/<[^>]*>/g, '').trim() && !content.includes('<img') && assets.length === 0)}
+                            onClick={event => {
+                                if (!editingPost) rememberOrigin(event.currentTarget);
+                                void handleSubmit();
+                            }}
+                            disabled={!groupId || isSubmitting || isUploading || (!content.replace(/<[^>]*>/g, '').trim() && !content.includes('<img') && assets.length === 0)}
                             className="btn-primary px-6 disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             {isSubmitting ? (

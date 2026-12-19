@@ -292,7 +292,7 @@ function PostCard({
                             )}
                         </div>
                         <div className="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-1 text-xs text-surface-500 dark:text-surface-400">
-                            <span className="truncate">@{post.author.username}</span>
+                            <span className="truncate">{post.league && <strong className="text-pb-accent-text" title={post.league.description ?? undefined}>{post.league.name} · </strong>}@{post.author.username}</span>
                             <span className="hidden sm:inline">•</span>
                             <span className="whitespace-nowrap">
                                 {formatDistanceToNow(new Date(post.created_at || Date.now()), { addSuffix: true })}

@@ -21,6 +21,7 @@ describe('Post Service', () => {
         id: 'post-1',
         title: 'Test Post',
         content: 'Test content',
+        group_id: 'league-1',
         author_id: 'user-1',
         created_at: new Date().toISOString(),
       };
@@ -36,6 +37,7 @@ describe('Post Service', () => {
       const result = await createPost({
         title: 'Test Post',
         content: 'Test content',
+        group_id: 'league-1',
         author_id: 'user-1',
       });
 
@@ -59,6 +61,7 @@ describe('Post Service', () => {
         createPost({
           title: 'Test',
           content: 'Test',
+          group_id: 'league-1',
           author_id: 'user-1',
         })
       ).rejects.toEqual(mockError);

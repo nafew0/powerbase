@@ -1,3 +1,4 @@
+import { PB_FEATURES } from '@/config/features';
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, X, User, FileText, Users, Crown, Loader2 } from 'lucide-react';
@@ -110,10 +111,10 @@ export default function GlobalSearch({
                 navigate(`/post/${result.id}`);
             } else if (result.type === 'group') {
                 // Check premium access
-                if (result.is_premium && !isPremium) {
+                if (PB_FEATURES.payments && result.is_premium && !isPremium) {
                     navigate('/upgrade');
                 } else {
-                    navigate(`/classrooms/${result.slug}`);
+                    navigate(`/leagues/${result.slug}`);
                 }
             }
         },
@@ -257,7 +258,7 @@ export default function GlobalSearch({
                                         <div className="border-t border-surface-100 dark:border-surface-700 my-1" />
                                     )}
                                     <div className="px-3 py-1.5 text-xs font-semibold text-surface-500 dark:text-surface-400 uppercase tracking-wide">
-                                        Classrooms
+                                        Leagues
                                     </div>
                                     {results.groups.map((group) => (
                                         <GroupResult
@@ -344,7 +345,7 @@ function PostResult({
                         <>
                             <span>in</span>
                             <span className="font-medium">{post.group_name}</span>
-                            {post.group_is_premium && (
+                            {PB_FEATURES.payments && post.group_is_premium && (
                                 <Crown className="w-3 h-3 text-amber-500" />
                             )}
                         </>
@@ -365,7 +366,7 @@ function GroupResult({
     isPremium: boolean;
     onClick: () => void;
 }) {
-    const isLocked = group.is_premium && !isPremium;
+    const isLocked = PB_FEATURES.payments && group.is_premium && !isPremium;
 
     return (
         <button
@@ -384,7 +385,7 @@ function GroupResult({
                         <Users className="w-4 h-4 text-primary-600 dark:text-primary-400" />
                     </div>
                 )}
-                {group.is_premium && (
+                {PB_FEATURES.payments && group.is_premium && (
                     <span className="absolute -top-1 -right-1 w-4 h-4 bg-amber-500 rounded-full flex items-center justify-center">
                         <Crown className="w-2.5 h-2.5 text-white" />
                     </span>

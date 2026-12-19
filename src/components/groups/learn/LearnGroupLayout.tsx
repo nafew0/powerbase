@@ -202,10 +202,10 @@ export default function LearnGroupLayout({
                         <Lock className="w-8 h-8 text-surface-400 dark:text-surface-500" />
                     </div>
                     <h3 className="text-lg font-medium text-surface-900 dark:text-surface-50 mb-2">
-                        This is a private classroom
+                        This is a private league
                     </h3>
                     <p className="text-surface-500 dark:text-surface-400 max-w-md mx-auto">
-                        You need to be a member to see the content of this classroom.
+                        You need to be a member to see the content of this league.
                     </p>
                 </div>
             </div>

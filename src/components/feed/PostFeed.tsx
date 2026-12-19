@@ -1,3 +1,4 @@
+import { PB_FEATURES } from '@/config/features';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useInView } from 'react-intersection-observer';
@@ -47,7 +48,9 @@ function OffscreenPostCard(props: React.ComponentProps<typeof PostCard>) {
 
 interface PostFeedProps {
     groupId?: string | null;
-    feedMode?: 'home' | 'explore' | 'group';
+    canPost?: boolean;
+    filters?: React.ReactNode;
+    feedMode?: 'community' | 'home' | 'explore' | 'group';
 }
 
 const POSTS_PER_PAGE = 10;
@@ -55,13 +58,16 @@ const POSTS_PER_PAGE = 10;
 export default function PostFeed({
     groupId,
     feedMode = 'group',
+    canPost = true,
+    filters,
 }: PostFeedProps) {
     const navigate = useNavigate();
     const { user, profile } = useAuth();
 
     // Check for cached feed state on initial render
     const cacheKey = getFeedCacheKey(user?.id, feedMode, groupId);
-    const cachedFeed = feedCache.get(cacheKey);
+    // Community filters overlap. A post created in one view also belongs in All.
+    const cachedFeed = feedMode === 'community' ? undefined : feedCache.get(cacheKey);
     const hasFreshCache = cachedFeed && (Date.now() - cachedFeed.timestamp < FEED_CACHE_TTL);
 
     const [posts, setPosts] = useState<PostWithDetails[]>(hasFreshCache ? cachedFeed.posts : []);
@@ -221,6 +227,7 @@ export default function PostFeed({
                     ...(filter && { filter }),
                 },
                 async (payload) => {
+                    cacheInvalidate('posts:');
                     const newPostId = payload.new.id;
                     // Fetch full post details (with author, counts, etc.)
                     const post = await getPostById(newPostId);
@@ -399,7 +406,7 @@ export default function PostFeed({
     useEffect(() => {
         return () => {
             // Only cache if we have posts (don't cache empty states)
-            if (posts.length > 0) {
+            if (feedMode !== 'community' && posts.length > 0) {
                 feedCache.set(cacheKey, {
                     posts,
                     userReactions,
@@ -411,9 +418,10 @@ export default function PostFeed({
             }
         };
     // Save on unmount only — we capture latest values via closure
-    }, [posts, userReactions, followedAuthors, offset, hasMore, cacheKey]);
+    }, [posts, userReactions, followedAuthors, offset, hasMore, cacheKey, feedMode]);
 
     const handleSuccess = () => {
+        feedCache.clear();
         loadPosts(true);
     };
 
@@ -452,7 +460,8 @@ export default function PostFeed({
     return (
         <div className="space-y-6">
             {/* Create post trigger */}
-            {!APP_CONFIG.demo.enabled && <div className="card p-4 shadow-none">
+            {!canPost && <Link className="btn-secondary" to="/leagues">Join this league to post</Link>}
+            {canPost && !APP_CONFIG.demo.enabled && <div className="card p-4 shadow-none">
                 <div className="flex items-center gap-3">
                     {profile?.avatar_url ? (
                         <img
@@ -478,6 +487,7 @@ export default function PostFeed({
                 </div>
             </div>}
 
+            {filters}
             {/* Category filter */}
             {categories.length > 0 && (
                 <CategoryFilter
@@ -592,13 +602,13 @@ export default function PostFeed({
                                     <p className="text-surface-500 dark:text-surface-400 mb-4">
                                         Follow community members to see their posts here. Admin and moderator posts will always appear.
                                     </p>
-                                    <Link
+                                    {PB_FEATURES.explore && (<Link
                                         to="/explore"
                                         className="inline-flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors"
                                     >
                                         <Compass className="w-4 h-4" />
                                         Explore Posts
-                                    </Link>
+                                    </Link>)}
                                 </div>
                             ) : (
                                 <div className="card p-12 text-center shadow-none">

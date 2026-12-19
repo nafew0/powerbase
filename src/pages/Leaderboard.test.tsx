@@ -11,29 +11,29 @@ vi.mock('@/components/leaderboard', () => ({ LeaderboardTable: ({ groupId }: { g
 afterEach(() => { cleanup(); vi.resetAllMocks(); });
 
 function visit(path: string) {
-    render(<MemoryRouter initialEntries={[path]}><Routes><Route path="/classrooms/:slug/leaderboard" element={<Leaderboard />} /></Routes></MemoryRouter>);
+    render(<MemoryRouter initialEntries={[path]}><Routes><Route path="/leagues/:slug/leaderboard" element={<Leaderboard />} /></Routes></MemoryRouter>);
 }
 
-it('resolves a classroom slug before loading its leaderboard and links back to the classroom', async () => {
+it('resolves a league slug before loading its leaderboard and links back to the league', async () => {
     getGroupBySlug.mockResolvedValue({ id: 'sample-group-id', slug: 'design-studio' });
-    visit('/classrooms/design-studio/leaderboard');
+    visit('/leagues/design-studio/leaderboard');
     expect((await screen.findByTestId('leaderboard-table')).textContent).toBe('sample-group-id');
     expect(getGroupBySlug).toHaveBeenCalledWith('design-studio', 'viewer');
-    expect(screen.getByRole('link', { name: 'Back to Classroom' }).getAttribute('href')).toBe('/classrooms/design-studio');
+    expect(screen.getByRole('link', { name: 'Back to League' }).getAttribute('href')).toBe('/leagues/design-studio');
 });
 
-it('supports leaderboard-card links that contain the classroom UUID', async () => {
+it('supports leaderboard-card links that contain the league UUID', async () => {
     const id = '53daa590-1bd1-40ba-a341-a28df6079654';
     getGroupById.mockResolvedValue({ id, slug: 'design-studio' });
-    visit(`/classrooms/${id}/leaderboard`);
+    visit(`/leagues/${id}/leaderboard`);
     expect((await screen.findByTestId('leaderboard-table')).textContent).toBe(id);
     expect(getGroupById).toHaveBeenCalledWith(id, 'viewer');
     expect(getGroupBySlug).not.toHaveBeenCalled();
 });
 
-it('does not fall back to the global leaderboard when the classroom does not exist', async () => {
+it('does not fall back to the global leaderboard when the league does not exist', async () => {
     getGroupBySlug.mockResolvedValue(null);
-    visit('/classrooms/missing/leaderboard');
-    expect(await screen.findByRole('heading', { name: 'Classroom not found' })).toBeTruthy();
+    visit('/leagues/missing/leaderboard');
+    expect(await screen.findByRole('heading', { name: 'League not found' })).toBeTruthy();
     expect(screen.queryByTestId('leaderboard-table')).toBeNull();
 });

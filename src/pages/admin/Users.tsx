@@ -1,3 +1,4 @@
+import { PB_FEATURES } from '@/config/features';
 import { MemberAvatar } from '../../components/common/MemberAvatar';
 import { useEffect, useState, useCallback } from 'react';
 import {
@@ -174,9 +175,9 @@ export default function AdminUsers() {
                                 <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                                     Role
                                 </th>
-                                <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                                {PB_FEATURES.payments && (<th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                                     Membership
-                                </th>
+                                </th>)}
                                 <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                                     Status
                                 </th>
@@ -191,13 +192,13 @@ export default function AdminUsers() {
                         <tbody className="divide-y divide-gray-100 dark:divide-surface-700">
                             {loading ? (
                                 <tr>
-                                    <td colSpan={6} className="px-6 py-8 text-center text-gray-500 dark:text-gray-400">
+                                    <td colSpan={PB_FEATURES.payments ? 6 : 5} className="px-6 py-8 text-center text-gray-500 dark:text-gray-400">
                                         Loading...
                                     </td>
                                 </tr>
                             ) : users.length === 0 ? (
                                 <tr>
-                                    <td colSpan={6} className="px-6 py-8 text-center text-gray-500 dark:text-gray-400">
+                                    <td colSpan={PB_FEATURES.payments ? 6 : 5} className="px-6 py-8 text-center text-gray-500 dark:text-gray-400">
                                         No users found
                                     </td>
                                 </tr>
@@ -223,7 +224,7 @@ export default function AdminUsers() {
                                                     {(user.role || 'user').charAt(0).toUpperCase() + (user.role || 'user').slice(1)}
                                                 </span>
                                             </td>
-                                            <td className="px-6 py-4">
+                                            {PB_FEATURES.payments && (<td className="px-6 py-4">
                                                 {user.membership_type === 'premium' ? (
                                                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400">
                                                         <Star className="w-3.5 h-3.5" />
@@ -234,7 +235,7 @@ export default function AdminUsers() {
                                                         Free
                                                     </span>
                                                 )}
-                                            </td>
+                                            </td>)}
                                             <td className="px-6 py-4">
                                                 {user.is_banned ? (
                                                     <div>
@@ -287,24 +288,26 @@ export default function AdminUsers() {
                                                                         Ban User
                                                                     </button>
                                                                 )}
-                                                                <hr className="my-1 border-gray-100 dark:border-surface-700" />
-                                                                {user.membership_type === 'premium' ? (
-                                                                    <button
-                                                                        onClick={() => handleMembershipChange(user.id, 'free')}
-                                                                        className="w-full px-4 py-2 text-left text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-surface-700 flex items-center gap-2"
-                                                                    >
-                                                                        <Star className="w-4 h-4" />
-                                                                        Remove Premium
-                                                                    </button>
-                                                                ) : (
-                                                                    <button
-                                                                        onClick={() => handleMembershipChange(user.id, 'premium')}
-                                                                        className="w-full px-4 py-2 text-left text-sm text-amber-600 dark:text-amber-400 hover:bg-gray-50 dark:hover:bg-surface-700 flex items-center gap-2"
-                                                                    >
-                                                                        <Star className="w-4 h-4" />
-                                                                        Make Premium
-                                                                    </button>
-                                                                )}
+                                                                {PB_FEATURES.payments && <>
+                                                                    <hr className="my-1 border-gray-100 dark:border-surface-700" />
+                                                                    {user.membership_type === 'premium' ? (
+                                                                        <button
+                                                                            onClick={() => handleMembershipChange(user.id, 'free')}
+                                                                            className="w-full px-4 py-2 text-left text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-surface-700 flex items-center gap-2"
+                                                                        >
+                                                                            <Star className="w-4 h-4" />
+                                                                            Remove Premium
+                                                                        </button>
+                                                                    ) : (
+                                                                        <button
+                                                                            onClick={() => handleMembershipChange(user.id, 'premium')}
+                                                                            className="w-full px-4 py-2 text-left text-sm text-amber-600 dark:text-amber-400 hover:bg-gray-50 dark:hover:bg-surface-700 flex items-center gap-2"
+                                                                        >
+                                                                            <Star className="w-4 h-4" />
+                                                                            Make Premium
+                                                                        </button>
+                                                                    )}
+                                                                </>}
                                                                 {isSuperadmin && user.role !== 'superadmin' && (
                                                                     <>
                                                                         <hr className="my-1 border-gray-100 dark:border-surface-700" />

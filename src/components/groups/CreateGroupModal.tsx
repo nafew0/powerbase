@@ -1,3 +1,4 @@
+import { PB_FEATURES } from '@/config/features';
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Lock, Globe, Upload, Loader2, Crown, Users } from 'lucide-react';
@@ -174,15 +175,15 @@ export default function CreateGroupModal({
 
     return createPortal(
         <div className="fixed inset-0 bg-black/50 dark:bg-black/70 flex items-center justify-center z-50 p-4">
-            <div role="dialog" aria-modal="true" aria-label={isEditing ? "Edit Classroom" : "Create New Classroom"} className="bg-white dark:bg-surface-900 rounded-xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+            <div role="dialog" aria-modal="true" aria-label={isEditing ? "Edit League" : "Create New League"} className="bg-white dark:bg-surface-900 rounded-xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
                 {/* Header */}
                 <div className="flex items-center justify-between p-6 border-b border-surface-100 dark:border-surface-700">
                     <h2 className="text-xl font-semibold text-surface-900 dark:text-surface-50">
-                        {isEditing ? 'Edit Classroom' : 'Create New Classroom'}
+                        {isEditing ? 'Edit League' : 'Create New League'}
                     </h2>
                     <button
                         onClick={onClose}
-                        aria-label="Close classroom dialog"
+                        aria-label="Close league dialog"
                         className="p-2 hover:bg-surface-100 dark:hover:bg-surface-800 rounded-lg transition-colors"
                     >
                         <X className="w-5 h-5 text-surface-500 dark:text-surface-400" />
@@ -226,7 +227,7 @@ export default function CreateGroupModal({
                     {/* Avatar upload */}
                     <div>
                         <label className="block text-sm font-medium text-surface-700 dark:text-surface-300 mb-2">
-                            Classroom Avatar
+                            League Avatar
                         </label>
                         <div className="flex items-center gap-4">
                             <div className="relative w-20 h-20 bg-surface-100 dark:bg-surface-800 rounded-xl overflow-hidden">
@@ -249,15 +250,15 @@ export default function CreateGroupModal({
                                 />
                             </div>
                             <p className="text-sm text-surface-500 dark:text-surface-400">
-                                Click to upload a classroom avatar
+                                Click to upload a league avatar
                             </p>
                         </div>
                     </div>
 
-                    {/* Classroom name */}
+                    {/* League name */}
                     <div>
                         <label htmlFor="name" className="block text-sm font-medium text-surface-700 dark:text-surface-300 mb-2">
-                            Classroom Name *
+                            League Name *
                         </label>
                         <input
                             type="text"
@@ -278,7 +279,7 @@ export default function CreateGroupModal({
                             URL
                         </label>
                         <div className="flex items-center">
-                            <span className="text-surface-500 dark:text-surface-400 text-sm mr-1">/classrooms/</span>
+                            <span className="text-surface-500 dark:text-surface-400 text-sm mr-1">/leagues/</span>
                             <input
                                 type="text"
                                 id="slug"
@@ -304,7 +305,7 @@ export default function CreateGroupModal({
                             id="description"
                             value={description}
                             onChange={(e) => setDescription(e.target.value)}
-                            placeholder="What is this classroom about?"
+                            placeholder="What is this league about?"
                             rows={3}
                             className="w-full px-4 py-2.5 border border-surface-200 dark:border-surface-700 bg-white dark:bg-surface-800 text-surface-900 dark:text-surface-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent resize-none"
                         />
@@ -352,7 +353,7 @@ export default function CreateGroupModal({
                     </div>
 
                     {/* Access Type toggle (Free/Premium) */}
-                    <div>
+                    {PB_FEATURES.payments && (<div>
                         <label className="block text-sm font-medium text-surface-700 dark:text-surface-300 mb-3">
                             Access Type
                         </label>
@@ -390,7 +391,7 @@ export default function CreateGroupModal({
                                 </div>
                             </button>
                         </div>
-                    </div>
+                    </div>)}
 
                     {/* Submit button */}
                     <div className="flex gap-3 pt-4">
@@ -407,7 +408,7 @@ export default function CreateGroupModal({
                             className="flex-1 px-4 py-2.5 bg-primary-600 text-white rounded-lg font-medium hover:bg-primary-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                         >
                             {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
-                            {isEditing ? 'Save Changes' : 'Create Classroom'}
+                            {isEditing ? 'Save Changes' : 'Create League'}
                         </button>
                     </div>
                 </form>
