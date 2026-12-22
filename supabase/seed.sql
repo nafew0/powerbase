@@ -315,3 +315,8 @@ BEGIN
     UPDATE profiles SET bio=NULL WHERE bio IS NOT NULL;
     PERFORM unlock_full_profiles();
 END $$;
+
+-- P6 (opus). The fortnight above was played long ago, so nothing waits, except two
+-- things to try: Leo's full profile opened while he was away, and last week's results
+-- wait for everyone's first visit.
+DELETE FROM reward_inbox WHERE NOT (key='full_profile_unlocked' AND user_id=(SELECT id FROM profiles WHERE username='leo'));

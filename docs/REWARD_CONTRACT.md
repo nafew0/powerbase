@@ -1,6 +1,6 @@
 # Reward contract
 
-The agreement between the **points engine** (P5, in the database, built 23 December 2026) and the **game screens** (P1 and P6, in `src/game/` and `src/features/me/`). The engine writes these rows; the screens listen to them through Supabase Realtime and play the reward tier from DESIGN.md §7.1. Neither side changes this file alone: propose changes in a handoff note, and Opus updates it.
+The agreement between the **points engine** (P5, in the database, built 23 December 2026) and the **game screens** (P1 and P6, in `src/game/` and `src/features/me/`). The engine writes these rows; the screens take them with `claim_rewards()` (§8) and play the reward tier from DESIGN.md §7.1. Neither side changes this file alone: propose changes in a handoff note, and Opus updates it.
 
 TypeScript mirror: `src/game/contract.ts`. Keep the two in step.
 
@@ -58,9 +58,11 @@ One row per achievement earned. Unique on (`user_id`, `key`, `period_start`).
 | `checklist_complete` | All six welcome steps done | 4 |
 | `week_one_target` | 50 points within the first 7 days | 4 |
 | `streak_7`, `streak_14`, `streak_30` | Streak reaches that many days | 4 |
-| `weekly_gold` | #1 on the weekly leaderboard when the week closes | 4, then the ceremony (5) |
-| `weekly_silver` | #2 to #5 | 4, then 5 |
-| `weekly_bronze` | 50+ points that week, below the top five | 4, then 5 |
+| `weekly_gold` | #1 on the weekly leaderboard when the week closes | The ceremony (5), then 4 |
+| `weekly_silver` | #2 to #5 | 5, then 4 |
+| `weekly_bronze` | 50+ points that week, below the top five | 5, then 4 |
+
+The podium comes first so the badge does not give the result away (changed in P6).
 
 ## 3. `member_streaks` (new, P5)
 
@@ -95,7 +97,32 @@ The week closes at 00:02 ET on Monday (`close_finished_weeks()`), once. Gold and
 
 Other tables a member may read (own rows only): `week_one_checks` (`check_day` 7 or 14, `points`, `outcome` `none`, `warning`, `almost` or `target`) and `point_reports`. The dialog for "points look wrong" is `src/features/points/PointsReportDialog.tsx`. Notices use the notification types `week_one` and `points_report`.
 
-## 7. Switching the screens on (done in P5)
+## 7. Switching the screens on
 
-`REWARD_TABLES_READY` is `true` since P5. Before that: until P5's migration creates `achievements`, `member_streaks` and `checklist_progress`, `src/game/useRewards.ts` neither reads nor subscribes to them (otherwise every page logs 404s). When P5 regenerates `src/types/database.ts` with all three tables, the type check fails on `REWARD_TABLES_READY` in that file: change `false` to `true` there (a one-line change in an Opus file; mention it in the handoff note).
+Done in P5. P6 replaced the switch with §8.
+
+## 8. How a reward reaches a screen, once (P6)
+
+Every row that has a tier also goes into **`reward_inbox`** (own rows, read only). A screen takes them out with **`claim_rewards()`**, which deletes what it returns. So a reward plays once: not in a second tab, not on the phone as well, not again after a reload. The history stays in `point_activities` and `achievements`.
+
+| Function | For | Returns |
+| --- | --- | --- |
+| `my_game()` | Any screen with the member's numbers | `total`, `this_week` (both from `my_points()`), `waiting` (points whose coins have not played yet), `competes`, `rank`, `players`, `week_ends_at`, `streak`, `steps`, `commented_members`, `welcome_post`, `week_one`, `ceremony` |
+| `claim_rewards()` | The screen that plays rewards | The same, plus `rewards`: `kind` (`points`, `streak`, `achievement`, `step`, `milestone`), `key`, `points`, `details`, `age` in seconds |
+| `claim_ceremony(week)` | The Monday ceremony | `true` for the first screen that asks, on any device; `false` ever after |
+| `game_board(period, group, limit)` | Leaderboards: `week` or `all`, for everyone or one league | Contract §5 order and totals, plus `username`, `previous_rank`, `badge` (last week's), `is_me`. The caller's own row always comes along |
+| `queue_milestone(user, title, detail)` | Server code only: a tier 3 moment without an achievement, such as the first interested provider on a request | |
+
+Rules:
+
+- **Realtime only says "look now".** Listen to `INSERT` on `reward_inbox` for yourself, wait about 250 ms, then claim. Everything in one claim is one moment.
+- **A hidden screen claims nothing.** The screen in front of the member plays it. The web claims when the tab becomes visible.
+- **`age` over 20 seconds** for all rewards of a claim means "while you were away".
+- **Coins and flames expire after a day**; badges, steps and milestones wait as long as it takes.
+- **Taken back before it played:** a reversal removes the waiting points and streak of that post or comment.
+- **The streak plays once a New York day**, and only when a post of that day made it grow. An admin's restore changes the number without a moment.
+- **`ceremony`** is the latest closed week the member was here for and has not seen.
+- **"The board changed":** after any change in points, one empty message goes out on the private Realtime topic `leaderboard` (event `changed`), once per transaction. It never says who or how much. Approved members can listen; nobody can send.
+- **`previous_rank`** is the place on the same board at 00:00 today, New York time. Null means not on it yet, so nobody has an arrow on a Monday morning.
+- **A league board** counts only points earned in that league, and has no badges.
 

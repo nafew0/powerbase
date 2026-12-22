@@ -112,7 +112,9 @@ export default function BusinessSections({ name, own, business, failed, reload }
     const { isPlatformAdmin } = useAuth();
     const { lookups } = useLookups();
     const [progress, setProgress] = useState<UnlockProgress | null>(null);
-    const [editing, setEditing] = useState<'listing' | 'full' | 'contacts'>();
+    // "/profile?edit=listing" opens the form (the welcome checklist links to it)
+    const [editing, setEditing] = useState<'listing' | 'full' | 'contacts' | undefined>(
+        () => (own && new URLSearchParams(window.location.search).get('edit') === 'listing' ? 'listing' : undefined));
     const [photo, setPhoto] = useState<number>();
     const close = useCallback(() => setEditing(undefined), []);
     const closePhoto = useCallback(() => setPhoto(undefined), []);

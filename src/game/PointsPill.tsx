@@ -1,48 +1,54 @@
-import { useCallback } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { useCallback, useEffect, useRef } from 'react';
+import { animate } from 'motion/react';
 import { Link } from 'react-router-dom';
 import { Coin } from '@/ui/Coin';
 import { StatCounter } from '@/ui/StatCounter';
 import { StreakFlame } from '@/ui/StreakFlame';
-import { useAuth } from '@/contexts/AuthContext';
-import { useRewardContext } from './RewardProvider';
-import { usePointsSummary } from './useRewards';
+import { isMotionReduced } from '@/ui/motionPreference';
+import { useGame, useRewardContext } from './RewardProvider';
 
 /**
  * Top-bar points and streak (docs/DESIGN.md §5–6). The coin is where flying
- * coins land; the number rolls up and the pill pulses each time they do.
+ * coins land; the number rolls up and the pill pulses each time they do. The
+ * numbers come from my_points() and follow deletions and adjustments live.
  */
 export function PointsPill({ compact = false }: { compact?: boolean }) {
-    const { user } = useAuth();
-    const { registerPointsTarget, pointsGained, pointsBump, streakFlare } = useRewardContext();
-    const { total, streak } = usePointsSummary(user?.id);
-    const reduceMotion = useReducedMotion();
-    const target = useCallback((element: HTMLSpanElement | null) => registerPointsTarget(element), [registerPointsTarget]);
-    const points = (total ?? 0) + pointsGained;
+    const { registerPointsTarget } = useRewardContext();
+    const { game, total, pointsBump, streakFlare } = useGame();
+    const pill = useRef<HTMLSpanElement | null>(null);
+    const lastBump = useRef(pointsBump);
+    const target = useCallback((element: HTMLSpanElement | null) => {
+        pill.current = element;
+        registerPointsTarget(element);
+    }, [registerPointsTarget]);
+
+    useEffect(() => {
+        if (pointsBump === lastBump.current) return;
+        lastBump.current = pointsBump;
+        if (pill.current && !isMotionReduced()) void animate(pill.current, { scale: [1, 1.28, 1] }, { duration: 0.5, ease: 'easeOut' });
+    }, [pointsBump]);
+
+    const streak = game?.streak.current ?? 0;
+    const lit = game?.streak.posted_today ?? false;
 
     return (
         <Link
             to="/me"
             className="group flex items-center gap-2 rounded-full border border-pb-border bg-pb-surface/70 py-1 pl-1 pr-3 transition-colors hover:border-primary-400/70"
-            aria-label={`${points} points, ${streak} day streak`}
+            aria-label={game ? `${total} points, ${streak} day streak` : 'Your points and day streak'}
         >
-            <motion.span
-                key={pointsBump}
-                ref={target}
-                className="flex items-center gap-1.5 rounded-full bg-pb-raised px-2 py-0.5"
-                initial={pointsBump && !reduceMotion ? { scale: 1.25 } : false}
-                animate={{ scale: 1 }}
-                transition={{ type: 'spring', stiffness: 500, damping: 15 }}
-            >
+            <span ref={target} className={`flex items-center gap-1.5 rounded-full bg-pb-raised px-2 py-0.5 transition-opacity duration-300 ${game ? '' : 'opacity-60'}`}>
                 <Coin size={18} />
-                <StatCounter value={points} className="text-sm font-semibold text-pb-accent-text" />
-            </motion.span>
+                {game ? <StatCounter value={total} className="text-sm font-semibold text-pb-accent-text" /> : <span className="w-6 text-sm">&nbsp;</span>}
+            </span>
             {!compact && (
-                <span className="flex items-center gap-1 text-sm font-semibold text-pb-text">
-                    <StreakFlame days={streak} inactive={streak === 0} size={18} flare={streakFlare > 0} flareKey={streakFlare} />
-                    <span className="num">{streak}</span>
+                <span className="flex items-center gap-1 text-sm font-semibold text-pb-text" title={streak && !lit ? 'Post today to keep your streak' : undefined}>
+                    <StreakFlame days={streak} inactive={!lit} size={18} flare={streakFlare > 0} flareKey={streakFlare} />
+                    {game ? <StatCounter value={streak} /> : <span className="w-2">&nbsp;</span>}
                 </span>
             )}
         </Link>
     );
 }
+
+export default PointsPill;

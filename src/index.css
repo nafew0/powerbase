@@ -112,6 +112,11 @@
   .font-narrow, .btn, .eyebrow {
     font-size-adjust: cap-height 0.728;
   }
+  /* Bodoni numbers: the letterforms made for small text, so the thin strokes of
+     "1", "4" and "#" stay visible on dark surfaces. */
+  .font-display.num, .font-display .num, h1 .num, h2 .num {
+    font-variation-settings: 'opsz' 6;
+  }
   /* The approved logo keeps its drawn size */
   .pb-logo-type {
     font-size-adjust: none;
@@ -133,6 +138,15 @@
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
+  }
+  /* The same for a member who chose "Less motion" on the Me page (src/ui/motionPreference.ts) */
+  :root[data-motion='less'] *,
+  :root[data-motion='less'] *::before,
+  :root[data-motion='less'] *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
@@ -326,8 +340,33 @@
     opacity: 0;
   }
 
+  /* The night sky of the game screens: the points hero and the podium. It stays
+     Night on the Day theme (NightPanel in src/ui), so gold keeps its contrast. */
+  .pb-sky {
+    background:
+      radial-gradient(38rem 22rem at 88% -20%, rgb(139 111 192 / 0.42), transparent 65%),
+      radial-gradient(30rem 20rem at -8% 118%, rgb(90 74 103 / 0.6), transparent 65%),
+      linear-gradient(160deg, rgb(42 31 61 / 0.55), rgb(14 14 20 / 0.2) 60%),
+      rgb(var(--pb-bg));
+  }
+
+  :root:not(.dark) .pb-sky .pb-stars {
+    opacity: 1;
+  }
+
   .pb-glow-drop {
     filter: drop-shadow(0 0 40px rgb(193 179 141 / 0.45));
+  }
+
+  /* Light from above on first place */
+  .pb-spotlight {
+    background: linear-gradient(180deg, rgb(226 215 187 / 0.34), rgb(193 179 141 / 0.06) 70%, transparent);
+    clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%);
+    filter: blur(6px);
+  }
+
+  .pb-coin-glow {
+    filter: drop-shadow(0 0 6px rgb(193 179 141 / 0.8));
   }
 
   .pb-podium-gold {

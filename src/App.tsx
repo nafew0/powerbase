@@ -19,7 +19,8 @@ const Leagues = lazy(() => import('./pages/Groups'));
 const LeagueDetail = lazy(() => import('./pages/GroupDetail'));
 const LeagueSettings = lazy(() => import('./pages/GroupSettings'));
 const Messages = lazy(() => import('./pages/Messages'));
-const Leaderboard = lazy(() => import('./pages/Leaderboard'));
+// Roost's own page stays in src/pages/Leaderboard.tsx; P6 replaced it on both routes.
+const Leaderboard = lazy(() => import('./features/leaderboard/LeaderboardPage'));
 const Calendar = lazy(() => import('./pages/Calendar'));
 const Members = lazy(() => import('./pages/Members'));
 const Guide = lazy(() => import('./pages/Guide'));

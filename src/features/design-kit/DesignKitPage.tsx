@@ -156,7 +156,7 @@ export default function DesignKitPage() {
                         <Button
                             onClick={() => celebrate({
                                 tier: 5,
-                                weekLabel: 'Week 51',
+                                weekLabel: 'Dec 14 – 20',
                                 podium: SAMPLE_PODIUM,
                                 me: { rank: 2, points: 141, badge: 'silver' },
                             })}

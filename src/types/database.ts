@@ -1553,6 +1553,58 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"reward_inbox": {
+                  Row: {
+                    "created_at": string,"details": NonNullable<Json>,"id": string,"key": string,"kind": string,"points": number,"source_id": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"details"?: NonNullable<Json>,"id"?: string,"key": string,"kind": string,"points"?: number,"source_id"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"details"?: NonNullable<Json>,"id"?: string,"key"?: string,"kind"?: string,"points"?: number,"source_id"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reward_inbox_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "reward_inbox_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"reward_state": {
+                  Row: {
+                    "ceremony_week": string | null,"streak_day": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ceremony_week"?: string | null,"streak_day"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "ceremony_week"?: string | null,"streak_day"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reward_state_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "reward_state_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"saved_contacts": {
                   Row: {
                     "contact_id": string,"created_at": string,"note": string | null,"owner_id": string,"updated_at": string
@@ -2156,8 +2208,14 @@ isOneToOne: false
 "check_group_membership":
 { Args: { "p_group_id": string,"p_user_id": string }; Returns: boolean
                            },
+"claim_ceremony":
+{ Args: { "p_week": string }; Returns: boolean
+                           },
 "claim_invite":
 { Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"claim_rewards":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "clean_reason":
 { Args: { "p_reason": string }; Returns: string
@@ -2177,6 +2235,9 @@ isOneToOne: false
 "complete_checklist_step":
 { Args: { "p_step": string,"p_user": string }; Returns: undefined
                            },
+"create_post":
+{ Args: { "p_content": string,"p_group": string,"p_photos"?: Json,"p_title": string }; Returns: string
+                           },
 "et_day":
 { Args: { "p_at": string }; Returns: string
                            },
@@ -2192,9 +2253,19 @@ isOneToOne: false
 "extract_mentions":
 { Args: { "content": string }; Returns: (string)[]
                            },
+"feed_page":
+{ Args: { "p_author"?: string,"p_before"?: string,"p_before_id"?: string,"p_group"?: string,"p_limit"?: number,"p_post"?: string }; Returns: {
+              "author": Json,"comment_count": number,"content": string,"created_at": string,"id": string,"images": Json,"is_edited": boolean,"is_pinned": boolean,"league": Json,"my_reaction": string,"reactions": Json,"title": string
+            }[]
+                           },
 "full_profile_progress":
 { Args: Record<PropertyKey, never>; Returns: {
               "days_left": number,"points": number,"points_left": number,"unlocked": boolean,"unlocked_at": string
+            }[]
+                           },
+"game_board":
+{ Args: { "p_group"?: string,"p_limit"?: number,"p_period"?: string }; Returns: {
+              "avatar_url": string,"badge": string,"display_name": string,"is_me": boolean,"points": number,"previous_rank": number,"rank": number,"user_id": string,"username": string
             }[]
                            },
 "get_activation_stats":
@@ -2350,6 +2421,9 @@ isOneToOne: false
 "member_points":
 { Args: { "p_user": string }; Returns: number
                            },
+"my_game":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "my_points":
 { Args: Record<PropertyKey, never>; Returns: {
               "this_week": number,"total": number
@@ -2366,6 +2440,9 @@ isOneToOne: false
                            },
 "process_activation_request":
 { Args: { "p_admin_notes"?: string,"p_processor_id": string,"p_request_id": string,"p_status": Database["public"]['Enums']["activation_request_status"] }; Returns: boolean
+                           },
+"queue_milestone":
+{ Args: { "p_detail"?: string,"p_title": string,"p_user": string }; Returns: undefined
                            },
 "refresh_member_streak":
 { Args: { "p_today"?: string,"p_user": string }; Returns: number
@@ -2432,9 +2509,6 @@ isOneToOne: false
                            },
 "set_welcome_post":
 { Args: { "p_on": boolean,"p_post": string }; Returns: undefined
-                           },
-"setup_first_admin":
-{ Args: { "admin_email": string }; Returns: string
                            },
 "streak_gap_covered":
 { Args: { "p_from": string,"p_to": string,"p_user": string }; Returns: boolean
