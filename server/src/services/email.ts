@@ -1,4 +1,5 @@
 import { renderEmail } from './email-theme.js';
+import { alertEmail } from './alert-emails.js';
 import nodemailer, { type Transporter } from 'nodemailer';
 
 // HTML escape function to prevent XSS in email templates
@@ -90,6 +91,16 @@ class EmailService {
       console.error('Failed to send email:', error);
       return false;
     }
+  }
+
+  get ready() {
+    return this.transporter !== null;
+  }
+
+  /** An alert as an email (P8), in the PowerBase look. What to say per type is in alert-emails.ts. */
+  async sendAlert(alert: { email: string; name: string; type: string; title: string; message: string | null; link: string | null }) {
+    const content = alertEmail(alert, process.env.FRONTEND_URL || 'http://localhost:5173');
+    return this.sendEmail({ to: alert.email, subject: safeHeader(content.subject), html: content.html, text: content.text });
   }
 
   async sendApplicationDecision(to: string, approved: boolean, reason: string) {

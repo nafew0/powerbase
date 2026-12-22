@@ -1,5 +1,7 @@
 import { Router } from 'express';
+import { bucketName, s3Client } from '../lib/storage.js';
 import { supabaseAdmin } from '../lib/supabase.js';
+import { deleteWaitingFiles } from '../services/file-deletions.js';
 
 export const accountRouter = Router();
 
@@ -39,11 +41,15 @@ accountRouter.delete('/account', async (req, res) => {
   const { data, error } = await supabaseAdmin.auth.getUser(token);
   if (error || !data.user) return res.status(401).json({ error: 'Invalid or expired session' });
 
-  const { error: deleteError } = await supabaseAdmin.auth.admin.deleteUser(data.user.id);
+  // One transaction: posts and comments go to "Former member", everything else goes.
+  const { error: deleteError } = await supabaseAdmin.rpc('delete_member_account', { p_user: data.user.id });
   if (deleteError) {
     console.error('Account deletion failed:', deleteError);
-    return res.status(500).json({ error: 'Account deletion failed' });
+    const forTheOwner = deleteError.message.startsWith('You are the only owner');
+    return res.status(forTheOwner ? 409 : 500).json({ error: forTheOwner ? `${deleteError.message}.` : 'The account could not be deleted. Please try again.' });
   }
+  // The account is gone either way. What storage does not delete now is tried again later.
+  await deleteWaitingFiles(supabaseAdmin, s3Client, bucketName).catch(error => console.error('[Files]', error));
 
   return res.status(204).send();
 });

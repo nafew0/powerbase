@@ -26,14 +26,17 @@ export async function enforceAccountStatus(req: Request, res: Response, next: Ne
     .single();
   if (profileError || !profile) return res.status(403).json({ error: 'Account profile is unavailable' });
 
-  const banActive = profile.is_banned && (!profile.ban_expires_at || new Date(profile.ban_expires_at) > new Date());
+  // Leaving is everyone's right, also for someone who was removed, declined or is
+  // still waiting. Two-step sign-in still counts.
+  const leaving = req.method === 'DELETE' && req.path === '/auth/account';
+  const banActive = !leaving && profile.is_banned && (!profile.ban_expires_at || new Date(profile.ban_expires_at) > new Date());
   if (banActive) return res.status(403).json({ error: 'Account is suspended', code: 'ACCOUNT_BANNED' });
   if (profile.two_factor_enabled && tokenAal(token) !== 'aal2') {
     return res.status(403).json({ error: 'Two-factor verification required', code: 'MFA_REQUIRED' });
   }
   // Downstream service-role routes bypass RLS. Only onboarding avatars are
   // needed before approval. The upload handler verifies the multipart folder.
-  if (profile.member_status !== 'approved' && !['admin', 'superadmin', 'moderator'].includes(profile.role)) {
+  if (!leaving && profile.member_status !== 'approved' && !['admin', 'superadmin', 'moderator'].includes(profile.role)) {
     if (profile.member_status !== 'pending' || req.path !== '/upload/file' || req.method !== 'POST') {
       return res.status(403).json({ error: 'Membership approval required' });
     }

@@ -41,6 +41,10 @@ import { enforceAccountStatus } from './middleware/auth-assurance.js';
 import { supabaseAdmin } from './lib/supabase.js';
 import { startDemoMaintenance } from './services/demo-maintenance.js';
 import { startPush } from './services/push.js';
+import { startFileDeletions } from './services/file-deletions.js';
+import { startNotificationEmails } from './services/notification-emails.js';
+import { alertMailer } from './routes/notifications.js';
+import { bucketName, s3Client } from './lib/storage.js';
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -211,6 +215,8 @@ async function startServer() {
   console.log(`[Cache] Redis available: ${isRedisAvailable()}`);
   const stopDemoMaintenance = startDemoMaintenance(supabaseAdmin, process.env);
   const stopPush = startPush(supabaseAdmin, process.env);
+  const stopEmails = startNotificationEmails(supabaseAdmin, alertMailer, process.env);
+  const stopFiles = startFileDeletions(supabaseAdmin, s3Client, bucketName);
 
   const server = app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
@@ -223,6 +229,8 @@ async function startServer() {
     console.log(`${signal} received, shutting down gracefully...`);
     stopDemoMaintenance();
     stopPush();
+    stopEmails();
+    stopFiles();
     server.close(async () => {
       console.log('HTTP server closed');
       await closeRedis();
