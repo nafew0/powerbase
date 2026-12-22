@@ -1,6 +1,6 @@
 import { APP_CONFIG } from '@/config/app';
 import { useEffect, useState, useRef, useCallback } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { getProfileByUsername, getUserStats } from '@/services/profile';
 import { getUserRank } from '@/services/leaderboard';
@@ -19,11 +19,8 @@ import type { UserRankInfo } from '@/types';
 import { PointActivityFeed, UserRankBadge } from '@/components/leaderboard';
 import PostCard from '@/components/feed/PostCard';
 import {
-    MapPin,
-    Link as LinkIcon,
     Calendar,
     Settings,
-    MessageSquare,
     Loader2,
     FileText,
     UserPlus,
@@ -31,6 +28,8 @@ import {
     Users,
 } from 'lucide-react';
 import { ProBadge, RoleBadge } from '@/components/common/ProBadge';
+import BusinessSections, { useBusinessProfile } from '@/features/profile-business/BusinessSections';
+import { MarkIcons, MessageButton, SaveStar } from '@/features/profile-business/marks';
 
 const POSTS_PER_PAGE = 5;
 const FOLLOW_LIST_PAGE_SIZE = 20;
@@ -40,7 +39,6 @@ type ProfileTab = 'posts' | 'activity' | 'followers' | 'following';
 export default function ProfilePage() {
     const { username } = useParams<{ username: string }>();
     const { profile: authProfile } = useAuth();
-    const navigate = useNavigate();
 
     const [profile, setProfile] = useState<Profile | null>(null);
     const [isLoading, setIsLoading] = useState(true);
@@ -86,6 +84,7 @@ export default function ProfilePage() {
     // Determine if viewing own profile
     const isOwnProfile = !username || (authProfile && authProfile.username === username);
     const displayProfile = isOwnProfile ? authProfile : profile;
+    const { business, failed: businessFailed, reload: reloadBusiness, setBusiness } = useBusinessProfile(displayProfile?.id);
 
     useEffect(() => {
         const loadProfile = async () => {
@@ -534,7 +533,7 @@ export default function ProfilePage() {
             {/* Profile Header Card */}
             <div className="card overflow-hidden">
                 {/* Cover Photo */}
-                <div className="relative h-48 md:h-[400px] bg-gradient-to-br from-primary-400 to-primary-600">
+                <div className={`relative bg-gradient-to-br from-honest-nebula-deep via-honest-nebula-haze to-honest-nebula-glow ${displayProfile.cover_url ? 'h-48 md:h-[400px]' : 'h-28 md:h-36'}`}>
                     {displayProfile.cover_url && (
                         <img
                             src={displayProfile.cover_url}
@@ -575,6 +574,7 @@ export default function ProfilePage() {
                                             ? <RoleBadge role={displayProfile.role} size="sm" />
                                             : isPremium && <ProBadge size="sm" />
                                         }
+                                        {business && <MarkIcons member={business} size={24} />}
                                     </div>
                                     <p className="text-surface-500 dark:text-surface-400">@{displayProfile.username}</p>
                                 </div>
@@ -583,14 +583,24 @@ export default function ProfilePage() {
                                 {isOwnProfile ? (
                                     <Link to="/settings" className="btn-secondary">
                                         <Settings className="w-4 h-4" />
-                                        <span>Edit Profile</span>
+                                        <span>Name and photo</span>
                                     </Link>
                                 ) : (
-                                    <div className="flex items-center justify-center sm:justify-start gap-2">
+                                    <div className="flex flex-wrap items-center justify-center sm:justify-end gap-2">
+                                        <MessageButton userId={displayProfile.id} name={displayProfile.display_name} />
+                                        {business && (
+                                            <SaveStar
+                                                withLabel
+                                                userId={displayProfile.id}
+                                                name={displayProfile.display_name}
+                                                saved={business.saved}
+                                                onChange={saved => setBusiness({ ...business, saved })}
+                                            />
+                                        )}
                                         <button
                                             onClick={handleFollowToggle}
                                             disabled={isFollowLoading || APP_CONFIG.demo.enabled}
-                                            className={isFollowedByMe ? 'btn-secondary' : 'btn-primary'}
+                                            className="btn-secondary min-h-11"
                                         >
                                             {isFollowedByMe ? (
                                                 <UserCheck className="w-4 h-4" />
@@ -599,41 +609,12 @@ export default function ProfilePage() {
                                             )}
                                             <span>{isFollowedByMe ? 'Following' : 'Follow'}</span>
                                         </button>
-                                        <button
-                                            onClick={() => navigate(`/messages/${displayProfile.id}`)}
-                                            className="btn-secondary"
-                                        >
-                                            <MessageSquare className="w-4 h-4" />
-                                            <span>Message</span>
-                                        </button>
                                     </div>
                                 )}
                             </div>
 
-                            {/* Bio */}
-                            {displayProfile.bio && (
-                                <p className="mt-3 text-surface-600 dark:text-surface-400">{displayProfile.bio}</p>
-                            )}
-
                             {/* Meta info */}
                             <div className="mt-3 flex flex-wrap justify-center sm:justify-start gap-4 text-sm text-surface-500 dark:text-surface-400">
-                                {displayProfile.location && (
-                                    <div className="flex items-center gap-1">
-                                        <MapPin className="w-4 h-4" />
-                                        <span>{displayProfile.location}</span>
-                                    </div>
-                                )}
-                                {displayProfile.website && (
-                                    <a
-                                        href={displayProfile.website}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="flex items-center gap-1 text-primary-600 hover:text-primary-700"
-                                    >
-                                        <LinkIcon className="w-4 h-4" />
-                                        <span>Website</span>
-                                    </a>
-                                )}
                                 <div className="flex items-center gap-1">
                                     <Calendar className="w-4 h-4" />
                                     <span>Joined {joinDate}</span>
@@ -673,7 +654,7 @@ export default function ProfilePage() {
                                 <div className="flex items-center justify-center gap-2 mb-2">
                                     {userRank && <UserRankBadge rank={userRank.rank} size="sm" />}
                                 </div>
-                                <div className="text-2xl font-bold text-purple-600 dark:text-purple-400">
+                                <div className="text-2xl font-bold text-pb-accent-text num">
                                     {userRank ? userRank.points.toLocaleString() : '0'}
                                 </div>
                                 <div className="text-sm text-surface-500 dark:text-surface-400">Points</div>
@@ -687,6 +668,15 @@ export default function ProfilePage() {
                     </div>
                 </div>
             </div>
+
+            <BusinessSections
+                key={displayProfile.id}
+                name={displayProfile.display_name}
+                own={Boolean(isOwnProfile)}
+                business={business}
+                failed={businessFailed}
+                reload={reloadBusiness}
+            />
 
             {/* Tab Bar */}
             <div className="mt-6 border-b border-surface-200 dark:border-surface-700">

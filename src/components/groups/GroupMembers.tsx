@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Users, Crown, Shield, ChevronRight, MoreVertical, UserMinus, ShieldPlus, ShieldMinus, Loader2 } from 'lucide-react';
+import { PB_FEATURES } from '@/config/features';
 import { getGroupMembers, updateMemberRole, removeMember } from '@/services/group';
 import type { GroupMemberWithProfile } from '@/services/group';
 import type { GroupRole } from '@/types';
@@ -203,10 +204,10 @@ export default function GroupMembers({
                 </div>
                 {hasMore && (
                     <Link
-                        to="/members"
+                        to={PB_FEATURES.directory ? `/directory?league=${groupId}` : '/members'}
                         className="flex items-center justify-center gap-1 mt-4 pt-4 border-t border-surface-100 dark:border-surface-700 text-sm text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 font-medium"
                     >
-                        View all members
+                        {PB_FEATURES.directory ? 'Open the directory' : 'View all members'}
                         <ChevronRight className="w-4 h-4" />
                     </Link>
                 )}

@@ -1,8 +1,9 @@
 import { PB_FEATURES } from '@/config/features';
 import { APP_CONFIG } from '@/config/app';
 import { useState, useEffect, useCallback } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
-import { updateProfile, isUsernameAvailable, isValidUsername, isValidWebsite } from '@/services/profile';
+import { updateProfile, isUsernameAvailable, isValidUsername } from '@/services/profile';
 import { uploadImage } from '@/services/s3';
 import { supabase } from '@/services/supabase';
 import {
@@ -19,9 +20,6 @@ import TwoFactorDisableModal from '@/components/settings/TwoFactorDisableModal';
 import {
     User,
     AtSign,
-    FileText,
-    MapPin,
-    Link as LinkIcon,
     Loader2,
     Check,
     X,
@@ -66,9 +64,6 @@ export default function Settings() {
     const [formData, setFormData] = useState({
         display_name: '',
         username: '',
-        bio: '',
-        location: '',
-        website: '',
     });
     const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
     const [coverUrl, setCoverUrl] = useState<string | null>(null);
@@ -144,9 +139,6 @@ export default function Settings() {
             setFormData({
                 display_name: profile.display_name || '',
                 username: profile.username || '',
-                bio: profile.bio || '',
-                location: profile.location || '',
-                website: profile.website || '',
             });
             setAvatarUrl(profile.avatar_url);
             setCoverUrl(profile.cover_url || null);
@@ -312,25 +304,12 @@ export default function Settings() {
             return;
         }
 
-        if (formData.website && !isValidWebsite(formData.website)) {
-            setError('Please enter a valid website URL');
-            return;
-        }
-
-        if (formData.bio.length > 500) {
-            setError('Bio must be 500 characters or less');
-            return;
-        }
-
         setIsLoading(true);
 
         try {
             await updateProfile(user.id, {
                 display_name: formData.display_name.trim(),
                 username: formData.username.toLowerCase().trim(),
-                bio: formData.bio.trim() || null,
-                location: formData.location.trim() || null,
-                website: formData.website.trim() || null,
             });
 
             await refreshProfile();
@@ -553,70 +532,11 @@ export default function Settings() {
                                     </div>
                                 </div>
 
-                                {/* Bio */}
-                                <div>
-                                    <label htmlFor="bio" className="label">
-                                        Bio
-                                    </label>
-                                    <div className="relative">
-                                        <FileText className="absolute left-3 top-3 w-4 h-4 text-surface-400" />
-                                        <textarea
-                                            id="bio"
-                                            name="bio"
-                                            value={formData.bio}
-                                            onChange={handleChange}
-                                            placeholder="Tell us about yourself..."
-                                            rows={4}
-                                            maxLength={500}
-                                            className="input pl-10 resize-none"
-                                        />
-                                    </div>
-                                    <p className="text-xs text-surface-400 dark:text-surface-500 mt-1 text-right">
-                                        {formData.bio.length}/500
-                                    </p>
-                                </div>
-
-                                {/* Two column layout for location and website */}
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                                    {/* Location */}
-                                    <div>
-                                        <label htmlFor="location" className="label">
-                                            Location
-                                        </label>
-                                        <div className="relative">
-                                            <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-surface-400" />
-                                            <input
-                                                id="location"
-                                                name="location"
-                                                type="text"
-                                                value={formData.location}
-                                                onChange={handleChange}
-                                                placeholder="City, Country"
-                                                maxLength={100}
-                                                className="input pl-10"
-                                            />
-                                        </div>
-                                    </div>
-
-                                    {/* Website */}
-                                    <div>
-                                        <label htmlFor="website" className="label">
-                                            Website
-                                        </label>
-                                        <div className="relative">
-                                            <LinkIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-surface-400" />
-                                            <input
-                                                id="website"
-                                                name="website"
-                                                type="url"
-                                                value={formData.website}
-                                                onChange={handleChange}
-                                                placeholder="https://yourwebsite.com"
-                                                className="input pl-10"
-                                            />
-                                        </div>
-                                    </div>
-                                </div>
+                                {/* The bio, areas and links live on the business profile (P4) */}
+                                <p className="text-sm text-pb-muted">
+                                    Your trade, bio, areas and links are on{' '}
+                                    <Link to={`/profile/${profile.username}`} className="text-pb-accent-text underline underline-offset-2">your profile</Link>.
+                                </p>
 
                                 {/* Submit */}
                                 <div className="pt-4 flex justify-end">

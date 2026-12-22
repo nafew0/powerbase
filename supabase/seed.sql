@@ -155,7 +155,8 @@ BEGIN
     -- Older members with points, so the usual rule unlocks them below.
     UPDATE profiles SET approved_at=now()-interval '30 days' WHERE username IN ('arif','noah','imani','sara','maya');
     UPDATE profiles SET approved_at=now()-interval '5 days' WHERE username='ella';
-    UPDATE profiles SET invited_by=admin,invited_at=now()-interval '3 days',approved_at=now()-interval '3 days' WHERE username='leo';
+    UPDATE profiles SET invited_by=admin,invited_at=now()-interval '3 days',
+        approved_at=now()-interval '3 days',welcome_completed_at=now()-interval '3 days' WHERE username='leo';
     INSERT INTO point_activities(user_id,action_type,points,description)
     SELECT p.id,'manual_adjustment',x.points,'Points from before the demo'
     FROM (VALUES ('arif',120),('noah',95),('imani',140),('ella',45)) AS x(handle,points) JOIN profiles p ON p.username=x.handle;
