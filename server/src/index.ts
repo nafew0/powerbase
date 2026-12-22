@@ -32,6 +32,7 @@ const SERVER_FEATURES = {
 import { initRedis, closeRedis, isRedisAvailable, isRedisConfigured } from './lib/redis.js';
 import {
   apiRateLimiter,
+  imageRateLimiter,
   webhookRateLimiter,
   createAdminRateLimiter,
   authRateLimiter,
@@ -74,11 +75,18 @@ app.use(helmet({
 // Seeking in a lesson video sends many small Range requests. They carry a
 // signature (routes/upload.ts), so they skip the general limit.
 const isVideoStream = (req: express.Request) => req.path.startsWith('/upload/stream/');
+// A photo feed loads many small images, and phones on one mobile network can
+// share an address, so image reads have their own, higher limit.
+const isImageRead = (req: express.Request) => (req.method === 'GET' || req.method === 'HEAD')
+  && (req.path.startsWith('/upload/public/') || req.path.startsWith('/upload/content/'));
 const USE_REDIS_RATE_LIMIT = isRedisConfigured() && process.env.REDIS_RATE_LIMIT !== 'false';
 
 if (USE_REDIS_RATE_LIMIT) {
   console.log('[RateLimit] Using Redis-backed rate limiting with in-memory fallback');
-  app.use('/api/', (req, res, next) => isVideoStream(req) ? next() : apiRateLimiter(req, res, next));
+  app.use('/api/', (req, res, next) => {
+    if (isVideoStream(req)) return next();
+    return (isImageRead(req) ? imageRateLimiter : apiRateLimiter)(req, res, next);
+  });
   app.use('/api/webhooks/', webhookRateLimiter);
 } else {
   // Fallback to express-rate-limit (in-memory)
@@ -86,10 +94,16 @@ if (USE_REDIS_RATE_LIMIT) {
   const limiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     max: 300,
-    skip: isVideoStream,
+    skip: (req) => isVideoStream(req) || isImageRead(req),
     message: 'Too many requests from this IP, please try again later.',
   });
-  app.use('/api/', limiter);
+  const imageLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 3000,
+    skip: (req) => !isImageRead(req),
+    message: 'Too many requests from this IP, please try again later.',
+  });
+  app.use('/api/', limiter, imageLimiter);
 
   const webhookLimiter = rateLimit({
     windowMs: 1 * 60 * 1000,
