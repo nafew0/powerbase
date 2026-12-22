@@ -53,7 +53,7 @@ SELECT is((SELECT invited_by FROM search_directory('leo')),'Sara Ali','invited m
 SELECT is(pg_temp.found('plano'),NULL,'a locked area cannot be searched');
 SELECT is(pg_temp.found(NULL,NULL,pg_temp.id('plano')),NULL,'nor used as a filter');
 SELECT is(member_business_profile(pg_temp.id('ella'))->'full','null'::jsonb,'full profile hidden');
-SELECT is(member_business_profile(pg_temp.id('ella'))->'contacts','null'::jsonb,'contact methods hidden');
+SELECT is(member_business_profile(pg_temp.id('ella'))#>>'{contacts,phone}','(214) 555-0100','a locked provider can still be contacted');
 SELECT ok(member_business_profile(pg_temp.id('ella'))::text !~ '(Hidden|hidden|Plano|555)','nothing locked in the reply');
 SELECT is(member_business_profile(pg_temp.id('ella'))->>'headline','Daily posts and photos for coffee shops.','basic listing is open');
 SELECT is((SELECT count(*) FROM business_profiles WHERE user_id<>auth.uid()),0::bigint,'no table route to profiles');
@@ -68,7 +68,7 @@ SELECT is(member_business_profile(pg_temp.id('arif'))#>>'{contacts,phone}','(305
 
 -- Writing early fails by every route.
 SELECT throws_ok($$SELECT save_full_profile('Bio','{}','{}','{}',NULL)$$,'P0001','Your full profile is still locked','no early full profile');
-SELECT throws_ok($$SELECT save_contact_methods('3055550101',NULL,NULL,NULL)$$,'P0001','Your full profile is still locked','no early contact methods');
+SELECT lives_ok($$SELECT save_contact_methods('(214) 555-0101',NULL,NULL,NULL)$$,'contact methods are part of the basic listing');
 SELECT throws_ok($$UPDATE business_profiles SET bio='x' WHERE user_id=auth.uid()$$,'42501',NULL,'no direct profile update');
 SELECT throws_ok($$INSERT INTO business_areas VALUES(auth.uid(),pg_temp.id('boca'),1)$$,'42501',NULL,'no direct area');
 SELECT throws_ok($$INSERT INTO full_profile_unlocks(user_id) VALUES(auth.uid())$$,'42501',NULL,'no direct unlock');

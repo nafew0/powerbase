@@ -9,7 +9,7 @@
 
 ## Migration
 
-`20261224090000_astra_directory.sql`. Clients have no write access to any new table. They save through functions bound to `auth.uid()`, and read other members only through `search_directory()`, `member_business_profile()` and `list_saved_contacts()`, which leave locked parts out.
+`20261224100000_astra_directory.sql`. Clients have no write access to any new table. They save through functions bound to `auth.uid()`, and read other members only through `search_directory()`, `member_business_profile()` and `list_saved_contacts()`, which leave locked parts out.
 
 | Table | Holds |
 | --- | --- |
@@ -23,7 +23,7 @@ The unlock runs on every change in `point_activities`, on approval, and hourly b
 
 ## Decisions to confirm
 
-1. **Contact methods are part of the full profile**, as the P4 brief lists them. Document 17 puts them in the basic listing. A basic member is reached by chat from day one. To open them earlier, remove the unlock check from `can_view_contacts()` and `save_contact_methods()`, and show the section on a locked profile.
+1. **Contact methods are part of the basic listing** (document 17), open from approval. Changed in review; the first version locked them with the full profile.
 2. **Buyers' contact methods stay private.** A member who only looks for services can store them, but nobody else sees them.
 3. **The directory lists only members who offer something** (document 17). Buyers are found through the top search and can be saved from their profile.
 4. **Checklist, `basic_listing`:** a buyer needs an area and one line about what they look for. A provider also needs a trade.

@@ -82,7 +82,7 @@ function LockedSections({ name, own, progress }: { name: string; own: boolean; p
                             Unlocks at 7 days and 75 points{progress && <>: <strong className="num">{progressText(progress)}</strong></>}
                         </p>
                         {progress && <ProgressBar className="w-full max-w-xs" value={progressValue(progress)} label="Full profile progress" />}
-                        <p className="max-w-sm text-xs text-pb-muted">Then you can add a bio, photos, more areas, social links and contact methods.</p>
+                        <p className="max-w-sm text-xs text-pb-muted">Then you can add a bio, photos, more areas and social links.</p>
                     </>
                 ) : (
                     <>
@@ -153,9 +153,7 @@ export default function BusinessSections({ name, own, business, failed, reload }
                     )}
                 </Section>
 
-                {locked && <LockedSections name={name} own={own} progress={progress} />}
-
-                {full && (hasContacts || own) && (
+                {(hasContacts || own) && (
                     <Section title="Contact" action={own && <EditButton label={hasContacts ? 'Edit contact' : 'Add'} onClick={() => setEditing('contacts')} />}>
                         {hasContacts && contacts ? <ContactButtons contacts={contacts} /> : <p className="text-sm text-pb-muted">Add the ways you like to be reached.</p>}
                         {own && hasContacts && business.intent !== 'offer' && business.intent !== 'both' && (
@@ -163,6 +161,7 @@ export default function BusinessSections({ name, own, business, failed, reload }
                         )}
                     </Section>
                 )}
+                {locked && <LockedSections name={name} own={own} progress={progress} />}
                 {full && (own || full.bio || full.photos.length > 0 || full.areas.length > 0 || links.length > 0 || full.website) && (
                     <Section title="About" action={own && lookups && <EditButton label="Edit profile" onClick={() => setEditing('full')} />}>
                         <div className="space-y-5">

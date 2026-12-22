@@ -156,11 +156,11 @@ CREATE FUNCTION public.is_full_profile_open(p_member uuid) RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
     SELECT EXISTS (SELECT FROM full_profile_unlocks WHERE user_id = p_member)
 $$;
--- Contact methods belong to the full profile and to members who offer
--- something. A buyer's phone or email is never shown to anyone else.
+-- Contact methods belong to the basic listing, so a buyer can reach a provider
+-- from day one. A buyer's own phone or email is never shown to anyone else.
 CREATE FUNCTION public.can_view_contacts(p_viewer uuid, p_member uuid) RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
-    SELECT can_view_member(p_viewer, p_member) AND is_full_profile_open(p_member)
+    SELECT can_view_member(p_viewer, p_member)
        AND (p_viewer = p_member OR EXISTS (SELECT FROM business_profiles WHERE user_id = p_member AND intent IN ('offer', 'both')))
 $$;
 CREATE FUNCTION public.can_have_website(p_member uuid) RETURNS boolean
@@ -333,7 +333,6 @@ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE actor uuid := auth.uid();
 BEGIN
     IF actor IS NULL OR NOT is_session_allowed() THEN RAISE EXCEPTION 'Sign in to continue'; END IF;
-    IF NOT is_full_profile_open(actor) THEN RAISE EXCEPTION 'Your full profile is still locked'; END IF;
     INSERT INTO contact_methods (user_id, phone, email, whatsapp, messenger)
     VALUES (actor, nullif(btrim(p_phone), ''), nullif(btrim(p_email), ''), nullif(btrim(p_whatsapp), ''), nullif(btrim(p_messenger), ''))
     ON CONFLICT (user_id) DO UPDATE SET phone = excluded.phone, email = excluded.email, whatsapp = excluded.whatsapp,
