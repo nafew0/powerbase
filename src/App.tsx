@@ -192,6 +192,9 @@ function App() {
                         {PB_FEATURES.messages && <Route path="/messages" element={<Messages />} />}
                         {PB_FEATURES.messages && <Route path="/messages/:userId" element={<Messages />} />}
 
+                        {/* Events for the community, leagues and classrooms */}
+                        {PB_FEATURES.calendar && <Route path="/calendar" element={<Calendar />} />}
+
                         {/* Roost pages hidden for v1 (flags off) */}
                         {PB_FEATURES.showcase && <Route path="/showcase" element={<FeatureRoute feature="showcase"><Showcase /></FeatureRoute>} />}
                         {PB_FEATURES.showcase && <Route path="/showcase/submit" element={<FeatureRoute feature="showcase">{APP_CONFIG.demo.enabled ? <Navigate to="/showcase" replace /> : <ShowcaseSubmit />}</FeatureRoute>} />}
@@ -207,7 +210,6 @@ function App() {
                     payments are turned on. */}
                 <Route element={<ProtectedRoute requirePremium={PB_FEATURES.payments} />}>
                     <Route element={<MainLayout />}>
-                        {PB_FEATURES.calendar && <Route path="/calendar" element={<Calendar />} />}
                         {PB_FEATURES.activations && <Route path="/activations" element={<FeatureRoute feature="activations"><Activations /></FeatureRoute>} />}
                         {PB_FEATURES.liveRoom && <Route path="/live" element={<FeatureRoute feature="live_room"><LiveRoom /></FeatureRoute>} />}
                     </Route>

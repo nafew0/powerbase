@@ -1,5 +1,6 @@
 import { supabase } from './supabase';
 import type { Event, EventAttendee, RSVPStatus } from '../types/database';
+import type { EventWithDetails } from '../types';
 
 /**
  * Event Service
@@ -72,11 +73,11 @@ export async function getEventById(id: string) {
  */
 export async function createEvent(eventData: {
     title: string;
-    description?: string;
+    description?: string | null;
     start_time: string;
     end_time: string;
-    location?: string;
-    meeting_url?: string;
+    location?: string | null;
+    meeting_url?: string | null;
     is_virtual?: boolean;
     group_id?: string | null; // Optional for community events
     created_by: string;
@@ -275,79 +276,64 @@ export async function getUserEvents(
 // CALENDAR OPERATIONS
 // =======================
 
-/**
- * Get events within a date range
- */
-export async function getEventsInRange(
-    startDate: Date,
-    endDate: Date,
-    groupId?: string
-) {
-    let query = supabase
-        .from('events')
-        .select(`
-            *,
-            creator:profiles!created_by (
-                id,
-                username,
-                display_name,
-                avatar_url
-            ),
-            group:groups!group_id (
-                id,
-                name,
-                slug
-            )
-        `)
-        .gte('start_time', startDate.toISOString())
-        .lte('start_time', endDate.toISOString())
-        .order('start_time', { ascending: true });
+const EVENT_DETAILS = `
+    *,
+    creator:profiles!created_by (id, username, display_name, avatar_url),
+    group:groups!group_id (id, name, slug, kind),
+    attendees:event_attendees (user_id, status)
+` as const;
 
-    if (groupId) {
-        query = query.eq('group_id', groupId);
+type Answer = { user_id: string; status: RSVPStatus | null };
+
+/** Turns the answers that came with an event into counts and this member's own answer. */
+export function summarizeAnswers(answers: Answer[], userId?: string): Pick<EventWithDetails, 'attendeeCount' | 'userRSVP'> {
+    const attendeeCount = { going: 0, maybe: 0, not_going: 0 };
+    let userRSVP: RSVPStatus | null = null;
+    for (const answer of answers) {
+        if (!answer.status) continue;
+        attendeeCount[answer.status] += 1;
+        if (answer.user_id === userId) userRSVP = answer.status;
     }
+    return { attendeeCount, userRSVP };
+}
 
-    const { data, error } = await query;
-    if (error) throw error;
-    return (data || []) as any[];
+function toDetails(rows: unknown, userId?: string): EventWithDetails[] {
+    return ((rows ?? []) as Array<EventWithDetails & { attendees: Answer[] }>)
+        .map(({ attendees, ...event }) => ({ ...event, ...summarizeAnswers(attendees, userId) }));
 }
 
 /**
- * Get upcoming events
+ * Get events that touch a date range, with answers
  */
-export async function getUpcomingEvents(
-    groupId?: string,
-    limit: number = 10
-) {
-    const now = new Date().toISOString();
-
+export async function getEventsInRange(startDate: Date, endDate: Date, groupId?: string, userId?: string): Promise<EventWithDetails[]> {
     let query = supabase
         .from('events')
-        .select(`
-            *,
-            creator:profiles!created_by (
-                id,
-                username,
-                display_name,
-                avatar_url
-            ),
-            group:groups!group_id (
-                id,
-                name,
-                slug
-            )
-        `)
-        .gte('start_time', now)
-        .order('start_time', { ascending: true })
-        .limit(limit);
-
-    if (groupId) {
-        query = query.eq('group_id', groupId);
-    }
+        .select(EVENT_DETAILS)
+        .gte('end_time', startDate.toISOString())
+        .lte('start_time', endDate.toISOString())
+        .order('start_time', { ascending: true });
+    if (groupId) query = query.eq('group_id', groupId);
 
     const { data, error } = await query;
     if (error) throw error;
-    return (data || []) as any[];
+    return toDetails(data, userId);
+}
+
+/**
+ * Get events that have not ended yet, including one happening now
+ */
+export async function getUpcomingEvents(groupId?: string, limit: number = 10, userId?: string): Promise<EventWithDetails[]> {
+    let query = supabase
+        .from('events')
+        .select(EVENT_DETAILS)
+        .gte('end_time', new Date().toISOString())
+        .order('start_time', { ascending: true })
+        .limit(limit);
+    if (groupId) query = query.eq('group_id', groupId);
+
+    const { data, error } = await query;
+    if (error) throw error;
+    return toDetails(data, userId);
 }
 
 // =======================

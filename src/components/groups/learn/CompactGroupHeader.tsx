@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Lock, Settings, UserPlus, Users } from 'lucide-react';
+import { ArrowLeft, Calendar, Lock, Settings, UserPlus, Users } from 'lucide-react';
 import type { GroupWithDetails } from '@/services/group';
 import { hasPermission } from '@/services/group';
 import { groupKind, groupPath, kindWords } from '@/lib/groupKind';
+import { PB_FEATURES } from '@/config/features';
 import { Button } from '@/ui';
 
 interface CompactGroupHeaderProps {
@@ -43,6 +44,11 @@ export default function CompactGroupHeader({ group, canEditSettings = false, onJ
                     {group.is_member
                         ? group.user_role !== 'admin' && <Button variant="ghost" size="sm" className="min-h-11" disabled={isLeaving} onClick={onLeave}>Leave</Button>
                         : !group.is_private && <Button disabled={isJoining} onClick={onJoin}><UserPlus className="h-4 w-4" />{isJoining ? 'Joining…' : 'Join'}</Button>}
+                    {PB_FEATURES.calendar && (
+                        <Link to={`/calendar?group=${group.id}`} className="btn-ghost min-h-11 min-w-11 p-2" title="Events" aria-label={`Events of this ${words.one}`}>
+                            <Calendar className="h-5 w-5" />
+                        </Link>
+                    )}
                     {showSettings && (
                         <Link to={groupPath(group, '/settings')} className="btn-ghost min-h-11 min-w-11 p-2" title={`${words.One} settings`} aria-label={`${words.One} settings`}>
                             <Settings className="h-5 w-5" />

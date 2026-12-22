@@ -77,7 +77,7 @@ export interface EventWithDetails {
     created_at: string;
     updated_at: string;
     creator?: Pick<Profile, 'id' | 'username' | 'display_name' | 'avatar_url'>;
-    group?: Pick<Group, 'id' | 'name' | 'slug'>;
+    group?: Pick<Group, 'id' | 'name' | 'slug' | 'kind'> | null;
     attendeeCount?: {
         going: number;
         maybe: number;

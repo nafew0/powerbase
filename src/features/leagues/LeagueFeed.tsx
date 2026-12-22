@@ -36,8 +36,9 @@ export default function LeagueFeed() {
                         </Chip>
                     ))}
                     <span className="ml-auto flex gap-4 text-sm text-pb-accent-text">
-                        {/* Phones have no side menu, so Home links to the classrooms too */}
+                        {/* Phones have no side menu, so Home links to these sections too */}
                         {PB_FEATURES.classrooms && <Link className="py-3 lg:hidden" to="/classrooms">Classrooms</Link>}
+                        {PB_FEATURES.calendar && <Link className="py-3 lg:hidden" to="/calendar">Calendar</Link>}
                         <Link className="py-3" to="/leagues">My leagues</Link>
                     </span>
                     {failed && <p role="alert">League filters could not load. Refresh to try again.</p>}

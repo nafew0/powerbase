@@ -1,230 +1,172 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { addDays, endOfMonth, endOfWeek, startOfMonth, startOfWeek } from 'date-fns';
+import { Plus } from 'lucide-react';
 import { APP_CONFIG } from '@/config/app';
-import { useState, useEffect, useCallback, useRef } from 'react';
-import { Plus, Filter } from 'lucide-react';
-import { useAuth } from '../contexts/AuthContext';
-import { CalendarView } from '../components/calendar';
-import { EventForm, EventCard, type EventFormData } from '../components/events';
-import { getEventsInRange, getUpcomingEvents, createEvent, rsvpToEvent, getAttendeeCounts, getUserRSVP } from '../services';
-import { getUserGroups, type GroupWithDetails } from '../services/group';
-import type { EventWithDetails } from '../types';
-import type { RSVPStatus } from '../types/database';
+import { useAuth } from '@/contexts/AuthContext';
+import { CalendarView } from '@/components/calendar';
+import { EventCard, EventDetails, EventForm, type EventFormData } from '@/components/events';
+import { createEvent, deleteEvent, getEventsInRange, getUpcomingEvents, rsvpToEvent, updateEvent } from '@/services';
+import { getGroups, type GroupWithDetails } from '@/services/group';
+import { groupKind } from '@/lib/groupKind';
+import type { EventWithDetails } from '@/types';
+import type { RSVPStatus } from '@/types/database';
+import { Button } from '@/ui';
+
+function nextHour() {
+    const start = new Date();
+    start.setHours(start.getHours() + 1, 0, 0, 0);
+    return { start, end: new Date(start.getTime() + 60 * 60 * 1000) };
+}
 
 export default function Calendar() {
-    const { user } = useAuth();
+    const { user, isPlatformAdmin } = useAuth();
+    const userId = user?.id;
+    const [params, setParams] = useSearchParams();
+    // A classroom or league links here with its own filter.
+    const groupId = params.get('group') || undefined;
     const [events, setEvents] = useState<EventWithDetails[]>([]);
-    const [upcomingEvents, setUpcomingEvents] = useState<EventWithDetails[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [hasLoaded, setHasLoaded] = useState(false);
-    const eventRequest = useRef(0);
-    const [visibleRange, setVisibleRange] = useState(() => {
+    const [upcoming, setUpcoming] = useState<EventWithDetails[]>();
+    const [failed, setFailed] = useState(false);
+    const [groups, setGroups] = useState<GroupWithDetails[]>([]);
+    const [selectedId, setSelectedId] = useState<string>();
+    const [form, setForm] = useState<{ event?: EventWithDetails; defaults?: { start: Date; end: Date; groupId?: string } }>();
+    const request = useRef(0);
+    const [range, setRange] = useState(() => {
         const now = new Date();
-        return { start: new Date(now.getFullYear(), now.getMonth(), 1), end: new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999) };
+        // The month grid also shows days of the weeks around it, and the list the next 30 days.
+        const gridEnd = endOfWeek(endOfMonth(now));
+        const listEnd = addDays(now, 31);
+        return { start: startOfWeek(startOfMonth(now)), end: gridEnd > listEnd ? gridEnd : listEnd };
     });
-    const [isCreateOpen, setIsCreateOpen] = useState(false);
-    const [selectedGroup, setSelectedGroup] = useState<string | undefined>();
-    const [selectedSlot, setSelectedSlot] = useState<{ start: Date, end: Date } | null>(null);
-    const [userGroups, setUserGroups] = useState<GroupWithDetails[]>([]);
 
     useEffect(() => {
-        if (user) {
-            getUserGroups(user.id).then(setUserGroups).catch(console.error);
-        }
-    }, [user]);
+        if (!userId) return;
+        let active = true;
+        getGroups({ userId, includePrivate: true, limit: 100 })
+            .then(result => { if (active) setGroups([...result.groups].sort((a, b) => a.name.localeCompare(b.name))); })
+            .catch(() => undefined);
+        return () => { active = false; };
+    }, [userId]);
+
+    const managed = useMemo(() => groups.filter(group => isPlatformAdmin || group.user_role === 'admin' || group.user_role === 'moderator'), [groups, isPlatformAdmin]);
+    const canCreate = !APP_CONFIG.demo.enabled && (isPlatformAdmin || managed.length > 0);
+    const canManage = (event: EventWithDetails) => isPlatformAdmin || managed.some(group => group.id === event.group_id);
 
     const loadEvents = useCallback(async () => {
-        const requestId = ++eventRequest.current;
+        const id = ++request.current;
         try {
-            setLoading(true);
-            const data = await getEventsInRange(visibleRange.start, visibleRange.end, selectedGroup);
-
-            // Enhance events with attendee counts and user RSVP status
-            const enhancedEvents = await Promise.all(
-                data.map(async (event) => {
-                    const [counts, userRSVP] = await Promise.all([
-                        getAttendeeCounts(event.id),
-                        user ? getUserRSVP(event.id, user.id) : Promise.resolve(null),
-                    ]);
-
-                    return {
-                        ...event,
-                        attendeeCount: counts,
-                        userRSVP,
-                    };
-                })
-            );
-
-            if (requestId === eventRequest.current) setEvents(enhancedEvents);
-        } catch (err) {
-            console.error('Error loading events:', err);
-        } finally {
-            if (requestId === eventRequest.current) {
-                setLoading(false);
-                setHasLoaded(true);
-            }
+            const rows = await getEventsInRange(range.start, range.end, groupId, userId);
+            if (id !== request.current) return;
+            setEvents(rows);
+            setFailed(false);
+        } catch {
+            if (id === request.current) setFailed(true);
         }
-    }, [selectedGroup, user, visibleRange]);
+    }, [groupId, range, userId]);
 
     const loadUpcoming = useCallback(async () => {
         try {
-            const data = await getUpcomingEvents(selectedGroup, 5);
-
-            // Enhance with counts and RSVP
-            const enhancedEvents = await Promise.all(
-                data.map(async (event) => {
-                    const [counts, userRSVP] = await Promise.all([
-                        getAttendeeCounts(event.id),
-                        user ? getUserRSVP(event.id, user.id) : Promise.resolve(null),
-                    ]);
-
-                    return {
-                        ...event,
-                        attendeeCount: counts,
-                        userRSVP,
-                    };
-                })
-            );
-
-            setUpcomingEvents(enhancedEvents);
-        } catch (err) {
-            console.error('Error loading upcoming events:', err);
+            setUpcoming(await getUpcomingEvents(groupId, 5, userId));
+        } catch {
+            setFailed(true);
         }
-    }, [selectedGroup, user]);
+    }, [groupId, userId]);
 
-    useEffect(() => {
-        void loadEvents();
-    }, [loadEvents]);
+    useEffect(() => { void loadEvents(); }, [loadEvents]);
+    useEffect(() => { void loadUpcoming(); }, [loadUpcoming]);
 
-    useEffect(() => {
-        void loadUpcoming();
-    }, [loadUpcoming]);
+    const refresh = () => Promise.all([loadEvents(), loadUpcoming()]);
+    const selected = [...events, ...(upcoming ?? [])].find(event => event.id === selectedId) ?? null;
 
-    const handleCreateEvent = async (data: EventFormData) => {
-        if (!user) return;
-
-        await createEvent({
-            ...data,
-            start_time: new Date(data.start_time).toISOString(),
-            end_time: new Date(data.end_time).toISOString(),
-            created_by: user.id,
-            group_id: data.group_id || null, // Allow null for community events
-        });
-
-        Promise.all([loadEvents(), loadUpcoming()]);
-    };
-
-    const handleRSVP = async (eventId: string, status: RSVPStatus) => {
-        if (!user) return;
-        await rsvpToEvent(eventId, user.id, status);
-        Promise.all([loadEvents(), loadUpcoming()]);
-    };
-
-    if (loading && !hasLoaded) {
-        return (
-            <div className="flex items-center justify-center min-h-screen">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600" />
-            </div>
-        );
+    async function save(data: EventFormData) {
+        if (!userId) return;
+        if (form?.event) await updateEvent(form.event.id, data);
+        else await createEvent({ ...data, created_by: userId });
+        await refresh();
     }
 
+    async function answer(status: RSVPStatus) {
+        if (!userId || !selected) return;
+        await rsvpToEvent(selected.id, userId, status);
+        await refresh();
+    }
+
+    async function remove() {
+        if (!selected) return;
+        await deleteEvent(selected.id);
+        setSelectedId(undefined);
+        await refresh();
+    }
+
+    // A group manager can only add to their own groups, even from another filter.
+    const defaultGroup = managed.some(group => group.id === groupId) ? groupId : undefined;
+    const openForm = (times: { start: Date; end: Date }) => setForm({ defaults: { ...times, groupId: defaultGroup } });
+
     return (
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-            {/* Header */}
-            <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100">Calendar</h1>
-                    <p className="text-gray-600 dark:text-gray-400 mt-1">Community events and activities</p>
+                    <h1 className="text-2xl font-semibold text-pb-text">Calendar</h1>
+                    <p className="mt-1 text-sm text-pb-muted">Live classes, meetups and community events.</p>
                 </div>
-                <button
-                    disabled={APP_CONFIG.demo.enabled}
-                    title={APP_CONFIG.demo.enabled ? 'Events are read-only in this demo' : undefined}
-                    onClick={() => {
-                        setSelectedSlot(null);
-                        setIsCreateOpen(true);
-                    }}
-                    className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
-                >
-                    <Plus size={20} />
-                    <span>Create Event</span>
-                </button>
+                <div className="flex flex-wrap items-center gap-3">
+                    <select aria-label="Show events for" className="input w-auto max-w-full" value={groupId ?? ''}
+                        onChange={event => setParams(event.target.value ? { group: event.target.value } : {}, { replace: true })}>
+                        <option value="">All events</option>
+                        {(['league', 'classroom'] as const).map(kind => {
+                            const rows = groups.filter(group => groupKind(group) === kind);
+                            return rows.length > 0 && (
+                                <optgroup key={kind} label={kind === 'league' ? 'Leagues' : 'Classrooms'}>
+                                    {rows.map(group => <option key={group.id} value={group.id}>{group.name}</option>)}
+                                </optgroup>
+                            );
+                        })}
+                    </select>
+                    {canCreate && <Button onClick={() => openForm(nextHour())}><Plus className="h-4 w-4" />New event</Button>}
+                </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                {/* Main Calendar */}
-                <div className="lg:col-span-2">
+            {failed && (
+                <p role="alert" className="mb-4 flex flex-wrap items-center gap-3 text-sm text-danger">
+                    Events could not be loaded. <Button size="sm" variant="secondary" onClick={() => void refresh()}>Try again</Button>
+                </p>
+            )}
+
+            <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_18rem]">
+                <section aria-label="Coming up" className="space-y-3 xl:order-2">
+                    <h2 className="text-lg font-semibold text-pb-text">Coming up</h2>
+                    {upcoming?.length === 0 && <p className="text-sm text-pb-muted">{canCreate ? 'Nothing planned yet. Add the first event.' : 'Nothing planned yet.'}</p>}
+                    <div className="grid items-start gap-3 sm:grid-cols-2 xl:grid-cols-1">
+                        {upcoming?.map(event => <EventCard key={event.id} event={event} onClick={() => setSelectedId(event.id)} />)}
+                    </div>
+                </section>
+                <div className="min-w-0 xl:order-1">
                     <CalendarView
                         events={events}
-                        onRangeChange={setVisibleRange}
-                        onCreateEvent={(start, end) => {
-                            setSelectedSlot({ start, end });
-                            setIsCreateOpen(true);
-                        }}
-                        onRefresh={() => {
-                            Promise.all([loadEvents(), loadUpcoming()]);
-                        }}
+                        onRangeChange={setRange}
+                        onSelectEvent={event => setSelectedId(event.id)}
+                        onSelectSlot={canCreate ? (start, end) => openForm({ start, end }) : undefined}
                     />
-                </div>
-
-                {/* Sidebar */}
-                <div className="space-y-6">
-                    {/* Filters */}
-                    <div className="bg-white dark:bg-surface-900 rounded-lg shadow-sm dark:shadow-none dark:border dark:border-surface-700 p-4">
-                        <div className="flex items-center gap-2 mb-3">
-                            <Filter size={18} className="text-gray-600 dark:text-gray-400" />
-                            <h2 className="font-semibold text-gray-900 dark:text-gray-100">Filters</h2>
-                        </div>
-                        <div>
-                            <label htmlFor="calendar-group" className="block text-sm text-gray-600 dark:text-gray-400 mb-1">Group</label>
-                            <select id="calendar-group"
-                                value={selectedGroup || ''}
-                                onChange={(e) => setSelectedGroup(e.target.value || undefined)}
-                                className="w-full px-3 py-2 border border-gray-300 dark:border-surface-600 bg-white dark:bg-surface-800 text-gray-900 dark:text-gray-100 rounded-lg focus:ring-2 focus:ring-purple-500"
-                            >
-                                <option value="">All Groups</option>
-                                {userGroups.map((group) => (
-                                    <option key={group.id} value={group.id}>
-                                        {group.name}
-                                    </option>
-                                ))}
-                            </select>
-                        </div>
-                    </div>
-
-                    {/* Upcoming Events */}
-                    <div className="bg-white dark:bg-surface-900 rounded-lg shadow-sm dark:shadow-none dark:border dark:border-surface-700 p-4">
-                        <h2 className="font-semibold text-gray-900 dark:text-gray-100 mb-4">Upcoming Events</h2>
-                        {upcomingEvents.length === 0 ? (
-                            <p className="text-gray-500 dark:text-gray-400 text-sm text-center py-4">
-                                No upcoming events
-                            </p>
-                        ) : (
-                            <div className="space-y-3">
-                                {upcomingEvents.map((event) => (
-                                    <EventCard
-                                        key={event.id}
-                                        event={event}
-                                        onRSVP={(status) => handleRSVP(event.id, status)}
-                                        showGroup={!selectedGroup}
-                                    />
-                                ))}
-                            </div>
-                        )}
-                    </div>
                 </div>
             </div>
 
-            {/* Create Event Modal */}
+            <EventDetails
+                event={form ? null : selected}
+                canManage={Boolean(selected && canManage(selected))}
+                onClose={() => setSelectedId(undefined)}
+                onRSVP={answer}
+                onEdit={() => { if (selected) setForm({ event: selected }); }}
+                onDelete={remove}
+            />
             <EventForm
-                isOpen={isCreateOpen}
-                onClose={() => {
-                    setIsCreateOpen(false);
-                    setSelectedSlot(null);
-                }}
-                onSubmit={handleCreateEvent}
-                groupId={selectedGroup}
-                initialData={selectedSlot ? {
-                    start_time: selectedSlot.start.toISOString(),
-                    end_time: selectedSlot.end.toISOString()
-                } : undefined}
+                isOpen={Boolean(form)}
+                onClose={() => setForm(undefined)}
+                onSubmit={save}
+                event={form?.event}
+                defaults={form?.defaults}
+                groups={managed}
+                canAddCommunity={isPlatformAdmin}
             />
         </div>
     );
