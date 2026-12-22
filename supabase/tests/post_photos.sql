@@ -17,6 +17,7 @@ BEGIN
     -- 1. One call makes the post and its photos
     mine := create_post(s, '  A title ', '<p>Hello</p>', jsonb_build_array(jsonb_build_object('key', k || '1.jpg'), jsonb_build_object('key', k || '2.jpg')));
     ASSERT (SELECT title = 'A title' FROM posts WHERE id = mine) AND (SELECT count(*) = 2 FROM assets WHERE post_id = mine), 'post with photos';
+    ASSERT (SELECT array_agg(right(i.x->>'url', 5) ORDER BY i.pos) = ARRAY['1.jpg', '2.jpg'] FROM feed_page(p_post => mine) f, jsonb_array_elements(f.images) WITH ORDINALITY AS i(x, pos)), 'photos keep their order';
 
     -- 2. A bad photo leaves no post behind
     SELECT count(*) INTO n FROM posts WHERE author_id = a;

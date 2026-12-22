@@ -1,6 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState } from 'react-native';
 import { supabase } from '@/api/client';
+import { saved } from '@/api/feed';
+import { queryClient } from '@/api/query';
+import { forgetPhotos } from '@/ui/Photo';
 import { loadMembership, mustUpdate, type Membership } from '@/api/membership';
 
 interface Session extends Membership {
@@ -71,6 +74,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         signOut: async () => {
             setJustJoined(false);
             const { error } = await supabase.auth.signOut({ scope: 'local' });
+            // Nothing from this account stays for the next person on this phone.
+            queryClient.clear();
+            await Promise.all([saved.clear(), forgetPhotos()]).catch(() => undefined);
             if (error) await load(null);
         },
     }), [state, userId, justJoined, refresh, load]);

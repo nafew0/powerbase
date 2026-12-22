@@ -29,8 +29,7 @@ export async function loadChoices(): Promise<Choices> {
 }
 
 export async function submitJoin(answers: Answers, invited: boolean, source: string | null): Promise<void> {
-    // The generated types arrive with the next database merge.
-    const accepted = await supabase.rpc('accept_terms' as never, { p_version: TERMS_VERSION } as never);
+    const accepted = await supabase.rpc('accept_terms', { p_version: TERMS_VERSION });
     if (accepted.error) throw accepted.error;
     const offering = answers.intent !== 'find';
     // SQL accepts null here; the generated signature does not say so.

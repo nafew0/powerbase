@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { View } from 'react-native';
@@ -6,6 +7,8 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { FONT_FILES } from '@/theme/fonts';
+import { queryClient } from '@/api/query';
+import { PointsProvider } from '@/game/PointsProvider';
 import { LogoMark } from '@/ui/Logo';
 import { HONEST } from '@/theme/tokens';
 import { SessionProvider, useSession } from '@/session/SessionProvider';
@@ -33,6 +36,12 @@ function Routes() {
             <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
                 <Stack.Protected guard={member} redirectTo={start}>
                     <Stack.Screen name="(tabs)" />
+                    <Stack.Screen name="post/[id]" />
+                    <Stack.Screen name="compose" options={{ presentation: 'fullScreenModal' }} />
+                    <Stack.Screen name="leagues/index" />
+                    <Stack.Screen name="leagues/[slug]" />
+                    <Stack.Screen name="member/[id]" />
+                    <Stack.Screen name="search" />
                 </Stack.Protected>
                 <Stack.Protected guard={signedOut} redirectTo={start}>
                     <Stack.Screen name="welcome" />
@@ -57,7 +66,7 @@ export default function RootLayout() {
     if (!ready) return null;
     return (
         <SafeAreaProvider>
-            <ThemeProvider><SessionProvider><Routes /></SessionProvider></ThemeProvider>
+            <ThemeProvider><QueryClientProvider client={queryClient}><SessionProvider><PointsProvider><Routes /></PointsProvider></SessionProvider></QueryClientProvider></ThemeProvider>
         </SafeAreaProvider>
     );
 }
