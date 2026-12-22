@@ -257,3 +257,61 @@ BEGIN
     PERFORM run_week_one_checks();
     UPDATE notifications SET is_read = true, created_at = now() - interval '1 day' WHERE type IN ('new_comment','comment_reply');
 END $$;
+
+-- P4 (astra). Business listings: Arif, Noah, Imani, Sara and Leo have the full
+-- profile; Ella is two days and a few points away; Maya and Ben are buyers.
+-- Numbers use the 555-01xx range and addresses example.test, which reach nobody.
+DO $$
+DECLARE entry record; member uuid; admin uuid;
+BEGIN
+    SELECT id INTO admin FROM profiles WHERE username='sara';
+    -- Unlocked before the fortnight above, so the boards need no invented points.
+    INSERT INTO full_profile_unlocks(user_id,full_profile_unlocked_at)
+    SELECT id,now()-interval '6 days' FROM profiles WHERE username IN ('arif','noah','imani') ON CONFLICT DO NOTHING;
+    PERFORM award_achievement(id,'full_profile_unlocked') FROM profiles WHERE username IN ('arif','noah','imani');
+    UPDATE profiles SET approved_at=now()-interval '30 days' WHERE username='sara';
+    UPDATE profiles SET approved_at=now()-interval '5 days' WHERE username='ella';
+    UPDATE profiles SET invited_by=admin,invited_at=now()-interval '3 days',
+        approved_at=now()-interval '3 days',welcome_completed_at=now()-interval '3 days' WHERE username='leo';
+    FOR entry IN SELECT * FROM (VALUES
+        ('arif','both','sflbl','Videographer','Miami','Short films that bring people into local cafés and shops.',ARRAY['Fort Lauderdale','Hollywood'],
+            'I film local businesses while they work, usually before opening time. You get one two-minute film and six short clips for social media, ready in a week.'),
+        ('noah','offer','dfwbl','Builder','Fort Worth','Small shops built on time, from the slab to the sign.',ARRAY['Dallas','Arlington'],
+            'Twelve years building shops under 3,000 square feet. I walk the site with you before I give a price.'),
+        ('imani','offer','mibl','Contractor','Detroit','Careful repairs for historic homes.',ARRAY['Ann Arbor'],
+            'I restore floors, plaster and windows in homes from the 1900s to the 1940s.'),
+        ('sara','offer','esmg','CRM','United States','I help small teams keep every lead in one place.',ARRAY['Canada'],
+            'I set up a simple CRM, move your contacts into it, and train your team in two calls.'),
+        ('leo','both','esmg','Sales','Worldwide','Sales scripts your team will actually use.',ARRAY[]::text[],
+            'I listen to your calls, then write a short script with your team.'),
+        ('ella','both','dfwbl','Content Creator','Dallas','Daily posts and photos for coffee shops.',ARRAY[]::text[],NULL),
+        ('maya','find','sflbl',NULL,'Miami','Looking for a film for my café opening.',ARRAY[]::text[],NULL),
+        ('ben','find','mibl',NULL,'Detroit','Looking for help renovating a duplex.',ARRAY[]::text[],NULL)
+    ) AS listing(handle,intent,slug,trade,area,headline,more,bio) LOOP
+        SELECT id INTO member FROM profiles WHERE username=entry.handle;
+        UPDATE business_profiles SET intent=entry.intent,headline=entry.headline,bio=entry.bio,listing_saved_at=now(),
+            trade_id=(SELECT id FROM trades WHERE name=entry.trade AND scope=CASE WHEN entry.slug='esmg' THEN 'esmg' ELSE 'regional' END),
+            market_id=(SELECT m.id FROM markets m JOIN groups g ON g.id=m.group_id WHERE g.slug=entry.slug AND m.name=entry.area)
+        WHERE user_id=member;
+        INSERT INTO business_areas(user_id,market_id,position)
+        SELECT member,m.id,array_position(entry.more,m.name) FROM markets m JOIN groups g ON g.id=m.group_id
+        WHERE g.slug=entry.slug AND m.name=ANY(entry.more);
+    END LOOP;
+
+    UPDATE business_profiles SET social_links='{"instagram":"https://www.instagram.com/example","youtube":"https://www.youtube.com/@example"}'
+        WHERE user_id=(SELECT id FROM profiles WHERE username='arif');
+    UPDATE business_profiles SET website='https://example.com' WHERE user_id IN (SELECT id FROM profiles WHERE username IN ('arif','sara'));
+    INSERT INTO contact_methods(user_id,phone,email,whatsapp)
+    SELECT p.id,x.phone,x.handle||'@example.test',x.whatsapp
+    FROM (VALUES ('arif','(305) 555-0134','+13055550134'),('noah','(817) 555-0162',NULL),('imani','(313) 555-0119','+13135550119'),
+        ('sara',NULL,NULL)) AS x(handle,phone,whatsapp) JOIN profiles p ON p.username=x.handle;
+
+    INSERT INTO trade_badges(group_id,trade_id,user_id,assigned_by)
+    SELECT g.id,t.id,p.id,admin FROM (VALUES ('arif','sflbl','Videographer'),('imani','mibl','Contractor')) AS x(handle,slug,trade)
+    JOIN profiles p ON p.username=x.handle JOIN groups g ON g.slug=x.slug JOIN trades t ON t.name=x.trade AND t.scope='regional';
+    INSERT INTO member_verifications(user_id,verified_by) SELECT id,admin FROM profiles WHERE username='noah';
+
+    -- The first section stores Roost's bio, which members can no longer show.
+    UPDATE profiles SET bio=NULL WHERE bio IS NOT NULL;
+    PERFORM unlock_full_profiles();
+END $$;

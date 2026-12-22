@@ -210,7 +210,7 @@ Rewritten 19 December 2026: hide, never delete (section 2). Opus has already reg
 
 **Done when:** a stranger can apply from a QR link on a phone, an admin approves on desktop, and the member lands in the feed; an invited email goes straight in.
 
-### P4 Business profiles, directory and saved contacts (Astra, L)
+### P4 Business profiles, directory and saved contacts (Astra, L) — done 23 December 2026, see `docs/handoff/P4-astra.md`
 
 1. Profile fields: offer or seek, trade, primary area, up to 5 more areas, one-line offer, contact methods (phone, email, WhatsApp, Messenger; members only), bio, up to 5 photos, social links, website (badge holders and admins only).
 2. Basic listing on approval; full profile at 7 days and 75 points (invitees at once). Enforce this in the database, not only in the screen.

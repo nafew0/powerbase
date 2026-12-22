@@ -170,8 +170,8 @@ function App() {
                         {APP_CONFIG.features.leaderboard && <Route path="/leaderboard" element={<Leaderboard />} />}
                         {APP_CONFIG.features.leaderboard && <Route path="/leagues/:slug/leaderboard" element={<Leaderboard />} />}
 
-                        {/* Roost members page stays until the directory replaces it (P4) */}
-                        <Route path="/members" element={<Members />} />
+                        {/* The directory replaces Roost's members page (P4); the page stays in the code */}
+                        <Route path="/members" element={PB_FEATURES.directory ? <Navigate to="/directory" replace /> : <Members />} />
                         <Route path="/profile" element={<Profile />} />
                         <Route path="/profile/:username" element={<Profile />} />
                         <Route path="/settings" element={<Settings />} />

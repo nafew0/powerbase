@@ -20,9 +20,9 @@ wait
 failed=0
 for code in "$OUT"/*.code; do
     log="${code%.code}.log"; name="$(basename "$log" .log)"
-    good=$(grep -c '^ok' "$log"); bad=$(grep -c '^not ok' "$log")
+    good=$(grep -c '^ok' "$log"); [[ "$good" == 0 ]] && good=$(sed -nE 's/.*: ([0-9]+) checks passed.*/\1/p' "$log" | head -1); good=${good:-0}; bad=$(grep -c '^not ok' "$log")
     if [[ "$(cat "$code")" != 0 || "$bad" != 0 || "$good" == 0 ]] || grep -q 'Looks like you' "$log"; then
-        failed=1; echo "FAIL $name: $good passed, $bad failed"; grep -vE '^ok' "$log" | head -30
+        failed=1; echo "FAIL $name: $good passed, $bad failed"; grep -E '^not ok|^#|ERROR|DETAIL|CONTEXT' "$log" | head -40
     else echo "pass $name: $good"; fi
 done
 exit $failed
