@@ -7,7 +7,7 @@ Updated 19 December 2026. Product decisions come from `docs/product/17_PowerBase
 | Who | Branch | Share | Owns |
 | --- | --- | --- | --- |
 | **Astra** (GPT, Codex) | `astra` | About 60% of the web | Most features: joining, leagues, profiles, directory, points engine, requests, moderation, cleanup |
-| **Opus** (Claude) | `opus` | About 40% of the web, 100% of iOS | Foundation, design system, branding, game layer, shell, dashboards, reviews and merges, launch, the iOS app |
+| **Opus** (Claude) | `opus` | About 40% of the web, 100% of the mobile app | Foundation, design system, branding, game layer, shell, dashboards, reviews and merges, launch, the mobile app |
 | **Nafew** | `main` | | Decides, tests, approves merges, provides accounts and keys |
 
 - **Hub repository:** https://github.com/nafew0/powerbase (remote `origin`). Roost stays as `upstream`, which is never pushed to.
@@ -15,6 +15,22 @@ Updated 19 December 2026. Product decisions come from `docs/product/17_PowerBase
 - Astra's work reaches `main` only through Opus's review (section 5).
 - Opus's own work reaches `main` after Nafew's OK. Astra may give Opus's branch a second look when asked.
 - After anything merges into `main`, both branches merge `main` back in before starting new work: `git merge main`. Never rebase a branch someone else has reviewed.
+
+### Since 23 December 2026: Claude builds both branches
+
+Nafew's decision: Claude now builds Astra's phases too. The two branches stay, with one Claude agent on each, and P4 to P9 are built in rounds of two:
+
+| Round | `astra` branch | `opus` branch |
+| --- | --- | --- |
+| 1 | P4 Profiles, directory, contacts | P5 Points engine and checklist |
+| 2 | P7 Service requests | P6 Game screens |
+| 3 | P8 Moderation and notifications | P9 Library, admin metrics, polish |
+
+Each round is built, tested and committed on its branch, then reviewed, merged into `main` and tested together before the next one starts. The ownership rules in section 3 follow the phase, not the old name: "Astra" means the `astra` branch. Migrations keep the branch name in their file name.
+
+Database stacks: `app` uses the default one (543xx), `app-astra` uses `scripts/dev/alt-supabase.sh` (553xx), and `app-opus` uses `ALT_NAME=opus scripts/dev/alt-supabase.sh` (563xx).
+
+Phases meet through three database hooks (`20261223200000_opus_shared_hooks.sql`): `member_points(user)`, `award_achievement(user, key, period_start, metadata)` and `complete_checklist_step(user, step)`, plus `profiles.approved_at`, the start of a member's first seven days.
 
 ## 2. What happens to Roost's existing features
 
@@ -56,7 +72,7 @@ Updated 19 December 2026. Product decisions come from `docs/product/17_PowerBase
 | `supabase/seed.sql` | Astra | Demo data for local work |
 | `src/types/database.ts` | Generated | Never edit by hand (3.3) |
 | `docs/` (plans, design, contract, product spec), `AGENTS.md`, `CLAUDE.md` | Opus | Astra proposes changes in the handoff note |
-| `ios/` | Opus | |
+| `mobile/` | Opus | The Expo app, with its own `package.json` (docs/MOBILE_PLAN.md) |
 | Existing Roost files under `src/components`, `src/pages`, `src/services` | The owner listed for the current phase in section 4 | One owner at a time; ownership passes only at a merge. Change them in place when a phase needs it; never delete them (section 2) |
 | Roost files of hidden features (Showcase, Live Room, Roadmap, Activations, Stripe, Explore) | Nobody in v1 | Left as they are. Keep them compiling and their tests passing; fix only what a shared change breaks |
 
@@ -87,7 +103,7 @@ Each developer works in its own folder:
 | Folder | Branch | Frontend | API | Supabase |
 | --- | --- | --- | --- | --- |
 | `PowerBase/app` | `main` (Nafew's checks and merges) | 5173 | 3000 | default ports (54321…) |
-| `PowerBase/app-opus` (git worktree) | `opus` | 5174 | 3001 | shares the default stack |
+| `PowerBase/app-opus` (git worktree) | `opus` | 5174 | 3001 | its own stack on ports 56321… (`ALT_NAME=opus scripts/dev/alt-supabase.sh`) |
 | `PowerBase/app-astra` (git worktree or Codex's own clone) | `astra` | 5175 | 3002 | its own stack on ports 55321… (`scripts/dev/alt-supabase.sh`, Phase 0) |
 
 Ports are set with `DEV_PORT` in `.env.local` and `PORT` in `server/.env`. `scripts/dev/create-local-admin.sh` (add `--alt` for the second stack) creates the local superadmin and writes its login into `server/.env`; run it after every `db reset`. If Astra runs in Codex's cloud instead of on this Mac, it works from a clone of the hub repository with its own local Supabase there.
@@ -121,16 +137,16 @@ flowchart LR
 | P1 Brand, design kit, shell | Opus | P0 | L | P2, P3 |
 | P2 Cleanup, leagues, data | Astra | P0 | M | P1 |
 | P3 Join, approval, invites, QR | Astra | P2 | L | P1 |
-| P4 Profiles, directory, contacts | Astra | P3 | L | P1 end, iOS i0 |
+| P4 Profiles, directory, contacts | Astra | P3 | L | P1 end, mobile M0–M4 |
 | P5 Points engine and checklist | Astra | P4 | L | P6 start (against the contract) |
 | P6 Game screens | Opus | P1, P5 contract (merged P5 to finish) | L | P5, P7 |
-| P7 Service requests | Astra | P4, P5 | L | P6, iOS |
-| P8 Moderation, notifications | Astra | P7 | M | iOS |
+| P7 Service requests | Astra | P4, P5 | L | P6, mobile |
+| P8 Moderation, notifications | Astra | P7 | M | mobile |
 | P9 Library, admin metrics, polish | Opus | P8 | M | P10 |
 | P10 Tests and security | Astra | P8 | M | P9 |
-| P11 Launch | Opus and Nafew | P9, P10 | S | iOS |
+| P11 Launch | Opus and Nafew | P9, P10 | S | mobile |
 
-**Rough calendar:** Astra's line (P2 → P3 → P4 → P5 → P7 → P8 → P10) is the critical path, about 9–10 weeks before launch with review time. Opus fills the gaps with reviews and the iOS app. Agents can move faster than these sizes; review and Nafew's testing set the real pace.
+**Rough calendar:** Astra's line (P2 → P3 → P4 → P5 → P7 → P8 → P10) is the critical path, about 9–10 weeks before launch with review time. Opus fills the gaps with reviews and the mobile app. Agents can move faster than these sizes; review and Nafew's testing set the real pace.
 
 ### P0 Foundation (Opus, S) — done 19 December 2026, see `docs/handoff/P0-opus.md`
 
@@ -240,11 +256,15 @@ Starts on mock data from the contract while P5 is in progress; finishes after P5
 
 ### P8 Moderation and notifications (Astra, M)
 
-1. Report a post, comment, chat message or member; block a member (blocked members cannot message each other); admin reports queue; hide content; warnings and removals log with reasons.
+1. Report a post, comment, chat message or member; block a member (blocked members cannot message each other or see each other's posts, comments and profiles); admin reports queue; hide content; warnings and removals log with reasons.
 2. Notification types: new chat message (Roost's, kept), application decision, invite, request routed, interest received, recommendation, follow-up, week-one messages, announcement; email for the important ones; preferences, including the 8 pm ET streak reminder (opt-out).
 3. Data views for the admin metrics (members approved, requests with an interested provider within 48 hours, connections confirmed, week-two return, admin time proxy).
 
-**Done when:** a reported post can be hidden by an admin and the reason is logged; each notification type reaches the right person.
+4. Needed by the app stores (docs/MOBILE_PLAN.md §6, B7 to B9):
+   - **Account deletion** keeps the member's old posts and comments under "Former member" (deleting an account today deletes them), removes their stored files, and has a public web page where anyone can request it.
+   - **A blocked-words filter** on posts, comments and messages, with a list admins can edit.
+
+**Done when:** a reported post can be hidden by an admin and the reason is logged; each notification type reaches the right person; a blocked member is hidden everywhere; deleting an account leaves its posts under "Former member".
 
 ### P9 Library, admin metrics and polish (Opus, M)
 
@@ -277,32 +297,31 @@ Opus then, in the `PowerBase/app` folder on `main`:
 
 A phase is never half-merged.
 
-## 6. iOS app (Opus, 100%)
+## 6. Mobile app, iOS and Android (Opus, 100%)
 
-**Stack:** native SwiftUI app for iOS 17+, using `supabase-swift` against the same Supabase backend. Every rule already lives in the database, so the app is a client and adds no new business logic. Code lives in `ios/` in this repository. It needs Xcode, the iOS Simulator (available here) and, for TestFlight, an Apple Developer account.
+**Decided by Nafew on 23 December 2026:** one Expo (React Native) app for iPhone and Android, in `mobile/`. This replaces the earlier iOS-only SwiftUI app. The full plan is **[MOBILE_PLAN.md](MOBILE_PLAN.md)**: scope, screens, technology, backend work, phases M0 to M9, testing and store release.
 
-| Phase | Builds | Needs (merged on `main`) |
-| --- | --- | --- |
-| i0 Setup | Xcode project, design tokens and fonts from DESIGN.md, sound and haptics engine, email-code sign-in, the application flow and waiting screen | P1, P3 |
-| i1 Feed | Home feed, league filter, post, comment, react, images | P2 |
-| i2 Directory, chat and classrooms | Directory, profiles (basic and full), saved contacts, direct chat, classrooms (watch, read, comment, complete), calendar | P4 (chat: P8 for report and block) |
-| i3 Game | Me page, leaderboard, all reward tiers with haptics, Monday ceremony | P5, P6 |
-| i4 Requests | New, Mine, For me, countdown, interest, follow-ups | P7 |
-| i5 Safety and push | Report and block (required by Apple for apps with posts), account deletion, push notifications (APNs, needs a `device_tokens` table and a sender, owned by Opus) | P8 |
-| i6 Release | TestFlight with Dylan and Lexi, App Store submission | P11 (web live first) |
+| Mobile phase | Needs on `main` |
+| --- | --- |
+| M0 Setup, M1 Sign-in and join, M2 Feed, M3 Chat and push, M4 Classrooms and calendar | Nothing more; can start now |
+| M5 Directory and profiles | P4 |
+| M6 Game | P5, P6 |
+| M7 Requests | P7 |
+| M8 Safety and polish | P8 |
+| M9 Beta and stores | P11 (web live first) |
 
-iOS work fills Opus's time while Astra builds P4 to P10. The web launch comes first; the iOS release follows it.
+The web comes first when web reviews and app work compete for time.
 
 ## 7. Suggested order for Nafew
 
 1. Approve this plan and DESIGN.md.
 2. Opus: P0. Then start Opus on P1 and Astra on P2 at the same time.
 3. Astra continues P3 → P4 → P5 → P7 → P8 → P10, one handoff and review at a time.
-4. Opus: P1 → reviews → i0 → P6 (when P5's contract is ready) → i1/i2 → P9 → i3–i5 → P11 → i6.
+4. Opus: P1 → reviews → M0–M4 → P6 (when P5's contract is ready) → M5–M7 → P9 → M8 → P11 → M9. Reviews of Astra's phases come first.
 5. Wait points: P6 cannot finish before P5 merges; P7 waits for P4 and P5; P9 waits for P8.
 
 ## 8. Open items for Nafew
 
 - Hosting choice for the API server at launch (P11).
 - Privacy policy and terms text (P11).
-- Apple Developer account before i6.
+- Apple and Google developer accounts: start now (docs/MOBILE_PLAN.md §9.1). Push on a real iPhone needs the Apple one by M3.

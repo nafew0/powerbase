@@ -1,6 +1,6 @@
 # PowerBase Design Rules
 
-Every screen in PowerBase, on the web and on iOS, follows this file. Approved by Dylan on 19 December 2026. Opus owns it. Astra follows it and asks Opus (through the handoff note) when something is missing instead of inventing a new pattern.
+Every screen in PowerBase, on the web and in the mobile app, follows this file. Approved by Dylan on 19 December 2026. Opus owns it. Astra follows it and asks Opus (through the handoff note) when something is missing instead of inventing a new pattern.
 
 The brand comes from HONEST (source of truth: `Honest Kingdom/hnst-web/brand.config.ts` and `Honest Kingdom/HONEST Style Guide/HONEST-Style-Guide.html`). The game layer is PowerBase's own.
 
@@ -197,7 +197,7 @@ Rules:
 - `motion` (Framer Motion) for components, layout and FLIP animations.
 - `canvas-confetti` for confetti, with HONEST colours only (gold, gold-frontier, nebula-glow, nebula-tint, starlight).
 - Sounds are synthesised with the Web Audio API in `src/game/sound.ts` (no audio files, no licences). If real audio files are added later, they must be CC0.
-- On iOS: SwiftUI animations, `CoreHaptics` for a haptic on every tier (light for 1, medium for 2–3, heavy pattern for 4–5), the same sound design, and a native confetti emitter.
+- In the mobile app (iOS and Android): Reanimated for animation and confetti, `expo-haptics` for a haptic on every tier (light for 1, medium for 2–3, a heavy pattern for 4–5), and the same sounds, exported from `src/game/sound.ts`.
 
 ### 7.5 Sound and motion settings
 
@@ -239,7 +239,7 @@ These are the layouts to build to. Page owners follow them; Opus does a polish p
 | Social image | `public/og-image.jpg`, 1200 × 630: the mark on the nebula. No text yet (the name comes from the page title); add the wordmark once the logo is approved. | Built (draft) |
 | Email header | Logo on `void`, gold button style, used by every email the server sends | Opus (`server/src/services/email-theme.ts`) |
 | Site settings | `site_name` PowerBase, tagline, `primary_color` `#c1b38d`, logo URLs | Seeded by migration |
-| iOS | App icon 1024 and the asset catalog generated from the same artwork | Opus, iOS phase |
+| Mobile app | iOS icon (1024), Android adaptive icon and splash screen, generated from the same artwork | Opus, M0 |
 
 Remove Roost's own logos (`public/logo-*.png`, `public/demo/`, `public/guide-screenshots/`) once replacements are in.
 

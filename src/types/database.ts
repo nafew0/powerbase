@@ -895,14 +895,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "avatar_url": string | null,"ban_expires_at": string | null,"ban_reason": string | null,"banned_at": string | null,"banned_by": string | null,"bio": string | null,"cover_url": string | null,"created_at": string | null,"display_name": string,"id": string,"invited_at": string | null,"invited_by": string | null,"is_banned": boolean | null,"is_online": boolean | null,"last_seen_at": string | null,"location": string | null,"member_status": Database["public"]['Enums']["member_status"],"membership_type": string | null,"role": Database["public"]['Enums']["user_role"] | null,"two_factor_enabled": boolean | null,"updated_at": string | null,"username": string,"website": string | null,"welcome_completed_at": string | null
+                    "approved_at": string | null,"avatar_url": string | null,"ban_expires_at": string | null,"ban_reason": string | null,"banned_at": string | null,"banned_by": string | null,"bio": string | null,"cover_url": string | null,"created_at": string | null,"display_name": string,"id": string,"invited_at": string | null,"invited_by": string | null,"is_banned": boolean | null,"is_online": boolean | null,"last_seen_at": string | null,"location": string | null,"member_status": Database["public"]['Enums']["member_status"],"membership_type": string | null,"role": Database["public"]['Enums']["user_role"] | null,"two_factor_enabled": boolean | null,"updated_at": string | null,"username": string,"website": string | null,"welcome_completed_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "avatar_url"?: string | null,"ban_expires_at"?: string | null,"ban_reason"?: string | null,"banned_at"?: string | null,"banned_by"?: string | null,"bio"?: string | null,"cover_url"?: string | null,"created_at"?: string | null,"display_name": string,"id": string,"invited_at"?: string | null,"invited_by"?: string | null,"is_banned"?: boolean | null,"is_online"?: boolean | null,"last_seen_at"?: string | null,"location"?: string | null,"member_status"?: Database["public"]['Enums']["member_status"],"membership_type"?: string | null,"role"?: Database["public"]['Enums']["user_role"] | null,"two_factor_enabled"?: boolean | null,"updated_at"?: string | null,"username": string,"website"?: string | null,"welcome_completed_at"?: string | null
+                    "approved_at"?: string | null,"avatar_url"?: string | null,"ban_expires_at"?: string | null,"ban_reason"?: string | null,"banned_at"?: string | null,"banned_by"?: string | null,"bio"?: string | null,"cover_url"?: string | null,"created_at"?: string | null,"display_name": string,"id": string,"invited_at"?: string | null,"invited_by"?: string | null,"is_banned"?: boolean | null,"is_online"?: boolean | null,"last_seen_at"?: string | null,"location"?: string | null,"member_status"?: Database["public"]['Enums']["member_status"],"membership_type"?: string | null,"role"?: Database["public"]['Enums']["user_role"] | null,"two_factor_enabled"?: boolean | null,"updated_at"?: string | null,"username": string,"website"?: string | null,"welcome_completed_at"?: string | null
                   }
                   Update: {
-                    "avatar_url"?: string | null,"ban_expires_at"?: string | null,"ban_reason"?: string | null,"banned_at"?: string | null,"banned_by"?: string | null,"bio"?: string | null,"cover_url"?: string | null,"created_at"?: string | null,"display_name"?: string,"id"?: string,"invited_at"?: string | null,"invited_by"?: string | null,"is_banned"?: boolean | null,"is_online"?: boolean | null,"last_seen_at"?: string | null,"location"?: string | null,"member_status"?: Database["public"]['Enums']["member_status"],"membership_type"?: string | null,"role"?: Database["public"]['Enums']["user_role"] | null,"two_factor_enabled"?: boolean | null,"updated_at"?: string | null,"username"?: string,"website"?: string | null,"welcome_completed_at"?: string | null
+                    "approved_at"?: string | null,"avatar_url"?: string | null,"ban_expires_at"?: string | null,"ban_reason"?: string | null,"banned_at"?: string | null,"banned_by"?: string | null,"bio"?: string | null,"cover_url"?: string | null,"created_at"?: string | null,"display_name"?: string,"id"?: string,"invited_at"?: string | null,"invited_by"?: string | null,"is_banned"?: boolean | null,"is_online"?: boolean | null,"last_seen_at"?: string | null,"location"?: string | null,"member_status"?: Database["public"]['Enums']["member_status"],"membership_type"?: string | null,"role"?: Database["public"]['Enums']["user_role"] | null,"two_factor_enabled"?: boolean | null,"updated_at"?: string | null,"username"?: string,"website"?: string | null,"welcome_completed_at"?: string | null
                   }
                   Relationships: [
                     {
@@ -1197,7 +1197,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "award_points":
+            "award_achievement":
+{ Args: { "p_key": string,"p_metadata"?: Json,"p_period_start"?: string,"p_user": string }; Returns: undefined
+                           },
+"award_points":
 { Args: { "p_action_type": Database["public"]['Enums']["point_action_type"],"p_description"?: string,"p_group_id"?: string,"p_points": number,"p_reference_id"?: string,"p_user_id": string }; Returns: string
                            },
 "ban_user":
@@ -1226,6 +1229,9 @@ isOneToOne: false
                            },
 "cleanup_old_notifications":
 { Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"complete_checklist_step":
+{ Args: { "p_step": string,"p_user": string }; Returns: undefined
                            },
 "extract_mentions":
 { Args: { "content": string }; Returns: (string)[]
@@ -1359,6 +1365,9 @@ isOneToOne: false
                            },
 "mark_notification_email_sent":
 { Args: { "p_notification_id": string }; Returns: undefined
+                           },
+"member_points":
+{ Args: { "p_user": string }; Returns: number
                            },
 "onboarding_allowed":
 { Args: Record<PropertyKey, never>; Returns: boolean
