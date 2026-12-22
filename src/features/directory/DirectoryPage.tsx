@@ -105,9 +105,15 @@ export default function DirectoryPage() {
                 {listsFailed && <p role="alert" className="text-sm text-danger">The filters could not be loaded. Search still works.</p>}
             </div>
 
-            <p aria-live="polite" className="mb-3 min-h-5 text-sm text-pb-muted num">
-                {rows && !failed && rows.length > 0 && `${total} ${total === 1 ? 'member' : 'members'}`}
-            </p>
+            <div className="mb-3 flex min-h-5 flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm">
+                <p aria-live="polite" className="text-pb-muted num">
+                    {rows && !failed && rows.length > 0 && `${total} ${total === 1 ? 'member' : 'members'}`}
+                </p>
+                {/* The request form can start from the same trade and area. */}
+                {PB_FEATURES.requests && trade && area && (
+                    <Link to={`/requests?${new URLSearchParams({ tab: 'new', trade, area })}`} className="btn-secondary min-h-11">Ask with a request</Link>
+                )}
+            </div>
             {failed && !rows ? <EmptyState title="The directory could not be loaded." action={<Button onClick={() => void load(0)}>Try again</Button>} />
                 : !rows ? (
                     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="Loading">

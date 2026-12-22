@@ -48,7 +48,7 @@ const allNavItems: NavItem[] = [
     { path: '/admin/badges', label: 'Badges', icon: BadgeCheck, pbFeature: 'adminBadges' },
     { path: '/admin/points', label: 'Points', icon: Coins, pbFeature: 'adminPoints' },
     { path: '/admin/week-one', label: 'Week-one review', icon: CalendarCheck, pbFeature: 'adminWeekOne' },
-    { path: '/admin/requests', label: 'Requests', icon: ClipboardList, pbFeature: 'adminRequests', moderatorAccess: true },
+    { path: '/admin/requests', label: 'Requests', icon: ClipboardList, pbFeature: 'adminRequests' },
     { path: '/admin/reports', label: 'Reports', icon: Flag, pbFeature: 'adminReports', moderatorAccess: true },
     { path: '/admin/content', label: 'Content', icon: FileText, moderatorAccess: true },
     { path: '/admin/categories', label: 'Categories', icon: Tag },
