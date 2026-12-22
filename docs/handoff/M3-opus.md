@@ -5,7 +5,7 @@
 - **Messages:** everyone you chat with, who is online, unread counts, and new chats.
 - **Chat:** live messages, up to 4 photos, links, files from the web, sending state, "Not sent. Tap to try again", delete your own message. Opening a chat marks it read on the web too.
 - **Alerts:** grouped by day, each one opens its page. Chats are not repeated here.
-- **Push notifications:** asked for only in Messages, in the settings and while waiting for approval ("Tell me when I'm approved"). Three topics can be turned off. A chat push shows who wrote, never what.
+- **Push notifications:** asked for only in Messages, in the settings and while waiting for approval ("Tell me when I'm approved"). Four topics can be turned off. A chat push shows who wrote, never what.
 - The app icon and top bar show unread counts. A member is online for the web's five minutes.
 
 ## Database and server
@@ -34,5 +34,5 @@
 - **Push has not reached a real phone.** That needs the Expo project, the Apple account and, for Android, a Firebase key. Until the Expo project id is in the app config, the app does not register phones.
 - Not tried on Android.
 - Tapping a push while the app is in the background was not tried on its own.
-- Requests and the streak reminder get their switches with those features.
+- The switch for service requests is there; the requests themselves join in M7. The streak reminder has no switch yet.
 - Reporting and blocking from a chat join in M8.

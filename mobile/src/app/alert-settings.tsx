@@ -12,11 +12,12 @@ import { Toggle } from '@/ui/Toggle';
 import { TopBar } from '@/ui/TopBar';
 import { Txt } from '@/ui/Txt';
 
-// The same names as push_rules.topic in the database. Requests and the streak
-// reminder join when those features arrive.
+// The same names as push_rules.topic in the database. The streak reminder joins
+// when that feature arrives.
 const TOPICS = [
     { topic: 'messages', label: 'Chat messages', text: 'Shows who wrote, never what' },
     { topic: 'replies', label: 'Comments, replies and mentions', text: 'On your posts and comments' },
+    { topic: 'requests', label: 'Service requests', text: 'Shows what kind, never the details' },
     { topic: 'events', label: 'Event reminders', text: 'For events you said yes to' },
 ];
 
