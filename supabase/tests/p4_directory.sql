@@ -2,6 +2,8 @@
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SELECT no_plan();
+-- Two demo providers that P7 added are not part of these lists.
+DELETE FROM auth.users WHERE email IN ('rosa@example.test','omar@example.test');
 
 -- Record reward calls in this transaction only, whatever P5 puts in the hooks.
 CREATE TEMP TABLE rewards(user_id uuid, key text);

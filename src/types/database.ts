@@ -1553,6 +1553,114 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"request_followups": {
+                  Row: {
+                    "answer": string | null,"answered_at": string | null,"asked_at": string,"day": number,"provider_id": string | null,"request_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "answer"?: string | null,"answered_at"?: string | null,"asked_at"?: string,"day": number,"provider_id"?: string | null,"request_id": string
+                  }
+                  Update: {
+                    "answer"?: string | null,"answered_at"?: string | null,"asked_at"?: string,"day"?: number,"provider_id"?: string | null,"request_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "request_followups_provider_id_fkey"
+      columns: ["provider_id"]
+isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "request_followups_provider_id_fkey"
+      columns: ["provider_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "request_followups_request_id_fkey"
+      columns: ["request_id"]
+isOneToOne: false
+      referencedRelation: "service_requests"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"request_interests": {
+                  Row: {
+                    "created_at": string,"note": string,"provider_id": string,"request_id": string,"withdrawn_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"note": string,"provider_id": string,"request_id": string,"withdrawn_at"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"note"?: string,"provider_id"?: string,"request_id"?: string,"withdrawn_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "request_interests_provider_id_fkey"
+      columns: ["provider_id"]
+isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "request_interests_provider_id_fkey"
+      columns: ["provider_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "request_interests_request_id_fkey"
+      columns: ["request_id"]
+isOneToOne: false
+      referencedRelation: "service_requests"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"request_recommendations": {
+                  Row: {
+                    "admin_id": string | null,"created_at": string,"member_id": string,"request_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "admin_id"?: string | null,"created_at"?: string,"member_id": string,"request_id": string
+                  }
+                  Update: {
+                    "admin_id"?: string | null,"created_at"?: string,"member_id"?: string,"request_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "request_recommendations_admin_id_fkey"
+      columns: ["admin_id"]
+isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "request_recommendations_admin_id_fkey"
+      columns: ["admin_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "request_recommendations_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "request_recommendations_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "request_recommendations_request_id_fkey"
+      columns: ["request_id"]
+isOneToOne: true
+      referencedRelation: "service_requests"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"saved_contacts": {
                   Row: {
                     "contact_id": string,"created_at": string,"note": string | null,"owner_id": string,"updated_at": string
@@ -1588,6 +1696,74 @@ isOneToOne: false
       columns: ["owner_id"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"service_requests": {
+                  Row: {
+                    "announced_at": string | null,"badge_holder_id": string | null,"buyer_id": string,"close_reason": string | null,"closed_at": string | null,"closes_at": string,"connected_at": string | null,"connected_with": string | null,"created_at": string,"details": string,"first_interest_at": string | null,"group_id": string,"id": string,"market_id": string,"opens_at": string,"status": string,"trade_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "announced_at"?: string | null,"badge_holder_id"?: string | null,"buyer_id": string,"close_reason"?: string | null,"closed_at"?: string | null,"closes_at"?: string,"connected_at"?: string | null,"connected_with"?: string | null,"created_at"?: string,"details": string,"first_interest_at"?: string | null,"group_id": string,"id"?: string,"market_id": string,"opens_at"?: string,"status"?: string,"trade_id": string
+                  }
+                  Update: {
+                    "announced_at"?: string | null,"badge_holder_id"?: string | null,"buyer_id"?: string,"close_reason"?: string | null,"closed_at"?: string | null,"closes_at"?: string,"connected_at"?: string | null,"connected_with"?: string | null,"created_at"?: string,"details"?: string,"first_interest_at"?: string | null,"group_id"?: string,"id"?: string,"market_id"?: string,"opens_at"?: string,"status"?: string,"trade_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "service_requests_badge_holder_id_fkey"
+      columns: ["badge_holder_id"]
+isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "service_requests_badge_holder_id_fkey"
+      columns: ["badge_holder_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "service_requests_buyer_id_fkey"
+      columns: ["buyer_id"]
+isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "service_requests_buyer_id_fkey"
+      columns: ["buyer_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "service_requests_connected_with_fkey"
+      columns: ["connected_with"]
+isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "service_requests_connected_with_fkey"
+      columns: ["connected_with"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "service_requests_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "groups"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "service_requests_market_id_fkey"
+      columns: ["market_id"]
+isOneToOne: false
+      referencedRelation: "markets"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "service_requests_trade_id_fkey"
+      columns: ["trade_id"]
+isOneToOne: false
+      referencedRelation: "trades"
       referencedColumns: ["id"]
     }
                   ]
@@ -2111,11 +2287,20 @@ isOneToOne: false
               "current_streak": number,"last_post_day": string,"longest_streak": number,"this_week": number,"total": number
             }[]
                            },
+"admin_requests":
+{ Args: { "p_league"?: string,"p_limit"?: number,"p_offset"?: number,"p_status"?: string,"p_trade"?: string }; Returns: Json
+                           },
 "admin_restore_streak":
 { Args: { "p_reason": string,"p_user": string }; Returns: number
                            },
 "admin_week_one_action":
 { Args: { "p_action": string,"p_note": string,"p_user": string }; Returns: undefined
+                           },
+"announce_request":
+{ Args: { "p_now"?: string,"p_request": string }; Returns: number
+                           },
+"answer_follow_up":
+{ Args: { "p_answer": string,"p_member"?: string,"p_request": string }; Returns: undefined
                            },
 "award_achievement":
 { Args: { "p_key": string,"p_metadata"?: Json,"p_period_start"?: string,"p_user": string }; Returns: undefined
@@ -2132,11 +2317,20 @@ isOneToOne: false
 "can_access_group":
 { Args: { "p_group_id": string,"p_user_id": string }; Returns: boolean
                            },
+"can_answer_request":
+{ Args: { "p_now"?: string,"p_provider": string,"p_request": string }; Returns: boolean
+                           },
 "can_have_website":
 { Args: { "p_member": string }; Returns: boolean
                            },
 "can_manage_event":
 { Args: { "p_group_id": string }; Returns: boolean
+                           },
+"can_meet":
+{ Args: { "p_one": string,"p_other": string }; Returns: boolean
+                           },
+"can_see_request":
+{ Args: { "p_provider": string,"p_request": string }; Returns: boolean
                            },
 "can_use_market":
 { Args: { "p_market": string,"p_member": string }; Returns: boolean
@@ -2156,6 +2350,12 @@ isOneToOne: false
 "check_group_membership":
 { Args: { "p_group_id": string,"p_user_id": string }; Returns: boolean
                            },
+"check_request_contact":
+{ Args: { "p_member": string,"p_request": string }; Returns: undefined
+                           },
+"check_request_target":
+{ Args: { "p_buyer": string,"p_league": string,"p_market": string,"p_trade": string }; Returns: undefined
+                           },
 "claim_invite":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
@@ -2170,6 +2370,9 @@ isOneToOne: false
                            },
 "close_finished_weeks":
 { Args: { "p_now"?: string }; Returns: number
+                           },
+"close_request":
+{ Args: { "p_member"?: string,"p_outcome": string,"p_request": string }; Returns: undefined
                            },
 "close_week":
 { Args: { "p_now"?: string,"p_week": string }; Returns: boolean
@@ -2189,8 +2392,14 @@ isOneToOne: false
 "expire_streaks":
 { Args: { "p_now"?: string }; Returns: number
                            },
+"express_interest":
+{ Args: { "p_note": string,"p_request": string }; Returns: undefined
+                           },
 "extract_mentions":
 { Args: { "content": string }; Returns: (string)[]
+                           },
+"first_holder":
+{ Args: { "p_buyer": string,"p_league": string,"p_trade": string }; Returns: string
                            },
 "full_profile_progress":
 { Args: Record<PropertyKey, never>; Returns: {
@@ -2255,6 +2464,9 @@ isOneToOne: false
 "get_remaining_activations":
 { Args: { "p_product_id": string,"p_user_id": string }; Returns: number
                            },
+"get_request":
+{ Args: { "p_request": string }; Returns: Json
+                           },
 "get_user_comment_count":
 { Args: { "p_user_id": string }; Returns: number
                            },
@@ -2285,8 +2497,14 @@ isOneToOne: false
 "has_active_subscription":
 { Args: { "p_user_id": string }; Returns: boolean
                            },
+"has_contact_details":
+{ Args: { "p_text": string }; Returns: boolean
+                           },
 "has_premium_access":
 { Args: { "p_user_id": string }; Returns: boolean
+                           },
+"holds_badge":
+{ Args: { "p_league": string,"p_member": string,"p_trade": string }; Returns: boolean
                            },
 "is_feature_available":
 { Args: { "p_key": string }; Returns: boolean
@@ -2355,20 +2573,38 @@ isOneToOne: false
               "this_week": number,"total": number
             }[]
                            },
+"my_requests":
+{ Args: Record<PropertyKey, never>; Returns: Json[]
+                           },
 "next_two_steps":
 { Args: { "p_user": string }; Returns: string
+                           },
+"notify_request":
+{ Args: { "p_message": string,"p_request": string,"p_title": string,"p_type": Database["public"]['Enums']["notification_type"],"p_user": string }; Returns: undefined
                            },
 "onboarding_allowed":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"open_follow_up":
+{ Args: { "p_request": string }; Returns: number
+                           },
 "prefill_listing":
 { Args: { "p_user": string }; Returns: undefined
+                           },
+"preview_request":
+{ Args: { "p_league": string,"p_market": string,"p_trade": string }; Returns: Json
                            },
 "process_activation_request":
 { Args: { "p_admin_notes"?: string,"p_processor_id": string,"p_request_id": string,"p_status": Database["public"]['Enums']["activation_request_status"] }; Returns: boolean
                            },
+"recommend_member":
+{ Args: { "p_member": string,"p_request": string }; Returns: undefined
+                           },
 "refresh_member_streak":
 { Args: { "p_today"?: string,"p_user": string }; Returns: number
+                           },
+"release_requests":
+{ Args: { "p_now"?: string }; Returns: undefined
                            },
 "remove_contact":
 { Args: { "p_contact": string }; Returns: undefined
@@ -2382,6 +2618,30 @@ isOneToOne: false
 "request_activation":
 { Args: { "p_notes"?: string,"p_product_id": string,"p_user_id": string,"p_website_url": string,"p_wp_password": string,"p_wp_username": string }; Returns: string
                            },
+"request_base":
+{ Args: { "p_request": string }; Returns: Json
+                           },
+"request_for_buyer":
+{ Args: { "p_request": string,"p_viewer": string }; Returns: Json
+                           },
+"request_for_provider":
+{ Args: { "p_request": string,"p_viewer": string }; Returns: Json
+                           },
+"request_label":
+{ Args: { "p_request": string }; Returns: string
+                           },
+"request_member_card":
+{ Args: { "p_member": string,"p_viewer": string }; Returns: Json
+                           },
+"request_providers":
+{ Args: { "p_buyer": string,"p_league": string,"p_market": string,"p_trade": string }; Returns: string[]
+                           },
+"request_reaches":
+{ Args: { "p_buyer": string,"p_league": string,"p_market": string,"p_member": string,"p_trade": string }; Returns: boolean
+                           },
+"requests_for_me":
+{ Args: Record<PropertyKey, never>; Returns: Json[]
+                           },
 "require_points_admin":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
@@ -2393,6 +2653,9 @@ isOneToOne: false
                            },
 "review_application":
 { Args: { "p_actor": string,"p_approve": boolean,"p_reason": string,"p_user": string }; Returns: string
+                           },
+"run_request_jobs":
+{ Args: { "p_now"?: string }; Returns: number
                            },
 "run_week_one_checks":
 { Args: { "p_now"?: string }; Returns: number
@@ -2423,6 +2686,9 @@ isOneToOne: false
 { Args: { "p_search_term": string }; Returns: {
               "avatar_url": string,"bio": string,"display_name": string,"id": string,"username": string
             }[]
+                           },
+"send_request":
+{ Args: { "p_details": string,"p_first": string,"p_league": string,"p_market": string,"p_trade": string }; Returns: string
                            },
 "set_member_verified":
 { Args: { "p_member": string,"p_verified": boolean }; Returns: undefined
@@ -2476,10 +2742,13 @@ isOneToOne: false
 { Args: { "week_start"?: string }; Returns: {
               "avatar_url": string,"badge": string,"display_name": string,"is_me": boolean,"points": number,"rank": number,"user_id": string,"week": string
             }[]
+                           },
+"withdraw_interest":
+{ Args: { "p_request": string }; Returns: undefined
                            }
           }
           Enums: {
-            "activation_request_status": "pending"|"in_progress"|"completed"|"rejected","announcement_scope": "global"|"group","announcement_type": "info"|"warning"|"success"|"error","asset_type": "image"|"video"|"document"|"other","feature_request_status": "under_review"|"planned"|"in_progress"|"released"|"declined"|"duplicate","feature_request_type": "feature_request"|"bug_report"|"improvement","group_role": "admin"|"moderator"|"member","member_status": "pending"|"approved"|"declined","notification_type": "new_comment"|"new_reaction"|"new_message"|"new_follower"|"mention"|"group_invite"|"group_join"|"event_reminder"|"comment_reply"|"application_decision"|"week_one"|"points_report","point_action_type": "post_created"|"comment_created"|"reaction_given"|"reaction_received"|"event_attended"|"daily_login"|"profile_completed"|"manual_adjustment"|"showcase_approved"|"streak_bonus"|"first_comment_bonus"|"points_reversed"|"points_restored","reactable_type": "post"|"comment"|"showcase"|"feature_request","reaction_type": "like"|"love"|"fire"|"clap"|"think"|"haha","rsvp_status": "going"|"maybe"|"not_going","showcase_category": "web_app"|"mobile_app"|"saas"|"tool"|"api"|"website"|"game"|"extension"|"other","showcase_status": "pending"|"approved"|"rejected"|"featured","user_role": "user"|"moderator"|"admin"|"superadmin"
+            "activation_request_status": "pending"|"in_progress"|"completed"|"rejected","announcement_scope": "global"|"group","announcement_type": "info"|"warning"|"success"|"error","asset_type": "image"|"video"|"document"|"other","feature_request_status": "under_review"|"planned"|"in_progress"|"released"|"declined"|"duplicate","feature_request_type": "feature_request"|"bug_report"|"improvement","group_role": "admin"|"moderator"|"member","member_status": "pending"|"approved"|"declined","notification_type": "new_comment"|"new_reaction"|"new_message"|"new_follower"|"mention"|"group_invite"|"group_join"|"event_reminder"|"comment_reply"|"application_decision"|"week_one"|"points_report"|"request_routed"|"request_open"|"request_interest"|"request_recommendation"|"request_follow_up","point_action_type": "post_created"|"comment_created"|"reaction_given"|"reaction_received"|"event_attended"|"daily_login"|"profile_completed"|"manual_adjustment"|"showcase_approved"|"streak_bonus"|"first_comment_bonus"|"points_reversed"|"points_restored","reactable_type": "post"|"comment"|"showcase"|"feature_request","reaction_type": "like"|"love"|"fire"|"clap"|"think"|"haha","rsvp_status": "going"|"maybe"|"not_going","showcase_category": "web_app"|"mobile_app"|"saas"|"tool"|"api"|"website"|"game"|"extension"|"other","showcase_status": "pending"|"approved"|"rejected"|"featured","user_role": "user"|"moderator"|"admin"|"superadmin"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -2599,7 +2868,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "activation_request_status": ["pending", "in_progress", "completed", "rejected"],"announcement_scope": ["global", "group"],"announcement_type": ["info", "warning", "success", "error"],"asset_type": ["image", "video", "document", "other"],"feature_request_status": ["under_review", "planned", "in_progress", "released", "declined", "duplicate"],"feature_request_type": ["feature_request", "bug_report", "improvement"],"group_role": ["admin", "moderator", "member"],"member_status": ["pending", "approved", "declined"],"notification_type": ["new_comment", "new_reaction", "new_message", "new_follower", "mention", "group_invite", "group_join", "event_reminder", "comment_reply", "application_decision", "week_one", "points_report"],"point_action_type": ["post_created", "comment_created", "reaction_given", "reaction_received", "event_attended", "daily_login", "profile_completed", "manual_adjustment", "showcase_approved", "streak_bonus", "first_comment_bonus", "points_reversed", "points_restored"],"reactable_type": ["post", "comment", "showcase", "feature_request"],"reaction_type": ["like", "love", "fire", "clap", "think", "haha"],"rsvp_status": ["going", "maybe", "not_going"],"showcase_category": ["web_app", "mobile_app", "saas", "tool", "api", "website", "game", "extension", "other"],"showcase_status": ["pending", "approved", "rejected", "featured"],"user_role": ["user", "moderator", "admin", "superadmin"]
+            "activation_request_status": ["pending", "in_progress", "completed", "rejected"],"announcement_scope": ["global", "group"],"announcement_type": ["info", "warning", "success", "error"],"asset_type": ["image", "video", "document", "other"],"feature_request_status": ["under_review", "planned", "in_progress", "released", "declined", "duplicate"],"feature_request_type": ["feature_request", "bug_report", "improvement"],"group_role": ["admin", "moderator", "member"],"member_status": ["pending", "approved", "declined"],"notification_type": ["new_comment", "new_reaction", "new_message", "new_follower", "mention", "group_invite", "group_join", "event_reminder", "comment_reply", "application_decision", "week_one", "points_report", "request_routed", "request_open", "request_interest", "request_recommendation", "request_follow_up"],"point_action_type": ["post_created", "comment_created", "reaction_given", "reaction_received", "event_attended", "daily_login", "profile_completed", "manual_adjustment", "showcase_approved", "streak_bonus", "first_comment_bonus", "points_reversed", "points_restored"],"reactable_type": ["post", "comment", "showcase", "feature_request"],"reaction_type": ["like", "love", "fire", "clap", "think", "haha"],"rsvp_status": ["going", "maybe", "not_going"],"showcase_category": ["web_app", "mobile_app", "saas", "tool", "api", "website", "game", "extension", "other"],"showcase_status": ["pending", "approved", "rejected", "featured"],"user_role": ["user", "moderator", "admin", "superadmin"]
           }
         }
 } as const
