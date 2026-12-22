@@ -27,6 +27,11 @@ export async function reportPoints(message: string): Promise<void> {
     if (error) throw new Error(error.message);
 }
 
+/** The member's own reports, newest first, with the answers. */
+export async function getMyReports(userId: string): Promise<Tables<'point_reports'>[]> {
+    return unwrap(await supabase.from('point_reports').select('*').eq('user_id', userId).order('created_at', { ascending: false }).limit(10));
+}
+
 export async function getReports(): Promise<{ open: PointReport[]; answered: PointReport[] }> {
     const select = `*, member:profiles!user_id(${PERSON})`;
     const [open, answered] = await Promise.all([
@@ -55,9 +60,9 @@ export async function getMember(id: string) {
     return { person: unwrap(person) as Person, totals: unwrap(totals), log: unwrap(log) as AdminLogRow[] };
 }
 
-export async function getHistory(id: string, from = 0): Promise<Tables<'point_activities'>[]> {
+export async function getHistory(id: string, from = 0, count = HISTORY_PAGE): Promise<Tables<'point_activities'>[]> {
     return unwrap(await supabase.from('point_activities').select('*').eq('user_id', id)
-        .order('created_at', { ascending: false }).order('id').range(from, from + HISTORY_PAGE - 1));
+        .order('created_at', { ascending: false }).order('id').range(from, from + count - 1));
 }
 
 export async function adjustPoints(id: string, points: number, reason: string): Promise<void> {

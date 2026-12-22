@@ -10,6 +10,8 @@ const MASTER_GAIN = 0.2;
 
 let context: AudioContext | null = null;
 let master: GainNode | null = null;
+/** Where the sound that is being written goes: its own gain, so it can be stopped. */
+let output: GainNode | null = null;
 const listeners = new Set<(on: boolean) => void>();
 
 export function isSoundEnabled(): boolean {
@@ -38,7 +40,8 @@ export function unlockAudio(): void {
         master.gain.value = MASTER_GAIN;
         master.connect(context.destination);
     }
-    if (context.state === 'suspended') void context.resume();
+    // 'suspended' before the first tap, 'interrupted' on an iPhone after a call.
+    if (context.state !== 'running') void context.resume();
 }
 
 interface ToneOptions {
@@ -50,7 +53,7 @@ interface ToneOptions {
 }
 
 function tone(frequency: number, start: number, duration: number, options: ToneOptions = {}) {
-    if (!context || !master) return;
+    if (!context || !output) return;
     const { type = 'sine', gain = 0.3, attack = 0.006, slideTo, filter } = options;
     const osc = context.createOscillator();
     const amp = context.createGain();
@@ -69,13 +72,13 @@ function tone(frequency: number, start: number, duration: number, options: ToneO
         node = lowpass;
     }
     node.connect(amp);
-    amp.connect(master);
+    amp.connect(output);
     osc.start(start);
     osc.stop(start + duration + 0.05);
 }
 
 function noise(start: number, duration: number, gain: number, highpass = 0, lowpass = 0) {
-    if (!context || !master) return;
+    if (!context || !output) return;
     const length = Math.max(1, Math.floor(context.sampleRate * duration));
     const buffer = context.createBuffer(1, length, context.sampleRate);
     const data = buffer.getChannelData(0);
@@ -101,13 +104,16 @@ function noise(start: number, duration: number, gain: number, highpass = 0, lowp
         node = filter;
     }
     node.connect(amp);
-    amp.connect(master);
+    amp.connect(output);
     source.start(start);
 }
 
 const NOTE = {
     G4: 392, C5: 523.25, E5: 659.25, G5: 783.99, B5: 987.77, C6: 1046.5, D6: 1174.66, E6: 1318.51, G6: 1567.98,
 };
+
+/** The podium takes its timing from this (layers/PodiumReveal.tsx). */
+export const DRUMROLL_SECONDS = 4.4;
 
 const SOUNDS: Record<SoundName, (t: number) => void> = {
     tap: t => tone(1200, t, 0.04, { gain: 0.12 }),
@@ -140,10 +146,11 @@ const SOUNDS: Record<SoundName, (t: number) => void> = {
         [NOTE.C5, NOTE.E5, NOTE.G5, NOTE.C6].forEach(f => brass(f, t + 0.34, 1.1));
         noise(t + 0.34, 0.9, 0.05, 6000);
     },
-    // Snare roll that swells, ending on a cymbal
+    // Snare roll that swells under the whole podium, ending on a cymbal as first place rises
     drumroll: t => {
-        for (let i = 0; i < 28; i++) noise(t + i * 0.05, 0.06, 0.03 + i * 0.004, 1200, 7000);
-        noise(t + 1.45, 1.2, 0.18, 5000);
+        const hits = Math.round(DRUMROLL_SECONDS / 0.05);
+        for (let i = 0; i < hits; i++) noise(t + i * 0.05, 0.06, 0.012 + 0.12 * (i / hits) ** 2, 1200, 7000);
+        noise(t + DRUMROLL_SECONDS, 1.2, 0.16, 5000);
     },
     // Shimmer upwards
     unlock: t => {
@@ -152,7 +159,16 @@ const SOUNDS: Record<SoundName, (t: number) => void> = {
     },
 };
 
-export function playSound(name: SoundName): void {
-    if (!isSoundEnabled() || !context || context.state !== 'running') return;
-    SOUNDS[name](context.currentTime + 0.01);
+/** Plays a sound and returns a function that fades it out early (a skipped drum roll). */
+export function playSound(name: SoundName): () => void {
+    if (!isSoundEnabled() || !context || !master || context.state !== 'running') return () => undefined;
+    const now = context.currentTime;
+    const gain = context.createGain();
+    gain.connect(master);
+    output = gain;
+    SOUNDS[name](now + 0.01);
+    output = null;
+    return () => {
+        if (context) gain.gain.setTargetAtTime(0, context.currentTime, 0.05);
+    };
 }

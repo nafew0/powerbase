@@ -1,4 +1,6 @@
+import { View } from 'react-native';
 import Svg, { Defs, G, LinearGradient, Path, Stop } from 'react-native-svg';
+import { useTheme } from '@/theme/ThemeProvider';
 import { HONEST } from '@/theme/tokens';
 import { P_PATH, P_TRANSFORM, STARBURST_PATH, STARBURST_TRANSFORM } from './brandPaths';
 import { useSvgId } from './useSvgId';
@@ -27,4 +29,11 @@ export function LogoMark({ size = 38 }: { size?: number }) {
             <G transform={P_TRANSFORM}><Path d={P_PATH} fillRule="evenodd" fill={`url(#${id}m)`} /></G>
         </Svg>
     );
+}
+
+/** The mark in a top bar: bare on Night, on a dark tile on Day. */
+export function LogoTile({ size = 38 }: { size?: number }) {
+    const { mode } = useTheme();
+    if (mode === 'night') return <LogoMark size={size} />;
+    return <View style={{ backgroundColor: HONEST.void, borderRadius: 10, padding: 3 }}><LogoMark size={size - 6} /></View>;
 }

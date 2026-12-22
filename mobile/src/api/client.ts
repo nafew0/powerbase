@@ -29,3 +29,15 @@ AppState.addEventListener('change', state => {
 
 export type Tables = Database['public']['Tables'];
 export type Row<T extends keyof Tables> = Tables[T]['Row'];
+
+// The current token, for private photos and videos, which are fetched outside supabase-js.
+let accessToken: string | null = null;
+const listeners = new Set<() => void>();
+supabase.auth.onAuthStateChange((_event, session) => {
+    accessToken = session?.access_token ?? null;
+    listeners.forEach(listener => listener());
+});
+export const tokenStore = {
+    get: () => accessToken,
+    subscribe: (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; },
+};

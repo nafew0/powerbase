@@ -4,6 +4,7 @@ import { FONT } from '@/theme/fonts';
 import { useTheme } from '@/theme/ThemeProvider';
 import { RADIUS } from '@/theme/tokens';
 import { Txt } from './Txt';
+import { useOwnText } from './useOwnText';
 
 interface FieldProps extends TextInputProps {
     label: string;
@@ -11,13 +12,16 @@ interface FieldProps extends TextInputProps {
     ref?: Ref<ComponentRef<typeof TextInput>>;
 }
 
-export function Field({ label, hint, style, multiline, onFocus, onBlur, ref, ...props }: FieldProps) {
+export function Field({ label, hint, style, multiline, onFocus, onBlur, ref, value, onChangeText, ...props }: FieldProps) {
+    const { key, ...own } = useOwnText(value, onChangeText);
     const { colors, mode } = useTheme();
     const [focused, setFocused] = useState(false);
     return (
         <View style={{ gap: 8 }}>
             <Txt v="small" style={{ fontFamily: FONT.bold }}>{label}</Txt>
             <TextInput
+                key={key}
+                {...own}
                 ref={ref}
                 accessibilityLabel={label}
                 placeholderTextColor={colors.faint}

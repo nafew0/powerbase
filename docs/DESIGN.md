@@ -169,7 +169,9 @@ A dev-only page at `/design-kit` shows every component and lets you fire every c
 Rules:
 
 - Only one tier 4 or 5 on screen at a time; others wait in a queue.
-- Several tier 1 events within one second merge into one ("+9").
+- Several tier 1 events within one second merge into one ("+9"). Everything the database sends at the same moment plays as one: coins, then the flame, then one card with all milestones, then one screen with all badges.
+- A full-screen moment waits while the member is typing.
+- Rewards from while the member was away play once, on the next visit, marked "While you were away".
 - **Losses are gentle.** A broken streak shows a grey flame and "New streak starts with your next post". No sad sound, no red.
 - Warnings (the first-week check) are calm and specific: what to do next, not a scolding.
 - Every reward also appears in the member's point history, so nothing is only a flash.
@@ -201,10 +203,16 @@ Rules:
 
 ### 7.5 Sound and motion settings
 
-- Sound is on by default. It plays only after the member's first tap on the page (browser rule). A speaker toggle sits in the account menu (and on the Me page from P6); the choice is saved in the browser.
+- Sound is on by default. It plays only after the member's first tap on the page (browser rule). A speaker toggle sits in the account menu (and on the Me page from P6); the choice is saved in the browser. The Me page also has "Less motion", which does the same as the device setting below.
 - Keep volumes low (peak around −14 dB); nothing should startle someone in an office.
 - **Reduced motion:** if the device asks for reduced motion, tiers 1–3 become simple fades and number changes, tiers 4–5 become a static card with the badge, and there is no confetti.
 - Every sound has a visual equivalent, so nothing is lost with sound off.
+
+### 7.6 The night sky (P6)
+
+The points hero on Me and the podium on the Leaderboard sit on a piece of night sky, `NightPanel` in `src/ui/`: void with a violet nebula and faint stars. It stays Night on the Day theme, so the big gold numbers keep their contrast. Reward cards and full-screen moments are Night in both themes for the same reason. Use it for game moments only, once per page.
+
+Bodoni numbers use the letterforms for small text (`opsz` 6, set in `src/index.css` for `font-display` with `num`), because the hairlines of "1", "4" and "#" vanish on dark surfaces otherwise.
 
 ## 8. Screens
 
@@ -212,14 +220,14 @@ These are the layouts to build to. Page owners follow them; Opus does a polish p
 
 - **Join (apply):** full-screen nebula backdrop, the PowerBase logo, one question per step (email → code → name and photo → "Find services / Offer services / Both" → leagues → trade and area → the value question → how you heard about us). A gold progress bar at the top. Finishing plays a tier 3 milestone and shows the waiting screen.
 - **Waiting for approval:** calm card, "Dylan or Lexi will review your application", links to the rules and the library.
-- **Home:** composer card, league filter chips, feed. Right rail on desktop: top five this week, your streak, your checklist.
+- **Home:** composer card, league filter chips, feed. Right rail on desktop: top five this week, your streak, your checklist. Below 1024 px one slim line instead: streak, rank, checklist.
 - **Directory:** search field, trade and area filters, results as cards (avatar, name, trade, primary area, one-line offer, badges, a "Save" star). Badge holders first.
 - **Profile:** header with avatar ring, name, badges, league chips; contact buttons; offer; areas; photos. When the full profile is locked, the locked sections show a blurred preview and "Unlocks at 7 days and 75 points: 18 points to go" with a progress bar.
 - **Requests:** three tabs: New, Mine, For me. A request card shows the trade, area, status, the 24-hour countdown ring while it is with the badge holder, and interested providers as avatars.
 - **Classrooms:** cards with a cover, a gold progress bar and the lesson count. Inside: Modules, Discussion and Members tabs; a module lists its lessons and files; a lesson shows the video, the notes with pictures, Previous / Mark complete / Next, then the comments. Finishing a module plays a tier 3 milestone (no points).
 - **Calendar:** "Coming up" cards with a date tile, then month, week, day and list views (phones start on the list). An event I am going to is filled gold; the others are outlined; past ones fade. Times show in the reader's own time zone, with its name.
 - **Me:** big Bodoni points number, this week's points, the streak flame, rank this week, week-one progress ring (until day 7), checklist, full-profile progress, saved contacts, point history, settings.
-- **Leaderboard:** This week and All time tabs; podium for the top three; rows with rank change arrows; your own row pinned at the bottom if you are off screen.
+- **Leaderboard:** This week and All time tabs; podium for the top three; rows with rank change arrows (since midnight, New York time); your own row pinned at the bottom if you are off screen.
 - **Admin:** plain, fast, desktop-first tables. No celebrations.
 
 ## 9. Voice and copy

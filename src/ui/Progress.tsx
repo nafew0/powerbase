@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
 import { EASE } from './tokens';
 import { fireConfetti } from '@/game/confetti';
+import { useLessMotion } from './motionPreference';
 
 interface ProgressProps {
     /** 0 to 1 */
@@ -25,7 +26,7 @@ function useFullBurst(value: number, enabled: boolean, ref: React.RefObject<Elem
 
 /** Gold bar on a void track; animates from the old value to the new one. */
 export function ProgressBar({ value, label, celebrateAtFull = false, className = '' }: ProgressProps) {
-    const reduceMotion = useReducedMotion();
+    const reduceMotion = useLessMotion();
     const ref = useRef<HTMLDivElement>(null);
     const clamped = Math.min(1, Math.max(0, value));
     useFullBurst(clamped, celebrateAtFull, ref);
@@ -58,7 +59,7 @@ interface RingProps extends ProgressProps {
 
 /** Circular progress (week-one target, unlock progress). */
 export function ProgressRing({ value, label, celebrateAtFull = false, size = 96, stroke = 8, children, className = '' }: RingProps) {
-    const reduceMotion = useReducedMotion();
+    const reduceMotion = useLessMotion();
     const ref = useRef<HTMLDivElement>(null);
     const clamped = Math.min(1, Math.max(0, value));
     useFullBurst(clamped, celebrateAtFull, ref);

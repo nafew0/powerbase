@@ -232,7 +232,7 @@ Rewritten 19 December 2026: hide, never delete (section 2). Opus has already reg
 
 **Done when:** database tests (pgTAP) cover every rule and cap; a scripted week of activity produces the expected points, streaks, ranks and badges.
 
-### P6 Game screens (Opus, L)
+### P6 Game screens (Opus, L) — done 23 December 2026, see `docs/handoff/P6-opus.md`
 
 1. Me page: big points number, this week, streak, rank, week-one ring, checklist, full-profile progress, point history, sound toggle.
 2. Leaderboard: this week and all time, podium, live re-ordering, rank arrows.

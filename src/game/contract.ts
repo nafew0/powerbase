@@ -109,6 +109,60 @@ export interface WeekOneCheckRow {
     checked_at: string;
 }
 
+/** One row of `reward_inbox`, as `claim_rewards()` hands it out. */
+export interface WaitingReward {
+    kind: 'points' | 'streak' | 'achievement' | 'step' | 'milestone';
+    /** The action type, achievement key, step key, or a milestone's title. */
+    key: string;
+    points: number;
+    details: { day?: number; rank?: number; points?: number; week?: string; detail?: string };
+    /** Seconds since it was earned. */
+    age: number;
+}
+
+/** `my_game()`: the member's own numbers in one read. */
+export interface GameState {
+    total: number;
+    this_week: number;
+    /** The part of the totals whose coins have not been played yet. */
+    waiting: number;
+    /** False for admins and moderators: they earn points but are on no board. */
+    competes: boolean;
+    /** Place on this week's board; null without points this week. */
+    rank: number | null;
+    players: number;
+    week_ends_at: string;
+    streak: { current: number; longest: number; posted_today: boolean };
+    steps: ChecklistStep[];
+    /** Members answered so far, until `three_comments` is done. */
+    commented_members: number | null;
+    /** The welcome post to answer, until that step is done. */
+    welcome_post: string | null;
+    /** Null after the first seven days. */
+    week_one: { points: number; day: number; ends_at: string } | null;
+    /** The closed week whose results this member has not seen (a Monday). */
+    ceremony: string | null;
+}
+
+/** `game_board(period, group, limit)` */
+export interface BoardRow {
+    user_id: string;
+    username: string;
+    display_name: string;
+    avatar_url: string | null;
+    points: number;
+    rank: number;
+    /** Place on the same board at 00:00 today, New York time; null when not on it yet. */
+    previous_rank: number | null;
+    /** Last week's badge; always null on a league board. */
+    badge: 'gold' | 'silver' | 'bronze' | null;
+    is_me: boolean;
+}
+
+/** The private Realtime topic that says "read the board again", and nothing else. */
+export const BOARD_TOPIC = 'leaderboard';
+export const WEEK_ONE_GOAL = 50;
+
 /** Streak bonus for a post on a given streak day (day 1 = 0, day 4 = 3), per Dylan's rule 7. */
 export function streakBonus(consecutiveDaysBeforeToday: number): number {
     return Math.max(0, Math.floor(consecutiveDaysBeforeToday));

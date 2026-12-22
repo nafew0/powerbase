@@ -28,7 +28,7 @@ export function useTabBarSpace(): number {
     return HORIZON.height + useSafeAreaInsets().bottom;
 }
 
-function TabButton({ icon: Icon, label, lift, isFocused, onPress, ...props }: TabTriggerSlotProps & { icon: LucideIcon; label: string; lift: number }) {
+function TabButton({ icon: Icon, label, lift, count, isFocused, onPress, ...props }: TabTriggerSlotProps & { icon: LucideIcon; label: string; lift: number; count?: number }) {
     const { colors } = useTheme();
     const ink = isFocused ? colors.accentText : colors.faint;
     return (
@@ -37,17 +37,17 @@ function TabButton({ icon: Icon, label, lift, isFocused, onPress, ...props }: Ta
             onPress={event => { tap(); onPress?.(event); }}
             accessibilityRole="tab"
             accessibilityState={{ selected: isFocused }}
-            accessibilityLabel={label}
+            accessibilityLabel={count ? `${label}, ${count} unread` : label}
             style={[styles.tab, { transform: [{ translateY: lift }] }]}
         >
-            <Icon size={22} strokeWidth={1.6} color={ink} />
+            <View><Icon size={22} strokeWidth={1.6} color={ink} />{Boolean(count) && <View style={[styles.dot, { borderColor: colors.well }]} />}</View>
             <Txt v="tab" style={{ color: ink }}>{label}</Txt>
         </Pressable>
     );
 }
 
 /** The tab bar as a planet's horizon. The spark glides along it to the active tab. */
-export function HorizonTabBar({ active }: { active: number }) {
+export function HorizonTabBar({ active, counts = {} }: { active: number; counts?: Partial<Record<(typeof TABS)[number]['name'], number>> }) {
     const { colors } = useTheme();
     const { width } = useWindowDimensions();
     const { bottom } = useSafeAreaInsets();
@@ -85,7 +85,7 @@ export function HorizonTabBar({ active }: { active: number }) {
             <View style={styles.row}>
                 {TABS.map((tab, i) => (
                     <TabTrigger key={tab.name} name={tab.name} asChild>
-                        <TabButton icon={tab.icon} label={tab.label} lift={horizonY(tabCenter(i)) - horizonY(0.5)} />
+                        <TabButton icon={tab.icon} label={tab.label} count={counts[tab.name]} lift={horizonY(tabCenter(i)) - horizonY(0.5)} />
                     </TabTrigger>
                 ))}
             </View>
@@ -98,5 +98,6 @@ const styles = StyleSheet.create({
     shape: { position: 'absolute', left: 0, top: 0 },
     spark: { position: 'absolute', left: 0, top: 0, pointerEvents: 'none' },
     row: { flexDirection: 'row', paddingTop: 28 },
+    dot: { position: 'absolute', right: -3, top: -2, width: 12, height: 12, borderRadius: 6, borderWidth: 2, backgroundColor: HONEST.nebulaRose },
     tab: { flex: 1, minHeight: 52, alignItems: 'center', gap: 3, paddingTop: 4 },
 });

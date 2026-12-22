@@ -1,6 +1,6 @@
 import { PB_FEATURES } from '@/config/features';
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { useInView } from 'react-intersection-observer';
 import { PostWithDetails, getPosts, getCategories, getUserReactionsForItems, deletePost as deletePostService, togglePinPost, getPostById, supabase } from '@/services';
 import { toggleFollow, getFollowedUserIds, getFollowStatusForUsers } from '@/services/follow';
@@ -95,6 +95,15 @@ export default function PostFeed({
     // Modal state
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingPost, setEditingPost] = useState<PostWithDetails | null>(null);
+
+    // "/?compose=1" opens the composer (the checklist and the leaderboard link to it)
+    const [searchParams, setSearchParams] = useSearchParams();
+    const wantsComposer = searchParams.has('compose');
+    useEffect(() => {
+        if (!wantsComposer) return;
+        setIsModalOpen(canPost);
+        setSearchParams(params => { params.delete('compose'); return params; }, { replace: true });
+    }, [wantsComposer, canPost, setSearchParams]);
 
     // Fetch categories on mount
     useEffect(() => {
@@ -445,15 +454,15 @@ export default function PostFeed({
                 {[1, 2, 3].map((i) => (
                     <div key={i} className="card p-6 animate-pulse shadow-none">
                         <div className="flex items-center gap-3 mb-4">
-                            <div className="w-10 h-10 bg-surface-200 rounded-full" />
+                            <div className="w-10 h-10 bg-surface-200 dark:bg-surface-800 rounded-full" />
                             <div className="space-y-2">
-                                <div className="w-24 h-4 bg-surface-200 rounded" />
-                                <div className="w-16 h-3 bg-surface-200 rounded" />
+                                <div className="w-24 h-4 bg-surface-200 dark:bg-surface-800 rounded" />
+                                <div className="w-16 h-3 bg-surface-200 dark:bg-surface-800 rounded" />
                             </div>
                         </div>
                         <div className="space-y-2">
-                            <div className="w-full h-4 bg-surface-200 rounded" />
-                            <div className="w-3/4 h-4 bg-surface-200 rounded" />
+                            <div className="w-full h-4 bg-surface-200 dark:bg-surface-800 rounded" />
+                            <div className="w-3/4 h-4 bg-surface-200 dark:bg-surface-800 rounded" />
                         </div>
                     </div>
                 ))}

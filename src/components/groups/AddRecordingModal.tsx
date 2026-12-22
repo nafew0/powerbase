@@ -164,8 +164,8 @@ export default function AddRecordingModal({
                             <label className="flex cursor-pointer flex-col items-center gap-1 rounded-xl border border-dashed border-pb-border p-5 text-center text-sm text-pb-muted transition-colors focus-within:border-pb-accent hover:border-pb-accent">
                                 <Upload className="h-6 w-6" />
                                 <span className="break-all text-pb-text">{file ? file.name : storedUpload ? 'Replace the video' : 'Choose a video'}</span>
-                                <span className="text-xs">MP4, WebM or MOV, up to 100 MB. For longer videos, use a YouTube or Vimeo link.</span>
-                                <input type="file" className="sr-only" accept="video/mp4,video/webm,video/quicktime" aria-label="Video file"
+                                <span className="text-xs">MP4 or MOV, up to 100 MB. For longer videos, use a YouTube or Vimeo link.</span>
+                                <input type="file" className="sr-only" accept="video/mp4,video/quicktime" aria-label="Video file"
                                     onChange={event => { setFile(event.target.files?.[0] ?? null); setError(''); }} />
                             </label>
                             {progress !== undefined && <ProgressBar value={progress} label="Upload progress" />}
