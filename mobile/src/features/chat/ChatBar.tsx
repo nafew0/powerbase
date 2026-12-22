@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, type ComponentRef } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
@@ -15,8 +15,9 @@ const MAX_PHOTOS = 4;
 export function ChatBar({ name, bottom, onSend }: { name: string; bottom: number; onSend: (text: string, photos: string[]) => void }) {
     const { colors, mode } = useTheme();
     const [text, setText] = useState('');
-    // The newest typed text. On a slow phone the screen can be a few letters behind it.
+    // The field keeps its own text (see useOwnText); this is the newest copy of it.
     const typed = useRef('');
+    const input = useRef<ComponentRef<typeof TextInput>>(null);
     const type = (value: string) => { typed.current = value; setText(value); };
     const [photos, setPhotos] = useState<string[]>([]);
     const ready = text.trim().length > 0 || photos.length > 0;
@@ -30,6 +31,7 @@ export function ChatBar({ name, bottom, onSend }: { name: string; bottom: number
         if (!words && !photos.length) return;
         tap();
         onSend(words, photos);
+        input.current?.clear();
         type('');
         setPhotos([]);
     };
@@ -53,7 +55,7 @@ export function ChatBar({ name, bottom, onSend }: { name: string; bottom: number
                     placeholderTextColor={colors.faint}
                     keyboardAppearance={mode === 'night' ? 'dark' : 'light'}
                     selectionColor={colors.accent}
-                    value={text}
+                    ref={input}
                     onChangeText={type}
                     multiline
                     maxLength={5000}

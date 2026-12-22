@@ -42,7 +42,7 @@ export default function Compose() {
     const [progress, setProgress] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
     const sent = useRef(false);
-    // The newest typed text. On a slow phone the screen can be a few letters behind it.
+    // The fields keep their own text (see useOwnText); this is the newest copy of it.
     const typed = useRef(draft);
     const change = (next: Draft) => { typed.current = next; setDraft(next); };
 
@@ -131,8 +131,8 @@ export default function Compose() {
                         ? <View style={styles.chips}>{mine.map(item => <Chip key={item.id} label={item.name} selected={item.id === league} onPress={() => set({ league: item.id })} />)}</View>
                         : <Txt color="muted">{mine[0] ? `Posting to ${mine[0].name}` : leagues ? 'Join a league first, then you can post.' : ''}</Txt>)}
                     {formatted ? <Txt color="muted">This post has headings, links or lists made on the web. Edit it there, so nothing is lost.</Txt> : <>
-                        <TextInput {...input} accessibilityLabel="Title, optional" placeholder="Give it a title" value={draft.title} onChangeText={title => set({ title })} maxLength={200} multiline submitBehavior="blurAndSubmit" maxFontSizeMultiplier={1.3} style={[styles.title, { color: colors.text }]} />
-                        <TextInput {...input} accessibilityLabel="Your post" placeholder="What did you learn, need or finish today?" value={draft.body} onChangeText={body => set({ body })} maxLength={9000} multiline autoFocus={!edit} scrollEnabled={false} maxFontSizeMultiplier={1.5} style={[styles.text, { color: colors.text }]} />
+                        <TextInput {...input} accessibilityLabel="Title, optional" placeholder="Give it a title" defaultValue={draft.title} onChangeText={title => set({ title })} maxLength={200} multiline submitBehavior="blurAndSubmit" maxFontSizeMultiplier={1.3} style={[styles.title, { color: colors.text }]} />
+                        <TextInput {...input} accessibilityLabel="Your post" placeholder="What did you learn, need or finish today?" defaultValue={draft.body} onChangeText={body => set({ body })} maxLength={9000} multiline autoFocus={!edit} scrollEnabled={false} maxFontSizeMultiplier={1.5} style={[styles.text, { color: colors.text }]} />
                     </>}
                     {!edit && (
                         <View style={styles.photos}>

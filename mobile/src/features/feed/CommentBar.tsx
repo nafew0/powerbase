@@ -21,7 +21,7 @@ export function CommentBar({ target, replyTo, onCancelReply, onSent }: { target:
     const button = useRef<ComponentRef<typeof View>>(null);
     const input = useRef<ComponentRef<typeof TextInput>>(null);
     const [text, setText] = useState('');
-    // The newest typed text. On a slow phone the screen can be a few letters behind it.
+    // The field keeps its own text (see useOwnText); this is the newest copy of it.
     const typed = useRef('');
     const type = (value: string) => { typed.current = value; setText(value); };
     const [busy, setBusy] = useState(false);
@@ -36,7 +36,7 @@ export function CommentBar({ target, replyTo, onCancelReply, onSent }: { target:
         setError(null);
         try {
             await addComment(target, userId, words, replyTo?.id ?? null);
-            if (typed.current === words) type('');
+            if (typed.current === words) { input.current?.clear(); type(''); }
             onCancelReply();
             onSent?.();
             void queryClient.invalidateQueries({ queryKey: commentsKey(target) });
@@ -60,7 +60,6 @@ export function CommentBar({ target, replyTo, onCancelReply, onSent }: { target:
                     placeholderTextColor={colors.faint}
                     keyboardAppearance={mode === 'night' ? 'dark' : 'light'}
                     selectionColor={colors.accent}
-                    value={text}
                     onChangeText={type}
                     multiline
                     maxLength={5000}
