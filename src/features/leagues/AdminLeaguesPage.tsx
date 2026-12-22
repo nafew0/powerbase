@@ -92,7 +92,7 @@ export default function AdminLeaguesPage() {
     const [failed, setFailed] = useState(false);
     const reload = useCallback(async () => {
         const [leagues, trades, markets] = await Promise.all([
-            supabase.from('groups').select('id,name,slug').order('name'),
+            supabase.from('groups').select('id,name,slug').eq('kind', 'league').order('name'),
             supabase.from('trades').select('*').order('name'),
             supabase.from('markets').select('*').order('name'),
         ]);

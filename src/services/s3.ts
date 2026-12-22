@@ -106,6 +106,33 @@ export async function uploadVideo(file: File): Promise<UploadResult> {
     return uploadViaPresignedUrl(file, 'videos');
 }
 
+/** Upload a lesson video to its classroom's private folder, reporting progress from 0 to 1. */
+export async function uploadLessonVideo(file: File, groupId: string, onProgress?: (part: number) => void): Promise<UploadResult> {
+    if (!ALLOWED_VIDEO_TYPES.includes(file.type)) throw new Error('Choose an MP4, WebM or MOV video.');
+    if (file.size > MAX_FILE_SIZE) {
+        throw new Error(`This video is ${Math.ceil(file.size / 1024 / 1024)} MB. Uploads can be up to ${MAX_FILE_SIZE / 1024 / 1024} MB; for longer videos, use a YouTube or Vimeo link.`);
+    }
+    const token = await getAuthToken();
+    const body = new FormData();
+    body.append('folder', `groups/${groupId}/videos`);
+    body.append('file', file, file.name);
+    // fetch cannot report upload progress.
+    return new Promise((resolve, reject) => {
+        const request = new XMLHttpRequest();
+        request.open('POST', `${API_URL}/api/upload/file`);
+        request.setRequestHeader('Authorization', `Bearer ${token}`);
+        request.upload.onprogress = event => { if (event.lengthComputable) onProgress?.(event.loaded / event.total); };
+        request.onerror = () => reject(new Error('The upload was interrupted. Please try again.'));
+        request.onload = () => {
+            let result: { key?: string; publicUrl?: string; error?: string } = {};
+            try { result = JSON.parse(request.responseText); } catch { /* handled below */ }
+            if (request.status !== 201 || !result.key || !result.publicUrl) return reject(new Error(result.error || 'Failed to upload the video'));
+            resolve({ key: result.key, url: result.publicUrl, fileName: file.name, fileSize: file.size, mimeType: file.type });
+        };
+        request.send(body);
+    });
+}
+
 // Upload document
 export async function uploadDocument(file: File): Promise<UploadResult> {
     if (!ALLOWED_DOCUMENT_TYPES.includes(file.type)) {
@@ -138,13 +165,26 @@ export async function getSignedDownloadUrl(keyOrUrl: string, _expiresIn: number 
     if (!keyOrUrl.startsWith('private:')) return keyOrUrl;
     const token = await getAuthToken();
     const key = keyOrUrl.slice('private:'.length);
-    const encodedKey = btoa(String.fromCharCode(...new TextEncoder().encode(key)))
-        .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-    const response = await fetch(`${API_URL}/api/upload/content/${encodedKey}`, {
+    const response = await fetch(`${API_URL}/api/upload/content/${encodeKey(key)}`, {
         headers: { Authorization: `Bearer ${token}` },
     });
     if (!response.ok) throw new Error('File access denied');
     return URL.createObjectURL(await response.blob());
+}
+
+function encodeKey(key: string): string {
+    return btoa(String.fromCharCode(...new TextEncoder().encode(key)))
+        .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+/** A signed link that plays one uploaded lesson video for three hours. */
+export async function getVideoStreamUrl(marker: string): Promise<string> {
+    const token = await getAuthToken();
+    const response = await fetch(`${API_URL}/api/upload/ticket/${encodeKey(marker.replace(/^private:/, ''))}`, {
+        headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!response.ok) throw new Error('Video access denied');
+    return (await response.json()).url;
 }
 
 // Determine asset type from mime type

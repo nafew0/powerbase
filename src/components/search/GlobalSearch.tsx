@@ -1,4 +1,5 @@
 import { PB_FEATURES } from '@/config/features';
+import { groupPath } from '@/lib/groupKind';
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, X, User, FileText, Users, Crown, Loader2 } from 'lucide-react';
@@ -114,7 +115,7 @@ export default function GlobalSearch({
                 if (PB_FEATURES.payments && result.is_premium && !isPremium) {
                     navigate('/upgrade');
                 } else {
-                    navigate(`/leagues/${result.slug}`);
+                    navigate(groupPath(result));
                 }
             }
         },
@@ -258,7 +259,7 @@ export default function GlobalSearch({
                                         <div className="border-t border-surface-100 dark:border-surface-700 my-1" />
                                     )}
                                     <div className="px-3 py-1.5 text-xs font-semibold text-surface-500 dark:text-surface-400 uppercase tracking-wide">
-                                        Leagues
+                                        Leagues and classrooms
                                     </div>
                                     {results.groups.map((group) => (
                                         <GroupResult

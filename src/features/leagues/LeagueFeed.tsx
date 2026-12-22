@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PostFeed } from '@/components/feed';
+import { PB_FEATURES } from '@/config/features';
 import { useAuth } from '@/contexts/AuthContext';
 import { getGroups, type GroupWithDetails } from '@/services/group';
 import { Chip } from '@/ui';
@@ -13,7 +14,7 @@ export default function LeagueFeed() {
 
     useEffect(() => {
         let active = true;
-        getGroups({ userId: user?.id, includePrivate: true, limit: 100 })
+        getGroups({ userId: user?.id, kind: 'league', includePrivate: true, limit: 100 })
             .then(({ groups }) => { if (active) setLeagues(groups); })
             .catch(() => { if (active) setFailed(true); });
         return () => { active = false; };
@@ -34,7 +35,11 @@ export default function LeagueFeed() {
                             {league.name}
                         </Chip>
                     ))}
-                    <Link className="ml-auto py-3 text-sm text-pb-accent-text" to="/leagues">My leagues</Link>
+                    <span className="ml-auto flex gap-4 text-sm text-pb-accent-text">
+                        {/* Phones have no side menu, so Home links to the classrooms too */}
+                        {PB_FEATURES.classrooms && <Link className="py-3 lg:hidden" to="/classrooms">Classrooms</Link>}
+                        <Link className="py-3" to="/leagues">My leagues</Link>
+                    </span>
                     {failed && <p role="alert">League filters could not load. Refresh to try again.</p>}
                 </div>
             }

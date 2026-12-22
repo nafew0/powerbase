@@ -1,4 +1,4 @@
-import { Home, Users, BookOpen, Trophy, Bell, ClipboardList, UserCircle, Calendar, Compass, Rocket, Radio, Key, Lightbulb, type LucideIcon } from 'lucide-react';
+import { Home, Users, BookOpen, Trophy, Bell, ClipboardList, UserCircle, Calendar, Compass, Rocket, Radio, Key, Lightbulb, GraduationCap, type LucideIcon } from 'lucide-react';
 import { APP_CONFIG } from '@/config/app';
 import { PB_FEATURES, type PbFeature } from '@/config/features';
 import type { FeatureAccess } from '@/contexts/SiteSettingsContext';
@@ -20,13 +20,14 @@ export interface NavItem {
 }
 
 // Order matches docs/DESIGN.md §5: Home, Directory, Requests, Alerts, Me, then
-// Leaderboard and Library on wider screens.
+// Classrooms, Leaderboard and Library (in the account menu on phones).
 const items: NavItem[] = [
     { name: 'Home', href: '/', icon: Home, tab: true },
     { name: 'Directory', href: '/directory', icon: Users, pbFeature: 'directory', tab: true },
     { name: 'Requests', href: '/requests', icon: ClipboardList, pbFeature: 'requests', tab: true },
     { name: 'Alerts', href: '/alerts', icon: Bell, pbFeature: 'alerts', tab: true },
     { name: 'Me', href: '/me', icon: UserCircle, pbFeature: 'me', tab: true },
+    { name: 'Classrooms', href: '/classrooms', icon: GraduationCap, pbFeature: 'classrooms' },
     { name: 'Leaderboard', href: '/leaderboard', icon: Trophy },
     { name: 'Library', href: '/library', icon: BookOpen, pbFeature: 'library' },
     // Chat is reached from the top bar's message icon, not the side list.

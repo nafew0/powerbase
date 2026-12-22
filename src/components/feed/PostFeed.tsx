@@ -50,6 +50,8 @@ interface PostFeedProps {
     groupId?: string | null;
     canPost?: boolean;
     filters?: React.ReactNode;
+    /** Shown instead of the composer when the member cannot post here. */
+    joinPrompt?: React.ReactNode;
     feedMode?: 'community' | 'home' | 'explore' | 'group';
 }
 
@@ -60,6 +62,7 @@ export default function PostFeed({
     feedMode = 'group',
     canPost = true,
     filters,
+    joinPrompt = <Link className="btn-secondary" to="/leagues">Join this league to post</Link>,
 }: PostFeedProps) {
     const navigate = useNavigate();
     const { user, profile } = useAuth();
@@ -232,6 +235,7 @@ export default function PostFeed({
                     // Fetch full post details (with author, counts, etc.)
                     const post = await getPostById(newPostId);
                     if (post) {
+                        if (groupId === undefined && post.league?.kind === 'classroom') return;
                         // For home feed, only show posts from followed users, admin/mods, or self
                         if (feedMode === 'home' && user) {
                             const authorRole = post.author.role;
@@ -460,7 +464,7 @@ export default function PostFeed({
     return (
         <div className="space-y-6">
             {/* Create post trigger */}
-            {!canPost && <Link className="btn-secondary" to="/leagues">Join this league to post</Link>}
+            {!canPost && joinPrompt}
             {canPost && !APP_CONFIG.demo.enabled && <div className="card p-4 shadow-none">
                 <div className="flex items-center gap-3">
                     {profile?.avatar_url ? (

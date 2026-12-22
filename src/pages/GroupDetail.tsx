@@ -1,18 +1,20 @@
 import { PB_FEATURES } from '@/config/features';
 import { useState, useEffect, useCallback } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { Navigate, useParams, useNavigate } from 'react-router-dom';
 import { Loader2, Crown, ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { getGroupBySlug, joinGroup, leaveGroup } from '@/services/group';
 import type { GroupWithDetails } from '@/services/group';
 import { DefaultGroupLayout, SidebarGroupLayout, LearnGroupLayout } from '@/components/groups';
+import { groupKind, groupPath, kindWords, type GroupKind } from '@/lib/groupKind';
 import type { TabValue } from '@/components/groups/GroupTabs';
 
-export default function GroupDetail() {
+export default function GroupDetail({ kind }: { kind: GroupKind }) {
+    const words = kindWords(kind);
     const { slug } = useParams<{ slug: string }>();
     const navigate = useNavigate();
-    const { user, isPremium } = useAuth();
+    const { user, isPremium, isPlatformAdmin } = useAuth();
     const [group, setGroup] = useState<GroupWithDetails | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [isJoining, setIsJoining] = useState(false);
@@ -20,25 +22,26 @@ export default function GroupDetail() {
     const [error, setError] = useState<string | null>(null);
     const [activeTab, setActiveTab] = useState<TabValue>('feed');
 
-    const fetchGroup = useCallback(async () => {
+    const fetchGroup = useCallback(async (quiet = false) => {
         if (!slug) return;
 
         try {
-            setIsLoading(true);
+            // A quiet refresh keeps the page on screen, for example after adding a member.
+            if (!quiet) setIsLoading(true);
             setError(null);
             const data = await getGroupBySlug(slug, user?.id);
             if (!data) {
-                setError('League not found');
+                setError(`${words.One} not found`);
             } else {
                 setGroup(data);
             }
         } catch (err) {
             console.error('Error fetching group:', err);
-            setError('Failed to load league');
+            setError(`Failed to load ${words.one}`);
         } finally {
             setIsLoading(false);
         }
-    }, [slug, user?.id]);
+    }, [slug, user?.id, words]);
 
     useEffect(() => {
         fetchGroup();
@@ -59,7 +62,7 @@ export default function GroupDetail() {
             } : null);
         } catch (err) {
             console.error('Error joining group:', err);
-            alert('Failed to join league');
+            alert(`Failed to join ${words.one}`);
         } finally {
             setIsJoining(false);
         }
@@ -68,7 +71,7 @@ export default function GroupDetail() {
     const handleLeave = async () => {
         if (!user || !group) return;
 
-        if (!confirm('Are you sure you want to leave this league?')) return;
+        if (!confirm(`Are you sure you want to leave this ${words.one}?`)) return;
 
         try {
             setIsLeaving(true);
@@ -82,7 +85,7 @@ export default function GroupDetail() {
             } : null);
         } catch (err) {
             console.error('Error leaving group:', err);
-            alert(err instanceof Error ? err.message : 'Failed to leave league');
+            alert(err instanceof Error ? err.message : `Failed to leave ${words.one}`);
         } finally {
             setIsLeaving(false);
         }
@@ -101,21 +104,24 @@ export default function GroupDetail() {
             <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
                 <div className="text-center py-12">
                     <h2 className="text-xl font-semibold text-surface-900 dark:text-surface-50 mb-2">
-                        {error || 'League not found'}
+                        {error || `${words.One} not found`}
                     </h2>
                     <p className="text-surface-500 dark:text-surface-400 mb-4">
-                        The league you're looking for doesn't exist or you don't have access.
+                        The {words.one} you're looking for doesn't exist or you don't have access.
                     </p>
                     <button
-                        onClick={() => navigate('/leagues')}
+                        onClick={() => navigate(words.base)}
                         className="px-4 py-2 text-primary-600 dark:text-primary-400 font-medium hover:bg-primary-50 dark:hover:bg-primary-900/20 rounded-lg transition-colors"
                     >
-                        Browse Leagues
+                        Browse {words.Many}
                     </button>
                 </div>
             </div>
         );
     }
+
+    // An address from the other section still opens the right page.
+    if (groupKind(group) !== kind) return <Navigate to={groupPath(group)} replace />;
 
     // Check if premium group requires upgrade
     const isPremiumGroup = PB_FEATURES.payments && group.is_premium;
@@ -130,13 +136,13 @@ export default function GroupDetail() {
                         <Crown className="w-10 h-10 text-white" />
                     </div>
                     <h1 className="text-2xl font-bold text-surface-900 dark:text-surface-100 mb-2">
-                        Premium League
+                        Premium {words.One}
                     </h1>
                     <p className="text-surface-500 dark:text-surface-400 mb-2">
-                        <span className="font-semibold text-surface-700 dark:text-surface-300">{group.name}</span> is a premium-only league.
+                        <span className="font-semibold text-surface-700 dark:text-surface-300">{group.name}</span> is a premium-only {words.one}.
                     </p>
                     <p className="text-surface-500 dark:text-surface-400 mb-6">
-                        Upgrade to premium to access this league and all its content.
+                        Upgrade to premium to access this {words.one} and all its content.
                     </p>
 
                     {group.description && (
@@ -156,11 +162,11 @@ export default function GroupDetail() {
                             <span>Upgrade to Premium</span>
                         </Link>
                         <button
-                            onClick={() => navigate('/leagues')}
+                            onClick={() => navigate(words.base)}
                             className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-surface-100 dark:bg-surface-800 text-surface-700 dark:text-surface-300 font-medium rounded-lg hover:bg-surface-200 dark:hover:bg-surface-700 transition-colors"
                         >
                             <ArrowLeft className="w-5 h-5" />
-                            <span>Back to Leagues</span>
+                            <span>Back to {words.Many}</span>
                         </button>
                     </div>
                 </div>
@@ -169,7 +175,7 @@ export default function GroupDetail() {
     }
 
     // Check if user can view content (member of private group or public group)
-    const canViewContent = !group.is_private || group.is_member;
+    const canViewContent = !group.is_private || group.is_member || isPlatformAdmin;
 
     // Shared props for both layouts
     const layoutProps = {
@@ -181,8 +187,10 @@ export default function GroupDetail() {
         onLeave: handleLeave,
         isJoining,
         isLeaving,
-        onMemberChange: fetchGroup,
+        onMemberChange: () => { void fetchGroup(true); },
     };
+
+    if (kind === 'classroom') return <LearnGroupLayout {...layoutProps} />;
 
     // Render layout based on group preference
     if (group.layout_mode === 'default') {

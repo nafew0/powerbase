@@ -71,11 +71,14 @@ app.use(helmet({
 
 // Rate limiting - use Redis-backed rate limiters for distributed state persistence
 // Falls back to in-memory if Redis is unavailable
+// Seeking in a lesson video sends many small Range requests. They carry a
+// signature (routes/upload.ts), so they skip the general limit.
+const isVideoStream = (req: express.Request) => req.path.startsWith('/upload/stream/');
 const USE_REDIS_RATE_LIMIT = isRedisConfigured() && process.env.REDIS_RATE_LIMIT !== 'false';
 
 if (USE_REDIS_RATE_LIMIT) {
   console.log('[RateLimit] Using Redis-backed rate limiting with in-memory fallback');
-  app.use('/api/', apiRateLimiter);
+  app.use('/api/', (req, res, next) => isVideoStream(req) ? next() : apiRateLimiter(req, res, next));
   app.use('/api/webhooks/', webhookRateLimiter);
 } else {
   // Fallback to express-rate-limit (in-memory)
@@ -83,6 +86,7 @@ if (USE_REDIS_RATE_LIMIT) {
   const limiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     max: 300,
+    skip: isVideoStream,
     message: 'Too many requests from this IP, please try again later.',
   });
   app.use('/api/', limiter);

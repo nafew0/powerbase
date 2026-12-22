@@ -143,7 +143,8 @@ export default function LearnSidebar({
             {/* Mobile toggle button */}
             <button
                 onClick={() => setIsMobileOpen(!isMobileOpen)}
-                className="lg:hidden fixed bottom-4 left-4 z-50 p-3 bg-primary-600 text-white rounded-full hover:bg-primary-700 transition-colors"
+                aria-label={isMobileOpen ? 'Close lesson list' : 'Open lesson list'}
+                className="lg:hidden fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 z-30 p-3 bg-primary-600 text-white rounded-full hover:bg-primary-700 transition-colors"
             >
                 {isMobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -151,7 +152,7 @@ export default function LearnSidebar({
             {/* Mobile overlay */}
             {isMobileOpen && (
                 <div
-                    className="lg:hidden fixed inset-0 bg-black/50 z-40"
+                    className="lg:hidden fixed inset-0 bg-black/50 z-[45]"
                     onClick={() => setIsMobileOpen(false)}
                 />
             )}
@@ -159,7 +160,7 @@ export default function LearnSidebar({
             {/* Sidebar */}
             <aside
                 className={`
-                    fixed lg:sticky top-0 left-0 z-40 lg:z-auto
+                    fixed lg:sticky top-0 lg:top-16 left-0 z-[60] lg:z-auto
                     w-72 h-full lg:h-[calc(100vh-4rem)]
                     bg-white dark:bg-surface-900
                     border-r border-surface-200 dark:border-surface-700

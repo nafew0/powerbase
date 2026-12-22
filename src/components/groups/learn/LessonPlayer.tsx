@@ -1,8 +1,11 @@
 import { useState } from 'react';
-import { ChevronLeft, ChevronRight, CheckCircle2, Circle, Loader2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, CheckCircle2, Circle, Edit2, Loader2 } from 'lucide-react';
 import { markLessonComplete, markLessonIncomplete } from '@/services/module';
 import type { RecordingWithCompletion } from '@/types';
 import { APP_CONFIG } from '@/config/app';
+import { playSound } from '@/game/sound';
+import LessonNotes from './LessonNotes';
+import LessonVideo from './LessonVideo';
 
 interface LessonPlayerProps {
     recording: RecordingWithCompletion;
@@ -11,7 +14,9 @@ interface LessonPlayerProps {
     prevRecording: { id: string; title: string } | null;
     nextRecording: { id: string; title: string } | null;
     onNavigate: (recordingId: string) => void;
-    onCompletionChange: () => void;
+    onCompletionChange: (completed: boolean) => void;
+    /** Set for people who manage the classroom. */
+    onEdit?: () => void;
     commentSection?: React.ReactNode;
 }
 
@@ -23,19 +28,11 @@ export default function LessonPlayer({
     nextRecording,
     onNavigate,
     onCompletionChange,
+    onEdit,
     commentSection,
 }: LessonPlayerProps) {
     const [isCompleted, setIsCompleted] = useState(recording.is_completed);
     const [isToggling, setIsToggling] = useState(false);
-
-    const getEmbedUrl = () => {
-        if (recording.video_platform === 'youtube') {
-            return `https://www.youtube.com/embed/${recording.video_id}?autoplay=0&rel=0`;
-        } else if (recording.video_platform === 'vimeo') {
-            return `https://player.vimeo.com/video/${recording.video_id}`;
-        }
-        return null;
-    };
 
     const handleToggleComplete = async () => {
         try {
@@ -46,8 +43,9 @@ export default function LessonPlayer({
             } else {
                 await markLessonComplete(userId, recording.id, moduleId);
                 setIsCompleted(true);
+                playSound('tap');
             }
-            onCompletionChange();
+            onCompletionChange(!isCompleted);
         } catch (error) {
             console.error('Error toggling completion:', error);
         } finally {
@@ -55,40 +53,25 @@ export default function LessonPlayer({
         }
     };
 
-    const embedUrl = getEmbedUrl();
-
     return (
-        <div className="space-y-6">
-            {/* Video Player */}
-            <div className="bg-black rounded-lg overflow-hidden">
-                {embedUrl ? (
-                    <div className="relative aspect-video">
-                        <iframe
-                            src={embedUrl}
-                            className="absolute inset-0 w-full h-full"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                            allowFullScreen
-                            title={recording.title}
-                        />
-                    </div>
-                ) : (
-                    <div className="aspect-video flex items-center justify-center text-surface-400">
-                        Video unavailable
-                    </div>
-                )}
+        <div className="mx-auto max-w-3xl space-y-6">
+            {recording.video_platform && (
+                <LessonVideo platform={recording.video_platform} videoId={recording.video_id} videoUrl={recording.video_url} title={recording.title} />
+            )}
+
+            <div>
+                <div className="flex items-start justify-between gap-3">
+                    <h2 className="min-w-0 break-words text-xl font-semibold text-pb-text">{recording.title}</h2>
+                    {onEdit && (
+                        <button type="button" onClick={onEdit} className="btn-ghost min-h-11 min-w-11 p-2" title="Edit lesson" aria-label="Edit lesson">
+                            <Edit2 className="h-4 w-4" />
+                        </button>
+                    )}
+                </div>
+                {recording.description && <p className="mt-2 text-sm text-pb-muted">{recording.description}</p>}
             </div>
 
-            {/* Title & Description */}
-            <div>
-                <h2 className="text-xl font-bold text-surface-900 dark:text-surface-50">
-                    {recording.title}
-                </h2>
-                {recording.description && (
-                    <p className="text-sm text-surface-500 dark:text-surface-400 mt-2">
-                        {recording.description}
-                    </p>
-                )}
-            </div>
+            {recording.content && <LessonNotes html={recording.content} />}
 
             {/* Navigation & Complete */}
             <div className="flex items-center gap-3 py-4 border-t border-b border-surface-200 dark:border-surface-700">

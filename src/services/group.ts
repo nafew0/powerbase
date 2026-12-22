@@ -1,5 +1,6 @@
 import { supabase } from './supabase';
 import { cached, cacheInvalidate } from '@/lib/cache';
+import type { GroupKind } from '@/lib/groupKind';
 import type { Group, GroupInsert, GroupUpdate, GroupMember, GroupRole, Profile } from '@/types';
 
 // Extended group type with member count and user membership info
@@ -22,6 +23,7 @@ export interface GetGroupsOptions {
     search?: string;
     includePrivate?: boolean;
     userId?: string; // For checking membership
+    kind?: GroupKind; // Leagues or classrooms; both when omitted
 }
 
 // Raw query result type
@@ -71,9 +73,9 @@ export async function isSlugAvailable(slug: string, excludeGroupId?: string): Pr
 export async function getGroups(
     options: GetGroupsOptions = {}
 ): Promise<{ groups: GroupWithDetails[]; hasMore: boolean }> {
-    const { limit = 12, offset = 0, search, includePrivate = false, userId } = options;
+    const { limit = 12, offset = 0, search, includePrivate = false, userId, kind } = options;
 
-    const cacheKey = `groups:${offset}:${limit}:${search || ''}:${includePrivate}:${userId || ''}`;
+    const cacheKey = `groups:${offset}:${limit}:${search || ''}:${includePrivate}:${userId || ''}:${kind || ''}`;
     return cached(cacheKey, async () => {
 
     let query = supabase
@@ -89,6 +91,8 @@ export async function getGroups(
     if (!includePrivate) {
         query = query.eq('is_private', false);
     }
+
+    if (kind) query = query.eq('kind', kind);
 
     // Search by name or description
     if (search) {

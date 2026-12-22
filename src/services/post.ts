@@ -4,7 +4,7 @@ import type { Post, PostInsert, PostUpdate, Profile, Category, ReactionType } fr
 
 // Extended post type with author and category info
 export interface PostWithDetails extends Post {
-    league?: { name: string; description: string | null } | null;
+    league?: { name: string; description: string | null; kind: string } | null;
     author: Pick<Profile, 'id' | 'username' | 'display_name' | 'avatar_url' | 'membership_type' | 'role'>;
     category: Pick<Category, 'id' | 'name' | 'slug' | 'color'> | null;
     comment_count: number;
@@ -68,7 +68,7 @@ export async function getPosts(
         .select(`
       *,
       author:profiles!author_id(id, username, display_name, avatar_url, membership_type, role),
-      league:groups!group_id(name, description), category:categories!category_id(id, name, slug, color)
+      league:groups!group_id${groupId === undefined ? '!inner' : ''}(name, description, kind), category:categories!category_id(id, name, slug, color)
     `)
         .range(offset, offset + limit);
 
@@ -77,7 +77,8 @@ export async function getPosts(
     // null = show only general posts (no group)
     // string = show posts from specific group
     if (groupId === undefined) {
-        // No filter - show all posts from all groups and general feed
+        // The community feed: every league. Classroom discussions stay in their classroom.
+        query = query.eq('league.kind', 'league');
     } else if (groupId === null) {
         query = query.is('group_id', null);
     } else {
@@ -209,7 +210,7 @@ export async function getPostById(postId: string): Promise<PostWithDetails | nul
             .select(`
           *,
           author:profiles!author_id(id, username, display_name, avatar_url, membership_type, role),
-          league:groups!group_id(name, description), category:categories!category_id(id, name, slug, color)
+          league:groups!group_id(name, description, kind), category:categories!category_id(id, name, slug, color)
         `)
             .eq('id', postId)
             .single();

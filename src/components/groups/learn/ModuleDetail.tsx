@@ -1,292 +1,205 @@
 import { useState, useEffect, useCallback } from 'react';
-import { ArrowLeft, Video, FileText, Plus, CheckCircle2, Circle, Play, Loader2, Edit2, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowUp, CheckCircle2, Circle, Edit2, FileText, Image as ImageIcon, Loader2, Play, Plus, Trash2, Video } from 'lucide-react';
 import type { ModuleWithProgress, RecordingWithCompletion, GroupAssetWithDetails, GroupRole } from '@/types';
-import { getModuleRecordings, getModuleAssets } from '@/services/module';
+import { getModuleRecordings, getModuleAssets, reorderLessons } from '@/services/module';
+import { deleteGroupAsset, deleteRecording } from '@/services/group';
+import { deleteFile, getSignedDownloadUrl } from '@/services/s3';
 import { useAuth } from '@/contexts/AuthContext';
-import ProgressBar from './ProgressBar';
-import { getSignedDownloadUrl } from '@/services/s3';
+import { Button, EmptyState, ProgressBar, Skeleton, Tabs } from '@/ui';
+import { lessonThumbnail } from './videoSource';
 
 interface ModuleDetailProps {
     module: ModuleWithProgress;
     userRole: GroupRole | null;
+    /** Changes after a lesson or file is added or edited, to load the lists again. */
+    revision: number;
     onLessonClick: (recordingId: string) => void;
     onBack: () => void;
     onAddRecording: () => void;
+    onEditRecording: (recording: RecordingWithCompletion) => void;
     onAddAsset: () => void;
     onEditModule: () => void;
     onDeleteModule: () => void;
+    onMoveModule: (step: -1 | 1) => void;
+    canMove: { up: boolean; down: boolean };
+    onLessonsChange: () => void;
 }
 
-type TabValue = 'recordings' | 'assets';
+type TabValue = 'lessons' | 'files';
+
+const iconButton = 'btn-ghost min-h-11 min-w-11 p-2 disabled:opacity-30';
+
+function formatFileSize(bytes: number | null) {
+    if (!bytes) return '';
+    if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
 
 export default function ModuleDetail({
-    module,
-    userRole,
-    onLessonClick,
-    onBack,
-    onAddRecording,
-    onAddAsset,
-    onEditModule,
-    onDeleteModule,
+    module, userRole, revision, onLessonClick, onBack, onAddRecording, onEditRecording, onAddAsset,
+    onEditModule, onDeleteModule, onMoveModule, canMove, onLessonsChange,
 }: ModuleDetailProps) {
     const { user } = useAuth();
-    const [activeTab, setActiveTab] = useState<TabValue>('recordings');
+    const [activeTab, setActiveTab] = useState<TabValue>('lessons');
     const [recordings, setRecordings] = useState<RecordingWithCompletion[]>([]);
     const [assets, setAssets] = useState<GroupAssetWithDetails[]>([]);
     const [isLoading, setIsLoading] = useState(true);
-
-    const canManage = userRole && (userRole === 'admin' || userRole === 'moderator');
+    const [busy, setBusy] = useState(false);
+    const [error, setError] = useState('');
+    const canManage = userRole === 'admin' || userRole === 'moderator';
 
     const loadContent = useCallback(async () => {
         try {
-            setIsLoading(true);
-            const [recs, assetData] = await Promise.all([
-                getModuleRecordings(module.id, user?.id),
-                getModuleAssets(module.id),
-            ]);
+            const [recs, assetData] = await Promise.all([getModuleRecordings(module.id, user?.id), getModuleAssets(module.id)]);
             setRecordings(recs);
             setAssets(assetData);
-        } catch (error) {
-            console.error('Error loading module content:', error);
+            setError('');
+        } catch {
+            setError('This module could not be loaded. Refresh to try again.');
         } finally {
             setIsLoading(false);
         }
     }, [module.id, user?.id]);
 
-    useEffect(() => {
-        void loadContent();
-    }, [loadContent]);
+    useEffect(() => { void loadContent(); }, [loadContent, revision]);
 
-    const getThumbnailUrl = (platform: string, videoId: string) => {
-        if (platform === 'youtube') {
-            return `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`;
-        } else if (platform === 'vimeo') {
-            return `https://vumbnail.com/${videoId}.jpg`;
+    async function change(action: () => Promise<void>, failure: string) {
+        setBusy(true);
+        setError('');
+        try {
+            await action();
+            onLessonsChange();
+        } catch {
+            setError(failure);
+        } finally {
+            await loadContent();
+            setBusy(false);
         }
-        return null;
-    };
+    }
 
-    const formatDate = (dateString: string) => {
-        return new Date(dateString).toLocaleDateString('en-US', {
-            year: 'numeric',
-            month: 'short',
-            day: 'numeric',
-        });
-    };
+    function moveLesson(index: number, step: -1 | 1) {
+        const next = [...recordings];
+        [next[index], next[index + step]] = [next[index + step], next[index]];
+        setRecordings(next);
+        void change(() => reorderLessons(next.map(row => row.id)), 'The order could not be saved.');
+    }
 
-    const getFileIcon = (mimeType: string | null) => {
-        if (!mimeType) return FileText;
-        if (mimeType.startsWith('image/')) return FileText;
-        if (mimeType.startsWith('video/')) return Video;
-        return FileText;
-    };
+    function removeLesson(recording: RecordingWithCompletion) {
+        if (!window.confirm(`Delete the lesson "${recording.title}"? Its comments and everyone's progress on it go too.`)) return;
+        void change(async () => {
+            await deleteRecording(recording.id);
+            if (recording.video_platform === 'upload' && recording.video_url) {
+                await deleteFile(recording.video_url.replace(/^private:/, '')).catch(() => undefined);
+            }
+        }, 'The lesson could not be deleted.');
+    }
 
-    const formatFileSize = (bytes: number | null) => {
-        if (!bytes) return '';
-        if (bytes < 1024) return `${bytes} B`;
-        if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-        return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-    };
+    function removeFile(asset: GroupAssetWithDetails) {
+        if (!window.confirm(`Remove "${asset.filename}" from this module?`)) return;
+        void change(() => deleteGroupAsset(asset.id), 'The file could not be removed.');
+    }
+
+    async function openFile(asset: GroupAssetWithDetails) {
+        // Opened before waiting, so the browser does not treat it as a pop-up.
+        const tab = window.open('', '_blank');
+        try {
+            const url = await getSignedDownloadUrl(asset.file_url);
+            if (tab) tab.location.href = url;
+        } catch {
+            tab?.close();
+            setError('This file is unavailable, or you no longer have access.');
+        }
+    }
 
     return (
-        <div className="space-y-6">
-            {/* Header */}
-            <div className="flex items-start gap-4">
-                <button
-                    onClick={onBack}
-                    className="p-2 text-surface-400 hover:text-surface-600 dark:hover:text-surface-300 hover:bg-surface-100 dark:hover:bg-surface-800 rounded-lg transition-colors mt-0.5"
-                >
-                    <ArrowLeft className="w-5 h-5" />
-                </button>
-                <div className="flex-1 min-w-0">
-                    <h2 className="text-xl font-bold text-surface-900 dark:text-surface-50">
-                        {module.title}
-                    </h2>
-                    {module.description && (
-                        <p className="text-sm text-surface-500 dark:text-surface-400 mt-1">
-                            {module.description}
-                        </p>
-                    )}
-                    <div className="mt-3 max-w-xs">
-                        <ProgressBar value={module.progress_percentage} size="md" showLabel />
+        <div className="mx-auto max-w-3xl space-y-6">
+            <div className="flex flex-wrap items-start gap-3">
+                <button type="button" onClick={onBack} className={iconButton} aria-label="Back to modules"><ArrowLeft className="h-5 w-5" /></button>
+                <div className="min-w-0 flex-1 basis-48">
+                    <h2 className="break-words text-xl font-semibold text-pb-text">{module.title}</h2>
+                    {module.description && <p className="mt-1 text-sm text-pb-muted">{module.description}</p>}
+                    <div className="mt-3 flex max-w-sm items-center gap-3">
+                        <ProgressBar className="flex-1" value={module.progress_percentage / 100} label={`${module.title} progress`} celebrateAtFull />
+                        <span className="num text-xs text-pb-muted">{module.completed_count}/{module.recording_count}</span>
                     </div>
                 </div>
                 {canManage && (
-                    <div className="flex items-center gap-1 flex-shrink-0">
-                        <button
-                            onClick={onEditModule}
-                            className="p-2 text-surface-400 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/20 rounded-lg transition-colors"
-                            title="Edit module"
-                        >
-                            <Edit2 className="w-4 h-4" />
-                        </button>
-                        <button
-                            onClick={onDeleteModule}
-                            className="p-2 text-surface-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
-                            title="Delete module"
-                        >
-                            <Trash2 className="w-4 h-4" />
-                        </button>
+                    <div className="flex">
+                        <button type="button" className={iconButton} disabled={!canMove.up} onClick={() => onMoveModule(-1)} title="Move module earlier" aria-label="Move module earlier"><ArrowUp className="h-4 w-4" /></button>
+                        <button type="button" className={iconButton} disabled={!canMove.down} onClick={() => onMoveModule(1)} title="Move module later" aria-label="Move module later"><ArrowDown className="h-4 w-4" /></button>
+                        <button type="button" className={iconButton} onClick={onEditModule} title="Edit module" aria-label="Edit module"><Edit2 className="h-4 w-4" /></button>
+                        <button type="button" className={`${iconButton} hover:text-danger`} onClick={onDeleteModule} title="Delete module" aria-label="Delete module"><Trash2 className="h-4 w-4" /></button>
                     </div>
                 )}
             </div>
 
-            {/* Tabs */}
-            <div className="flex items-center gap-1 border-b border-surface-200 dark:border-surface-700">
-                <button
-                    onClick={() => setActiveTab('recordings')}
-                    className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
-                        activeTab === 'recordings'
-                            ? 'border-primary-600 dark:border-primary-400 text-primary-600 dark:text-primary-400'
-                            : 'border-transparent text-surface-500 dark:text-surface-400 hover:text-surface-700 dark:hover:text-surface-300'
-                    }`}
-                >
-                    <Video className="w-4 h-4" />
-                    Recordings ({recordings.length})
-                </button>
-                <button
-                    onClick={() => setActiveTab('assets')}
-                    className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
-                        activeTab === 'assets'
-                            ? 'border-primary-600 dark:border-primary-400 text-primary-600 dark:text-primary-400'
-                            : 'border-transparent text-surface-500 dark:text-surface-400 hover:text-surface-700 dark:hover:text-surface-300'
-                    }`}
-                >
-                    <FileText className="w-4 h-4" />
-                    Assets ({assets.length})
-                </button>
-
-                {/* Add buttons */}
-                {canManage && (
-                    <div className="ml-auto flex items-center gap-2">
-                        {activeTab === 'recordings' && (
-                            <button
-                                onClick={onAddRecording}
-                                className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-primary-600 text-white rounded-lg font-medium hover:bg-primary-700 transition-colors"
-                            >
-                                <Plus className="w-3.5 h-3.5" />
-                                Add Recording
-                            </button>
-                        )}
-                        {activeTab === 'assets' && (
-                            <button
-                                onClick={onAddAsset}
-                                className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-primary-600 text-white rounded-lg font-medium hover:bg-primary-700 transition-colors"
-                            >
-                                <Plus className="w-3.5 h-3.5" />
-                                Upload Asset
-                            </button>
-                        )}
-                    </div>
-                )}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <Tabs<TabValue> value={activeTab} onChange={setActiveTab}
+                    tabs={[{ value: 'lessons', label: 'Lessons', count: recordings.length }, { value: 'files', label: 'Files', count: assets.length }]} />
+                {canManage && (activeTab === 'lessons'
+                    ? <Button onClick={onAddRecording}><Plus className="h-4 w-4" />Add lesson</Button>
+                    : <Button onClick={onAddAsset}><Plus className="h-4 w-4" />Upload files</Button>)}
             </div>
 
-            {/* Content */}
-            {isLoading ? (
-                <div className="flex items-center justify-center py-12">
-                    <Loader2 className="w-8 h-8 animate-spin text-primary-600" />
-                </div>
-            ) : activeTab === 'recordings' ? (
-                recordings.length === 0 ? (
-                    <div className="text-center py-12 bg-surface-50 dark:bg-surface-900 rounded-lg border-2 border-dashed border-surface-200 dark:border-surface-700">
-                        <Video className="w-10 h-10 mx-auto text-surface-400 dark:text-surface-500 mb-3" />
-                        <p className="text-sm text-surface-500 dark:text-surface-400">
-                            No recordings in this module yet
-                        </p>
-                    </div>
-                ) : (
-                    <div className="bg-white dark:bg-surface-900 rounded-lg border border-surface-200 dark:border-surface-700 divide-y divide-surface-100 dark:divide-surface-800">
-                        {recordings.map((recording) => {
-                            const thumbnailUrl = getThumbnailUrl(recording.video_platform, recording.video_id);
+            {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+
+            {isLoading ? <div className="space-y-2">{[0, 1, 2].map(i => <Skeleton key={i} className="h-20 w-full" rounded="rounded-2xl" />)}</div>
+                : activeTab === 'lessons' ? (recordings.length === 0
+                    ? <EmptyState title={canManage ? 'Add the first lesson: a video, a link or just text.' : 'No lessons here yet.'} icon={<Video className="h-10 w-10 text-pb-accent-text" />} />
+                    : <ol className="card divide-y divide-pb-border overflow-hidden">
+                        {recordings.map((recording, index) => {
+                            const thumbnail = lessonThumbnail(recording.video_platform, recording.video_id);
                             return (
-                                <button
-                                    key={recording.id}
-                                    onClick={() => onLessonClick(recording.id)}
-                                    className="w-full flex items-center gap-3 py-3 px-4 hover:bg-surface-50 dark:hover:bg-surface-800/50 transition-colors text-left"
-                                >
-                                    {/* Completion icon */}
-                                    {recording.is_completed ? (
-                                        <CheckCircle2 className="w-5 h-5 text-green-500 flex-shrink-0" />
-                                    ) : (
-                                        <Circle className="w-5 h-5 text-surface-300 dark:text-surface-600 flex-shrink-0" />
+                                <li key={recording.id} className="flex flex-wrap items-center">
+                                    <button type="button" onClick={() => onLessonClick(recording.id)}
+                                        className="flex min-w-0 flex-1 basis-64 items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-pb-raised/60">
+                                        {recording.is_completed
+                                            ? <CheckCircle2 className="h-5 w-5 flex-shrink-0 text-success" aria-label="Completed" />
+                                            : <Circle className="h-5 w-5 flex-shrink-0 text-pb-muted/50" aria-label="Not completed" />}
+                                        <span className="relative flex h-14 w-24 flex-shrink-0 items-center justify-center overflow-hidden rounded-lg bg-honest-void-2">
+                                            {thumbnail && <img src={thumbnail} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-80"
+                                                onError={event => { event.currentTarget.style.display = 'none'; }} />}
+                                            {recording.video_platform
+                                                ? <Play className="relative h-5 w-5 text-honest-starlight" fill="currentColor" />
+                                                : <FileText className="relative h-5 w-5 text-honest-gold" />}
+                                        </span>
+                                        <span className="min-w-0">
+                                            <span className="line-clamp-2 text-sm font-medium text-pb-text">{recording.title}</span>
+                                            {recording.description && <span className="line-clamp-1 text-xs text-pb-muted">{recording.description}</span>}
+                                        </span>
+                                    </button>
+                                    {canManage && (
+                                        <span className="ml-auto flex pr-2">
+                                            <button type="button" className={iconButton} disabled={busy || index === 0} onClick={() => moveLesson(index, -1)} aria-label={`Move ${recording.title} up`}><ArrowUp className="h-4 w-4" /></button>
+                                            <button type="button" className={iconButton} disabled={busy || index === recordings.length - 1} onClick={() => moveLesson(index, 1)} aria-label={`Move ${recording.title} down`}><ArrowDown className="h-4 w-4" /></button>
+                                            <button type="button" className={iconButton} disabled={busy} onClick={() => onEditRecording(recording)} aria-label={`Edit ${recording.title}`}><Edit2 className="h-4 w-4" /></button>
+                                            <button type="button" className={`${iconButton} hover:text-danger`} disabled={busy} onClick={() => removeLesson(recording)} aria-label={`Delete ${recording.title}`}><Trash2 className="h-4 w-4" /></button>
+                                        </span>
                                     )}
-
-                                    {/* Thumbnail */}
-                                    <div className="relative flex-shrink-0 w-24 h-14 rounded overflow-hidden bg-surface-900 dark:bg-surface-800">
-                                        {thumbnailUrl && (
-                                            <img
-                                                src={thumbnailUrl}
-                                                alt=""
-                                                className="w-full h-full object-cover"
-                                                onError={(e) => { e.currentTarget.style.display = 'none'; }}
-                                            />
-                                        )}
-                                        <div className="absolute inset-0 flex items-center justify-center">
-                                            <Play className="w-5 h-5 text-white/80" fill="currentColor" />
-                                        </div>
-                                    </div>
-
-                                    {/* Info */}
-                                    <div className="flex-1 min-w-0">
-                                        <h4 className="text-sm font-medium text-surface-900 dark:text-surface-50 line-clamp-1">
-                                            {recording.title}
-                                        </h4>
-                                        {recording.description && (
-                                            <p className="text-xs text-surface-500 dark:text-surface-400 line-clamp-1 mt-0.5">
-                                                {recording.description}
-                                            </p>
-                                        )}
-                                    </div>
-
-                                    {/* Date */}
-                                    <span className="text-xs text-surface-400 dark:text-surface-500 flex-shrink-0">
-                                        {recording.created_at && formatDate(recording.created_at)}
-                                    </span>
-                                </button>
+                                </li>
                             );
                         })}
-                    </div>
-                )
-            ) : (
-                // Assets tab
-                assets.length === 0 ? (
-                    <div className="text-center py-12 bg-surface-50 dark:bg-surface-900 rounded-lg border-2 border-dashed border-surface-200 dark:border-surface-700">
-                        <FileText className="w-10 h-10 mx-auto text-surface-400 dark:text-surface-500 mb-3" />
-                        <p className="text-sm text-surface-500 dark:text-surface-400">
-                            No assets in this module yet
-                        </p>
-                    </div>
-                ) : (
-                    <div className="bg-white dark:bg-surface-900 rounded-lg border border-surface-200 dark:border-surface-700 divide-y divide-surface-100 dark:divide-surface-800">
-                        {assets.map((asset) => {
-                            const Icon = getFileIcon(asset.mime_type);
+                    </ol>)
+                : (assets.length === 0
+                    ? <EmptyState title={canManage ? 'Add worksheets, slides, pictures or a video for members to open.' : 'No files here yet.'} icon={<FileText className="h-10 w-10 text-pb-accent-text" />} />
+                    : <ul className="card divide-y divide-pb-border overflow-hidden">
+                        {assets.map(asset => {
+                            const Icon = asset.mime_type?.startsWith('video/') ? Video : asset.mime_type?.startsWith('image/') ? ImageIcon : FileText;
                             return (
-                                <div
-                                    key={asset.id}
-                                    className="flex items-center gap-3 py-3 px-4"
-                                >
-                                    <Icon className="w-5 h-5 text-surface-400 flex-shrink-0" />
-                                    <div className="flex-1 min-w-0">
-                                        <button
-                                            onClick={async () => {
-                                                try { window.open(await getSignedDownloadUrl(asset.file_url), '_blank', 'noopener,noreferrer'); }
-                                                catch { window.alert('This file is unavailable or you no longer have access.'); }
-                                            }}
-                                            className="text-sm font-medium text-surface-900 dark:text-surface-50 hover:text-primary-600 dark:hover:text-primary-400 truncate block"
-                                        >
-                                            {asset.filename}
-                                        </button>
-                                        <p className="text-xs text-surface-400 dark:text-surface-500">
-                                            {formatFileSize(asset.file_size)}
-                                            {asset.created_at && ` · ${formatDate(asset.created_at)}`}
-                                        </p>
-                                    </div>
-                                </div>
+                                <li key={asset.id} className="flex items-center">
+                                    <button type="button" onClick={() => void openFile(asset)} className="flex min-h-14 min-w-0 flex-1 items-center gap-3 px-4 py-3 text-left hover:bg-pb-raised/60">
+                                        <Icon className="h-5 w-5 flex-shrink-0 text-pb-muted" />
+                                        <span className="min-w-0">
+                                            <span className="block truncate text-sm font-medium text-pb-text">{asset.filename}</span>
+                                            <span className="text-xs text-pb-muted">{formatFileSize(asset.file_size)}</span>
+                                        </span>
+                                    </button>
+                                    {canManage && <button type="button" className={`${iconButton} mr-2 hover:text-danger`} disabled={busy} onClick={() => removeFile(asset)} aria-label={`Remove ${asset.filename}`}><Trash2 className="h-4 w-4" /></button>}
+                                </li>
                             );
                         })}
-                    </div>
-                )
-            )}
+                    </ul>)}
+            {busy && <Loader2 className="h-4 w-4 animate-spin text-pb-muted" aria-label="Saving" />}
         </div>
     );
 }

@@ -18,6 +18,7 @@ Flags are in `src/config/features.ts` (`VITE_FEATURE_<NAME>`). Unset flags are o
 | `alerts/` | Astra | P8 | `/alerts/*` | `alerts` |
 | `me/` | Opus | P6 | `/me/*` | `me` |
 | `leaderboard/` | Opus | P6 | `/leaderboard` (Roost page until P6) | — |
+| `classrooms/` | Opus | done | `/classrooms`; `/classrooms/:slug` and its settings use the shared group pages with `kind="classroom"` | `classrooms` |
 | `library/` | Opus | P9 | `/library/*`, `/how-it-works` | `library`, `howItWorks` |
 | `admin-powerbase/` | Opus | P9 | `/admin/metrics/*` | `adminMetrics` |
 | `design-kit/` | Opus | P1 | `/design-kit/*` (development only) | `designKit` |

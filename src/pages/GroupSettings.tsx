@@ -1,14 +1,16 @@
 import { PB_FEATURES } from '@/config/features';
 import { useState, useEffect, useCallback } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { Navigate, useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Trash2, Loader2, AlertTriangle, LayoutGrid, Sidebar as SidebarIcon, GraduationCap, Crown, Users } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { getGroupBySlug, updateGroup, deleteGroup, hasPermission } from '@/services/group';
 import type { GroupWithDetails } from '@/services/group';
 import { GroupMembers, CreateGroupModal } from '@/components/groups';
+import { groupKind, groupPath, kindWords, type GroupKind } from '@/lib/groupKind';
 import type { Group } from '@/types';
 
-export default function GroupSettings() {
+export default function GroupSettings({ kind }: { kind: GroupKind }) {
+    const words = kindWords(kind);
     const { slug } = useParams<{ slug: string }>();
     const navigate = useNavigate();
     const { user, isPlatformAdmin } = useAuth();
@@ -30,19 +32,19 @@ export default function GroupSettings() {
             setError(null);
             const data = await getGroupBySlug(slug, user?.id);
             if (!data) {
-                setError('League not found');
+                setError(`${words.One} not found`);
             } else if (!isPlatformAdmin && !hasPermission(data.user_role, 'edit_settings')) {
-                setError('You do not have permission to edit this league');
+                setError(`You do not have permission to edit this ${words.one}`);
             } else {
                 setGroup(data);
             }
         } catch (err) {
             console.error('Error fetching group:', err);
-            setError('Failed to load league');
+            setError(`Failed to load ${words.one}`);
         } finally {
             setIsLoading(false);
         }
-    }, [slug, user?.id, isPlatformAdmin]);
+    }, [slug, user?.id, isPlatformAdmin, words]);
 
     useEffect(() => {
         fetchGroup();
@@ -51,7 +53,7 @@ export default function GroupSettings() {
     const handleEditSuccess = (updatedGroup: Group) => {
         // If slug changed, navigate to new URL
         if (updatedGroup.slug !== slug) {
-            navigate(`/leagues/${updatedGroup.slug}/settings`, { replace: true });
+            navigate(groupPath(updatedGroup, '/settings'), { replace: true });
         }
         fetchGroup();
     };
@@ -92,10 +94,10 @@ export default function GroupSettings() {
         try {
             setIsDeleting(true);
             await deleteGroup(group.id);
-            navigate('/leagues', { replace: true });
+            navigate(words.base, { replace: true });
         } catch (err) {
             console.error('Error deleting group:', err);
-            alert('Failed to delete league');
+            alert(`Failed to delete ${words.one}`);
         } finally {
             setIsDeleting(false);
         }
@@ -114,33 +116,36 @@ export default function GroupSettings() {
             <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
                 <div className="text-center py-12">
                     <h2 className="text-xl font-semibold text-surface-900 dark:text-surface-100 mb-2">
-                        {error || 'League not found'}
+                        {error || `${words.One} not found`}
                     </h2>
                     <button
-                        onClick={() => navigate('/leagues')}
+                        onClick={() => navigate(words.base)}
                         className="mt-4 px-4 py-2 text-primary-600 font-medium hover:bg-primary-50 rounded-lg transition-colors"
                     >
-                        Browse Leagues
+                        Browse {words.Many}
                     </button>
                 </div>
             </div>
         );
     }
 
-    const canDelete = hasPermission(group.user_role, 'delete_group');
+    if (groupKind(group) !== kind) return <Navigate to={groupPath(group, '/settings')} replace />;
+
+    // PowerBase admins manage every classroom; the four leagues are protected.
+    const canDelete = hasPermission(group.user_role, 'delete_group') || (kind === 'classroom' && isPlatformAdmin);
 
     return (
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
             {/* Header */}
             <div className="flex items-center gap-4 mb-8">
                 <button
-                    onClick={() => navigate(`/leagues/${group.slug}`)}
+                    onClick={() => navigate(groupPath(group))}
                     className="p-2 hover:bg-surface-100 rounded-lg transition-colors"
                 >
                     <ArrowLeft className="w-5 h-5 text-surface-600 dark:text-surface-400" />
                 </button>
                 <div>
-                    <h1 className="text-2xl font-bold text-surface-900 dark:text-surface-100">League Settings</h1>
+                    <h1 className="text-2xl font-bold text-surface-900 dark:text-surface-100">{words.One} Settings</h1>
                     <p className="text-surface-500 dark:text-surface-400">{group.name}</p>
                 </div>
             </div>
@@ -151,7 +156,7 @@ export default function GroupSettings() {
                     <div className="p-6 border-b border-surface-100 dark:border-surface-700">
                         <h2 className="text-lg font-semibold text-surface-900 dark:text-surface-50">General</h2>
                         <p className="text-sm text-surface-500 dark:text-surface-400 mt-1">
-                            Manage your league's basic information
+                            Manage your {words.one}'s basic information
                         </p>
                     </div>
                     <div className="p-6">
@@ -174,7 +179,7 @@ export default function GroupSettings() {
                                     {group.description || 'No description'}
                                 </p>
                                 <p className="text-sm text-surface-400 dark:text-surface-500 mt-2">
-                                    /leagues/{group.slug}
+                                    {groupPath(group)}
                                 </p>
                             </div>
                             <button
@@ -187,12 +192,12 @@ export default function GroupSettings() {
                     </div>
                 </section>
 
-                {/* Layout Settings */}
-                <section className="card">
+                {/* Layout Settings: a classroom always uses the lesson layout */}
+                {kind === 'league' && (<section className="card">
                     <div className="p-6 border-b border-surface-100 dark:border-surface-700">
                         <h2 className="text-lg font-semibold text-surface-900 dark:text-surface-50">Layout</h2>
                         <p className="text-sm text-surface-500 dark:text-surface-400 mt-1">
-                            Choose the league detail page layout
+                            Choose the {words.one} detail page layout
                         </p>
                     </div>
                     <div className="p-6">
@@ -297,14 +302,14 @@ export default function GroupSettings() {
                             </button>
                         </div>
                     </div>
-                </section>
+                </section>)}
 
                 {/* Access Type Settings */}
                 {PB_FEATURES.payments && (<section className="card">
                     <div className="p-6 border-b border-surface-100 dark:border-surface-700">
                         <h2 className="text-lg font-semibold text-surface-900 dark:text-surface-50">Access Type</h2>
                         <p className="text-sm text-surface-500 dark:text-surface-400 mt-1">
-                            Control who can access this league
+                            Control who can access this {words.one}
                         </p>
                     </div>
                     <div className="p-6">
@@ -329,7 +334,7 @@ export default function GroupSettings() {
                                             Free Access
                                         </h3>
                                         <p className="text-sm text-surface-500 dark:text-surface-400 mt-1">
-                                            All members can join this league
+                                            All members can join this {words.one}
                                         </p>
                                     </div>
                                 </div>
@@ -383,12 +388,12 @@ export default function GroupSettings() {
                     <div className="mb-4">
                         <h2 className="text-lg font-semibold text-surface-900 dark:text-surface-50">Members</h2>
                         <p className="text-sm text-surface-500 dark:text-surface-400 mt-1">
-                            Manage league members and their roles
+                            Manage {words.one} members and their roles
                         </p>
                     </div>
                     <GroupMembers
                         groupId={group.id}
-                        userRole={group.user_role}
+                        userRole={kind === 'classroom' && isPlatformAdmin ? 'admin' : group.user_role}
                         compact={false}
                         limit={50}
                         onMemberChange={fetchGroup}
@@ -407,9 +412,9 @@ export default function GroupSettings() {
                         <div className="p-6">
                             <div className="flex flex-col sm:flex-row items-start justify-between gap-4">
                                 <div>
-                                    <h3 className="font-medium text-surface-900 dark:text-surface-100">Delete this league</h3>
+                                    <h3 className="font-medium text-surface-900 dark:text-surface-100">Delete this {words.one}</h3>
                                     <p className="text-sm text-surface-500 dark:text-surface-400 mt-1">
-                                        Once you delete a league, there is no going back. All posts, comments, and member data will be permanently deleted.
+                                        Once you delete a {words.one}, there is no going back. All {kind === 'classroom' ? 'modules, lessons, ' : ''}posts, comments, and member data will be permanently deleted.
                                     </p>
                                 </div>
                                 <button
@@ -417,7 +422,7 @@ export default function GroupSettings() {
                                     className="px-4 py-2 bg-red-600 text-white rounded-lg font-medium hover:bg-red-700 transition-colors flex items-center gap-2 flex-shrink-0"
                                 >
                                     <Trash2 className="w-4 h-4" />
-                                    Delete League
+                                    Delete {words.One}
                                 </button>
                             </div>
                         </div>
@@ -436,21 +441,21 @@ export default function GroupSettings() {
             {/* Delete Confirmation Modal */}
             {showDeleteConfirm && (
                 <div className="fixed inset-0 bg-black/50 dark:bg-black/70 flex items-center justify-center z-50 p-4">
-                    <div role="dialog" aria-modal="true" aria-label="Delete League" className="bg-white dark:bg-surface-900 rounded-xl w-full max-w-md max-h-[90dvh] overflow-y-auto p-6">
+                    <div role="dialog" aria-modal="true" aria-label={`Delete ${words.One}`} className="bg-white dark:bg-surface-900 rounded-xl w-full max-w-md max-h-[90dvh] overflow-y-auto p-6">
                         <div className="flex items-center gap-3 text-red-600 dark:text-red-400 mb-4">
                             <AlertTriangle className="w-6 h-6" />
-                            <h2 className="text-xl font-semibold">Delete League</h2>
+                            <h2 className="text-xl font-semibold">Delete {words.One}</h2>
                         </div>
                         <p className="text-surface-600 dark:text-surface-300 mb-4">
                             This action cannot be undone. This will permanently delete the
                             <strong> {group.name} </strong>
-                            league and all of its content.
+                            {words.one} and all of its content.
                         </p>
                         <p className="text-surface-600 dark:text-surface-300 mb-4">
                             Please type <strong>{group.name}</strong> to confirm.
                         </p>
                         <input
-                            aria-label="League name to confirm deletion"
+                            aria-label={`${words.One} name to confirm deletion`}
                             type="text"
                             value={deleteConfirmText}
                             onChange={(e) => setDeleteConfirmText(e.target.value)}
@@ -473,7 +478,7 @@ export default function GroupSettings() {
                                 className="flex-1 px-4 py-2.5 bg-red-600 text-white rounded-lg font-medium hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                             >
                                 {isDeleting && <Loader2 className="w-4 h-4 animate-spin" />}
-                                Delete League
+                                Delete {words.One}
                             </button>
                         </div>
                     </div>

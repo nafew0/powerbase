@@ -1,6 +1,10 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Lock, Loader2 } from 'lucide-react';
+import { PostFeed } from '@/components/feed';
+import { useRewardContext } from '@/game';
+import { groupKind, kindWords } from '@/lib/groupKind';
+import { Button, Tabs } from '@/ui';
 import { useAuth } from '@/contexts/AuthContext';
 import type { GroupWithDetails } from '@/services/group';
 import type { TabValue } from '@/components/groups/GroupTabs';
@@ -11,6 +15,7 @@ import {
     getRecordingById,
     getAdjacentRecordings,
     deleteModule,
+    reorderModules,
 } from '@/services/module';
 import CompactGroupHeader from './CompactGroupHeader';
 import LearnSidebar from './LearnSidebar';
@@ -20,6 +25,10 @@ import LessonPlayer from './LessonPlayer';
 import ManageModuleModal from './ManageModuleModal';
 import { AddRecordingModal, UploadAssetsModal } from '@/components/groups';
 import CommentSection from '@/components/feed/CommentSection';
+import GroupMembers from '@/components/groups/GroupMembers';
+import AddMember from './AddMember';
+
+type Section = 'lessons' | 'discussion' | 'members';
 
 interface LearnGroupLayoutProps {
     group: GroupWithDetails;
@@ -36,8 +45,18 @@ interface LearnGroupLayoutProps {
 export default function LearnGroupLayout({
     group,
     canViewContent,
+    onJoin,
+    onLeave,
+    isJoining,
+    isLeaving,
+    onMemberChange,
 }: LearnGroupLayoutProps) {
-    const { user } = useAuth();
+    const { user, isPlatformAdmin } = useAuth();
+    const { celebrate } = useRewardContext();
+    const words = kindWords(groupKind(group));
+    // PowerBase admins manage every classroom, whether or not they joined it.
+    const role = isPlatformAdmin ? 'admin' : group.user_role;
+    const canManage = role === 'admin' || role === 'moderator';
     const [searchParams, setSearchParams] = useSearchParams();
 
     // State
@@ -48,6 +67,8 @@ export default function LearnGroupLayout({
     // Current view state from URL params
     const activeModuleId = searchParams.get('module') || undefined;
     const activeRecordingId = searchParams.get('lesson') || undefined;
+    const requested = searchParams.get('tab');
+    const section: Section = requested === 'discussion' || requested === 'members' ? requested : 'lessons';
 
     // Active module/recording data
     const [activeModule, setActiveModule] = useState<ModuleWithProgress | null>(null);
@@ -62,6 +83,9 @@ export default function LearnGroupLayout({
     const [editingModule, setEditingModule] = useState<Module | null>(null);
     const [showRecordingModal, setShowRecordingModal] = useState(false);
     const [showAssetModal, setShowAssetModal] = useState(false);
+    const [editingRecording, setEditingRecording] = useState<RecordingWithCompletion | null>(null);
+    const [revision, setRevision] = useState(0);
+    const [memberRevision, setMemberRevision] = useState(0);
 
     // Determine view
     const view = activeRecordingId ? 'lesson' : activeModuleId ? 'module' : 'grid';
@@ -171,7 +195,7 @@ export default function LearnGroupLayout({
 
     const handleDeleteModule = async () => {
         if (!activeModule) return;
-        if (!confirm(`Are you sure you want to delete the module "${activeModule.title}"? This will unassign all recordings and assets.`)) return;
+        if (!confirm(`Are you sure you want to delete the module "${activeModule.title}"? Its lessons and files leave the classroom.`)) return;
 
         try {
             await deleteModule(activeModule.id);
@@ -189,9 +213,33 @@ export default function LearnGroupLayout({
         loadModules();
     };
 
-    const handleCompletionChange = () => {
-        // Refresh all data after completion toggle
-        loadModules();
+    const handleCompletionChange = (completed: boolean) => {
+        if (completed && activeModule) {
+            // A moment on screen, not points: those come from the database.
+            const others = (moduleRecordings[activeModule.id] ?? []).filter(lesson => lesson.id !== activeRecordingId);
+            const finished = others.every(lesson => lesson.is_completed);
+            const wasDone = moduleRecordings[activeModule.id]?.find(lesson => lesson.id === activeRecordingId)?.is_completed;
+            if (finished && !wasDone) celebrate({ tier: 3, title: 'Module complete', detail: activeModule.title });
+        }
+        void loadModules();
+    };
+
+    const handleMoveModule = async (step: -1 | 1) => {
+        const from = modules.findIndex(module => module.id === activeModuleId);
+        const next = [...modules];
+        [next[from], next[from + step]] = [next[from + step], next[from]];
+        setModules(next);
+        try {
+            await reorderModules(group.id, next.map(module => module.id));
+        } catch {
+            alert('The new order could not be saved.');
+        }
+        void loadModules();
+    };
+
+    const closeRecordingModal = () => {
+        setShowRecordingModal(false);
+        setEditingRecording(null);
     };
 
     if (!canViewContent) {
@@ -202,10 +250,10 @@ export default function LearnGroupLayout({
                         <Lock className="w-8 h-8 text-surface-400 dark:text-surface-500" />
                     </div>
                     <h3 className="text-lg font-medium text-surface-900 dark:text-surface-50 mb-2">
-                        This is a private league
+                        This is a private {words.one}
                     </h3>
                     <p className="text-surface-500 dark:text-surface-400 max-w-md mx-auto">
-                        You need to be a member to see the content of this league.
+                        An admin adds members to this {words.one}.
                     </p>
                 </div>
             </div>
@@ -220,52 +268,94 @@ export default function LearnGroupLayout({
         );
     }
 
+    const moduleIndex = modules.findIndex(module => module.id === activeModuleId);
+    const lessons = activeModuleId ? moduleRecordings[activeModuleId] ?? [] : [];
+
     return (
         <div className="flex min-h-[calc(100vh-4rem)]">
-            {/* Left Sidebar */}
-            <LearnSidebar
-                modules={modules}
-                moduleRecordings={moduleRecordings}
-                activeModuleId={activeModuleId}
-                activeRecordingId={activeRecordingId}
-                onSelectModule={navigateToModule}
-                onSelectLesson={navigateToLesson}
-                onBackToModules={navigateToGrid}
-                showBackButton={view !== 'grid'}
-            />
+            {/* Module and lesson list */}
+            {section === 'lessons' && view !== 'grid' && (
+                <LearnSidebar
+                    modules={modules}
+                    moduleRecordings={moduleRecordings}
+                    activeModuleId={activeModuleId}
+                    activeRecordingId={activeRecordingId}
+                    onSelectModule={navigateToModule}
+                    onSelectLesson={navigateToLesson}
+                    onBackToModules={navigateToGrid}
+                    showBackButton
+                />
+            )}
 
-            {/* Main Content Area */}
-            <main className="flex-1 min-w-0 overflow-y-auto">
-                {/* Compact Header */}
-                <CompactGroupHeader group={group} />
+            <div className="min-w-0 flex-1">
+                <CompactGroupHeader
+                    group={group}
+                    canEditSettings={isPlatformAdmin}
+                    onJoin={onJoin}
+                    onLeave={onLeave}
+                    isJoining={isJoining}
+                    isLeaving={isLeaving}
+                />
 
-                {/* Content */}
-                <div className="p-6">
-                    {view === 'grid' && (
+                <div className="p-4 sm:p-6">
+                    <Tabs<Section>
+                        className="mb-6 max-w-full overflow-x-auto"
+                        value={section}
+                        onChange={next => setSearchParams(next === 'lessons' ? {} : { tab: next })}
+                        tabs={[{ value: 'lessons', label: 'Modules' }, { value: 'discussion', label: 'Discussion' }, { value: 'members', label: 'Members' }]}
+                    />
+
+                    {section === 'discussion' && (
+                        <div className="mx-auto max-w-2xl">
+                            <PostFeed
+                                groupId={group.id}
+                                canPost={group.is_member || isPlatformAdmin}
+                                joinPrompt={!group.is_private && (
+                                    <Button block disabled={isJoining} onClick={onJoin}>Join this {words.one} to post</Button>
+                                )}
+                            />
+                        </div>
+                    )}
+
+                    {section === 'members' && (
+                        <div className="mx-auto max-w-3xl space-y-4">
+                            {canManage && <AddMember groupId={group.id} onAdded={() => { setMemberRevision(n => n + 1); onMemberChange(); }} />}
+                            <GroupMembers key={memberRevision} groupId={group.id} userRole={role} compact={false} limit={50} />
+                        </div>
+                    )}
+
+                    {section === 'lessons' && view === 'grid' && (
                         <ModuleGrid
                             modules={modules}
-                            isLoading={isLoading}
-                            userRole={group.user_role}
+                            isLoading={isLoading && modules.length === 0}
+                            userRole={role}
                             onModuleClick={navigateToModule}
                             onAddModule={handleAddModule}
                         />
                     )}
 
-                    {view === 'module' && activeModule && (
+                    {section === 'lessons' && view === 'module' && activeModule && (
                         <ModuleDetail
+                            key={activeModule.id}
                             module={activeModule}
-                            userRole={group.user_role}
+                            userRole={role}
+                            revision={revision}
                             onLessonClick={(recId) => navigateToLesson(activeModule.id, recId)}
                             onBack={navigateToGrid}
                             onAddRecording={() => setShowRecordingModal(true)}
+                            onEditRecording={lesson => { setEditingRecording(lesson); setShowRecordingModal(true); }}
                             onAddAsset={() => setShowAssetModal(true)}
                             onEditModule={handleEditModule}
                             onDeleteModule={handleDeleteModule}
+                            onMoveModule={step => void handleMoveModule(step)}
+                            canMove={{ up: moduleIndex > 0, down: moduleIndex < modules.length - 1 }}
+                            onLessonsChange={() => void loadModules()}
                         />
                     )}
 
-                    {view === 'lesson' && activeRecording && activeModuleId && user && (
+                    {section === 'lessons' && view === 'lesson' && activeRecording && activeModuleId && user && (
                         <LessonPlayer
+                            key={activeRecording.id}
                             recording={activeRecording}
                             moduleId={activeModuleId}
                             userId={user.id}
@@ -273,6 +363,7 @@ export default function LearnGroupLayout({
                             nextRecording={adjacentRecordings.next}
                             onNavigate={handleLessonNavigate}
                             onCompletionChange={handleCompletionChange}
+                            onEdit={canManage ? () => { setEditingRecording(activeRecording); setShowRecordingModal(true); } : undefined}
                             commentSection={
                                 <CommentSection
                                     recordingId={activeRecording.id}
@@ -283,7 +374,7 @@ export default function LearnGroupLayout({
                         />
                     )}
                 </div>
-            </main>
+            </div>
 
             {/* Modals */}
             <ManageModuleModal
@@ -295,17 +386,20 @@ export default function LearnGroupLayout({
                 }}
                 onSuccess={handleModuleModalSuccess}
                 editingModule={editingModule}
-                nextOrder={modules.length}
+                nextOrder={Math.max(-1, ...modules.map(module => module.display_order)) + 1}
             />
 
             <AddRecordingModal
                 isOpen={showRecordingModal}
                 groupId={group.id}
                 moduleId={activeModuleId}
-                onClose={() => setShowRecordingModal(false)}
+                editingRecording={editingRecording}
+                nextOrder={Math.max(-1, ...lessons.map(lesson => lesson.display_order)) + 1}
+                onClose={closeRecordingModal}
                 onSuccess={() => {
-                    setShowRecordingModal(false);
-                    loadModules();
+                    closeRecordingModal();
+                    setRevision(n => n + 1);
+                    void loadModules();
                 }}
             />
 
@@ -316,7 +410,7 @@ export default function LearnGroupLayout({
                 onClose={() => setShowAssetModal(false)}
                 onSuccess={() => {
                     setShowAssetModal(false);
-                    loadModules();
+                    setRevision(n => n + 1);
                 }}
             />
         </div>

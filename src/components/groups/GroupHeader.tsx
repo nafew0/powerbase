@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Settings, Users, Lock, Globe, LogOut, UserPlus } from 'lucide-react';
 import type { GroupWithDetails } from '@/services/group';
 import { hasPermission } from '@/services/group';
+import { groupKind, groupPath, kindWords } from '@/lib/groupKind';
 
 interface GroupHeaderProps {
     group: GroupWithDetails;
@@ -58,7 +59,7 @@ export default function GroupHeader({
                         <>
                             {canEditSettings && (
                                 <Link
-                                    to={`/leagues/${group.slug}/settings`}
+                                    to={groupPath(group, '/settings')}
                                     className="flex items-center gap-2 px-4 py-2 rounded-lg bg-surface-100 dark:bg-surface-800 text-surface-700 dark:text-surface-300 hover:bg-surface-200 dark:hover:bg-surface-700 transition-colors text-sm font-medium"
                                 >
                                     <Settings className="w-4 h-4" />
@@ -84,7 +85,7 @@ export default function GroupHeader({
                                 className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary-600 text-white hover:bg-primary-700 transition-colors text-sm font-medium disabled:opacity-50"
                             >
                                 <UserPlus className="w-4 h-4" />
-                                {isJoining ? 'Joining...' : 'Join League'}
+                                {isJoining ? 'Joining...' : `Join ${kindWords(groupKind(group)).One}`}
                             </button>
                         )
                     )}

@@ -31,6 +31,7 @@ export interface SearchResultGroup {
     id: string;
     name: string;
     slug: string;
+    kind: string;
     description: string | null;
     avatar_url: string | null;
     is_private: boolean | null;
@@ -157,7 +158,7 @@ export async function searchGroups(
 
     const { data, error } = await supabase
         .from('groups')
-        .select('id, name, slug, description, avatar_url, is_private, is_premium')
+        .select('id, name, slug, description, avatar_url, is_private, is_premium, kind')
         .or(`name.ilike.%${query}%,description.ilike.%${query}%`)
         .eq('is_private', false) // Only show public groups
         .limit(limit);
@@ -180,6 +181,7 @@ export async function searchGroups(
                 id: group.id,
                 name: group.name,
                 slug: group.slug,
+                kind: group.kind,
                 description: group.description,
                 avatar_url: group.avatar_url,
                 is_private: group.is_private,

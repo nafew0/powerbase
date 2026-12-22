@@ -2,7 +2,7 @@
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
 export type Database = {
-
+  
   "graphql_public": {
           Tables: {
             [_ in never]: never
@@ -55,7 +55,7 @@ isOneToOne: true
                     "created_at"?: string | null,"description"?: string | null,"file_name"?: string | null,"file_url"?: string | null,"icon_url"?: string | null,"id"?: string,"instructions"?: string | null,"is_active"?: boolean | null,"monthly_limit"?: number,"name"?: string,"product_type"?: string,"slug"?: string,"updated_at"?: string | null
                   }
                   Relationships: [
-
+                    
                   ]
                 },"activation_requests": {
                   Row: {
@@ -535,14 +535,14 @@ isOneToOne: false
                   ]
                 },"groups": {
                   Row: {
-                    "avatar_url": string | null,"cover_url": string | null,"created_at": string | null,"created_by": string | null,"description": string | null,"id": string,"is_premium": boolean | null,"is_private": boolean | null,"layout_mode": string,"name": string,"slug": string,"updated_at": string | null
+                    "avatar_url": string | null,"cover_url": string | null,"created_at": string | null,"created_by": string | null,"description": string | null,"id": string,"is_premium": boolean | null,"is_private": boolean | null,"kind": string,"layout_mode": string,"name": string,"slug": string,"updated_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "avatar_url"?: string | null,"cover_url"?: string | null,"created_at"?: string | null,"created_by"?: string | null,"description"?: string | null,"id"?: string,"is_premium"?: boolean | null,"is_private"?: boolean | null,"layout_mode"?: string,"name": string,"slug": string,"updated_at"?: string | null
+                    "avatar_url"?: string | null,"cover_url"?: string | null,"created_at"?: string | null,"created_by"?: string | null,"description"?: string | null,"id"?: string,"is_premium"?: boolean | null,"is_private"?: boolean | null,"kind"?: string,"layout_mode"?: string,"name": string,"slug": string,"updated_at"?: string | null
                   }
                   Update: {
-                    "avatar_url"?: string | null,"cover_url"?: string | null,"created_at"?: string | null,"created_by"?: string | null,"description"?: string | null,"id"?: string,"is_premium"?: boolean | null,"is_private"?: boolean | null,"layout_mode"?: string,"name"?: string,"slug"?: string,"updated_at"?: string | null
+                    "avatar_url"?: string | null,"cover_url"?: string | null,"created_at"?: string | null,"created_by"?: string | null,"description"?: string | null,"id"?: string,"is_premium"?: boolean | null,"is_private"?: boolean | null,"kind"?: string,"layout_mode"?: string,"name"?: string,"slug"?: string,"updated_at"?: string | null
                   }
                   Relationships: [
                     {
@@ -833,7 +833,7 @@ isOneToOne: false
                     "created_at"?: string | null,"expires_at"?: string,"id"?: string,"token_hash"?: string,"used_at"?: string | null,"user_id"?: string
                   }
                   Relationships: [
-
+                    
                   ]
                 },"point_activities": {
                   Row: {
@@ -961,14 +961,14 @@ isOneToOne: false
                   ]
                 },"recordings": {
                   Row: {
-                    "created_at": string | null,"description": string | null,"display_order": number,"group_id": string,"id": string,"module_id": string | null,"published_by": string,"thumbnail_url": string | null,"title": string,"video_id": string,"video_platform": string,"video_url": string
+                    "content": string | null,"created_at": string | null,"description": string | null,"display_order": number,"group_id": string,"id": string,"module_id": string | null,"published_by": string,"thumbnail_url": string | null,"title": string,"video_id": string | null,"video_platform": string | null,"video_url": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string | null,"description"?: string | null,"display_order"?: number,"group_id": string,"id"?: string,"module_id"?: string | null,"published_by": string,"thumbnail_url"?: string | null,"title": string,"video_id": string,"video_platform": string,"video_url": string
+                    "content"?: string | null,"created_at"?: string | null,"description"?: string | null,"display_order"?: number,"group_id": string,"id"?: string,"module_id"?: string | null,"published_by": string,"thumbnail_url"?: string | null,"title": string,"video_id"?: string | null,"video_platform"?: string | null,"video_url"?: string | null
                   }
                   Update: {
-                    "created_at"?: string | null,"description"?: string | null,"display_order"?: number,"group_id"?: string,"id"?: string,"module_id"?: string | null,"published_by"?: string,"thumbnail_url"?: string | null,"title"?: string,"video_id"?: string,"video_platform"?: string,"video_url"?: string
+                    "content"?: string | null,"created_at"?: string | null,"description"?: string | null,"display_order"?: number,"group_id"?: string,"id"?: string,"module_id"?: string | null,"published_by"?: string,"thumbnail_url"?: string | null,"title"?: string,"video_id"?: string | null,"video_platform"?: string | null,"video_url"?: string | null
                   }
                   Relationships: [
                     {
@@ -1075,7 +1075,7 @@ isOneToOne: false
                     "color"?: string | null,"created_at"?: string | null,"id"?: string,"name"?: string,"slug"?: string
                   }
                   Relationships: [
-
+                    
                   ]
                 },"showcases": {
                   Row: {
@@ -1175,7 +1175,7 @@ isOneToOne: false
                     "created_at"?: string | null,"error_message"?: string | null,"event_type"?: string,"id"?: string,"ip_address"?: string | null,"payload"?: NonNullable<Json>,"processed"?: boolean | null,"processed_at"?: string | null,"stripe_event_id"?: string | null
                   }
                   Relationships: [
-
+                    
                   ]
                 },"trades": {
                   Row: {
@@ -1189,7 +1189,7 @@ isOneToOne: false
                     "id"?: string,"name"?: string,"scope"?: string
                   }
                   Relationships: [
-
+                    
                   ]
                 }
           }
@@ -1515,7 +1515,7 @@ export type CompositeTypes<
 export const Constants = {
   "graphql_public": {
           Enums: {
-
+            
           }
         },"public": {
           Enums: {

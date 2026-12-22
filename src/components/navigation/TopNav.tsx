@@ -104,7 +104,7 @@ function TopNav() {
                     </Link>
 
                     <div className="hidden max-w-full flex-1 md:flex lg:max-w-3xl">
-                        <GlobalSearch className="w-full" placeholder="Search members, posts, leagues..." />
+                        <GlobalSearch className="w-full" placeholder="Search members, posts, classrooms..." />
                     </div>
 
                     <div className="flex items-center gap-1">
@@ -226,7 +226,7 @@ function TopNav() {
                     <div className="border-t border-pb-border py-3 md:hidden">
                         <GlobalSearch
                             className="w-full"
-                            placeholder="Search members, posts, leagues..."
+                            placeholder="Search members, posts, classrooms..."
                             autoFocus
                             onClose={() => setIsSearchOpen(false)}
                         />

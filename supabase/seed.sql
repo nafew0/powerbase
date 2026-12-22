@@ -100,3 +100,27 @@ BEGIN
         FROM groups g WHERE g.slug=person.slug;
     END LOOP;
 END $$;
+
+-- A sample classroom (Opus): two modules, a video lesson and text lessons.
+DO $$
+DECLARE teacher uuid; room uuid; first_module uuid; second_module uuid;
+BEGIN
+    SELECT id INTO teacher FROM profiles WHERE username='sara';
+    INSERT INTO groups (slug,name,description,kind,layout_mode,created_by)
+    VALUES ('sales-basics','Sales basics','Four short lessons on turning a first conversation into a customer.','classroom','learn',teacher)
+    RETURNING id INTO room;
+    INSERT INTO group_members (group_id,user_id) SELECT room,id FROM profiles WHERE username='maya';
+    INSERT INTO modules (group_id,title,description,display_order,created_by)
+    VALUES (room,'Start here','What this class covers and how to use it.',0,teacher) RETURNING id INTO first_module;
+    INSERT INTO modules (group_id,title,description,display_order,created_by)
+    VALUES (room,'The first conversation','Listen first, then offer one clear next step.',1,teacher) RETURNING id INTO second_module;
+    INSERT INTO recordings (group_id,module_id,title,description,content,video_url,video_platform,video_id,display_order,published_by) VALUES
+    (room,first_module,'Welcome','A sample video lesson.','<p>Watch the video, then mark the lesson complete.</p>',
+        'https://www.youtube.com/watch?v=aqz-KE-bpKQ','youtube','aqz-KE-bpKQ',0,teacher),
+    (room,first_module,'How to use this class',NULL,'<h2>Three steps</h2><ol><li>Read or watch the lesson.</li><li>Ask a question below it.</li><li>Mark it complete.</li></ol>',NULL,NULL,NULL,1,teacher),
+    (room,second_module,'Ask before you pitch',NULL,'<p>Write down <strong>three questions</strong> you will ask before you talk about price.</p>',NULL,NULL,NULL,0,teacher),
+    (room,second_module,'One next step',NULL,'<p>End every conversation with one date and one action.</p>',NULL,NULL,NULL,1,teacher);
+    INSERT INTO comments (recording_id,author_id,content)
+    SELECT r.id,p.id,'My three questions: budget, deadline, and who decides.' FROM recordings r,profiles p
+    WHERE r.title='Ask before you pitch' AND p.username='maya';
+END $$;
