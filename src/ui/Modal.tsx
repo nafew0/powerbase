@@ -17,19 +17,33 @@ interface ModalProps {
 export function Modal({ open, onClose, title, children, footer, size = 'md' }: ModalProps) {
     const panelRef = useRef<HTMLDivElement>(null);
 
+    const close = useRef(onClose);
+    close.current = onClose;
+
     useEffect(() => {
         if (!open) return;
         const previous = document.activeElement as HTMLElement | null;
         panelRef.current?.focus();
         const onKey = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') onClose();
+            if (e.key === 'Escape') close.current();
+            // Tab stays inside the dialog while it is open.
+            if (e.key !== 'Tab' || !panelRef.current) return;
+            const stops = [...panelRef.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [contenteditable="true"], [tabindex="0"]')]
+                .filter(stop => stop.offsetParent !== null);
+            const active = document.activeElement;
+            if (!stops.length || !panelRef.current.contains(active)) { e.preventDefault(); (stops[0] ?? panelRef.current).focus(); return; }
+            const edge = e.shiftKey ? stops[0] : stops[stops.length - 1];
+            if (active === edge || (e.shiftKey && active === panelRef.current)) {
+                e.preventDefault();
+                (e.shiftKey ? stops[stops.length - 1] : stops[0]).focus();
+            }
         };
         document.addEventListener('keydown', onKey);
         return () => {
             document.removeEventListener('keydown', onKey);
             previous?.focus?.();
         };
-    }, [open, onClose]);
+    }, [open]);
 
     return (
         <AnimatePresence>

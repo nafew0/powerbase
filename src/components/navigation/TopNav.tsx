@@ -186,9 +186,9 @@ function TopNav() {
                                                 <Settings className="h-4 w-4" />
                                                 <span>Settings</span>
                                             </Link>
-                                            <Link to="/guide" className="dropdown-item" onClick={closeMenu}>
+                                            <Link to={PB_FEATURES.howItWorks ? '/how-it-works' : '/guide'} className="dropdown-item" onClick={closeMenu}>
                                                 <HelpCircle className="h-4 w-4" />
-                                                <span>Guide</span>
+                                                <span>How PowerBase works</span>
                                             </Link>
                                             <button type="button" className="dropdown-item" onClick={() => setSoundOn(!soundOn)}>
                                                 {soundOn ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}

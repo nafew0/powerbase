@@ -7,6 +7,8 @@ export { Card } from './Card';
 export { Chip } from './Chip';
 export { Coin } from './Coin';
 export { Countdown } from './Countdown';
+export { DialogHost } from './DialogHost';
+export { askFirst, tell } from './dialogs';
 export { EmptyState } from './EmptyState';
 export { Logo, LogoMark, LogoTile } from './Logo';
 export { Modal } from './Modal';

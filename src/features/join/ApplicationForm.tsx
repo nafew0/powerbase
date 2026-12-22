@@ -1,11 +1,11 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/services/supabase';
-import { uploadAvatar } from '@/services/s3';
 import { Button, ProgressBar } from '@/ui';
 import { useRewardContext } from '@/game';
 import type { Database } from '@/types';
+import PhotoPicker from './PhotoPicker';
 import { LeaguePicker, useChoices } from './shared';
 
 const intents = { find: 'Find services', offer: 'Offer services', both: 'Both' };
@@ -39,6 +39,10 @@ export default function ApplicationForm({ joined, submitted }: { joined?: string
     if (!joined) steps.push('value','heard');
     const step = steps[index];
     const last = index === steps.length - 1;
+    // Each question starts at its title, also for a screen reader.
+    const title = useRef<HTMLHeadingElement>(null);
+    const seen = useRef(index);
+    useEffect(() => { if (seen.current !== index) { seen.current = index; title.current?.focus(); } }, [index]);
     const leagues = choices?.leagues.filter(g => ids.includes(g.id)) ?? [];
     const available = (scope: string, slug: string) => scope === 'all' || scope === (slug === 'esmg' ? 'esmg' : 'regional');
     const trades = choices?.trades.filter(t => leagues.some(g => available(t.scope, g.slug))) ?? [];
@@ -78,24 +82,13 @@ export default function ApplicationForm({ joined, submitted }: { joined?: string
     return <form className="space-y-5" onSubmit={next}>
         <ProgressBar value={(index + 3) / (steps.length + 2)} label="Your progress" />
         <p className="eyebrow text-pb-accent-text">{joined ? 'Welcome to PowerBase' : 'Your application'}</p>
-        <h1 className="text-2xl font-semibold">{headings[step]}</h1>
+        <h1 ref={title} tabIndex={-1} className="text-2xl font-semibold outline-none focus-visible:ring-0 focus-visible:ring-offset-0">{headings[step]}</h1>
         <fieldset key={step} disabled={busy} className="min-w-0 space-y-4">
             {step === 'name' && <>
                 <label className="block">Full name
                     <input className="input mt-2 w-full" autoComplete="name" required maxLength={80} value={name} onChange={e => setName(e.target.value)} />
                 </label>
-                <label className="block">Photo (optional)
-                    <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="input mt-2 w-full"
-                        onChange={async e => {
-                            const file = e.target.files?.[0];
-                            if (!file || !user) return;
-                            setBusy(true); setError('');
-                            try { setAvatar((await uploadAvatar(file, user.id)).url); }
-                            catch { setError('Photo upload failed. Try an image under 5 MB or continue without it.'); }
-                            finally { setBusy(false); }
-                        }} />
-                </label>
-                {avatar && <img alt="Your photo" src={avatar} className="h-16 w-16 rounded-full object-cover" />}
+                <PhotoPicker name={name} userId={user?.id} url={avatar} change={setAvatar} busy={setBusy} />
             </>}
             {step === 'intent' && (Object.keys(intents) as (keyof typeof intents)[]).map(key => (
                 <Button block key={key} className="min-h-11" aria-pressed={intent === key}
@@ -134,7 +127,7 @@ export default function ApplicationForm({ joined, submitted }: { joined?: string
             setError('');
         }}>Continue without a QR code</Button>}
         <div className="flex gap-2">
-            {index > 0 && <Button variant="ghost" disabled={busy} onClick={() => { setError(''); setIndex(index - 1); }}>Back</Button>}
+            {index > 0 && <Button variant="ghost" className="min-h-11" disabled={busy} onClick={() => { setError(''); setIndex(index - 1); }}>Back</Button>}
             <Button className="min-h-11 flex-1" type="submit" disabled={busy || !valid}>
                 {busy ? 'Saving…' : !last ? 'Continue' : joined ? 'Enter PowerBase' : 'Submit application'}
             </Button>

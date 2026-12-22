@@ -21,7 +21,7 @@ export function openStep(step: ChecklistStep, game: Pick<GameState, 'welcome_pos
         case 'first_saved_contact':
             return { title: 'Save your first contact', hint: 'Tap the star on someone in the directory.', to: '/directory' };
         case 'read_rules':
-            return { title: 'Read the community rules', hint: 'Two minutes in the Library.', to: '/library' };
+            return { title: 'Read the community rules', hint: 'Two minutes in the Library.', to: '/library/rules' };
     }
 }
 

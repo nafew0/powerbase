@@ -19,6 +19,7 @@ import {
     ClipboardList,
     Flag,
     BarChart3,
+    BookOpen,
     CreditCard,
     Key,
     Rocket,
@@ -27,6 +28,7 @@ import {
 import { PB_FEATURES, type PbFeature } from '../config/features';
 import { useEffect, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
+import { useAdminTime } from '../features/admin-powerbase/useAdminTime';
 
 type NavItem = {
     path: string;
@@ -38,7 +40,7 @@ type NavItem = {
 };
 
 const allNavItems: NavItem[] = [
-    { path: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
+    { path: '/admin', label: 'Today', icon: LayoutDashboard, end: true },
     { path: '/admin/metrics', label: 'Weekly metrics', icon: BarChart3, pbFeature: 'adminMetrics' },
     { path: '/admin/applications', label: 'Applications', icon: UserCheck, pbFeature: 'adminApplications' },
     { path: '/admin/invites', label: 'Invites', icon: MailPlus, pbFeature: 'adminInvites' },
@@ -52,6 +54,7 @@ const allNavItems: NavItem[] = [
     { path: '/admin/reports', label: 'Reports', icon: Flag, pbFeature: 'adminReports', moderatorAccess: true },
     { path: '/admin/content', label: 'Content', icon: FileText, moderatorAccess: true },
     { path: '/admin/categories', label: 'Categories', icon: Tag },
+    { path: '/admin/library', label: 'Library', icon: BookOpen, pbFeature: 'library' },
     { path: '/admin/announcements', label: 'Announcements', icon: Megaphone },
     { path: '/admin/backups', label: 'Backups', icon: Database },
     { path: '/admin/site-settings', label: 'Site Settings', icon: Settings },
@@ -85,6 +88,7 @@ export default function AdminLayout() {
     }, []);
     const { isPlatformAdmin, profile } = useAuth();
     const isModerator = profile?.role === 'moderator';
+    useAdminTime(isPlatformAdmin || isModerator);
 
     // Filter nav items based on role
     const visibleNavItems = isModerator
@@ -142,7 +146,7 @@ export default function AdminLayout() {
                                     end={end}
                                     className={({ isActive }) =>
                                         `flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors ${isActive
-                                            ? 'bg-primary-500 text-white'
+                                            ? 'bg-pb-accent text-pb-on-accent'
                                             : 'text-gray-300 hover:bg-gray-700 hover:text-white'
                                         }`
                                     }
