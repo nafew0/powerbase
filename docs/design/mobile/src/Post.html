@@ -1,0 +1,25 @@
+Post and comments
+[[sky|.4|8]][[fx]]
+[[hd|<a href="League.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; min-width: 60px; color: #f5f3ef; text-decoration: none">SFLBL</a>|Home|<a href="Report.dc.html" aria-label="Report or block" style="display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; color: #b0b0b8">[[i|ellipsis|22]]</a>]]
+<div data-scroll s="rel x1 sy" style="padding-bottom: 110px">
+<div s="px20 pt6"><div s="f ac g12"><a href="Profile.dc.html" aria-label="Arif Khan's profile" s="a0 if">[[av|AK|50|gold]]</a><span s="c x1"><span s="f ac g6 b6 t16">Arif Khan [[badge|holder|20]]</span><span s="t13 sil">Videographer, 1 hour ago</span></span><a href="Chat.dc.html" s="btns" style="min-height: 44px; padding: 0 16px; font-size: 14px">Message</a></div>
+<h1 s="bo t34 lh110 mt20 mb0">A morning in Miami</h1><p s="t17 lh160 mt12 mb0">I film cafés before opening so the team can work without a camera in the way.</p></div>
+<div s="f g8 sx px20 mt18"><div s="x0 ov r20" style="width: 290px">[[scene|cafe|290px|200px]]</div><div s="x0 ov r20" style="width: 290px">[[scene|bread|290px|200px]]</div><div s="x0 ov r20" style="width: 290px">[[scene|sky|290px|200px]]</div></div>
+<div s="f g8 px20 mt14" role="group" aria-label="React"><sc-for list="{{ rx }}" as="r" hint-placeholder-count="4"><button onClick="{{ r.pick }}" aria-pressed="{{ r.on }}" s="b0 f ac g6 px14 r99 t14 b5 num" style="min-height: 44px; border: 1px solid {{ r.line }}; background: {{ r.bg }}; color: {{ r.ink }}; transition: all .2s">{{ r.t }} {{ r.n }}</button></sc-for></div>
+<h2 s="bo t22 px20 mb0" style="margin-top: 28px">Comments</h2>
+<div s="px20"><div s="f g12 pt16">[[av|MR|38]]<div s="x1"><span s="b6">Maya Reyes</span> <span s="t13 sil">55 min</span><p s="mt4 mb0 lh150">Could we get a shot of the first batch of bread coming out?</p></div></div>
+<div s="f g12 pt16" style="padding-left: 50px">[[av|AK|34|gold]]<div s="x1"><span s="b6">Arif Khan</span> <span s="t13 sil">48 min</span><p s="mt4 mb0 lh150">Yes. I'd put a small light inside the oven door. What time does it come out?</p></div></div>
+<sc-for list="{{ mine }}" as="c" hint-placeholder-count="0"><div class="up" s="f g12 pt16">[[av|MR|38]]<div s="x1"><span s="b6">Maya Reyes</span> <span s="t13 sil">now</span><p s="mt4 mb0 lh150">{{ c.t }}</p><span s="if ac g6 t13 goldl b6 mt6">[[coin|16]] +3</span></div></div></sc-for></div>
+</div>
+<div s="abs left0 right0 bot0 z20 f ae g10 px16 bg:deep bt" style="padding-top: 12px; padding-bottom: 34px"><input aria-label="Write a comment" placeholder="Add something useful" value="{{ draft }}" onChange="{{ type }}" s="inp" style="border-radius: 25px"><button onClick="{{ send }}" aria-label="Send comment" s="b0 if ac jc r% x0 void" style="width: 50px; height: 50px; background: #c1b38d; opacity: {{ sendO }}; transition: opacity .2s">[[i|arrow-up|24|2.2]]</button></div>
+<div s="abs z20" style="right: 56px; top: 54px; opacity: {{ pillO }}; transform: translateY({{ pillY }}); transition: all .4s cubic-bezier(.19,1,.22,1); pointer-events: none">[[pill|{{ pts }}|6]]</div>
+@@js
+state = { draft: '', mine: [], on: 'Fire', pts: 71, pill: false };
+renderVals() {
+  const s = this.state, N = { Like: 6, Love: 2, Fire: 3, Clap: 1 };
+  return {
+    rx: Object.keys(N).map((t) => ({ t, on: s.on === t, n: N[t] + (s.on === t ? 1 : 0), line: s.on === t ? '#c1b38d' : '#2a2a32', bg: s.on === t ? 'rgba(193,179,141,.16)' : 'transparent', ink: s.on === t ? '#efe8d6' : '#b0b0b8', pick: () => this.setState({ on: s.on === t ? '' : t }) })),
+    draft: s.draft, type: (e) => this.setState({ draft: e.target.value }), sendO: s.draft.length >= 1 ? 1 : 0.5, mine: s.mine, pts: s.pts, pillO: s.pill ? 1 : 0, pillY: s.pill ? '0' : '-16px',
+    send: (e) => { const t = s.draft.trim() || 'Around 5:40. I can hold the door open for a minute.'; this.setState({ mine: [...s.mine, { t }], draft: '', pill: true }); this.coins(3, this.at(e), { x: 222, y: 76 }); clearTimeout(this.tm); this.tm = setTimeout(() => { this.snd('coin'); this.setState({ pts: this.state.pts + 3 }); this.tm = setTimeout(() => this.setState({ pill: false }), 1800); }, 850); },
+  };
+}

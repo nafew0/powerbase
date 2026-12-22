@@ -1,0 +1,32 @@
+Sign in with a code
+[[sky|.8|9]][[fx]]
+[[hd||Main]]
+<sc-if value="{{ email }}" hint-placeholder-val="{{ true }}"><div class="up" s="rel c g24 px24 pt28 x1">
+<h1 s="m0 bo t34 lh110">What's your email?</h1>
+<p s="m0 sil t16">We'll send a six-digit code. There's no password to remember.</p>
+<div s="c g8"><label for="em" s="t14 b5">Email</label><input id="em" type="email" placeholder="maya@example.test" value="{{ mail }}" onChange="{{ typeMail }}" s="inp" style="min-height: 58px; font-size: 18px"></div>
+<button onClick="{{ send }}" s="btnp w%" style="min-height: 56px">Send my code</button>
+</div></sc-if>
+<sc-if value="{{ code }}" hint-placeholder-val="{{ false }}"><div class="up" s="rel c g24 px24 pt28 x1">
+<h1 s="m0 bo t34 lh110">Enter your code</h1>
+<p s="m0 sil t16">Sent to {{ shownMail }}. It works for 10 minutes.</p>
+<label s="rel" style="display: block"><span s="t14 b5">Six-digit code</span>
+<span aria-hidden="true" s="f g8 mt8"><sc-for list="{{ boxes }}" as="b" hint-placeholder-count="6"><span s="f ac jc x1 r14 bo t30" style="height: 64px; background: rgba(26,26,34,.9); border: 1.5px solid {{ b.line }}; color: #efe8d6; transform: scale({{ b.scale }}); transition: transform .3s cubic-bezier(.34,1.8,.5,1), border-color .2s">{{ b.d }}</span></sc-for></span>
+<input inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="Six-digit code" value="{{ digits }}" onChange="{{ typeCode }}" style="position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 64px; opacity: 0; font-size: 16px"></label>
+<sc-if value="{{ full }}" hint-placeholder-val="{{ false }}"><div class="up" s="c g12"><p s="m0 f ac g8 ok b5">[[i|check|20|2.2]] That's you. Welcome.</p>
+<a href="Apply.dc.html" s="btnp" style="min-height: 56px">Start my application</a><a href="Home.dc.html" s="btns">Open PowerBase as a member</a></div></sc-if>
+<sc-if value="{{ notFull }}" hint-placeholder-val="{{ true }}"><div s="f jb ac"><button onClick="{{ fill }}" s="b0 goldl b5" style="min-height: 44px">Use a sample code</button><button onClick="{{ back }}" s="b0 sil" style="min-height: 44px">Change email</button></div></sc-if>
+</div></sc-if>
+@@js
+state = { step: 'email', mail: '', digits: '' };
+renderVals() {
+  const s = this.state, d = s.digits, full = d.length === 6;
+  const set = (v) => { v = v.replace(/\D/g, '').slice(0, 6); this.setState({ digits: v }); this.snd(v.length === 6 ? 'win' : 'tap'); if (v.length === 6) this.confetti(26, 195, 330, 6); };
+  return {
+    email: s.step === 'email', code: s.step === 'code', mail: s.mail, shownMail: s.mail || 'maya@example.test', digits: d, full, notFull: !full,
+    boxes: [0, 1, 2, 3, 4, 5].map((i) => ({ d: d[i] || '', line: full ? '#7fb685' : i === d.length ? '#c1b38d' : '#2a2a32', scale: d[i] ? 1.04 : 1 })),
+    typeMail: (e) => this.setState({ mail: e.target.value }), send: () => this.setState({ step: 'code' }), back: () => this.setState({ step: 'email', digits: '' }),
+    typeCode: (e) => set(e.target.value),
+    fill: () => { let i = 0; const go = () => { i++; set('482913'.slice(0, i)); if (i < 6) this.tm = setTimeout(go, 130); }; go(); },
+  };
+}

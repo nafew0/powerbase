@@ -1,0 +1,12 @@
+Seven-day streak
+<div aria-hidden="true" s="abs in0" style="background: radial-gradient(90% 60% at 50% 40%, #5a3a2e 0%, #2a1f3d 42%, #08080c 100%)"></div>
+<div aria-hidden="true" class="spin" s="abs r%" style="left: -255px; top: -120px; width: 900px; height: 900px; background: repeating-conic-gradient(rgba(226,215,187,.13) 0deg 6deg, transparent 6deg 20deg); -webkit-mask-image: radial-gradient(closest-side, #000 10%, transparent 78%); mask-image: radial-gradient(closest-side, #000 10%, transparent 78%)"></div>
+[[sky|.6|161]][[fx]]
+<div s="rel z10 c ac tc x1 px28" style="padding-top: 150px"><button onClick="{{ boom }}" aria-label="Celebrate again" class="flip" s="b0 r%" style="filter: drop-shadow(0 0 44px rgba(224,112,64,.55))">[[badge|streak|250]]</button>
+<h1 class="up" s="bo lh100 mb0" style="font-size: 62px; margin-top: 34px; animation-delay: .7s">Seven days</h1><p class="up" s="mt12 mb0 t18 lh150" style="max-width: 300px; animation-delay: .85s">You've posted every single day since you joined. That's the whole week, Maya.</p>
+<p class="up" s="f ac g8 mt20 mb0 b6 t20 goldl num" style="animation-delay: 1s">[[coin|26]] 82 points</p></div>
+<div class="up" s="rel z10 c g10 px24" style="padding-bottom: 40px; animation-delay: 1.1s"><a href="Rewards.dc.html" s="btnp" style="min-height: 58px">Continue</a><button onClick="{{ share }}" s="btns" style="min-height: 54px">{{ shareT }}</button></div>
+@@js
+state = { s: false };
+componentDidMount() { this.tm = setTimeout(() => this.confetti(120, 195, 290, 13), 700); }
+renderVals() { return { shareT: this.state.s ? 'Shared to your feed' : 'Share to my feed', share: () => { this.setState({ s: true }); this.snd('tap'); }, boom: () => { this.snd('fan'); this.confetti(150, 195, 290, 14); } }; }

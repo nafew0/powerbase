@@ -1,0 +1,13 @@
+Alerts
+[[sky|.5|101]]
+<header s="rel z5 f ac jb px20" style="padding-top: 56px; padding-bottom: 6px"><h1 s="m0 bo t34">Alerts</h1><button onClick="{{ read }}" s="b0 goldl b5 t14" style="min-height: 44px">Mark all read</button></header>
+<div data-scroll s="rel x1 sy" style="padding-bottom: 120px"><h2 s="px20 b6 t14 sil mt8 mb0">Today</h2>
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="6"><sc-if value="{{ r.head }}"><h2 s="px20 b6 t14 sil mb0" style="margin-top: 22px">{{ r.head }}</h2></sc-if><a href="{{ r.to }}" onClick="{{ r.tap }}" s="a0 f as g14 px20 py14 rel"><span s="rel x0" style="width: 48px; height: 48px"><sc-if value="{{ r.who }}">[[avh|r|48]]</sc-if><sc-if value="{{ r.fire }}">[[flame|44]]</sc-if><sc-if value="{{ r.cal }}"><span s="if ac jc r% bg:v2 bd gold" style="width: 48px; height: 48px">[[i|calendar|22]]</span></sc-if><sc-if value="{{ r.star }}">[[badge|star|48]]</sc-if></span><span s="x1 c g2"><span s="lh140" style="font-weight: {{ r.w }}">{{ r.t }}</span><span s="t14 sil">{{ r.d }}</span></span><span s="r% x0" style="width: 9px; height: 9px; margin-top: 7px; background: #e8708c; opacity: {{ r.dot }}; transition: opacity .3s"></span></a></sc-for></div>
+[[tabs|3]]
+@@js
+state = { seen: {} };
+renderVals() {
+  const D = [['AK', "Arif is interested in your request", 'Film of your opening morning, 2:05 PM', 'Request.dc.html', 1], ['fire', 'Post before midnight to reach day 7', 'Worth 11 points. Midnight Eastern', 'Compose.dc.html', 1], ['AK', 'Arif replied to your comment', "“Yes. I'd put a small light inside…”", 'Post.dc.html', 1], ['DM', 'Dylan recommended Arif', 'On your videographer request', 'Request.dc.html', 0], ['cal', 'Sales basics live class is on Tuesday', '12:00 PM, online. You said yes', 'Event.dc.html', 0, 'Earlier this week'], ['star', 'You passed 50 points', 'Your week-one target, with 2 days to spare', 'Me.dc.html', 0], ['RD', 'Rosa is interested in your request', 'Counter and shelving', 'Request.dc.html', 0], ['DM', 'Dylan pinned a post', 'Welcome. Start by saying who you are', 'Post.dc.html', 0]];
+  const s = this.state.seen;
+  return { read: () => this.setState({ seen: { all: true } }), rows: D.map((d, i) => { const n = d[4] && !s[i] && !s.all; return { ...(this.ppl[d[0]] || {}), who: !!this.ppl[d[0]], fire: d[0] === 'fire', cal: d[0] === 'cal', star: d[0] === 'star', t: d[1], d: d[2], to: d[3], head: d[5] || '', w: n ? 600 : 400, dot: n ? 1 : 0, tap: () => this.setState({ seen: { ...s, [i]: true } }) }; }) };
+}

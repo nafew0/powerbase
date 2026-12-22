@@ -1,0 +1,25 @@
+Leaderboard
+[[sky|.8|141]][[fx]]
+[[hd|Leaderboard|Me|<a href="Ceremony.dc.html" style="min-height: 44px; display: inline-flex; align-items: center; padding: 0 10px; font-size: 14px; font-weight: 600; text-decoration: none">Last week</a>]]
+<div s="rel z5 f jc g28" role="group" aria-label="Period"><sc-for list="{{ tabs }}" as="t" hint-placeholder-count="2"><button onClick="{{ t.pick }}" aria-pressed="{{ t.on }}" s="b0 bo rel" style="min-height: 48px; font-size: {{ t.fs }}; color: {{ t.ink }}; transition: all .35s cubic-bezier(.19,1,.22,1)">{{ t.t }}</button></sc-for></div>
+<div data-scroll s="rel x1 sy" style="padding-bottom: 150px"><div s="rel" style="height: 730px">
+<div aria-hidden="true" s="f g8 abs" style="left: 28px; right: 28px; top: 150px; height: 150px; align-items: flex-end"><div class="grow" s="x1 f jc pt12 bo t30" style="height: 88px; border-radius: 16px 16px 0 0; background: linear-gradient(180deg, rgba(176,176,184,.42), rgba(42,31,61,.25)); animation-delay: .15s">2</div><div class="grow" s="x1 f jc pt12 bo t46" style="height: 136px; border-radius: 16px 16px 0 0; background: linear-gradient(180deg, rgba(193,179,141,.7), rgba(42,31,61,.3)); animation-delay: .3s">1</div><div class="grow" s="x1 f jc pt12 bo t24" style="height: 62px; border-radius: 16px 16px 0 0; background: linear-gradient(180deg, rgba(176,176,184,.3), rgba(42,31,61,.2))">3</div></div>
+<div aria-hidden="true" s="abs left0 right0" style="top: 299px; height: 1px; background: #2a2a32"></div>
+<sc-for list="{{ people }}" as="p" hint-placeholder-count="8"><div s="abs f ac g14" style="left: 0; top: 0; width: 390px; height: 56px; transform: translate({{ p.x }}, {{ p.y }}); transition: transform .9s cubic-bezier(.19,1,.22,1); z-index: {{ p.z }}"><span s="num tc b6 sil" style="width: 26px; margin-left: 20px; opacity: {{ p.row }}; transition: opacity .3s">{{ p.rank }}</span><span s="if" style="transform: scale({{ p.s }}); transition: transform .9s cubic-bezier(.19,1,.22,1)">[[avh|p|44]]</span><span s="x1 f ac g8" style="opacity: {{ p.row }}; transition: opacity .3s"><b s="b6">{{ p.name }}</b><span s="t13" style="color: {{ p.mc }}">{{ p.move }}</span></span><b s="num pr20 goldl" style="opacity: {{ p.row }}; transition: opacity .3s">{{ p.pts }}</b></div></sc-for>
+<sc-for list="{{ top }}" as="p" hint-placeholder-count="3"><div s="abs tc" style="left: {{ p.lx }}; top: {{ p.ly }}; width: 110px; transition: all .5s"><b s="b6 t14" style="display: block">{{ p.name }}</b><b s="num goldl t15">{{ p.pts }}</b></div></sc-for>
+</div></div>
+<div s="abs z20 left0 right0 bot0 px16" style="padding-bottom: 36px; padding-top: 30px; background: linear-gradient(180deg, transparent, #0e0e14 40%)"><div s="f ac g14 r20 px16 bg:v3" style="height: 72px; border: 1px solid rgba(193,179,141,.5)"><b s="bo t26 gold">{{ myRank }}</b>[[av|MR|44]]<span s="x1 c"><b s="b6">You, {{ myPts }} points</b><span s="t13 sil">{{ gap }}</span></span><button onClick="{{ post }}" s="btnp" style="min-height: 44px; padding: 0 16px; font-size: 14px">{{ cta }}</button></div></div>
+@@js
+state = { t: 'This week', posted: false };
+renderVals() {
+  const s = this.state, wk = s.t === 'This week', D = [['AK', 'Arif', 96, 412], ['IL', 'Imani', 88, 351], ['SA', 'Sara', 74, 388], ['NH', 'Noah', 61, 290], ['LM', 'Leo', 47, 188], ['EK', 'Ella', 41, 214], ['BP', 'Ben', 33, 97], ['MR', 'Maya', 28, 71]];
+  const pts = (d) => (wk ? d[2] : d[3]) + (d[0] === 'MR' && s.posted ? 11 : 0), o = [...D].sort((a, b) => pts(b) - pts(a)), me = o.findIndex((d) => d[0] === 'MR');
+  const PX = [[195, 120, 1.9, 140], [81, 178, 1.45, 26], [309, 207, 1.3, 254]], up = { SA: '▲ 1', MR: s.posted ? '▲ 1' : '', BP: s.posted ? '▼ 1' : '', IL: '▼ 1' };
+  return {
+    tabs: ['This week', 'All time'].map((t) => ({ t, on: s.t === t, fs: s.t === t ? '26px' : '18px', ink: s.t === t ? '#f5f3ef' : '#8e8e96', pick: () => this.setState({ t }) })),
+    people: D.map((d) => { const i = o.indexOf(d), pod = i < 3; return { ...this.ppl[d[0]], name: d[1], pts: pts(d), rank: i + 1, x: pod ? PX[i][0] - 82 + 'px' : '0px', y: pod ? PX[i][1] - 28 + 'px' : 316 + (i - 3) * 62 + 'px', s: pod ? PX[i][2] : 1, z: pod ? 3 : 1, row: pod ? 0 : 1, move: wk ? up[d[0]] || '' : '', mc: (up[d[0]] || '').startsWith('▲') ? '#7fb685' : '#8e8e96' }; }),
+    top: o.slice(0, 3).map((d, i) => ({ name: d[1], pts: pts(d), lx: PX[i][3] + 'px', ly: [32, 101, 133][i] + 'px' })),
+    myRank: me + 1 + 'th', myPts: pts(D[7]), gap: wk ? (s.posted ? '3 to pass Ella' : '6 to pass Ben') : `${o[me - 1] ? pts(o[me - 1]) - pts(D[7]) + 1 : 0} to pass ${o[me - 1] ? o[me - 1][1] : ''}`, cta: s.posted ? 'Undo' : 'Post +11',
+    post: (e) => { if (!s.posted) { this.coins(5, this.at(e), { x: 130, y: 772 }); this.snd('coin'); } this.setState({ posted: !s.posted }); },
+  };
+}
