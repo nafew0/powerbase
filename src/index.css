@@ -444,4 +444,19 @@
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
+
+  /* Formatted text with headings, lists and pictures (classroom lessons, editor) */
+  .rich-content {
+    @apply break-words leading-relaxed;
+  }
+  .rich-content > * + * { @apply mt-3; }
+  .rich-content h1, .rich-content h2 { @apply mt-6 text-xl font-semibold; }
+  .rich-content h3 { @apply mt-5 text-lg font-semibold; }
+  .rich-content ul { @apply list-disc pl-6; }
+  .rich-content ol { @apply list-decimal pl-6; }
+  .rich-content li + li { @apply mt-1; }
+  .rich-content a { @apply text-pb-accent-text underline; }
+  .rich-content blockquote { @apply border-l-2 border-pb-accent pl-4 text-pb-muted; }
+  .rich-content pre { @apply overflow-x-auto rounded-xl bg-pb-raised p-3; }
+  .rich-content img { @apply mx-auto h-auto max-w-full rounded-xl border border-pb-border; }
 }

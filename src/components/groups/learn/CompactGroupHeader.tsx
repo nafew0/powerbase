@@ -1,59 +1,55 @@
 import { Link } from 'react-router-dom';
-import { Settings, Users } from 'lucide-react';
+import { ArrowLeft, Lock, Settings, UserPlus, Users } from 'lucide-react';
 import type { GroupWithDetails } from '@/services/group';
 import { hasPermission } from '@/services/group';
+import { groupKind, groupPath, kindWords } from '@/lib/groupKind';
+import { Button } from '@/ui';
 
 interface CompactGroupHeaderProps {
     group: GroupWithDetails;
+    canEditSettings?: boolean;
+    onJoin: () => void;
+    onLeave: () => void;
+    isJoining: boolean;
+    isLeaving: boolean;
 }
 
-export default function CompactGroupHeader({ group }: CompactGroupHeaderProps) {
-    const canEditSettings = hasPermission(group.user_role, 'edit_settings');
+export default function CompactGroupHeader({ group, canEditSettings = false, onJoin, onLeave, isJoining, isLeaving }: CompactGroupHeaderProps) {
+    const words = kindWords(groupKind(group));
+    const showSettings = canEditSettings || hasPermission(group.user_role, 'edit_settings');
 
     return (
-        <div className="flex items-center gap-4 px-6 py-4 border-b border-surface-200 dark:border-surface-700 bg-white dark:bg-surface-900">
-            {/* Avatar */}
-            {group.avatar_url ? (
-                <img
-                    src={group.avatar_url}
-                    alt={group.name}
-                    className="w-10 h-10 rounded-lg object-cover flex-shrink-0"
-                />
-            ) : (
-                <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center text-white text-lg font-bold flex-shrink-0">
-                    {group.name.charAt(0).toUpperCase()}
-                </div>
+        <header className="relative overflow-hidden border-b border-pb-border bg-pb-surface">
+            {group.cover_url && (
+                <>
+                    <img src={group.cover_url} alt="" className="absolute inset-0 h-full w-full object-cover opacity-30" />
+                    <div className="absolute inset-0 bg-gradient-to-r from-pb-surface via-pb-surface/80 to-transparent" />
+                </>
             )}
-
-            {/* Name & Description */}
-            <div className="flex-1 min-w-0">
-                <h1 className="text-lg font-bold text-surface-900 dark:text-surface-50 truncate">
-                    {group.name}
-                </h1>
-                {group.description && (
-                    <p className="text-sm text-surface-500 dark:text-surface-400 truncate">
-                        {group.description}
-                    </p>
-                )}
-            </div>
-
-            {/* Stats & Actions */}
-            <div className="flex items-center gap-3 flex-shrink-0">
-                <div className="flex items-center gap-1.5 text-sm text-surface-500 dark:text-surface-400">
-                    <Users className="w-4 h-4" />
-                    <span>{group.member_count}</span>
+            <div className="relative flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-4 sm:px-6">
+                <Link to={words.base} className="btn-ghost min-h-11 min-w-11 p-2" aria-label={`All ${words.many}`}><ArrowLeft className="h-5 w-5" /></Link>
+                {group.avatar_url && <img src={group.avatar_url} alt="" className="h-12 w-12 flex-shrink-0 rounded-xl object-cover" />}
+                <div className="min-w-0 flex-1 basis-48">
+                    <h1 className="flex items-center gap-2 text-2xl font-semibold text-pb-text">
+                        <span className="min-w-0 break-words">{group.name}</span>
+                        {group.is_private && <Lock className="h-4 w-4 flex-shrink-0 text-pb-muted" aria-label="Private" />}
+                    </h1>
+                    {group.description && <p className="line-clamp-2 text-sm text-pb-muted">{group.description}</p>}
                 </div>
-
-                {canEditSettings && (
-                    <Link
-                        to={`/leagues/${group.slug}/settings`}
-                        className="p-2 text-surface-400 hover:text-surface-600 dark:hover:text-surface-300 hover:bg-surface-100 dark:hover:bg-surface-800 rounded-lg transition-colors"
-                        title="League settings"
-                    >
-                        <Settings className="w-5 h-5" />
-                    </Link>
-                )}
+                <div className="flex items-center gap-2">
+                    <span className="flex items-center gap-1.5 text-sm text-pb-muted" title="Members">
+                        <Users className="h-4 w-4" /><span className="num">{group.member_count}</span>
+                    </span>
+                    {group.is_member
+                        ? group.user_role !== 'admin' && <Button variant="ghost" size="sm" className="min-h-11" disabled={isLeaving} onClick={onLeave}>Leave</Button>
+                        : !group.is_private && <Button disabled={isJoining} onClick={onJoin}><UserPlus className="h-4 w-4" />{isJoining ? 'Joining…' : 'Join'}</Button>}
+                    {showSettings && (
+                        <Link to={groupPath(group, '/settings')} className="btn-ghost min-h-11 min-w-11 p-2" title={`${words.One} settings`} aria-label={`${words.One} settings`}>
+                            <Settings className="h-5 w-5" />
+                        </Link>
+                    )}
+                </div>
             </div>
-        </div>
+        </header>
     );
 }

@@ -39,7 +39,7 @@ export default function CreatePostModal({
         let active = true;
         choose('');
         setOptions(undefined);
-        getGroups({ userId, includePrivate: true, limit: 100 }).then(({ groups }) => {
+        getGroups({ userId, kind: 'league', includePrivate: true, limit: 100 }).then(({ groups }) => {
             if (!active) return;
             const joined = groups.filter(g => g.is_member || isPlatformAdmin);
             setOptions(joined);

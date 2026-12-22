@@ -33,7 +33,7 @@ export default function ModuleCard({ module, onClick }: ModuleCardProps) {
 
             {/* Content */}
             <div className="p-4 space-y-3">
-                <h3 className="font-semibold text-surface-900 dark:text-surface-50 line-clamp-1">
+                <h3 className="font-semibold text-surface-900 dark:text-surface-50 line-clamp-2">
                     {module.title}
                 </h3>
                 {module.description && (

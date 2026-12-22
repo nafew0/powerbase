@@ -3,6 +3,7 @@ import { Plus, Search, Loader2 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { getGroups, getUserGroups, joinGroup, leaveGroup } from '@/services/group';
 import type { GroupWithDetails } from '@/services/group';
+import { groupKind } from '@/lib/groupKind';
 import { GroupCard, CreateGroupModal } from '@/components/groups';
 
 const GROUPS_PER_PAGE = 12;
@@ -30,6 +31,7 @@ export default function Groups() {
             const [{ groups, hasMore: more }, userGroups] = await Promise.all([
                 getGroups({
                     userId: user.id,
+                    kind: 'league',
                     search: searchQuery || undefined,
                     limit: GROUPS_PER_PAGE,
                     offset: 0,
@@ -38,7 +40,7 @@ export default function Groups() {
             ]);
 
             setAllGroups(groups);
-            setMyGroups(userGroups);
+            setMyGroups(userGroups.filter(group => groupKind(group) === 'league'));
             setHasMore(more);
         } catch (error) {
             console.error('Error fetching groups:', error);
@@ -58,6 +60,7 @@ export default function Groups() {
         try {
             const { groups, hasMore: more } = await getGroups({
                 userId: user.id,
+                kind: 'league',
                 search: searchQuery || undefined,
                 limit: GROUPS_PER_PAGE,
                 offset: newOffset,

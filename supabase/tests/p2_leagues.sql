@@ -7,7 +7,8 @@ SELECT is(count(*),14::bigint,'eight trades, five subjects and Other') FROM trad
 SELECT is(count(DISTINCT group_id),4::bigint,'markets cover every league') FROM markets;
 SELECT set_config('request.jwt.claim.sub',(SELECT id::text FROM profiles WHERE username='maya'),true);
 SET LOCAL ROLE authenticated;
-SELECT is(count(*),2::bigint,'Maya belongs to two leagues') FROM group_members WHERE user_id=auth.uid();
+SELECT is(count(*),2::bigint,'Maya belongs to two leagues') FROM group_members
+    WHERE user_id=auth.uid() AND group_id IN (SELECT id FROM groups WHERE kind='league');
 SELECT throws_ok($$INSERT INTO groups (slug,name,created_by) VALUES ('test','Test',auth.uid())$$,
     '42501',NULL,'members cannot create leagues');
 SELECT throws_ok($$INSERT INTO trades (scope,name) VALUES ('regional','Test')$$,

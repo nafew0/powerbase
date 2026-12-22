@@ -59,6 +59,9 @@ export default function UploadAssetsModal({
             'image/png': ['.png'],
             'image/gif': ['.gif'],
             'image/webp': ['.webp'],
+            'video/mp4': ['.mp4'],
+            'video/webm': ['.webm'],
+            'video/quicktime': ['.mov'],
             'text/markdown': ['.md'],
             'text/x-markdown': ['.md'],
         },
@@ -164,7 +167,7 @@ export default function UploadAssetsModal({
                             or click to browse your computer
                         </p>
                         <p className="text-xs text-surface-400 dark:text-surface-500">
-                            Supported: PDF, DOC, DOCX, MD, ZIP, RAR, Images (up to 100MB)
+                            PDF, DOC, DOCX, MD, ZIP, RAR and videos up to 100MB, images up to 10MB
                         </p>
                     </div>
 

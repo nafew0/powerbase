@@ -23,8 +23,8 @@ Updated 19 December 2026. Product decisions come from `docs/product/17_PowerBase
 | Roost feature | Decision | Who |
 | --- | --- | --- |
 | Feed, posts, comments, reactions, mentions | **Keep**, add leagues and reporting | Astra |
-| Groups ("Classrooms") | **Repurpose** as the four **leagues**; only admins create them | Astra |
-| Classroom "learn" mode (modules, lessons) | **Repurpose** as the **Library** (HONEST guides) | Opus |
+| Groups | **Two kinds** (`groups.kind`): the four **leagues**, and **classrooms**. Only admins create either | Astra (leagues), Opus (classrooms) |
+| Classrooms with modules, lessons, files and progress | **Keep, on for v1** (Nafew, 22 December 2026), at `/classrooms` next to the leagues. Extended with uploaded videos, text lessons and pictures. See `docs/handoff/classrooms-opus.md` | Opus, done |
 | Members page | **Repurpose** as the **Directory** | Astra |
 | Profiles | **Extend** with business fields and the basic/full split | Astra |
 | Leaderboard and points | **Rebuild** with Dylan's rules (engine: Astra; screens: Opus) | Both, by phase |
@@ -156,6 +156,15 @@ flowchart LR
 
 **Done when:** every remaining Roost screen shows the HONEST look in Night and Day; the design kit page works on a phone; the logo and icon are approved by Dylan.
 
+### Classrooms (Opus) — done 22 December 2026, see `docs/handoff/classrooms-opus.md`
+
+Roost's classrooms are back as their own section. Rules for later phases:
+
+- A query for leagues must filter `groups.kind = 'league'` (`getGroups({ kind: 'league' })`). Without it, classrooms appear in league lists.
+- Link to a group with `groupPath()` from `src/lib/groupKind.ts`, never a fixed `/leagues/` path.
+- Posts in a classroom stay in its Discussion tab and out of the community feed. P5 needs nothing extra: classroom posts and lesson comments follow the same point rules and caps, and completing a lesson earns no points unless Dylan asks for it.
+- P8 reporting covers classroom posts and lesson comments too.
+
 ### P2 Tidy-up, leagues and data foundation (Astra, M)
 
 Rewritten 19 December 2026: hide, never delete (section 2). Opus has already registered every hidden Roost feature behind a flag that is off and switched chat on, so P2 deletes nothing.
@@ -234,7 +243,7 @@ Starts on mock data from the contract while P5 is in progress; finishes after P5
 
 ### P9 Library, admin metrics and polish (Opus, M)
 
-1. Library from the learn-mode code: rules, welcome guide, sales examples; Reasons We Market when Dylan approves.
+1. Library: rules, welcome guide, sales examples; Reasons We Market when Dylan approves. Classrooms are their own section (done), so the Library is for short guides to read.
 2. "How PowerBase works" page.
 3. Admin dashboard: the five weekly numbers and QR source counts.
 4. Polish pass over every Astra screen and the chat screens (Opus owns those files during this phase; Astra works only on tests in P10). Hidden Roost screens are not restyled.
@@ -271,7 +280,7 @@ A phase is never half-merged.
 | --- | --- | --- |
 | i0 Setup | Xcode project, design tokens and fonts from DESIGN.md, sound and haptics engine, email-code sign-in, the application flow and waiting screen | P1, P3 |
 | i1 Feed | Home feed, league filter, post, comment, react, images | P2 |
-| i2 Directory and chat | Directory, profiles (basic and full), saved contacts, direct chat | P4 (chat: P8 for report and block) |
+| i2 Directory, chat and classrooms | Directory, profiles (basic and full), saved contacts, direct chat, classrooms (watch, read, comment, complete) | P4 (chat: P8 for report and block) |
 | i3 Game | Me page, leaderboard, all reward tiers with haptics, Monday ceremony | P5, P6 |
 | i4 Requests | New, Mine, For me, countdown, interest, follow-ups | P7 |
 | i5 Safety and push | Report and block (required by Apple for apps with posts), account deletion, push notifications (APNs, needs a `device_tokens` table and a sender, owned by Opus) | P8 |

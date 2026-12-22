@@ -126,7 +126,7 @@ Load from Google Fonts in `index.html`: Bodoni Moda (500, 600), Inter (400, 500,
 - **Mobile first.** Design for 375 px, then widen.
 - **Below 768 px:** top bar (logo, points coin, streak flame, avatar) and a bottom tab bar with five tabs: **Home, Directory, Requests, Alerts, Me**. The middle of the bar never holds a floating "create" button; posting starts from Home.
 - **768–1023 px:** the same with wider content.
-- **1024 px and up:** left side navigation with the same five destinations plus Leaderboard and Library, a centre column (max 680 px for feeds) and a right rail (this week's top five, your streak, your checklist).
+- **1024 px and up:** left side navigation with the same five destinations plus Classrooms, Leaderboard and Library, a centre column (max 680 px for feeds) and a right rail (this week's top five, your streak, your checklist).
 - The admin area keeps a desktop sidebar layout and does not need the game layer.
 
 ## 6. Components
@@ -216,6 +216,7 @@ These are the layouts to build to. Page owners follow them; Opus does a polish p
 - **Directory:** search field, trade and area filters, results as cards (avatar, name, trade, primary area, one-line offer, badges, a "Save" star). Badge holders first.
 - **Profile:** header with avatar ring, name, badges, league chips; contact buttons; offer; areas; photos. When the full profile is locked, the locked sections show a blurred preview and "Unlocks at 7 days and 75 points: 18 points to go" with a progress bar.
 - **Requests:** three tabs: New, Mine, For me. A request card shows the trade, area, status, the 24-hour countdown ring while it is with the badge holder, and interested providers as avatars.
+- **Classrooms:** cards with a cover, a gold progress bar and the lesson count. Inside: Modules, Discussion and Members tabs; a module lists its lessons and files; a lesson shows the video, the notes with pictures, Previous / Mark complete / Next, then the comments. Finishing a module plays a tier 3 milestone (no points).
 - **Me:** big Bodoni points number, this week's points, the streak flame, rank this week, week-one progress ring (until day 7), checklist, full-profile progress, saved contacts, point history, settings.
 - **Leaderboard:** This week and All time tabs; podium for the top three; rows with rank change arrows; your own row pinned at the bottom if you are off screen.
 - **Admin:** plain, fast, desktop-first tables. No celebrations.

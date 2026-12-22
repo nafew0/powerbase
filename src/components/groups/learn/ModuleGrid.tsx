@@ -58,8 +58,8 @@ export default function ModuleGrid({
                     </h3>
                     <p className="text-sm text-surface-500 dark:text-surface-400 mb-4">
                         {canManage
-                            ? 'Create modules to organize your course content.'
-                            : 'Course modules will appear here when published by instructors.'}
+                            ? 'A module is a chapter. Add one, then put lessons, pictures and files in it.'
+                            : 'Lessons will appear here once the teacher adds them.'}
                     </p>
                     {canManage && (
                         <button
@@ -72,7 +72,7 @@ export default function ModuleGrid({
                     )}
                 </div>
             ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
                     {modules.map((module) => (
                         <ModuleCard
                             key={module.id}

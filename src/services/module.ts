@@ -170,6 +170,19 @@ export async function reorderModules(groupId: string, orderedIds: string[]): Pro
 }
 
 /**
+ * Reorder the lessons of a module
+ */
+export async function reorderLessons(orderedIds: string[]): Promise<void> {
+    const results = await Promise.all(orderedIds.map((id, index) =>
+        supabase.from('recordings').update({ display_order: index }).eq('id', id)));
+    const failed = results.find(result => result.error);
+    if (failed?.error) {
+        console.error('Error reordering lessons:', failed.error);
+        throw failed.error;
+    }
+}
+
+/**
  * Fetch recordings for a module with completion status
  */
 export async function getModuleRecordings(
@@ -183,7 +196,8 @@ export async function getModuleRecordings(
             publisher:profiles!published_by(id, username, display_name, avatar_url)
         `)
         .eq('module_id', moduleId)
-        .order('display_order', { ascending: true });
+        .order('display_order', { ascending: true })
+        .order('created_at', { ascending: true });
 
     if (error) {
         console.error('Error fetching module recordings:', error);
@@ -301,7 +315,8 @@ export async function getAdjacentRecordings(
         .from('recordings')
         .select('id, title, display_order, video_platform, video_id')
         .eq('module_id', moduleId)
-        .order('display_order', { ascending: true });
+        .order('display_order', { ascending: true })
+        .order('created_at', { ascending: true });
 
     if (error || !recordings) {
         return { prev: null, next: null };

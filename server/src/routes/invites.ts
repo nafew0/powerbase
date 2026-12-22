@@ -29,7 +29,7 @@ invitesRouter.post('/', async (req, res) => {
     return res.status(400).json({ error: 'Enter a name, email and at least one league.' });
   }
   if (!localMailAllowed(email)) return res.status(400).json({ error: 'Use an example.test address locally.' });
-  const { data: valid } = await supabaseAdmin.from('groups').select('id').in('id', leagues).eq('is_private', false);
+  const { data: valid } = await supabaseAdmin.from('groups').select('id').in('id', leagues).eq('is_private', false).eq('kind', 'league');
   if (valid?.length !== leagues.length) return res.status(400).json({ error: 'Select valid leagues.' });
 
   const { data: account, error: lookupError } = await supabaseAdmin.rpc('get_user_id_by_email', { user_email: email }).maybeSingle();

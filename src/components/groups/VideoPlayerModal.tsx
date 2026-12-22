@@ -1,13 +1,15 @@
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
+import LessonVideo from './learn/LessonVideo';
 
 interface VideoPlayerModalProps {
     isOpen: boolean;
     onClose: () => void;
     title: string;
-    videoPlatform: 'youtube' | 'vimeo';
-    videoId: string;
+    videoPlatform: string | null;
+    videoId: string | null;
+    videoUrl: string | null;
 }
 
 export default function VideoPlayerModal({
@@ -16,6 +18,7 @@ export default function VideoPlayerModal({
     title,
     videoPlatform,
     videoId,
+    videoUrl,
 }: VideoPlayerModalProps) {
     // Handle escape key
     useEffect(() => {
@@ -37,19 +40,6 @@ export default function VideoPlayerModal({
     }, [isOpen, onClose]);
 
     if (!isOpen) return null;
-
-    const getEmbedUrl = () => {
-        if (videoPlatform === 'youtube') {
-            return `https://www.youtube.com/embed/${videoId}?autoplay=1`;
-        } else if (videoPlatform === 'vimeo') {
-            return `https://player.vimeo.com/video/${videoId}?autoplay=1`;
-        }
-        return null;
-    };
-
-    const embedUrl = getEmbedUrl();
-
-    if (!embedUrl) return null;
 
     return createPortal(
         <div
@@ -75,15 +65,7 @@ export default function VideoPlayerModal({
                 className="w-full max-w-5xl mx-4"
                 onClick={(e) => e.stopPropagation()}
             >
-                <div className="relative aspect-video bg-black rounded-lg overflow-hidden shadow-2xl">
-                    <iframe
-                        src={embedUrl}
-                        className="absolute inset-0 w-full h-full"
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                        allowFullScreen
-                        title={title}
-                    />
-                </div>
+                <LessonVideo platform={videoPlatform} videoId={videoId} videoUrl={videoUrl} title={title} autoPlay />
             </div>
         </div>,
         document.body

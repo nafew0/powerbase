@@ -9,10 +9,12 @@ interface ModalProps {
     title: string;
     children: ReactNode;
     footer?: ReactNode;
+    /** `lg` for forms with an editor or a video. */
+    size?: 'md' | 'lg';
 }
 
 /** Dialog: a bottom sheet on phones, a centred card on wider screens (docs/DESIGN.md §6). */
-export function Modal({ open, onClose, title, children, footer }: ModalProps) {
+export function Modal({ open, onClose, title, children, footer, size = 'md' }: ModalProps) {
     const panelRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -47,7 +49,7 @@ export function Modal({ open, onClose, title, children, footer }: ModalProps) {
                         aria-modal="true"
                         aria-label={title}
                         tabIndex={-1}
-                        className="modal-content relative z-[101] flex max-h-[90dvh] w-full flex-col rounded-b-none outline-none sm:max-w-lg sm:rounded-b-3xl"
+                        className={`modal-content relative z-[101] flex max-h-[90dvh] w-full flex-col rounded-b-none outline-none sm:rounded-b-3xl ${size === 'lg' ? 'sm:max-w-2xl' : 'sm:max-w-lg'}`}
                         initial={{ y: 40, opacity: 0 }}
                         animate={{ y: 0, opacity: 1 }}
                         exit={{ y: 40, opacity: 0 }}

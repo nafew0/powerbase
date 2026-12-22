@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { Navigate, Routes, Route, useParams } from 'react-router-dom';
+import { Navigate, Routes, Route } from 'react-router-dom';
 import { APP_CONFIG } from './config/app';
 import { PB_FEATURES } from './config/features';
 
@@ -63,6 +63,7 @@ const AdminLiveRoom = lazy(() => import('./pages/admin/LiveRoom'));
 // PowerBase feature pages (src/features). Each feature owns everything below
 // its route (routes end in /*), so phases add sub-pages inside their folder
 // without editing this file. Ownership and phases: src/features/README.md.
+const ClassroomsPage = lazy(() => import('./features/classrooms/ClassroomsPage'));
 const JoinPage = lazy(() => import('./features/join/JoinPage'));
 const DirectoryPage = lazy(() => import('./features/directory/DirectoryPage'));
 const SavedContactsPage = lazy(() => import('./features/contacts/SavedContactsPage'));
@@ -92,12 +93,6 @@ import AdminLayout from './layouts/AdminLayout';
 import ProtectedRoute from './components/auth/ProtectedRoute';
 import AdminRoute from './components/auth/AdminRoute';
 import FeatureRoute from './components/auth/FeatureRoute';
-
-// Old Roost "classroom" links keep working while P2 renames them to leagues.
-function ClassroomRedirect({ suffix = '' }: { suffix?: string }) {
-    const { slug } = useParams();
-    return <Navigate to={slug ? `/leagues/${slug}${suffix}` : '/leagues'} replace />;
-}
 
 function App() {
     return (
@@ -164,12 +159,13 @@ function App() {
 
                         {/* Leagues are Roost groups (P2 Astra) */}
                         <Route path="/leagues" element={<Leagues />} />
-                        <Route path="/leagues/:slug" element={<LeagueDetail />} />
-                        <Route path="/leagues/:slug/settings" element={<LeagueSettings />} />
-                        <Route path="/classrooms" element={<ClassroomRedirect />} />
-                        <Route path="/classrooms/:slug" element={<ClassroomRedirect />} />
-                        <Route path="/classrooms/:slug/settings" element={<ClassroomRedirect suffix="/settings" />} />
-                        <Route path="/classrooms/:slug/leaderboard" element={<ClassroomRedirect suffix="/leaderboard" />} />
+                        <Route path="/leagues/:slug" element={<LeagueDetail key="league" kind="league" />} />
+                        <Route path="/leagues/:slug/settings" element={<LeagueSettings key="league" kind="league" />} />
+
+                        {/* Classrooms are Roost groups with modules and lessons (groups.kind) */}
+                        {PB_FEATURES.classrooms && <Route path="/classrooms" element={<ClassroomsPage />} />}
+                        {PB_FEATURES.classrooms && <Route path="/classrooms/:slug" element={<LeagueDetail key="classroom" kind="classroom" />} />}
+                        {PB_FEATURES.classrooms && <Route path="/classrooms/:slug/settings" element={<LeagueSettings key="classroom" kind="classroom" />} />}
 
                         {APP_CONFIG.features.leaderboard && <Route path="/leaderboard" element={<Leaderboard />} />}
                         {APP_CONFIG.features.leaderboard && <Route path="/leagues/:slug/leaderboard" element={<Leaderboard />} />}
