@@ -8,6 +8,7 @@ export const POINT_ACTIONS = {
     first_comment_bonus: { points: 5, tier: 1 },
     manual_adjustment: { points: null, tier: null },
     points_reversed: { points: null, tier: null },
+    points_restored: { points: null, tier: null },
 } as const;
 
 export type PointAction = keyof typeof POINT_ACTIONS;
@@ -82,6 +83,30 @@ export interface LeaderboardRow {
     avatar_url: string | null;
     points: number;
     rank: number;
+    /** On `leaderboard_weekly` only: the Monday of the current week. */
+    week_start?: string;
+}
+
+/** `weekly_results(week_start)`: the top five of a closed week and the caller's own row. */
+export interface WeeklyResultRow {
+    week: string;
+    user_id: string;
+    display_name: string;
+    avatar_url: string | null;
+    points: number;
+    rank: number;
+    badge: 'gold' | 'silver' | 'bronze' | null;
+    is_me: boolean;
+}
+
+/** `week_one_checks`: day 7, and day 14 for members with 25 points or fewer. */
+export interface WeekOneCheckRow {
+    user_id: string;
+    check_day: 7 | 14;
+    points: number;
+    outcome: 'none' | 'warning' | 'almost' | 'target';
+    needs_review: boolean;
+    checked_at: string;
 }
 
 /** Streak bonus for a post on a given streak day (day 1 = 0, day 4 = 3), per Dylan's rule 7. */
