@@ -2,7 +2,8 @@
 
 | Document | What it is | Owner |
 | --- | --- | --- |
-| [DEV_PLAN.md](DEV_PLAN.md) | Phases, who owns what, branch, review and merge rules, the iOS plan | Opus |
+| [DEV_PLAN.md](DEV_PLAN.md) | Phases, who owns what, branch, review and merge rules | Opus |
+| [MOBILE_PLAN.md](MOBILE_PLAN.md) | The iOS and Android app: scope, screens, technology, phases, store release | Opus |
 | [DESIGN.md](DESIGN.md) | The design rules: HONEST colours and type, layout, components, the game layer, brand assets | Opus |
 | [REWARD_CONTRACT.md](REWARD_CONTRACT.md) | What the points engine (P5) writes and the game screens (P1, P6) read; mirrored in `src/game/contract.ts` | Opus |
 | [handoff/](handoff/) | One note per finished phase, plus review notes | Phase owner |
