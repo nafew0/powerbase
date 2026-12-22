@@ -4,100 +4,59 @@ import { Check, X, HelpCircle } from 'lucide-react';
 import type { RSVPStatus } from '../../types/database';
 
 interface RSVPButtonProps {
-    eventId: string;
     currentStatus: RSVPStatus | null;
     onRSVP: (status: RSVPStatus) => Promise<void>;
-    attendeeCounts?: {
-        going: number;
-        maybe: number;
-        not_going: number;
-    };
+    attendeeCounts?: Record<RSVPStatus, number>;
     disabled?: boolean;
 }
 
-export default function RSVPButton({
-    currentStatus,
-    onRSVP,
-    attendeeCounts,
-    disabled = false,
-}: RSVPButtonProps) {
-    disabled = disabled || APP_CONFIG.demo.enabled;
+const ANSWERS = [
+    { status: 'going' as const, icon: Check, label: 'Going' },
+    { status: 'maybe' as const, icon: HelpCircle, label: 'Maybe' },
+    { status: 'not_going' as const, icon: X, label: "Can't go" },
+];
+
+export default function RSVPButton({ currentStatus, onRSVP, attendeeCounts, disabled = false }: RSVPButtonProps) {
     const [loading, setLoading] = useState(false);
+    const [failed, setFailed] = useState(false);
 
-    const handleRSVP = async (status: RSVPStatus) => {
-        if (loading || disabled) return;
-
+    const answer = async (status: RSVPStatus) => {
+        setLoading(true);
+        setFailed(false);
         try {
-            setLoading(true);
             await onRSVP(status);
-        } catch (err) {
-            console.error('RSVP error:', err);
+        } catch {
+            setFailed(true);
         } finally {
             setLoading(false);
         }
     };
 
-    const buttons = [
-        {
-            status: 'going' as RSVPStatus,
-            icon: Check,
-            label: 'Going',
-            color: 'green',
-            count: attendeeCounts?.going || 0,
-        },
-        {
-            status: 'maybe' as RSVPStatus,
-            icon: HelpCircle,
-            label: 'Maybe',
-            color: 'yellow',
-            count: attendeeCounts?.maybe || 0,
-        },
-        {
-            status: 'not_going' as RSVPStatus,
-            icon: X,
-            label: 'Can\'t Go',
-            color: 'red',
-            count: attendeeCounts?.not_going || 0,
-        },
-    ];
-
     return (
-        <div className="flex flex-wrap gap-2">
-            {buttons.map(({ status, icon: Icon, label, color, count }) => {
-                const isActive = currentStatus === status;
-                const colorClasses = {
-                    green: isActive
-                        ? 'bg-green-600 text-white border-green-600'
-                        : 'bg-white dark:bg-surface-800 text-green-700 dark:text-green-400 border-green-300 dark:border-green-700 hover:bg-green-50 dark:hover:bg-green-900/20',
-                    yellow: isActive
-                        ? 'bg-yellow-600 text-white border-yellow-600'
-                        : 'bg-white dark:bg-surface-800 text-yellow-700 dark:text-yellow-400 border-yellow-300 dark:border-yellow-700 hover:bg-yellow-50 dark:hover:bg-yellow-900/20',
-                    red: isActive
-                        ? 'bg-red-600 text-white border-red-600'
-                        : 'bg-white dark:bg-surface-800 text-red-700 dark:text-red-400 border-red-300 dark:border-red-700 hover:bg-red-50 dark:hover:bg-red-900/20',
-                };
-
-                return (
-                    <button
-                        key={status}
-                        onClick={() => handleRSVP(status)}
-                        disabled={loading || disabled}
-                        className={`
-                            flex items-center gap-2 px-4 py-2 border-2 rounded-lg font-medium
-                            transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed
-                            ${colorClasses[color as keyof typeof colorClasses]}
-                        `}
-                    >
-                        <Icon size={18} />
-                        <span>{label}</span>
-                        {count > 0 && (
-                            <span className="ml-1 px-2 py-0.5 bg-black bg-opacity-10 dark:bg-white dark:bg-opacity-10 rounded-full text-xs font-semibold">
-                                {count}
-                            </span>
-                        )}
-                    </button>
-                );
-            })}
+        <div>
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Your answer">
+                {ANSWERS.map(({ status, icon: Icon, label }) => {
+                    const count = attendeeCounts?.[status] ?? 0;
+                    return (
+                        <button
+                            key={status}
+                            type="button"
+                            aria-pressed={currentStatus === status}
+                            disabled={loading || disabled || APP_CONFIG.demo.enabled}
+                            onClick={() => void answer(status)}
+                            className={`inline-flex min-h-11 items-center gap-2 rounded-xl border px-3 text-sm transition-colors disabled:opacity-60 ${
+                                currentStatus === status
+                                    ? 'border-pb-accent bg-pb-accent/15 font-medium text-pb-accent-text'
+                                    : 'border-pb-border text-pb-muted hover:text-pb-text'
+                            }`}
+                        >
+                            <Icon className="h-4 w-4" />{label}
+                            {count > 0 && <span className="num text-xs opacity-80">{count}</span>}
+                        </button>
+                    );
+                })}
+            </div>
+            {failed && <p role="alert" className="mt-2 text-sm text-danger">Your answer could not be saved. Please try again.</p>}
         </div>
     );
 }

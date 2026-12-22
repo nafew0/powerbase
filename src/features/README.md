@@ -28,4 +28,4 @@ Server routers registered in `server/src/index.ts`: `/api/join` (`routes/join.ts
 
 Need a route, navigation item, flag or dependency that is not here? Ask in your handoff note instead of editing the shell files (docs/DEV_PLAN.md §3.1).
 
-Roost features hidden for v1 (Explore, Calendar, Showcase, Roadmap, Live Room, Activations, Stripe and premium) keep their pages under `src/pages/` and their routers in `server/src/routes/`, registered behind flags that are off. Do not delete them (docs/DEV_PLAN.md §2). Direct chat (`/messages`, Roost's `src/pages/Messages.tsx`) is on for v1.
+Roost features hidden for v1 (Explore, Showcase, Roadmap, Live Room, Activations, Stripe and premium) keep their pages under `src/pages/` and their routers in `server/src/routes/`, registered behind flags that are off. Do not delete them (docs/DEV_PLAN.md §2). Direct chat (`/messages`, Roost's `src/pages/Messages.tsx`) is on for v1, and so is the calendar (`/calendar`, `src/pages/Calendar.tsx`).

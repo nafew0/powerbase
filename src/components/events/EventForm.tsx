@@ -1,276 +1,161 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { format } from 'date-fns';
-import { X } from 'lucide-react';
-import type { Event } from '../../types/database';
-import { useAuth } from '../../contexts/AuthContext';
-import { getUserGroups, type GroupWithDetails } from '../../services/group';
+import type { EventWithDetails } from '../../types';
+import { groupKind } from '@/lib/groupKind';
+import type { GroupWithDetails } from '../../services/group';
+import { Button, Modal } from '@/ui';
+import { safeMeetingUrl, zoneName } from './eventTime';
+
+export interface EventFormData {
+    title: string;
+    description: string | null;
+    start_time: string;
+    end_time: string;
+    location: string | null;
+    meeting_url: string | null;
+    is_virtual: boolean;
+    group_id: string | null;
+}
 
 interface EventFormProps {
     isOpen: boolean;
     onClose: () => void;
     onSubmit: (data: EventFormData) => Promise<void>;
-    initialData?: Partial<Event> | any;
-    groupId?: string;
+    /** The event being edited; leave out for a new one. */
+    event?: EventWithDetails | null;
+    /** Times and group a new event starts with. */
+    defaults?: { start: Date; end: Date; groupId?: string };
+    /** Leagues and classrooms this member may add events to. */
+    groups: GroupWithDetails[];
+    canAddCommunity: boolean;
 }
 
-export interface EventFormData {
-    title: string;
-    description: string;
-    start_time: string;
-    end_time: string;
-    location?: string;
-    meeting_url?: string;
-    is_virtual: boolean;
-    group_id?: string;
-}
+const LOCAL = "yyyy-MM-dd'T'HH:mm";
 
-export default function EventForm({ isOpen, onClose, onSubmit, initialData, groupId }: EventFormProps) {
-    const { user } = useAuth();
-    const [loading, setLoading] = useState(false);
-    const [userGroups, setUserGroups] = useState<GroupWithDetails[]>([]);
-    const [formData, setFormData] = useState<EventFormData>({
-        title: initialData?.title || '',
-        description: initialData?.description || '',
-        start_time: initialData?.start_time ? format(new Date(initialData.start_time), "yyyy-MM-dd'T'HH:mm") : '',
-        end_time: initialData?.end_time ? format(new Date(initialData.end_time), "yyyy-MM-dd'T'HH:mm") : '',
-        location: initialData?.location || '',
-        meeting_url: initialData?.meeting_url || '',
-        is_virtual: initialData?.is_virtual ?? false,
-        group_id: groupId || initialData?.group_id || undefined,
-    });
+export default function EventForm({ isOpen, onClose, onSubmit, event, defaults, groups, canAddCommunity }: EventFormProps) {
+    const formId = useId();
+    const [saving, setSaving] = useState(false);
+    const [error, setError] = useState('');
+    const [title, setTitle] = useState('');
+    const [description, setDescription] = useState('');
+    const [start, setStart] = useState('');
+    const [end, setEnd] = useState('');
+    const [online, setOnline] = useState(true);
+    const [location, setLocation] = useState('');
+    const [link, setLink] = useState('');
+    const [groupId, setGroupId] = useState('');
 
     useEffect(() => {
-        const fetchGroups = async () => {
-            if (user) {
-                try {
-                    const groups = await getUserGroups(user.id);
-                    setUserGroups(groups);
-                } catch (err) {
-                    console.error('Failed to load user groups:', err);
-                }
-            }
-        };
+        if (!isOpen) return;
+        const from = event ? new Date(event.start_time) : defaults?.start;
+        const to = event ? new Date(event.end_time) : defaults?.end;
+        setTitle(event?.title ?? '');
+        setDescription(event?.description ?? '');
+        setStart(from ? format(from, LOCAL) : '');
+        setEnd(to ? format(to, LOCAL) : '');
+        setOnline(event ? event.is_virtual : true);
+        setLocation(event?.location ?? '');
+        setLink(event?.meeting_url ?? '');
+        setGroupId(event ? event.group_id ?? '' : defaults?.groupId ?? '');
+        setError('');
+        // Filled once per opening, so a background refresh cannot undo typing.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isOpen, event?.id]);
 
-        if (isOpen) {
-            fetchGroups();
-        }
-    }, [user, isOpen]);
+    const chosen = groupId || (canAddCommunity ? '' : groups[0]?.id ?? '');
 
-    useEffect(() => {
-        if (isOpen) {
-            setFormData({
-                title: initialData?.title || '',
-                description: initialData?.description || '',
-                start_time: initialData?.start_time ? format(new Date(initialData.start_time), "yyyy-MM-dd'T'HH:mm") : '',
-                end_time: initialData?.end_time ? format(new Date(initialData.end_time), "yyyy-MM-dd'T'HH:mm") : '',
-                location: initialData?.location || '',
-                meeting_url: initialData?.meeting_url || '',
-                is_virtual: initialData?.is_virtual ?? false,
-                group_id: groupId || initialData?.group_id || undefined,
-            });
-        }
-    }, [initialData, groupId, isOpen]);
+    function changeStart(value: string) {
+        const length = new Date(end).getTime() - new Date(start).getTime();
+        if (value && length > 0) setEnd(format(new Date(new Date(value).getTime() + length), LOCAL));
+        setStart(value);
+    }
 
-    if (!isOpen) return null;
-
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        if (loading) return;
-
+    async function save() {
+        if (!(new Date(end) > new Date(start))) return setError('The end must be after the start.');
+        if (online && link.trim() && !safeMeetingUrl(link.trim())) return setError('The meeting link must start with https:// or http://.');
+        setSaving(true);
+        setError('');
         try {
-            setLoading(true);
-
-            // Sanitize data: convert empty strings to undefined/null for optional fields
-            const cleanData = {
-                ...formData,
-                group_id: formData.group_id || undefined, // Send undefined if empty string
-                location: formData.location || undefined,
-                meeting_url: formData.meeting_url || undefined
-            };
-
-            await onSubmit(cleanData);
+            await onSubmit({
+                title: title.trim(),
+                description: description.trim() || null,
+                start_time: new Date(start).toISOString(),
+                end_time: new Date(end).toISOString(),
+                is_virtual: online,
+                location: online ? null : location.trim() || null,
+                meeting_url: online ? link.trim() || null : null,
+                group_id: chosen || null,
+            });
             onClose();
-        } catch (err) {
-            console.error('Form submission error:', err);
+        } catch {
+            setError('The event could not be saved. Please try again.');
         } finally {
-            setLoading(false);
+            setSaving(false);
         }
-    };
+    }
 
-    const handleChange = (field: keyof EventFormData, value: string | boolean) => {
-        setFormData(prev => ({ ...prev, [field]: value }));
-    };
+    const kinds = [
+        { label: 'Leagues', rows: groups.filter(group => groupKind(group) === 'league') },
+        { label: 'Classrooms', rows: groups.filter(group => groupKind(group) === 'classroom') },
+    ];
+    const field = 'block text-sm text-pb-muted';
 
     return (
-        <>
-            {/* Backdrop */}
-            <div
-                className="fixed inset-0 bg-black bg-opacity-50 dark:bg-opacity-70 z-40"
-                onClick={onClose}
-            />
-
-            {/* Modal */}
-            <div role="dialog" aria-modal="true" aria-label={initialData ? "Edit Event" : "Create New Event"} className="fixed inset-4 md:inset-auto md:left-1/2 md:top-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:w-full md:max-w-2xl md:max-h-[90vh] bg-white dark:bg-surface-900 rounded-lg shadow-2xl z-50 flex flex-col">
-                {/* Header */}
-                <div className="flex items-center justify-between p-6 border-b border-gray-200 dark:border-surface-700">
-                    <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
-                        {initialData ? 'Edit Event' : 'Create New Event'}
-                    </h2>
-                    <button
-                        onClick={onClose}
-                        aria-label="Close event form"
-                        className="p-2 hover:bg-gray-100 dark:hover:bg-surface-800 rounded-lg transition-colors text-gray-600 dark:text-gray-400"
-                    >
-                        <X size={24} />
-                    </button>
+        <Modal
+            open={isOpen}
+            onClose={() => { if (!saving) onClose(); }}
+            title={event ? 'Edit event' : 'New event'}
+            size="lg"
+            footer={<>
+                <Button variant="ghost" disabled={saving} onClick={onClose}>Cancel</Button>
+                <Button type="submit" form={formId} disabled={saving}>{saving ? 'Saving…' : event ? 'Save changes' : 'Create event'}</Button>
+            </>}
+        >
+            <form id={formId} className="space-y-4" onSubmit={submit => { submit.preventDefault(); void save(); }}>
+                {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+                <label className={field}>Title
+                    <input className="input mt-1" value={title} onChange={e => setTitle(e.target.value)} required minLength={2} maxLength={200} placeholder="e.g. Monday live class" />
+                </label>
+                <label className={field}>Who is it for?
+                    <select className="input mt-1" value={chosen} onChange={e => setGroupId(e.target.value)}>
+                        {canAddCommunity && <option value="">Whole community</option>}
+                        {kinds.map(kind => kind.rows.length > 0 && (
+                            <optgroup key={kind.label} label={kind.label}>
+                                {kind.rows.map(group => <option key={group.id} value={group.id}>{group.name}</option>)}
+                            </optgroup>
+                        ))}
+                    </select>
+                </label>
+                <div className="grid gap-4 sm:grid-cols-2">
+                    <label className={field}>Starts
+                        <input className="input mt-1" type="datetime-local" required value={start} onChange={e => changeStart(e.target.value)} />
+                    </label>
+                    <label className={field}>Ends
+                        <input className="input mt-1" type="datetime-local" required value={end} min={start} onChange={e => setEnd(e.target.value)} />
+                    </label>
                 </div>
-
-                {/* Form */}
-                <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-4">
-                    {/* Group Selection */}
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                            Group (Optional)
-                        </label>
-                        <select
-                            value={formData.group_id || ''}
-                            onChange={(e) => handleChange('group_id', e.target.value)}
-                            className="w-full px-3 py-2 border border-gray-300 dark:border-surface-600 bg-white dark:bg-surface-800 text-gray-900 dark:text-gray-100 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                        >
-                            <option value="">General (Community Event)</option>
-                            {userGroups.map((group) => (
-                                <option key={group.id} value={group.id}>
-                                    {group.name}
-                                </option>
-                            ))}
-                        </select>
-                        <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                            Select "General" for community-wide events, or choose a specific group.
-                        </p>
-                    </div>
-
-                    {/* Title */}
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                            Event Title <span className="text-red-500">*</span>
-                        </label>
-                        <input
-                            type="text"
-                            required
-                            value={formData.title}
-                            onChange={(e) => handleChange('title', e.target.value)}
-                            className="w-full px-3 py-2 border border-gray-300 dark:border-surface-600 bg-white dark:bg-surface-800 text-gray-900 dark:text-gray-100 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                            placeholder="Monthly Team Meetup"
-                        />
-                    </div>
-
-                    {/* Description */}
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                            Description
-                        </label>
-                        <textarea
-                            value={formData.description}
-                            onChange={(e) => handleChange('description', e.target.value)}
-                            rows={4}
-                            className="w-full px-3 py-2 border border-gray-300 dark:border-surface-600 bg-white dark:bg-surface-800 text-gray-900 dark:text-gray-100 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                            placeholder="Tell attendees what to expect..."
-                        />
-                    </div>
-
-                    {/* Date & Time */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                                Start Date & Time <span className="text-red-500">*</span>
-                            </label>
-                            <input
-                                type="datetime-local"
-                                required
-                                value={formData.start_time}
-                                onChange={(e) => handleChange('start_time', e.target.value)}
-                                className="w-full px-3 py-2 border border-gray-300 dark:border-surface-600 bg-white dark:bg-surface-800 text-gray-900 dark:text-gray-100 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                            />
-                        </div>
-                        <div>
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                                End Date & Time <span className="text-red-500">*</span>
-                            </label>
-                            <input
-                                type="datetime-local"
-                                required
-                                value={formData.end_time}
-                                onChange={(e) => handleChange('end_time', e.target.value)}
-                                className="w-full px-3 py-2 border border-gray-300 dark:border-surface-600 bg-white dark:bg-surface-800 text-gray-900 dark:text-gray-100 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                            />
-                        </div>
-                    </div>
-
-                    {/* Virtual Toggle */}
-                    <div className="flex items-center gap-3 p-4 bg-gray-50 dark:bg-surface-800 rounded-lg">
-                        <input
-                            type="checkbox"
-                            id="is_virtual"
-                            checked={formData.is_virtual}
-                            onChange={(e) => handleChange('is_virtual', e.target.checked)}
-                            className="w-5 h-5 text-purple-600 rounded focus:ring-2 focus:ring-purple-500"
-                        />
-                        <label htmlFor="is_virtual" className="text-sm font-medium text-gray-700 dark:text-gray-300 cursor-pointer">
-                            This is a virtual event
-                        </label>
-                    </div>
-
-                    {/* Location OR Meeting URL */}
-                    {formData.is_virtual ? (
-                        <div>
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                                Meeting URL
-                            </label>
-                            <input
-                                type="url"
-                                value={formData.meeting_url}
-                                onChange={(e) => handleChange('meeting_url', e.target.value)}
-                                className="w-full px-3 py-2 border border-gray-300 dark:border-surface-600 bg-white dark:bg-surface-800 text-gray-900 dark:text-gray-100 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                                placeholder="https://zoom.us/j/123456789"
-                            />
-                            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                                Optional: Add after event creation or closer to event date
-                            </p>
-                        </div>
-                    ) : (
-                        <div>
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                                Location
-                            </label>
-                            <input
-                                type="text"
-                                value={formData.location}
-                                onChange={(e) => handleChange('location', e.target.value)}
-                                className="w-full px-3 py-2 border border-gray-300 dark:border-surface-600 bg-white dark:bg-surface-800 text-gray-900 dark:text-gray-100 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                                placeholder="123 Main St, City, State"
-                            />
-                        </div>
-                    )}
-                </form>
-
-                {/* Footer */}
-                <div className="p-6 border-t border-gray-200 dark:border-surface-700 flex gap-3 justify-end">
-                    <button
-                        type="button"
-                        onClick={onClose}
-                        className="px-4 py-2 border border-gray-300 dark:border-surface-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-surface-800 transition-colors"
-                    >
-                        Cancel
-                    </button>
-                    <button
-                        onClick={handleSubmit}
-                        disabled={loading}
-                        className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50"
-                    >
-                        {loading ? 'Saving...' : initialData ? 'Update Event' : 'Create Event'}
-                    </button>
+                {start && <p className="text-xs text-pb-muted">Your time zone ({zoneName(new Date(start))}). Members see it in theirs.</p>}
+                <div className="flex gap-2" role="group" aria-label="Where">
+                    {[{ value: true, label: 'Online' }, { value: false, label: 'In person' }].map(option => (
+                        <button key={option.label} type="button" aria-pressed={online === option.value} onClick={() => setOnline(option.value)}
+                            className={`min-h-11 flex-1 rounded-xl border px-3 text-sm transition-colors ${online === option.value ? 'border-pb-accent bg-pb-accent/15 text-pb-accent-text' : 'border-pb-border text-pb-muted hover:text-pb-text'}`}>
+                            {option.label}
+                        </button>
+                    ))}
                 </div>
-            </div>
-        </>
+                {online ? (
+                    <label className={field}>Meeting link (you can add it later)
+                        <input className="input mt-1" type="url" value={link} onChange={e => setLink(e.target.value)} placeholder="https://zoom.us/j/…" />
+                    </label>
+                ) : (
+                    <label className={field}>Place
+                        <input className="input mt-1" value={location} onChange={e => setLocation(e.target.value)} maxLength={300} placeholder="Address or venue" />
+                    </label>
+                )}
+                <label className={field}>Details
+                    <textarea className="input mt-1" rows={4} value={description} onChange={e => setDescription(e.target.value)} maxLength={5000} placeholder="What to expect and what to bring" />
+                </label>
+            </form>
+        </Modal>
     );
 }

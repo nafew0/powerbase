@@ -1,0 +1,68 @@
+/* react-big-calendar in HONEST colours. Theme roles come from src/index.css, so
+   Night and Day both follow without separate rules. */
+.pb-calendar .rbc-calendar { color: rgb(var(--pb-text)); }
+.pb-calendar .rbc-toolbar { gap: 8px; }
+.pb-calendar .rbc-toolbar-label { font-size: 1rem; font-weight: 600; }
+.pb-calendar .rbc-toolbar button {
+    min-height: 40px;
+    padding: 6px 12px;
+    border-color: rgb(var(--pb-border));
+    background: transparent;
+    box-shadow: none;
+    color: rgb(var(--pb-muted));
+    font-size: 0.875rem;
+}
+.pb-calendar .rbc-toolbar button:hover,
+.pb-calendar .rbc-toolbar button:focus { background: rgb(var(--pb-raised)); color: rgb(var(--pb-text)); }
+.pb-calendar .rbc-toolbar button.rbc-active {
+    border-color: rgb(var(--pb-accent));
+    background: rgb(var(--pb-accent) / 0.15);
+    box-shadow: none;
+    color: rgb(var(--pb-accent-text));
+}
+.pb-calendar :is(.rbc-month-view, .rbc-time-view, .rbc-agenda-view table.rbc-agenda-table) { border-color: rgb(var(--pb-border)); }
+.pb-calendar :is(.rbc-header, .rbc-day-bg, .rbc-month-row, .rbc-time-header-content, .rbc-time-content, .rbc-timeslot-group, .rbc-time-header.rbc-overflowing) + *,
+.pb-calendar :is(.rbc-header, .rbc-day-bg, .rbc-month-row, .rbc-time-header-content, .rbc-time-content, .rbc-time-content > * + * > *, .rbc-timeslot-group, .rbc-day-slot .rbc-time-slot, .rbc-time-header.rbc-overflowing) { border-color: rgb(var(--pb-border)); }
+.pb-calendar .rbc-header { padding: 6px 3px; color: rgb(var(--pb-muted)); font-size: 0.75rem; font-weight: 600; }
+.pb-calendar .rbc-off-range-bg { background: rgb(var(--pb-raised) / 0.45); }
+.pb-calendar .rbc-off-range { color: rgb(var(--pb-muted) / 0.6); }
+.pb-calendar .rbc-today { background: rgb(var(--pb-accent) / 0.12); }
+.pb-calendar .rbc-date-cell { padding: 4px 6px; font-size: 0.75rem; }
+.pb-calendar .rbc-date-cell.rbc-now { color: rgb(var(--pb-accent-text)); }
+.pb-calendar .rbc-event {
+    padding: 2px 6px;
+    border: 1px solid rgb(var(--pb-accent) / 0.55);
+    border-left-width: 3px;
+    border-radius: 6px;
+    background: rgb(var(--pb-surface));
+    color: rgb(var(--pb-text));
+    font-size: 0.75rem;
+}
+.pb-calendar .rbc-event.pb-event-going { background: rgb(var(--pb-accent)); color: rgb(var(--pb-on-accent)); }
+.pb-calendar .rbc-event.pb-event-past { opacity: 0.55; }
+.pb-calendar .rbc-event:focus-visible { outline: 2px solid rgb(var(--pb-focus)); }
+.pb-calendar .rbc-label { padding: 0 6px; color: rgb(var(--pb-muted)); font-size: 0.6875rem; }
+.pb-calendar .rbc-event-label { font-size: 0.6875rem; }
+.pb-calendar .rbc-show-more { background: transparent; color: rgb(var(--pb-accent-text)); font-size: 0.75rem; }
+.pb-calendar .rbc-overlay { border-color: rgb(var(--pb-border)); background: rgb(var(--pb-surface)); }
+.pb-calendar .rbc-overlay-header { border-color: rgb(var(--pb-border)); }
+.pb-calendar .rbc-current-time-indicator { background: rgb(var(--pb-accent)); }
+.pb-calendar .rbc-slot-selection { background: rgb(var(--pb-accent) / 0.5); }
+/* The list is as tall as its rows; the library expects a fixed height and would collapse to nothing. */
+.pb-calendar .rbc-agenda-view { flex: none; overflow: visible; }
+.pb-calendar .rbc-agenda-view .rbc-agenda-content { flex: none; overflow: visible; }
+.pb-calendar .rbc-agenda-view table.rbc-agenda-table { table-layout: fixed; }
+/* The library writes measured widths on the header cells, hence !important. */
+.pb-calendar .rbc-agenda-table :is(th, td):nth-child(1) { width: 26% !important; }
+.pb-calendar .rbc-agenda-table :is(th, td):nth-child(2) { width: 32% !important; }
+.pb-calendar .rbc-agenda-table :is(th, td):nth-child(3) { width: 42% !important; }
+.pb-calendar .rbc-agenda-view table.rbc-agenda-table :is(thead > tr > th, tbody > tr > td, tbody > tr + tr) { border-color: rgb(var(--pb-border)); }
+.pb-calendar .rbc-agenda-view table.rbc-agenda-table tbody > tr > td { padding: 8px 6px; font-size: 0.8125rem; white-space: normal; overflow-wrap: anywhere; }
+.pb-calendar .rbc-agenda-empty { padding: 32px 8px; color: rgb(var(--pb-muted)); text-align: center; }
+
+@media (max-width: 640px) {
+    .pb-calendar .rbc-toolbar { flex-direction: column; align-items: stretch; }
+    .pb-calendar .rbc-toolbar .rbc-btn-group { display: flex; }
+    .pb-calendar .rbc-toolbar button { flex: 1; min-height: 44px; padding: 6px 4px; }
+    .pb-calendar .rbc-event { padding: 1px 3px; font-size: 0.6875rem; }
+}

@@ -33,7 +33,7 @@ Updated 19 December 2026. Product decisions come from `docs/product/17_PowerBase
 | Search | **Keep**, point it at members, posts and requests | Astra |
 | Follows | **Keep**, low priority | |
 | Messages (direct chat) | **Keep, on for v1** (decided 19 December 2026), open to every approved member with no premium check. Approved members only (P3), "Message" button on profiles (P4), report and block in chat (P8), restyle (P9) | Opus switched on; Astra P3, P4, P8; Opus P9 |
-| Calendar and events | **Hide** for v1 (flag `calendar`); announcements cover events | Opus hid |
+| Calendar and events | **Keep, on for v1** (Nafew, 23 December 2026), at `/calendar`. Community, league and classroom events with Going / Maybe / Can't go. Only PowerBase admins and a group's own admins and moderators add events. See `docs/handoff/calendar-opus.md` | Opus, done |
 | Explore | **Hide** (flag `explore`); Home covers it | Opus hid |
 | Guide page | **Replace** with "How PowerBase works"; the Roost page stays in the code | Opus |
 | Showcase, Live Room, Roadmap and Issues, Activations | **Hide** (flags `showcase`, `liveRoom`, `roadmap`, `activations`; site settings `disabled`; server `FEATURE_LIVE_ROOM`, `FEATURE_ACTIVATIONS`). Code, routes and tables stay. Activations stores WordPress passwords in plain text: fix that before it is ever turned on | Opus hid |
@@ -58,7 +58,7 @@ Updated 19 December 2026. Product decisions come from `docs/product/17_PowerBase
 | `docs/` (plans, design, contract, product spec), `AGENTS.md`, `CLAUDE.md` | Opus | Astra proposes changes in the handoff note |
 | `ios/` | Opus | |
 | Existing Roost files under `src/components`, `src/pages`, `src/services` | The owner listed for the current phase in section 4 | One owner at a time; ownership passes only at a merge. Change them in place when a phase needs it; never delete them (section 2) |
-| Roost files of hidden features (Showcase, Live Room, Roadmap, Activations, Stripe, Calendar, Explore) | Nobody in v1 | Left as they are. Keep them compiling and their tests passing; fix only what a shared change breaks |
+| Roost files of hidden features (Showcase, Live Room, Roadmap, Activations, Stripe, Explore) | Nobody in v1 | Left as they are. Keep them compiling and their tests passing; fix only what a shared change breaks |
 
 If Astra is truly blocked on a registry file, it may make the one-line change and flag it in the handoff note; Opus resolves it at merge.
 
@@ -164,6 +164,11 @@ Roost's classrooms are back as their own section. Rules for later phases:
 - Link to a group with `groupPath()` from `src/lib/groupKind.ts`, never a fixed `/leagues/` path.
 - Posts in a classroom stay in its Discussion tab and out of the community feed. P5 needs nothing extra: classroom posts and lesson comments follow the same point rules and caps, and completing a lesson earns no points unless Dylan asks for it.
 - P8 reporting covers classroom posts and lesson comments too.
+
+### Calendar (Opus) — done 23 December 2026, see `docs/handoff/calendar-opus.md`
+
+- Answering an event earns no points. P5 keeps `trigger_event_attendance_points()` silent.
+- P8 adds the missing messages: a new event in my league or classroom, and `event_reminder` before an event I answered Going or Maybe to (the type exists, nothing sends it yet).
 
 ### P2 Tidy-up, leagues and data foundation (Astra, M)
 
@@ -280,7 +285,7 @@ A phase is never half-merged.
 | --- | --- | --- |
 | i0 Setup | Xcode project, design tokens and fonts from DESIGN.md, sound and haptics engine, email-code sign-in, the application flow and waiting screen | P1, P3 |
 | i1 Feed | Home feed, league filter, post, comment, react, images | P2 |
-| i2 Directory, chat and classrooms | Directory, profiles (basic and full), saved contacts, direct chat, classrooms (watch, read, comment, complete) | P4 (chat: P8 for report and block) |
+| i2 Directory, chat and classrooms | Directory, profiles (basic and full), saved contacts, direct chat, classrooms (watch, read, comment, complete), calendar | P4 (chat: P8 for report and block) |
 | i3 Game | Me page, leaderboard, all reward tiers with haptics, Monday ceremony | P5, P6 |
 | i4 Requests | New, Mine, For me, countdown, interest, follow-ups | P7 |
 | i5 Safety and push | Report and block (required by Apple for apps with posts), account deletion, push notifications (APNs, needs a `device_tokens` table and a sender, owned by Opus) | P8 |

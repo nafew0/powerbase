@@ -124,3 +124,23 @@ BEGIN
     SELECT r.id,p.id,'My three questions: budget, deadline, and who decides.' FROM recordings r,profiles p
     WHERE r.title='Ask before you pitch' AND p.username='maya';
 END $$;
+
+-- Sample events (Opus), always in the coming days.
+DO $$
+DECLARE host uuid; call uuid; meetup uuid;
+BEGIN
+    SELECT id INTO host FROM profiles WHERE username='sara';
+    INSERT INTO events (title,description,start_time,end_time,is_virtual,meeting_url,group_id,created_by)
+    SELECT 'Sales basics live class','Bring one question from this week''s lessons.',
+        date_trunc('hour',now())+interval '3 days',date_trunc('hour',now())+interval '3 days 1 hour',true,'https://example.com/sales-basics',id,host
+    FROM groups WHERE slug='sales-basics' RETURNING id INTO call;
+    INSERT INTO events (title,description,start_time,end_time,is_virtual,location,group_id,created_by)
+    SELECT 'Miami coffee meetup','Meet other South Florida members.',
+        date_trunc('hour',now())+interval '6 days',date_trunc('hour',now())+interval '6 days 2 hours',false,'Wynwood, Miami',id,host
+    FROM groups WHERE slug='sflbl' RETURNING id INTO meetup;
+    INSERT INTO events (title,start_time,end_time,is_virtual,created_by)
+    VALUES ('Welcome call for new members',date_trunc('hour',now())+interval '9 days',date_trunc('hour',now())+interval '9 days 1 hour',true,host);
+    INSERT INTO event_attendees (event_id,user_id,status)
+    SELECT call,id,'going'::rsvp_status FROM profiles WHERE username='maya'
+    UNION ALL SELECT meetup,id,'going' FROM profiles WHERE username IN ('maya','arif');
+END $$;

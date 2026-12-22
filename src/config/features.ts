@@ -62,11 +62,11 @@ export const PB_FEATURES = {
 
     // Roost features kept for v1
     messages: keptFromRoost(env.VITE_FEATURE_MESSAGES), // direct chat, open to every member
+    calendar: keptFromRoost(env.VITE_FEATURE_CALENDAR), // events with answers; admins and group managers add them
     classrooms: keptFromRoost(env.VITE_FEATURE_CLASSROOMS), // courses with modules and lessons, created by admins
 
     // Roost features hidden for v1 (docs/DEV_PLAN.md §2). Hidden, not deleted.
     explore: hiddenInV1(env.VITE_FEATURE_EXPLORE),
-    calendar: hiddenInV1(env.VITE_FEATURE_CALENDAR),
     showcase: hiddenInV1(env.VITE_FEATURE_SHOWCASE),
     roadmap: hiddenInV1(env.VITE_FEATURE_ROADMAP),
     liveRoom: hiddenInV1(env.VITE_FEATURE_LIVE_ROOM),

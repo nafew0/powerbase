@@ -1209,6 +1209,9 @@ isOneToOne: false
 "can_access_group":
 { Args: { "p_group_id": string,"p_user_id": string }; Returns: boolean
                            },
+"can_manage_event":
+{ Args: { "p_group_id": string }; Returns: boolean
+                           },
 "check_group_admin":
 { Args: { "p_group_id": string,"p_user_id": string }; Returns: boolean
                            },

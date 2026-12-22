@@ -20,7 +20,7 @@ export interface NavItem {
 }
 
 // Order matches docs/DESIGN.md §5: Home, Directory, Requests, Alerts, Me, then
-// Classrooms, Leaderboard and Library (in the account menu on phones).
+// Classrooms, Calendar, Leaderboard and Library (in the account menu on phones).
 const items: NavItem[] = [
     { name: 'Home', href: '/', icon: Home, tab: true },
     { name: 'Directory', href: '/directory', icon: Users, pbFeature: 'directory', tab: true },
@@ -28,6 +28,7 @@ const items: NavItem[] = [
     { name: 'Alerts', href: '/alerts', icon: Bell, pbFeature: 'alerts', tab: true },
     { name: 'Me', href: '/me', icon: UserCircle, pbFeature: 'me', tab: true },
     { name: 'Classrooms', href: '/classrooms', icon: GraduationCap, pbFeature: 'classrooms' },
+    { name: 'Calendar', href: '/calendar', icon: Calendar, pbFeature: 'calendar' },
     { name: 'Leaderboard', href: '/leaderboard', icon: Trophy },
     { name: 'Library', href: '/library', icon: BookOpen, pbFeature: 'library' },
     // Chat is reached from the top bar's message icon, not the side list.
@@ -35,7 +36,6 @@ const items: NavItem[] = [
     // Roost items hidden for v1 (flags off, code kept)
     { name: 'Explore', href: '/explore', icon: Compass, pbFeature: 'explore' },
     { name: 'Showcase', href: '/showcase', icon: Rocket, pbFeature: 'showcase', featureKey: 'showcase' },
-    { name: 'Calendar', href: '/calendar', icon: Calendar, pbFeature: 'calendar' },
     { name: 'Live Room', href: '/live', icon: Radio, pbFeature: 'liveRoom', featureKey: 'live_room' },
     { name: 'Activations', href: '/activations', icon: Key, pbFeature: 'activations', featureKey: 'activations' },
     { name: 'Roadmap & Issues', href: '/roadmap', icon: Lightbulb, pbFeature: 'roadmap', featureKey: 'roadmap' },
