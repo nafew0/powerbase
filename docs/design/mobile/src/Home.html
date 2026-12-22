@@ -1,0 +1,36 @@
+Home
+[[sky|.55|3]][[fx]]
+<header s="rel z5 f ac g10 px16" style="padding-top: 54px; padding-bottom: 10px">[[logo|38]]<span s="x1"></span>[[pill|71|6]]<a href="Messages.dc.html" aria-label="Messages, 2 unread" s="rel if ac jc w44 h44 star">[[i|message-circle|24]]<span s="abs if ac jc r99 t11 b7 void" style="right: 1px; top: 3px; min-width: 18px; height: 18px; background: #e8708c">2</span></a></header>
+<div data-scroll s="rel x1 sy" style="padding-bottom: 120px">
+<div role="group" aria-label="League" s="f g22 sx px20" style="padding-top: 6px; padding-bottom: 4px"><sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5"><button onClick="{{ t.pick }}" aria-pressed="{{ t.on }}" s="b0 rel nw bo" style="min-height: 46px; min-width: 44px; text-align: left; font-size: {{ t.size }}; color: {{ t.ink }}; transition: font-size .35s cubic-bezier(.19,1,.22,1), color .3s">{{ t.t }}<span aria-hidden="true" s="abs r%" style="left: 0; bottom: 3px; width: {{ t.w }}; height: 3px; border-radius: 3px; background: {{ t.c }}; transition: width .4s cubic-bezier(.19,1,.22,1)"></span></button></sc-for></div>
+<a href="Compose.dc.html" class="up" s="a0 f ac g14 r24 p16 rel ov" style="margin: 12px 16px 6px; background: linear-gradient(110deg, #2a1f3d, #1a1a22 70%); border: 1px solid rgba(193,179,141,.35)">[[flame|46]]<span s="c x1 g2"><span s="b6 t16">Post today for day 7</span><span s="sil t14">+11 points, and a streak badge</span></span><span s="if ac jc r% x0 bg:gold void" style="width: 44px; height: 44px">[[i|plus|24|2.2]]</span></a>
+<sc-if value="{{ fresh }}" hint-placeholder-val="{{ true }}"><div s="f jc pt12"><button onClick="{{ showNew }}" s="b0 f ac g8 px16 r99 t14 b6 void bg:goldl" style="min-height: 44px">[[i|arrow-up|18|2.4]] 1 new post</button></div></sc-if>
+<sc-for list="{{ posts }}" as="p" hint-placeholder-count="3"><article class="up" s="px20 pt20 pb14 bb">
+<div s="f ac g12"><a href="Profile.dc.html" aria-label="{{ p.name }}" s="a0 if">
+<sc-if value="{{ p.ak }}">[[av|AK|46|gold]]</sc-if><sc-if value="{{ p.dm }}">[[av|DM|46]]</sc-if><sc-if value="{{ p.il }}">[[av|IL|46|silver]]</sc-if><sc-if value="{{ p.rd }}">[[av|RD|46|bronze]]</sc-if></a>
+<span s="c x1"><span s="f ac g6 b6 t16">{{ p.name }}<sc-if value="{{ p.hold }}">[[badge|holder|20]]</sc-if></span><span s="t13 sil">{{ p.sub }}</span></span>
+<sc-if value="{{ p.pin }}"><span s="f ac g6 t13 gold">[[i|pin|15]] Pinned</span></sc-if><a href="Report.dc.html" aria-label="More options" s="dim if ac jc w44 h44" style="margin-right: -12px">[[i|ellipsis|22]]</a></div>
+<a href="Post.dc.html" s="a0" style="display: block"><h2 s="bo t24 lh120 mt12 mb0">{{ p.title }}</h2><p s="mt8 mb0 star lh150" style="opacity: .88">{{ p.body }}</p></a>
+<sc-if value="{{ p.pic }}"><div s="mt14 ov r20">[[scene|cafe|100%|196px]]</div></sc-if><sc-if value="{{ p.pic2 }}"><div s="mt14 ov r20">[[scene|build|100%|196px]]</div></sc-if>
+<div s="f ac g20 mt6"><button onClick="{{ p.like }}" aria-pressed="{{ p.liked }}" s="b0 f ac g8 t14 b5 num" style="min-height: 46px; color: {{ p.ink }}"><span s="if" style="transform: scale({{ p.sc }}); transition: transform .4s cubic-bezier(.34,2.4,.5,1)"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="{{ p.fill }}" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.500-1.500-2.740-2-4.500-2A5.500 5.500 0 0 0 2 8.500c0 2.300 1.500 4.050 3 5.500l7 7Z"></path></svg></span>{{ p.likes }}</button><a href="Post.dc.html" s="sil f ac g8 t14 b5 num" style="min-height: 46px; text-decoration: none">[[i|message-circle|22]] {{ p.com }}</a></div>
+</article></sc-for>
+<div s="px20 pt24"><div s="f jb ab"><h2 s="m0 bo t22">Top five this week</h2><a href="Leaderboard.dc.html" s="b5 t14 if ac mh44" style="text-decoration: none">See all</a></div>
+<div s="f jb mt16"><span s="c ac g8 t13">[[av|AK|50|gold]]<span>Arif</span><b s="num gold">96</b></span><span s="c ac g8 t13">[[av|IL|50|silver]]<span>Imani</span><b s="num gold">88</b></span><span s="c ac g8 t13">[[av|SA|50|silver]]<span>Sara</span><b s="num gold">74</b></span><span s="c ac g8 t13">[[av|NH|50|silver]]<span>Noah</span><b s="num gold">61</b></span><span s="c ac g8 t13">[[av|LM|50|silver]]<span>Leo</span><b s="num gold">47</b></span></div></div>
+</div>
+[[tabs|0]]
+@@js
+state = { lg: 'All', liked: {}, shown: false };
+renderVals() {
+  const s = this.state, col = { All: '#c1b38d', ESMG: '#8b6fc0', SFLBL: '#b78f65', DFWBL: '#2fa6c8', MIBL: '#e8708c' };
+  const P = [
+    { id: 4, isNew: 1, lg: 'SFLBL', rd: true, name: 'Rosa Delgado', sub: 'Contractor, Miami, just now', title: 'Counter heights, asked and answered', body: 'Standing espresso bar: 42 inches. Seated: 30. Measure your stools before you order the stone.', likes: 1, com: 0 },
+    { id: 1, lg: 'all', dm: true, pin: true, name: 'Dylan Mead', sub: 'Admin, ESMG', title: 'Welcome. Start by saying who you are', body: 'Tell us your name, your city, and one thing you know better than most people. Then answer someone else.', likes: 34, com: 21 },
+    { id: 2, lg: 'SFLBL', ak: true, hold: true, pic: true, name: 'Arif Khan', sub: 'Videographer, SFLBL, 1 hour ago', title: 'A morning in Miami', body: 'I film cafés before opening so the team can work without a camera in the way.', likes: 12, com: 2 },
+    { id: 3, lg: 'MIBL', il: true, pic2: true, name: 'Imani Lee', sub: 'Contractor, MIBL, 3 hours ago', title: 'Restoring Detroit homes', body: 'We saved the original oak floors in a 1920s duplex this week.', likes: 18, com: 5 },
+  ];
+  return {
+    fresh: !s.shown, showNew: () => { this.snd('tap'); this.setState({ shown: true }); },
+    tabs: Object.keys(col).map((t) => ({ t, on: s.lg === t, c: col[t], w: s.lg === t ? '100%' : '0%', size: s.lg === t ? '27px' : '19px', ink: s.lg === t ? '#f5f3ef' : '#8e8e96', pick: () => this.setState({ lg: t }) })),
+    posts: P.filter((p) => (s.shown || !p.isNew) && (s.lg === 'All' || p.lg === s.lg || p.lg === 'all')).map((p) => { const on = !!s.liked[p.id]; return { ak: false, dm: false, il: false, rd: false, hold: false, pin: false, pic: false, pic2: false, ...p, liked: on, likes: p.likes + (on ? 1 : 0), fill: on ? '#e8708c' : 'none', ink: on ? '#e8708c' : '#b0b0b8', sc: on ? 1.18 : 1, like: (e) => { const a = this.at(e); if (!on) this.confetti(12, a.x - 14, a.y, 4); this.setState({ liked: { ...s.liked, [p.id]: !on } }); } }; }),
+  };
+}

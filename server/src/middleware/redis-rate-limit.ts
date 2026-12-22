@@ -134,6 +134,14 @@ export const apiRateLimiter = createRedisRateLimiter({
   category: 'api',
 });
 
+// Image reads (3000 requests per 15 minutes), counted apart from the rest
+export const imageRateLimiter = createRedisRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 3000,
+  message: 'Too many requests from this IP, please try again later.',
+  category: 'image',
+});
+
 // Webhook rate limiter (50 requests per minute)
 export const webhookRateLimiter = createRedisRateLimiter({
   windowMs: 1 * 60 * 1000,

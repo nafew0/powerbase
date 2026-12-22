@@ -1,33 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from '@/services/supabase';
 import { useRewardContext } from './RewardProvider';
-import { ACHIEVEMENTS, type AchievementKey, type ChecklistStep } from './contract';
+import { ACHIEVEMENTS, POINT_ACTIONS, type AchievementKey, type ChecklistStep, type PointAction } from './contract';
 import type { Database } from '@/types/database';
 import { ACHIEVEMENT_COPY, CHECKLIST_COPY } from './copy';
 
-// The P5 tables (achievements, member_streaks, checklist_progress) are not in
-// the generated types until Astra adds them, so these reads use a loose client.
-type LooseClient = {
-    from: (table: string) => {
-        select: (columns: string) => {
-            eq: (column: string, value: string) => PromiseLike<{ data: Array<Record<string, unknown>> | null; error: unknown }>;
-        };
-    };
-};
-const loose = supabase as unknown as LooseClient;
-
-// Until P5 creates the reward tables, reading them only produces 404s in the
-// console, so the reads and subscriptions wait for them. This switch checks
-// itself: once P5 regenerates src/types/database.ts with all three tables,
-// `false` no longer type-checks and the build asks for `true`
-// (docs/REWARD_CONTRACT.md §7).
+// P5 created the reward tables, so the switch is on (docs/REWARD_CONTRACT.md §7).
+// It checks itself: if the generated types ever lose one of the three tables,
+// `true` no longer type-checks.
 type RewardTablesExist = 'achievements' | 'member_streaks' | 'checklist_progress' extends keyof Database['public']['Tables'] ? true : false;
-const REWARD_TABLES_READY: RewardTablesExist = false;
+const REWARD_TABLES_READY: RewardTablesExist = true;
 
 /**
  * Listens to the reward rows the points engine writes (docs/REWARD_CONTRACT.md)
- * and plays the matching tier. Each table has its own channel, so a table that
- * does not exist yet (before P5) cannot break the others.
+ * and plays the matching tier. Each table has its own channel, so a problem with
+ * one cannot break the others.
  */
 export function useRewards(userId: string | undefined): void {
     const { celebrate } = useRewardContext();
@@ -36,13 +23,25 @@ export function useRewards(userId: string | undefined): void {
     useEffect(() => {
         if (!userId) return;
         const filter = `user_id=eq.${userId}`;
+        let active = true;
+
+        // Know the streak before listening, so a lower number after a deleted
+        // post, or an unchanged one, is never announced as a longer streak.
+        lastStreak.current = null;
+        if (REWARD_TABLES_READY) {
+            void supabase.from('member_streaks').select('current_streak').eq('user_id', userId).maybeSingle().then(({ data, error }) => {
+                if (active && !error && lastStreak.current === null) lastStreak.current = data?.current_streak ?? 0;
+            });
+        }
 
         const channels = [
             supabase
                 .channel(`rewards-points-${userId}`)
                 .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'point_activities', filter }, payload => {
-                    const points = Number((payload.new as { points?: number }).points ?? 0);
-                    if (points > 0) celebrate({ tier: 1, points });
+                    const row = payload.new as { points?: number; action_type?: PointAction };
+                    const points = Number(row.points ?? 0);
+                    // Adjustments and restored points are history, not a reward moment.
+                    if (points > 0 && row.action_type && POINT_ACTIONS[row.action_type]?.tier === 1) celebrate({ tier: 1, points });
                 }),
             supabase
                 .channel(`rewards-achievements-${userId}`)
@@ -60,9 +59,9 @@ export function useRewards(userId: string | undefined): void {
                 .channel(`rewards-streak-${userId}`)
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'member_streaks', filter }, payload => {
                     const next = Number((payload.new as { current_streak?: number }).current_streak ?? 0);
-                    const previous = lastStreak.current ?? 0;
+                    const previous = lastStreak.current;
                     lastStreak.current = next;
-                    if (next > previous) celebrate({ tier: 2, streakDay: next });
+                    if (previous !== null && next > previous) celebrate({ tier: 2, streakDay: next });
                 }),
             supabase
                 .channel(`rewards-checklist-${userId}`)
@@ -72,40 +71,46 @@ export function useRewards(userId: string | undefined): void {
                 }),
         ];
 
-        const active = REWARD_TABLES_READY ? channels : channels.slice(0, 1);
-        active.forEach(channel => channel.subscribe());
+        (REWARD_TABLES_READY ? channels : channels.slice(0, 1)).forEach(channel => channel.subscribe());
         return () => {
+            active = false;
             channels.forEach(channel => void supabase.removeChannel(channel));
         };
     }, [userId, celebrate]);
 }
 
 /**
- * The member's total points and current streak for the top bar. P6 replaces
- * this with the leaderboard views from docs/REWARD_CONTRACT.md §5.
+ * The member's total points and current streak for the top bar. The total is
+ * read once and grows with the coins that land; the streak is read again each
+ * time it grows. P6 replaces this with the leaderboard views from
+ * docs/REWARD_CONTRACT.md §5.
  */
 export function usePointsSummary(userId: string | undefined): { total: number | null; streak: number } {
+    const { streakFlare } = useRewardContext();
     const [total, setTotal] = useState<number | null>(null);
     const [streak, setStreak] = useState(0);
 
     useEffect(() => {
         if (!userId) return;
         let cancelled = false;
-
-        void (async () => {
-            const { data } = await supabase.from('point_activities').select('points').eq('user_id', userId);
-            if (!cancelled) setTotal((data ?? []).reduce((sum, row) => sum + (row.points ?? 0), 0));
-
-            if (!REWARD_TABLES_READY) return;
-            const streakResult = await loose.from('member_streaks').select('current_streak').eq('user_id', userId);
-            const current = Number(streakResult.data?.[0]?.current_streak ?? 0);
-            if (!cancelled && !streakResult.error) setStreak(current);
-        })();
-
+        void supabase.rpc('my_points').single().then(({ data, error }) => {
+            if (!cancelled && !error) setTotal(data.total);
+        });
         return () => {
             cancelled = true;
         };
     }, [userId]);
+
+    useEffect(() => {
+        if (!userId) return;
+        let cancelled = false;
+        void supabase.from('member_streaks').select('current_streak').eq('user_id', userId).maybeSingle().then(({ data, error }) => {
+            if (!cancelled && !error) setStreak(data?.current_streak ?? 0);
+        });
+        return () => {
+            cancelled = true;
+        };
+    }, [userId, streakFlare]);
 
     return { total, streak };
 }

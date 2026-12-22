@@ -1,0 +1,20 @@
+New post
+[[sky|.7|14]][[fx]]
+<header s="rel z5 f ac jb px8" style="padding-top: 54px"><a href="Home.dc.html" aria-label="Close" s="if ac jc w44 h44 sil">[[i|x|24]]</a><span s="b6 t16">New post</span><span s="w44"></span></header>
+<div s="rel c x1 px20 pt12 g14"><div s="f ac g10">[[av|MR|44]]<span s="sil">Posting to</span><sc-for list="{{ lgs }}" as="l" hint-placeholder-count="2"><button onClick="{{ l.pick }}" aria-pressed="{{ l.on }}" s="b0 px14 r99 b6 t14" style="min-height: 44px; border: 1px solid {{ l.line }}; color: {{ l.ink }}; background: {{ l.bg }}">{{ l.t }}</button></sc-for></div>
+<label for="ti" style="position: absolute; left: -999px">Title</label><input id="ti" placeholder="Give it a title" value="{{ title }}" onChange="{{ typeT }}" s="b0 bo t30 star w%" style="padding: 10px 0; cursor: text">
+<label for="bo" style="position: absolute; left: -999px">Post</label><textarea id="bo" rows="4" placeholder="What did you learn, need or finish today?" value="{{ body }}" onChange="{{ typeB }}" s="b0 star t17 lh160 w%" style="resize: none; cursor: text"></textarea>
+<div s="gc3 g8"><sc-if value="{{ pic }}" hint-placeholder-val="{{ true }}"><div class="up" s="rel ov r16">[[scene|bread|100%|112px]]<button onClick="{{ rm }}" aria-label="Remove photo" s="b0 abs if ac jc r% star" style="right: 4px; top: 4px; width: 44px; height: 44px"><span s="if ac jc r%" style="width: 28px; height: 28px; background: rgba(8,8,12,.8)">[[i|x|16|2.2]]</span></button></div></sc-if><button onClick="{{ add }}" s="b0 c ac jc g6 r16 sil t13" style="height: 112px; border: 1.5px dashed rgba(193,179,141,.4)">[[i|image-plus|24]] Add photo</button></div></div>
+<div s="rel px20 c g14" style="padding-bottom: 40px"><div s="f ac g12">[[flame|38]]<div s="c x1"><span s="b6">Worth 11 points today</span><span s="t14 sil">5 for the post, 6 for your streak so far</span></div></div>
+<button onClick="{{ post }}" s="btnp w%" style="min-height: 58px">Post</button></div>
+<sc-if value="{{ done }}" hint-placeholder-val="{{ false }}"><div s="abs in0 z30" style="background: rgba(8,8,12,.7)"></div><div class="sh" s="sheet c ac g14 tc" style="z-index: 40; padding-top: 34px"><div s="rel">[[flame|110]]</div><h2 s="m0 bo t34 lh110">Day 7. You kept it alive.</h2><p s="m0 f ac g8 goldl b6 t20 num">[[coin|24]] +11 points</p><a href="Celebrate.dc.html" s="btnp w% mt8" style="min-height: 56px">Collect your badge</a><a href="Home.dc.html" s="btng">Back to Home</a></div></sc-if>
+@@js
+state = { lg: 'SFLBL', title: '', body: '', pic: true, done: false };
+renderVals() {
+  const s = this.state;
+  return {
+    lgs: ['SFLBL', 'ESMG'].map((t) => ({ t, on: s.lg === t, line: s.lg === t ? '#c1b38d' : '#2a2a32', ink: s.lg === t ? '#efe8d6' : '#b0b0b8', bg: s.lg === t ? 'rgba(193,179,141,.16)' : 'transparent', pick: () => this.setState({ lg: t }) })),
+    title: s.title, body: s.body, typeT: (e) => this.setState({ title: e.target.value }), typeB: (e) => this.setState({ body: e.target.value }), pic: s.pic, rm: () => this.setState({ pic: false }), add: () => this.setState({ pic: true }), done: s.done,
+    post: (e) => { this.coins(6, this.at(e), { x: 195, y: 560 }); this.setState({ done: true }); this.snd('coin'); this.tm = setTimeout(() => { this.snd('streak'); this.confetti(60, 195, 520, 9); }, 650); },
+  };
+}

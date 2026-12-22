@@ -145,6 +145,119 @@ BEGIN
     UNION ALL SELECT meetup,id,'going' FROM profiles WHERE username IN ('maya','arif');
 END $$;
 
+-- P5 (opus): a fortnight of points. Real posts and comments on past Eastern Time
+-- days, counted by the real triggers, so history, streaks, boards, one closed week
+-- and the week-one list all agree. Self-contained: needs only the demo members.
+DO $$
+DECLARE today date := et_day(now()); item record; league uuid; thread uuid; ids uuid[] := '{}';
+BEGIN
+    -- Joined two weeks ago; Leo eight days ago (nothing yet), Ella three days ago.
+    UPDATE profiles SET approved_at = et_midnight(today - 14) WHERE username IN ('arif','maya','noah','imani','ben');
+    UPDATE profiles SET approved_at = et_midnight(today - 8) WHERE username = 'leo';
+    UPDATE profiles SET approved_at = et_midnight(today - 3) WHERE username = 'ella';
+
+    INSERT INTO posts (group_id, author_id, title, content, is_pinned, is_welcome, created_at)
+    SELECT g.id, p.id, 'Welcome to ' || g.name, 'Say hello below: your name, where you are based and what you do. Two honest sentences are plenty.',
+        true, true, et_midnight(today - 14) + interval '8 hours'
+    FROM groups g, profiles p WHERE g.slug IN ('esmg','sflbl') AND p.username = 'sara';
+
+    -- Maya has posted every day for nine days and has not posted today.
+    FOR item IN SELECT * FROM (VALUES
+        ('arif','sflbl',13,'Hello from Miami','I am Arif, a videographer. I film small businesses at work and keep the crew to one person.'),
+        ('imani','mibl',13,'Hi, I am Imani','I restore old homes in Detroit. Ask me anything about plaster, floors and windows.'),
+        ('noah','dfwbl',12,'New here, builder in Fort Worth','I build out small shops. Happy to look at a floor plan before you sign a lease.'),
+        ('arif','sflbl',12,'What a first shoot day looks like','One hour to look around, two hours of filming, then coffee. Nobody has to act.'),
+        ('imani','mibl',12,'Before you paint old plaster','Let it dry for a month. Paint too early and it peels by spring.'),
+        ('ben','mibl',11,'Hello from Lansing','I am renovating a duplex and learning as I go. Looking for people who have done it before.'),
+        ('arif','sflbl',11,'Phone or camera?','A phone is fine for daily clips. Bring in a camera for the one video on your home page.'),
+        ('noah','dfwbl',10,'Leave room for the delivery','Most new shops forget where the boxes go. Draw the delivery path first.'),
+        ('maya','sflbl',9,'Opening a café in Little Havana','I am Maya. Twelve seats, one oven, and a lease that starts next month.'),
+        ('imani','mibl',9,'A floor we saved this week','Ninety-year-old oak under two layers of carpet. Sand lightly, oil twice.'),
+        ('maya','sflbl',8,'Sign design: what worked for you?','I have three sketches. The plain one reads best from across the street.'),
+        ('noah','dfwbl',8,'Permit times right now','Plan on five weeks for a small change of use in Fort Worth.'),
+        ('arif','sflbl',8,'Three shots every shop needs','The door opening, hands at work, and one happy customer.'),
+        ('maya','sflbl',7,'First batch of bread','The oven runs hot on the left side. Turning the trays fixed it.'),
+        ('imani','mibl',7,'Lead paint: test first','A test kit costs less than a sandwich. Please use one before you sand.'),
+        ('maya','sflbl',6,'Hiring my first barista','I ask everyone to make me one drink and tell me a story about a bad day.'),
+        ('noah','dfwbl',6,'One change that saved a client money','We kept the old counter and only replaced the top.'),
+        ('maya','sflbl',5,'Menu prices are hard','I wrote down every cost for one sandwich. It was more than I thought.'),
+        ('arif','sflbl',5,'Sound matters more than picture','Turn off the fridge for ten minutes while you record. Then turn it back on.'),
+        ('maya','sflbl',4,'Soft opening in ten days','I am inviting thirty neighbors. What should I test first?'),
+        ('noah','dfwbl',4,'Ask for the as-built drawings','Your landlord often has them. They save a week of measuring.'),
+        ('maya','sflbl',3,'The espresso machine arrived','It needed a second socket. Check yours before delivery day.'),
+        ('ben','mibl',3,'Two quotes, very different numbers','One includes the permits and one does not. Read the last page twice.'),
+        ('maya','sflbl',2,'A regular before we open','A neighbor stops by every morning to ask if we are open yet. Soon.'),
+        ('ella','dfwbl',2,'Second location, first questions','I run a coffee bar in Dallas and I am looking at a space in Plano.'),
+        ('maya','sflbl',1,'One week of numbers','Forty people at the tasting, nine left an email address. I will write to each one.')
+    ) AS p(handle, slug, days, title, body) LOOP
+        SELECT id INTO league FROM groups WHERE slug = item.slug;
+        INSERT INTO posts (group_id, author_id, title, content, created_at)
+        SELECT league, id, item.title, item.body, et_midnight(today - item.days) + interval '10 hours' FROM profiles WHERE username = item.handle
+        RETURNING id INTO thread;
+        ids := ids || thread;
+    END LOOP;
+
+    -- n is the post's place in the list above; days is the day of the comment.
+    FOR item IN SELECT * FROM (VALUES
+        (1,'maya',13,'Welcome Arif. I will need a short film for my opening.'),
+        (2,'ben',12,'Glad you are here. I have a plaster question for you soon.'),
+        (3,'arif',11,'That is a generous offer. A floor plan check saves people so much.'),
+        (4,'maya',11,'One person with a camera sounds much less scary than a crew.'),
+        (5,'ben',11,'I was about to paint this weekend. You just saved me a month.'),
+        (6,'imani',10,'Happy to share what I know, Ben. Start with the roof.'),
+        (7,'noah',10,'I use my phone for every progress photo. It is always with me.'),
+        (8,'arif',9,'The delivery path also makes a great opening shot, by the way.'),
+        (9,'arif',9,'Congratulations Maya. Twelve seats is a lovely size for a first place.'),
+        (9,'noah',9,'Check the grease trap rules before the lease starts. It surprises people.'),
+        (9,'imani',8,'Save the old tile if there is any. Little Havana has beautiful floors.'),
+        (10,'noah',8,'Oil over varnish every time. It is so much easier to repair later.'),
+        (11,'arif',8,'The plain one. People read a sign for two seconds at most.'),
+        (12,'maya',8,'Five weeks is good to know. I will plan my dates around that.'),
+        (13,'imani',7,'Hands at work is the one everybody remembers. Great list.'),
+        (13,'maya',7,'Saving this list for my opening week. Thank you, Arif.'),
+        (14,'arif',7,'Please film the bread coming out. That is your home page video.'),
+        (14,'noah',7,'Turning the trays is the right fix. A new gasket helps too.'),
+        (15,'noah',6,'We test every building from before 1978. It takes five minutes.'),
+        (16,'imani',6,'The story about a bad day is a wonderful question. I will borrow it.'),
+        (17,'maya',6,'I am keeping my old counter as well. The top is all people see.'),
+        (18,'noah',5,'Add the napkins and the bag. Everyone forgets the bag.'),
+        (18,'arif',5,'Raise it early. Changing a price after opening is much harder.'),
+        (19,'imani',5,'We learned this the hard way with a compressor in the next room.'),
+        (19,'maya',4,'The fridge trick is brilliant. I would never have noticed the hum.'),
+        (20,'imani',4,'Test the line at the door. The first ten minutes decide everything.'),
+        (20,'noah',4,'Test the back door with a full delivery while guests are inside.'),
+        (21,'imani',4,'Old drawings also show where the pipes used to be. Very useful.'),
+        (22,'noah',3,'Ask the electrician for a separate circuit. It will trip otherwise.'),
+        (23,'maya',3,'The last page is where all the surprises live. Good advice, Ben.'),
+        (24,'imani',2,'That neighbor is your best advertising. Give them the first cup.'),
+        (24,'ella',2,'We had one of those too. She still comes in every single day.'),
+        (25,'noah',2,'I know that part of Plano well. Send me the address and I will look.'),
+        (26,'arif',1,'Nine addresses from forty people is a very good start, Maya.'),
+        (26,'ella',1,'Write to them the same day if you can. They still remember the bread.')
+    ) AS c(n, handle, days, body) LOOP
+        INSERT INTO comments (post_id, author_id, content, created_at)
+        SELECT ids[item.n], id, item.body, et_midnight(today - item.days) + interval '14 hours' FROM profiles WHERE username = item.handle;
+    END LOOP;
+    INSERT INTO comments (post_id, author_id, content, created_at)
+    SELECT w.id, p.id, 'Hello everyone, I am ' || p.display_name || '. Good to be here.', et_midnight(today - 12) + interval '9 hours'
+    FROM posts w JOIN groups g ON g.id = w.group_id JOIN profiles p ON p.username IN ('arif','maya')
+    WHERE w.is_welcome AND g.slug = 'sflbl';
+
+    -- An adjustment, and a report waiting for an admin.
+    INSERT INTO point_activities (user_id, action_type, points, description, created_at)
+    SELECT id, 'manual_adjustment', 5, 'Helped at the Dallas meetup', et_midnight(today - 2) + interval '18 hours' FROM profiles WHERE username = 'ella';
+    INSERT INTO points_admin_log (user_id, admin_id, action, detail, reason, created_at)
+    SELECT m.id, a.id, 'adjustment', '+5 points', 'Helped at the Dallas meetup', et_midnight(today - 2) + interval '18 hours'
+    FROM profiles m, profiles a WHERE m.username = 'ella' AND a.username = 'sara';
+    INSERT INTO point_reports (user_id, message, created_at)
+    SELECT id, 'I wrote two comments on Saturday and only see points for one of them.', now() - interval '5 hours' FROM profiles WHERE username = 'ben';
+
+    -- What the scheduled jobs would have done by now.
+    PERFORM close_finished_weeks();
+    PERFORM run_week_one_checks();
+    UPDATE notifications SET is_read = true, created_at = now() - interval '1 day' WHERE type IN ('new_comment','comment_reply');
+END $$;
+
 -- P4 (astra). Business listings: Arif, Noah, Imani, Sara and Leo have the full
 -- profile; Ella is two days and a few points away; Maya and Ben are buyers.
 -- Numbers use the 555-01xx range and addresses example.test, which reach nobody.
@@ -152,15 +265,14 @@ DO $$
 DECLARE entry record; member uuid; admin uuid;
 BEGIN
     SELECT id INTO admin FROM profiles WHERE username='sara';
-    -- Older members with points, so the usual rule unlocks them below.
-    UPDATE profiles SET approved_at=now()-interval '30 days' WHERE username IN ('arif','noah','imani','sara','maya');
+    -- Unlocked before the fortnight above, so the boards need no invented points.
+    INSERT INTO full_profile_unlocks(user_id,full_profile_unlocked_at)
+    SELECT id,now()-interval '6 days' FROM profiles WHERE username IN ('arif','noah','imani') ON CONFLICT DO NOTHING;
+    PERFORM award_achievement(id,'full_profile_unlocked') FROM profiles WHERE username IN ('arif','noah','imani');
+    UPDATE profiles SET approved_at=now()-interval '30 days' WHERE username='sara';
     UPDATE profiles SET approved_at=now()-interval '5 days' WHERE username='ella';
     UPDATE profiles SET invited_by=admin,invited_at=now()-interval '3 days',
         approved_at=now()-interval '3 days',welcome_completed_at=now()-interval '3 days' WHERE username='leo';
-    INSERT INTO point_activities(user_id,action_type,points,description)
-    SELECT p.id,'manual_adjustment',x.points,'Points from before the demo'
-    FROM (VALUES ('arif',120),('noah',95),('imani',140),('ella',45)) AS x(handle,points) JOIN profiles p ON p.username=x.handle;
-
     FOR entry IN SELECT * FROM (VALUES
         ('arif','both','sflbl','Videographer','Miami','Short films that bring people into local cafés and shops.',ARRAY['Fort Lauderdale','Hollywood'],
             'I film local businesses while they work, usually before opening time. You get one two-minute film and six short clips for social media, ready in a week.'),

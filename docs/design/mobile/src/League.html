@@ -1,0 +1,15 @@
+League page
+<div aria-hidden="true" s="abs left0 right0 top0" style="height: 360px; background: linear-gradient(180deg, #4f3921 0%, #2b2018 48%, #0e0e14 100%)"></div><span class="drift" aria-hidden="true" s="abs r%" style="width: 330px; height: 330px; right: -110px; top: -96px; background: radial-gradient(circle at 32% 34%, #efe8d6, #b78f65 38%, #4f3921 78%)"></span>
+[[hd||Home]]
+<div data-scroll s="rel x1 sy" style="padding-bottom: 120px"><div s="px20" style="padding-top: 104px"><h1 s="m0 bo lh100" style="font-size: 58px">SFLBL</h1><p s="mt8 mb0 t17">South Florida Business League</p>
+<div s="f ac g14 mt18"><div s="f"><span>[[av|AK|40]]</span><span style="margin-left: -10px">[[av|RD|40]]</span><span style="margin-left: -10px">[[av|TG|40]]</span><span style="margin-left: -10px">[[av|MR|40]]</span></div><button onClick="{{ join }}" aria-pressed="{{ inn }}" s="btns" style="min-height: 44px; font-size: 14px">{{ label }}</button></div></div>
+<div s="px20" style="padding-top: 30px"><h2 s="m0 bo t22">Who holds the badges</h2><p s="mt6 mb0 t14 sil">One member per trade. New requests reach them first.</p></div>
+<div s="f g12 sx px20 pt14"><a href="Profile.dc.html" s="a0 card x0 c ac tc g8 p16" style="width: 142px">[[av|AK|56|gold]]<span s="b6">Arif Khan</span><span s="t13 sil">Videographer</span></a><div s="card x0 c ac tc g8 p16" style="width: 142px">[[av|RD|56|bronze]]<span s="b6">Rosa Delgado</span><span s="t13 sil">Contractor</span></div><div s="x0 c ac jc tc g8 p16 r20 sil" style="width: 142px; box-sizing: border-box; border: 1.5px dashed rgba(193,179,141,.35)">[[i|shield|34|1.3]]<span s="b6 star">Open</span><span s="t13">Builder</span></div></div>
+<div s="px20" style="padding-top: 28px"><h2 s="m0 bo t22">Latest</h2></div>
+<a href="Post.dc.html" s="a0 f g14 px20 py16 bb"><span s="x1 c g4"><span s="bo t20 lh120">A morning in Miami</span><span s="t13 sil">Arif Khan, 1 hour ago, 2 comments</span></span><span s="x0 ov r14" style="width: 84px">[[scene|cafe|84px|64px]]</span></a>
+<a href="Post.dc.html" s="a0 f g14 px20 py16 bb"><span s="x1 c g4"><span s="bo t20 lh120">Counter heights, asked and answered</span><span s="t13 sil">Rosa Delgado, just now</span></span></a>
+<a href="Event.dc.html" s="a0 f ac g14 px20 py16"><span s="c ac jc x0 r14 bg:v2 bd" style="width: 56px; height: 60px"><span s="t12 gold b6">Jan</span><span s="bo t24 lh100">2</span></span><span s="c x1"><span s="b6">Miami coffee meetup</span><span s="t13 sil">Saturday, Wynwood</span></span>[[i|chevron-right|20]]</a></div>
+[[tabs|0]]
+@@js
+state = { inn: true };
+renderVals() { return { inn: this.state.inn, label: this.state.inn ? 'Joined' : 'Join league', join: () => this.setState({ inn: !this.state.inn }) }; }

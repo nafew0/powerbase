@@ -24,6 +24,9 @@ CREATE FUNCTION pg_temp.become(name text) RETURNS text LANGUAGE sql AS
     $$ SELECT set_config('request.jwt.claim.sub',CASE WHEN name='' THEN '' ELSE current_setting('test.'||name) END,true) $$;
 CREATE FUNCTION pg_temp.found(q text, trade uuid DEFAULT NULL, area uuid DEFAULT NULL, league uuid DEFAULT NULL) RETURNS text LANGUAGE sql AS
     $$ SELECT string_agg(username,',' ORDER BY n) FROM (SELECT username,row_number() OVER () n FROM public.search_directory(q,trade,area,league)) x $$;
+-- Maya earns her unlock in the seeded fortnight (P5). These tests start before that.
+DELETE FROM point_activities WHERE user_id=pg_temp.id('maya');
+DELETE FROM full_profile_unlocks WHERE user_id=pg_temp.id('maya');
 -- Locked members can hold data an admin or an old Roost profile left behind.
 UPDATE business_profiles SET bio='Hidden bio',social_links='{"x":"https://x.com/hidden"}' WHERE user_id=pg_temp.id('ella');
 INSERT INTO business_areas VALUES(pg_temp.id('ella'),pg_temp.id('plano'),1);
@@ -54,7 +57,7 @@ SELECT is(pg_temp.found('plano'),NULL,'a locked area cannot be searched');
 SELECT is(pg_temp.found(NULL,NULL,pg_temp.id('plano')),NULL,'nor used as a filter');
 SELECT is(member_business_profile(pg_temp.id('ella'))->'full','null'::jsonb,'full profile hidden');
 SELECT is(member_business_profile(pg_temp.id('ella'))#>>'{contacts,phone}','(214) 555-0100','a locked provider can still be contacted');
-SELECT ok(member_business_profile(pg_temp.id('ella'))::text !~ '(Hidden|hidden|Plano|555)','nothing locked in the reply');
+SELECT ok(member_business_profile(pg_temp.id('ella'))::text !~ '(Hidden|hidden|Plano)','nothing locked in the reply');
 SELECT is(member_business_profile(pg_temp.id('ella'))->>'headline','Daily posts and photos for coffee shops.','basic listing is open');
 SELECT is((SELECT count(*) FROM business_profiles WHERE user_id<>auth.uid()),0::bigint,'no table route to profiles');
 SELECT is((SELECT count(*) FROM business_areas WHERE user_id<>auth.uid()),0::bigint,'no table route to areas');
@@ -74,7 +77,7 @@ SELECT throws_ok($$INSERT INTO business_areas VALUES(auth.uid(),pg_temp.id('boca
 SELECT throws_ok($$INSERT INTO full_profile_unlocks(user_id) VALUES(auth.uid())$$,'42501',NULL,'no direct unlock');
 SELECT throws_ok($$SELECT unlock_full_profiles(now()+interval '1 year')$$,'42501',NULL,'the job is not callable');
 SELECT throws_ok($$INSERT INTO point_activities(user_id,action_type,points) VALUES(auth.uid(),'manual_adjustment',500)$$,'42501',NULL,'no direct points');
-SELECT throws_ok($$SELECT award_points(auth.uid(),'manual_adjustment',500)$$,'P0001',NULL,'no self-awarded points');
+SELECT throws_ok($$SELECT award_points(auth.uid(),'manual_adjustment',500)$$,'42501',NULL,'no self-awarded points');
 SELECT throws_ok($$UPDATE profiles SET approved_at=now()-interval '1 year' WHERE id=auth.uid()$$,'P0001',NULL,'no earlier approval date');
 SELECT throws_ok($$UPDATE profiles SET invited_at=now() WHERE id=auth.uid()$$,'P0001',NULL,'no self-made invitation');
 SELECT throws_ok($$UPDATE profiles SET role='admin' WHERE id=auth.uid()$$,'P0001',NULL,'no self-made admin');

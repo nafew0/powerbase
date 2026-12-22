@@ -8,6 +8,14 @@ import type { UserRankInfo } from '../types';
 import UserRankBadge from '../components/leaderboard/UserRankBadge';
 import { getGroupById, getGroupBySlug, type GroupWithDetails } from '../services/group';
 
+// docs/REWARD_CONTRACT.md §1
+const EARNING = [
+    { points: '+5', title: 'Write a post', detail: 'Up to 3 posts a day' },
+    { points: '+3', title: 'Comment on a member’s post', detail: '20 characters or more, up to 10 a day' },
+    { points: '+1…', title: 'Post every day', detail: 'Your first post of the day adds one point for each day of your streak before today' },
+    { points: '+5', title: 'Your first comment ever', detail: 'Once, on top of the 3' },
+];
+
 export default function Leaderboard() {
     const { slug } = useParams<{ slug?: string }>();
     const { user } = useAuth();
@@ -136,17 +144,17 @@ export default function Leaderboard() {
                     <div className="bg-gradient-to-r from-purple-600 to-pink-600 rounded-lg p-6 mb-6 text-white shadow-lg">
                         <div className="flex items-center justify-between">
                             <div>
-                                <p className="text-purple-100 text-sm font-medium mb-1">Your Rank</p>
+                                <p className="text-purple-100 text-sm font-medium mb-1">Your all-time rank</p>
                                 <div className="flex items-center gap-4">
                                     <UserRankBadge rank={userRank.rank} size="lg" />
                                     <div>
                                         <p className="text-3xl font-bold">#{userRank.rank}</p>
-                                        <p className="text-purple-100">out of {userRank.totalUsers.toLocaleString()} users</p>
+                                        <p className="text-purple-100">out of {userRank.totalUsers.toLocaleString()} members</p>
                                     </div>
                                 </div>
                             </div>
                             <div className="text-right">
-                                <p className="text-purple-100 text-sm font-medium mb-1">Your Points</p>
+                                <p className="text-purple-100 text-sm font-medium mb-1">Your points</p>
                                 <p className="text-4xl font-bold">{userRank.points.toLocaleString()}</p>
                                 <p className="text-purple-100">points</p>
                             </div>
@@ -161,65 +169,17 @@ export default function Leaderboard() {
                 <div className="mt-8 bg-white dark:bg-surface-900 rounded-lg border border-gray-200 dark:border-surface-700 p-6">
                     <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">How to Earn Points</h2>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div className="flex items-start gap-3">
-                            <div className="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center flex-shrink-0">
-                                <span className="text-blue-700 dark:text-blue-400 font-bold">+10</span>
+                        {EARNING.map(({ points, title, detail }) => (
+                            <div key={title} className="flex items-start gap-3">
+                                <div className="w-10 h-10 rounded-full bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center flex-shrink-0">
+                                    <span className="text-purple-700 dark:text-purple-400 font-bold">{points}</span>
+                                </div>
+                                <div>
+                                    <p className="font-medium text-gray-900 dark:text-gray-100">{title}</p>
+                                    <p className="text-sm text-gray-500 dark:text-gray-400">{detail}</p>
+                                </div>
                             </div>
-                            <div>
-                                <p className="font-medium text-gray-900 dark:text-gray-100">Create a Post</p>
-                                <p className="text-sm text-gray-500 dark:text-gray-400">Share your knowledge and insights</p>
-                            </div>
-                        </div>
-
-                        <div className="flex items-start gap-3">
-                            <div className="w-10 h-10 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center flex-shrink-0">
-                                <span className="text-green-700 dark:text-green-400 font-bold">+5</span>
-                            </div>
-                            <div>
-                                <p className="font-medium text-gray-900 dark:text-gray-100">Write a Comment</p>
-                                <p className="text-sm text-gray-500 dark:text-gray-400">Engage in discussions</p>
-                            </div>
-                        </div>
-
-                        <div className="flex items-start gap-3">
-                            <div className="w-10 h-10 rounded-full bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center flex-shrink-0">
-                                <span className="text-purple-700 dark:text-purple-400 font-bold">+1</span>
-                            </div>
-                            <div>
-                                <p className="font-medium text-gray-900 dark:text-gray-100">React to Content</p>
-                                <p className="text-sm text-gray-500 dark:text-gray-400">Show appreciation</p>
-                            </div>
-                        </div>
-
-                        <div className="flex items-start gap-3">
-                            <div className="w-10 h-10 rounded-full bg-yellow-100 dark:bg-yellow-900/30 flex items-center justify-center flex-shrink-0">
-                                <span className="text-yellow-700 dark:text-yellow-400 font-bold">+2</span>
-                            </div>
-                            <div>
-                                <p className="font-medium text-gray-900 dark:text-gray-100">Receive a Reaction</p>
-                                <p className="text-sm text-gray-500 dark:text-gray-400">Get recognized for your content</p>
-                            </div>
-                        </div>
-
-                        <div className="flex items-start gap-3">
-                            <div className="w-10 h-10 rounded-full bg-pink-100 dark:bg-pink-900/30 flex items-center justify-center flex-shrink-0">
-                                <span className="text-pink-700 dark:text-pink-400 font-bold">+15</span>
-                            </div>
-                            <div>
-                                <p className="font-medium text-gray-900 dark:text-gray-100">Attend an Event</p>
-                                <p className="text-sm text-gray-500 dark:text-gray-400">RSVP and join community events</p>
-                            </div>
-                        </div>
-
-                        <div className="flex items-start gap-3">
-                            <div className="w-10 h-10 rounded-full bg-teal-100 dark:bg-teal-900/30 flex items-center justify-center flex-shrink-0">
-                                <span className="text-teal-700 dark:text-teal-400 font-bold">+20</span>
-                            </div>
-                            <div>
-                                <p className="font-medium text-gray-900 dark:text-gray-100">Complete Your Profile</p>
-                                <p className="text-sm text-gray-500 dark:text-gray-400">One-time bonus for a complete profile</p>
-                            </div>
-                        </div>
+                        ))}
                     </div>
                 </div>
             </div>

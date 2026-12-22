@@ -1,0 +1,17 @@
+Chat
+[[sky|.6|121]][[fx]]
+<header s="rel z5 f ac g10 px8 bb" style="padding-top: 54px; padding-bottom: 10px"><a href="Messages.dc.html" aria-label="Back" s="if ac jc w44 h44 goldl">[[i|chevron-left|26]]</a><a href="Profile.dc.html" s="a0 f ac g12 x1 mh44">[[av|AK|42|gold]]<span s="c"><span s="b6 t16">Arif Khan</span><span s="t13 ok">Online</span></span></a><button aria-label="Call Arif" s="b0 if ac jc w44 h44 goldl">[[i|phone|21]]</button><a href="Report.dc.html" aria-label="Report or block" s="if ac jc w44 h44 sil">[[i|ellipsis|22]]</a></header>
+<div data-scroll ref="{{ box }}" s="rel x1 sy px16 c g8" style="padding-top: 18px; padding-bottom: 18px"><a href="Request.dc.html" s="a0 f ac g12 r16 p14 mb8" style="background: rgba(42,31,61,.6); border: 1px solid rgba(139,111,192,.4)">[[i|hand-helping|22]]<span s="x1 t14">About your request: <b>a film of my café's opening morning</b></span></a>
+<sc-for list="{{ msgs }}" as="m" hint-placeholder-count="5"><div class="up" s="c" style="align-items: {{ m.side }}; animation-duration: .45s"><sc-if value="{{ m.pic }}"><div s="ov r20" style="width: 230px">[[scene|cafe|230px|160px]]</div></sc-if><sc-if value="{{ m.t }}"><span s="lh140" style="max-width: 78%; padding: 11px 16px; border-radius: {{ m.rad }}; background: {{ m.bg }}; color: {{ m.ink }}">{{ m.t }}</span></sc-if><sc-if value="{{ m.at }}"><span s="t12 dim mt4 mb8 px4">{{ m.at }}</span></sc-if></div></sc-for>
+<sc-if value="{{ typing }}" hint-placeholder-val="{{ false }}"><div s="f g6 ac bg:v2" style="align-self: flex-start; padding: 14px 18px; border-radius: 20px 20px 20px 6px" aria-label="Arif is typing"><span class="tw" s="r% bg:gold" style="width: 8px; height: 8px; animation-duration: 1s"></span><span class="tw" s="r% bg:gold" style="width: 8px; height: 8px; animation-duration: 1s; animation-delay: .15s"></span><span class="tw" s="r% bg:gold" style="width: 8px; height: 8px; animation-duration: 1s; animation-delay: .3s"></span></div></sc-if></div>
+<div s="rel z5 f ae g8 px12 bg:deep bt" style="padding-top: 12px; padding-bottom: 34px"><button aria-label="Send a photo" s="b0 if ac jc sil x0" style="width: 44px; height: 50px">[[i|image|23]]</button><input aria-label="Message" placeholder="Message Arif" value="{{ d }}" onChange="{{ type }}" s="inp" style="border-radius: 25px"><button onClick="{{ send }}" aria-label="Send" s="b0 if ac jc r% x0 void bg:gold" style="width: 50px; height: 50px">[[i|arrow-up|24|2.2]]</button></div>
+@@js
+state = { d: '', typing: false, m: [[0, 'Could we talk about your post this week?', 'Today 1:58 PM'], [1, 'Absolutely. Would Thursday morning work?', ''], [1, '', '', 1], [1, "This is the kind of light we'd get at 5:30.", '2:14 PM']] };
+box = (el) => { this.bx = el; };
+down() { setTimeout(() => { if (this.bx) this.bx.scrollTop = 9999; }, 40); }
+renderVals() {
+  const s = this.state;
+  return { box: this.box, d: s.d, typing: s.typing, type: (e) => this.setState({ d: e.target.value }),
+    msgs: s.m.map(([you, t, at, pic]) => ({ t, at, pic: !!pic, side: you ? 'flex-start' : 'flex-end', bg: you ? '#1a1a22' : '#c1b38d', ink: you ? '#f5f3ef' : '#0e0e14', rad: you ? '20px 20px 20px 6px' : '20px 20px 6px 20px' })),
+    send: () => { const t = s.d.trim() || 'Thursday is perfect. Doors open at 6.'; this.snd('tap'); this.setState({ d: '', m: [...s.m, [0, t, 'Now']], typing: true }); this.down(); this.tm = setTimeout(() => { this.snd('coin'); this.setState({ typing: false, m: [...this.state.m, [1, "Great. I'll be there at 5:15.", 'Now']] }); this.down(); }, 1700); } };
+}

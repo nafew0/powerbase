@@ -1,0 +1,63 @@
+import { useEffect } from 'react';
+import { useFonts } from 'expo-font';
+import { Stack } from 'expo-router';
+import { View } from 'react-native';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { FONT_FILES } from '@/theme/fonts';
+import { LogoMark } from '@/ui/Logo';
+import { HONEST } from '@/theme/tokens';
+import { SessionProvider, useSession } from '@/session/SessionProvider';
+import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
+
+SplashScreen.preventAutoHideAsync().catch(() => undefined);
+
+/** Each group of screens opens only for the people who may see it. */
+function Routes() {
+    const { colors, mode } = useTheme();
+    const { access } = useSession();
+    useEffect(() => {
+        if (access !== 'loading') SplashScreen.hideAsync().catch(() => undefined);
+    }, [access]);
+    // Looks like the splash screen, which may already be gone.
+    if (access === 'loading') return <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: HONEST.void }}><LogoMark size={110} /></View>;
+    const member = access === 'member';
+    const joining = ['form', 'waiting', 'declined', 'welcome'].includes(access);
+    const signedOut = access === 'signedOut';
+    // Where someone belongs when the screen they were on closes to them.
+    const start = member ? '(tabs)' : signedOut ? 'welcome' : joining ? 'join' : 'gate';
+    return (
+        <>
+            <StatusBar style={mode === 'night' ? 'light' : 'dark'} />
+            <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
+                <Stack.Protected guard={member} redirectTo={start}>
+                    <Stack.Screen name="(tabs)" />
+                </Stack.Protected>
+                <Stack.Protected guard={signedOut} redirectTo={start}>
+                    <Stack.Screen name="welcome" />
+                    <Stack.Screen name="sign-in" />
+                </Stack.Protected>
+                <Stack.Protected guard={signedOut || joining} redirectTo={start}>
+                    <Stack.Screen name="join" />
+                </Stack.Protected>
+                <Stack.Protected guard={!member && !signedOut && !joining} redirectTo={start}>
+                    <Stack.Screen name="gate" options={{ animation: 'fade' }} />
+                </Stack.Protected>
+                <Stack.Screen name="rules" />
+                <Stack.Screen name="design-kit" />
+            </Stack>
+        </>
+    );
+}
+
+export default function RootLayout() {
+    const [loaded, error] = useFonts(FONT_FILES);
+    const ready = loaded || Boolean(error); // a missing font must not lock people out
+    if (!ready) return null;
+    return (
+        <SafeAreaProvider>
+            <ThemeProvider><SessionProvider><Routes /></SessionProvider></ThemeProvider>
+        </SafeAreaProvider>
+    );
+}

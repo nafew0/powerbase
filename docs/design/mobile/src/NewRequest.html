@@ -1,0 +1,20 @@
+Ask for help
+[[sky|.7|82]][[fx]]
+[[hd|Ask for help|Requests]]
+<div data-scroll s="rel x1 sy px20" style="padding-bottom: 20px"><h1 s="m0 bo t34 lh110">What do you need done?</h1>
+<label for="need" style="position: absolute; left: 0; opacity: 0">What you need</label><textarea id="need" rows="3" placeholder="A 60-second film of my café's opening morning" value="{{ need }}" onChange="{{ type }}" s="inp py14 mt16 lh150 t17" style="resize: none"></textarea>
+<h2 s="b6 t16 mb0" style="margin-top: 24px">Trade</h2><div s="f g8 sx mt10" style="margin-left: -20px; margin-right: -20px; padding: 0 20px"><sc-for list="{{ trades }}" as="t" hint-placeholder-count="4"><button onClick="{{ t.pick }}" aria-pressed="{{ t.on }}" s="b0 c ac jc g8 r20 x0 t13 b5" style="width: 104px; height: 98px; border: 1.5px solid {{ t.line }}; background: {{ t.bg }}; color: {{ t.ink }}; transition: all .25s"><sc-if value="{{ t.v }}">[[i|video|26|1.5]]</sc-if><sc-if value="{{ t.c }}">[[i|hammer|26|1.5]]</sc-if><sc-if value="{{ t.b }}">[[i|ruler|26|1.5]]</sc-if><sc-if value="{{ t.m }}">[[i|megaphone|26|1.5]]</sc-if>{{ t.t }}</button></sc-for></div>
+<h2 s="b6 t16 mb0" style="margin-top: 24px">Area</h2><div s="f wr g8 mt10"><sc-for list="{{ areas }}" as="t" hint-placeholder-count="4"><button onClick="{{ t.pick }}" aria-pressed="{{ t.on }}" s="b0 px16 r99 t14 b5" style="min-height: 44px; border: 1px solid {{ t.line }}; background: {{ t.bg }}; color: {{ t.ink }}">{{ t.t }}</button></sc-for></div>
+<div s="r24 p20 f g14" style="margin-top: 26px; background: rgba(42,31,61,.55); border: 1px solid rgba(139,111,192,.45)"><sc-if value="{{ arif }}" hint-placeholder-val="{{ true }}">[[av|AK|52|gold]]</sc-if><sc-if value="{{ rosa }}" hint-placeholder-val="{{ false }}">[[av|RD|52|bronze]]</sc-if><sc-if value="{{ open }}" hint-placeholder-val="{{ false }}"><span s="gold">[[i|users|40|1.3]]</span></sc-if><div s="x1"><p s="m0 b6 t16">{{ who }}</p><p s="mt4 mb0 t14 sil lh150">{{ then }}</p></div></div></div>
+<div s="rel px20" style="padding-top: 10px; padding-bottom: 40px"><button onClick="{{ send }}" s="btnp w%" style="min-height: 56px">Send request</button></div>
+<sc-if value="{{ done }}" hint-placeholder-val="{{ false }}"><div s="abs in0 z30" style="background: rgba(8,8,12,.7)"></div><div class="sh" s="sheet c ac tc g12"><div s="rel" style="width: 130px; height: 130px">[[arc|.999|130|6|-180|360]]<span s="abs in0 c ac jc"><b s="bo t34">24h</b></span></div><h2 s="m0 bo t30">Your request is out</h2><p s="m0 sil">{{ after }}</p><a href="Request.dc.html" s="btnp w% mt8" style="min-height: 56px">See my request</a></div></sc-if>
+@@js
+state = { t: 'Videographer', a: 'Miami', need: '', done: false };
+renderVals() {
+  const s = this.state, o = (k, t) => ({ t, on: s[k] === t, line: s[k] === t ? '#c1b38d' : '#2a2a32', bg: s[k] === t ? 'rgba(193,179,141,.18)' : 'rgba(26,26,34,.85)', ink: s[k] === t ? '#efe8d6' : '#b0b0b8', pick: () => { this.snd('tap'); this.setState({ [k]: t }); } });
+  const h = { Videographer: 'Arif', Contractor: 'Rosa' }[s.t];
+  return { need: s.need, type: (e) => this.setState({ need: e.target.value }), done: s.done, arif: h === 'Arif', rosa: h === 'Rosa', open: !h,
+    trades: ['Videographer', 'Contractor', 'Builder', 'Marketing'].map((t) => ({ ...o('t', t), v: t === 'Videographer', c: t === 'Contractor', b: t === 'Builder', m: t === 'Marketing' })), areas: ['Miami', 'Fort Lauderdale', 'Boca Raton', 'Hollywood'].map((t) => o('a', t)),
+    who: h ? h + ' sees this first' : 'Everyone sees this right away', then: h ? `${h} holds the ${s.t.toLowerCase()} badge and has 24 hours alone. Then every ${s.t.toLowerCase()} in ${s.a} can answer.` : `No one holds this badge yet, so every match in ${s.a} can answer now.`,
+    after: h ? `We'll tell you the moment ${h} answers.` : "We'll tell you as people answer.", send: () => { this.setState({ done: true }); this.snd('streak'); } };
+}

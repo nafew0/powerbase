@@ -1,0 +1,15 @@
+Report and block
+[[sky|.4|241]]
+<div s="rel px20" style="padding-top: 66px; opacity: .5"><div s="f ac g12">[[av|SM|46]]<span s="c"><b s="b6">Sample member</b><span s="t13 sil">Posted 20 minutes ago</span></span></div><p s="lh150 mt12">Limited offer!!! Message me now for the best price in town.</p></div>
+<div s="abs in0" style="background: rgba(8,8,12,.55)"></div>
+<div class="sh" s="sheet"><sc-if value="{{ form }}" hint-placeholder-val="{{ true }}"><div s="f ac jb"><h1 s="m0 bo t30">What's wrong?</h1><a href="Home.dc.html" aria-label="Close" s="if ac jc w44 h44 sil" style="margin-right: -10px">[[i|x|24]]</a></div>
+<sc-for list="{{ why }}" as="w" hint-placeholder-count="5"><button onClick="{{ w.pick }}" aria-pressed="{{ w.on }}" s="b0 f ac jb w% bb" style="min-height: 56px"><span style="font-weight: {{ w.fw }}">{{ w.t }}</span><span aria-hidden="true" s="r%" style="width: 22px; height: 22px; border: 2px solid {{ w.line }}; background: {{ w.dot }}; box-shadow: inset 0 0 0 4px #1a1a22"></span></button></sc-for>
+<button onClick="{{ block }}" role="switch" aria-checked="{{ bOn }}" s="b0 f ac jb g16 w% mt8" style="min-height: 64px"><span s="c"><b s="b6">Block this member too</b><span s="t13 sil">You won't see each other anywhere</span></span><span aria-hidden="true" s="rel r99 x0" style="width: 52px; height: 32px; background: {{ bBg }}; transition: background .25s"><span s="abs r%" style="top: 3px; left: {{ bX }}; width: 26px; height: 26px; background: #f5f3ef; transition: left .3s cubic-bezier(.34,1.5,.5,1)"></span></span></button><button onClick="{{ send }}" s="btnp w% mt12" style="min-height: 56px">Send report</button></sc-if>
+<sc-if value="{{ sent }}" hint-placeholder-val="{{ false }}"><div class="up" s="c ac tc g12"><span s="ok">[[i|shield-check|64|1.2]]</span><h1 s="m0 bo t30">Thank you</h1><p s="m0 sil lh150">{{ after }}</p><a href="Home.dc.html" s="btnp w% mt12">Back to Home</a></div></sc-if></div>
+@@js
+state = { w: 'Spam or advertising', b: true, sent: false };
+renderVals() {
+  const s = this.state;
+  return { form: !s.sent, sent: s.sent, send: () => this.setState({ sent: true }), bOn: s.b, block: () => this.setState({ b: !s.b }), bBg: s.b ? '#958464' : '#2a2a32', bX: s.b ? '23px' : '3px', after: 'Dylan or Lexi will look at this. ' + (s.b ? "You won't see this member again. You can undo that in Settings." : 'The member is not told who reported them.'),
+    why: ['Spam or advertising', 'Rude or threatening', 'Pretending to be someone', 'Shared private details', 'Something else'].map((t) => ({ t, on: s.w === t, fw: s.w === t ? 600 : 400, line: s.w === t ? '#c1b38d' : '#8e8e96', dot: s.w === t ? '#c1b38d' : 'transparent', pick: () => this.setState({ w: t }) })) };
+}

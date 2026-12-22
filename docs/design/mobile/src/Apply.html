@@ -1,0 +1,39 @@
+Application
+[[sky|.7|12]][[fx]]
+<header s="rel f ac g8 px8" style="padding-top: 54px"><button onClick="{{ prev }}" aria-label="Back" s="b0 if ac jc goldl w44 h44">[[i|chevron-left|26]]</button><div s="x1"></div><span s="t14 sil num pr16">{{ at }} of 5</span></header>
+<div aria-hidden="true" s="rel px24" style="height: 34px"><svg width="342" height="34" viewBox="0 0 342 34" style="overflow: visible"><path d="M4 28 Q171 -8 338 28" fill="none" stroke="#2a2a32" stroke-width="4" stroke-linecap="round"></path><path d="M4 28 Q171 -8 338 28" fill="none" stroke="#c1b38d" stroke-width="4" stroke-linecap="round" stroke-dasharray="348" stroke-dashoffset="{{ off }}" style="transition: stroke-dashoffset .8s cubic-bezier(.19,1,.22,1)"></path></svg><span style="position: absolute; left: 24px; top: 0; width: 26px; height: 26px; offset-path: path('M4 28 Q171 -8 338 28'); offset-rotate: 0deg; offset-distance: {{ dist }}; transition: offset-distance .8s cubic-bezier(.19,1,.22,1)">[[spark|26]]</span></div>
+<div data-scroll s="rel x1 sy px24 pt20" style="padding-bottom: 20px">
+<sc-if value="{{ s1 }}" hint-placeholder-val="{{ true }}"><div class="up" s="c g16"><h1 s="m0 bo t34 lh110">What brings you here?</h1>
+<sc-for list="{{ intents }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" s="b0 f ac g16 r20 p20" style="background: {{ o.bg }}; border: 1.5px solid {{ o.line }}; transition: all .25s"><span s="c x1 g4"><span s="t18 b6">{{ o.t }}</span><span s="t14 sil">{{ o.d }}</span></span><span s="r% x0" style="width: 22px; height: 22px; border: 2px solid {{ o.line }}; box-shadow: inset 0 0 0 4px #1a1a22; background: {{ o.dot }}"></span></button></sc-for></div></sc-if>
+<sc-if value="{{ s2 }}" hint-placeholder-val="{{ false }}"><div class="up" s="c g16"><h1 s="m0 bo t34 lh110">Choose your leagues</h1><p s="m0 sil">Pick one or more. You can join others later.</p>
+<div s="gc2 g12"><sc-for list="{{ leagues }}" as="o" hint-placeholder-count="4"><button onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" s="b0 rel ov c je r20 p16" style="height: 164px; background: {{ o.bg }}; border: 1.5px solid {{ o.line }}; transition: all .3s"><span aria-hidden="true" s="abs r%" style="width: 116px; height: 116px; right: -26px; top: -30px; background: {{ o.planet }}; transform: scale({{ o.sc }}); transition: transform .6s cubic-bezier(.34,1.6,.5,1)"></span><span s="rel bo t22">{{ o.t }}</span><span s="rel t13 sil lh130 mt4">{{ o.d }}</span></button></sc-for></div></div></sc-if>
+<sc-if value="{{ s3 }}" hint-placeholder-val="{{ false }}"><div class="up" s="c g16"><h1 s="m0 bo t34 lh110">What do you offer?</h1><p s="m0 sil">Members search by trade and area, so pick the closest match.</p>
+<div s="c g10"><span s="b6">Trade</span><div s="f wr g8"><sc-for list="{{ trades }}" as="o" hint-placeholder-count="6"><button onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" s="b0 px16 r99 t14 b5" style="min-height: 44px; background: {{ o.bg }}; border: 1px solid {{ o.line }}; color: {{ o.ink }}">{{ o.t }}</button></sc-for></div></div>
+<div s="c g10 mt8"><span s="b6">Main area</span><div s="f wr g8"><sc-for list="{{ areas }}" as="o" hint-placeholder-count="5"><button onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" s="b0 px16 r99 t14 b5" style="min-height: 44px; background: {{ o.bg }}; border: 1px solid {{ o.line }}; color: {{ o.ink }}">{{ o.t }}</button></sc-for></div></div></div></sc-if>
+<sc-if value="{{ s4 }}" hint-placeholder-val="{{ false }}"><div class="up" s="c g16"><h1 s="m0 bo t34 lh110">How will you add value here?</h1><p s="m0 sil">One or two sentences, in your own words. Dylan and Lexi read every answer.</p>
+<label for="val" s="b6">Your answer</label><textarea id="val" rows="5" value="{{ value }}" onChange="{{ typeValue }}" placeholder="I'll share what I learn opening my café…" s="inp py14" style="resize: none; line-height: 1.5"></textarea><span s="t13 sil num">{{ left }}</span></div></sc-if>
+<sc-if value="{{ s5 }}" hint-placeholder-val="{{ false }}"><div class="up" s="c g16"><h1 s="m0 bo t34 lh110">Last thing. How did you hear about us?</h1>
+<div s="f wr g8"><sc-for list="{{ heard }}" as="o" hint-placeholder-count="4"><button onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" s="b0 px16 r99 t14 b5" style="min-height: 44px; background: {{ o.bg }}; border: 1px solid {{ o.line }}; color: {{ o.ink }}">{{ o.t }}</button></sc-for></div>
+<label s="f as g12 mt8 card p16" style="cursor: pointer"><input type="checkbox" checked="{{ agreed }}" onChange="{{ agree }}" style="width: 24px; height: 24px; margin: 0; accent-color: #c1b38d; flex-shrink: 0"><span s="t14 sil">I agree to the terms and the community rules, including no spam and no abuse.</span></label></div></sc-if>
+</div>
+<div s="rel px24" style="padding-bottom: 40px; padding-top: 10px"><sc-if value="{{ more }}" hint-placeholder-val="{{ true }}"><button onClick="{{ next }}" s="btnp w%" style="min-height: 56px">Continue</button></sc-if>
+<sc-if value="{{ last }}" hint-placeholder-val="{{ false }}"><a href="Waiting.dc.html" s="btnp w%" style="min-height: 56px; opacity: {{ sendO }}; pointer-events: {{ sendP }}">Send my application</a></sc-if></div>
+@@js
+state = { n: 1, intent: 'both', lg: ['SFLBL', 'ESMG'], trade: 'Other', area: 'Miami', value: '', heard: 'QR code', agreed: false };
+renderVals() {
+  const s = this.state, one = (k, v, o = {}) => ({ t: v, on: s[k] === v, bg: s[k] === v ? 'rgba(193,179,141,.18)' : 'rgba(26,26,34,.85)', line: s[k] === v ? '#c1b38d' : '#2a2a32', ink: s[k] === v ? '#efe8d6' : '#b0b0b8', pick: () => { this.snd('tap'); this.setState({ [k]: v }); }, ...o });
+  const I = [['find', 'Find services', 'I need people I can trust'], ['offer', 'Offer services', 'I want my work to be found'], ['both', 'Both', 'I hire, and I get hired']];
+  const L = [['ESMG', 'Entrepreneurial Sales and Marketing Group', '#b8a4e3,#8b6fc0 45%,#2a1f3d'], ['SFLBL', 'South Florida', '#efe8d6,#b78f65 45%,#4f3921'], ['DFWBL', 'Dallas–Fort Worth', '#a8e0f0,#2fa6c8 45%,#123440'], ['MIBL', 'Michigan', '#f6c1cc,#e8708c 45%,#4a1c2a']];
+  const p = (s.n - 1) / 4 * 0.9 + 0.1;
+  return {
+    at: s.n, off: 348 * (1 - p), dist: (p * 100) + '%', s1: s.n === 1, s2: s.n === 2, s3: s.n === 3, s4: s.n === 4, s5: s.n === 5, more: s.n < 5, last: s.n === 5,
+    prev: () => this.setState({ n: Math.max(1, s.n - 1) }), next: () => { this.snd('coin'); this.setState({ n: s.n + (s.n === 2 && s.intent === 'find' ? 2 : 1) }); },
+    intents: I.map(([k, t, d]) => ({ ...one('intent', k), t, d, dot: s.intent === k ? '#c1b38d' : 'transparent' })),
+    leagues: L.map(([t, d, g]) => { const on = s.lg.includes(t); return { t, d, on, planet: `radial-gradient(circle at 32% 28%, ${g})`, sc: on ? 1.18 : 0.8, bg: on ? 'rgba(193,179,141,.14)' : 'rgba(26,26,34,.85)', line: on ? '#c1b38d' : '#2a2a32', pick: () => { this.snd('tap'); this.setState({ lg: on ? s.lg.filter((x) => x !== t) : [...s.lg, t] }); } }; }),
+    trades: ['Real estate', 'Videographer', 'Content creator', 'Insurance', 'Contractor', 'Builder', 'Marketing', 'Other'].map((t) => one('trade', t)),
+    areas: ['Miami', 'Fort Lauderdale', 'Boca Raton', 'West Palm Beach', 'Hollywood'].map((t) => one('area', t)),
+    heard: ['QR code', 'Dylan told me', 'A member', 'Local event', 'Social media'].map((t) => one('heard', t)),
+    value: s.value, typeValue: (e) => this.setState({ value: e.target.value }), left: s.value.length < 15 ? 'At least 15 characters' : s.value.length + ' of 500',
+    agreed: s.agreed, agree: () => this.setState({ agreed: !s.agreed }), sendO: s.agreed ? 1 : 0.45, sendP: s.agreed ? 'auto' : 'none',
+  };
+}

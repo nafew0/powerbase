@@ -1,0 +1,16 @@
+Lesson
+[[fx]]
+<div s="rel ov" style="height: 322px"><div s="abs in0" style="transform: scale({{ zoom }}); transition: transform 12s linear">[[scene|talk|390px|322px]]</div><div s="abs in0" style="background: linear-gradient(180deg, rgba(8,8,12,.65), transparent 34%, transparent 55%, rgba(8,8,12,.85))"></div><a href="Classroom.dc.html" aria-label="Back" s="abs if ac jc w44 h44 star" style="left: 8px; top: 54px">[[i|chevron-left|26]]</a>
+<button onClick="{{ play }}" aria-label="{{ playL }}" s="b0 abs if ac jc r% goldp" style="left: 155px; top: 134px; width: 80px; height: 80px; background: rgba(8,8,12,.78); border: 2px solid #c1b38d; opacity: {{ btn }}; transition: opacity .3s"><sc-if value="{{ stopped }}" hint-placeholder-val="{{ true }}">[[i|play|30|2|currentColor]]</sc-if><sc-if value="{{ going }}" hint-placeholder-val="{{ false }}">[[i|pause|30|2|currentColor]]</sc-if></button>
+<div s="abs f ac g12" style="left: 20px; right: 20px; bottom: 14px"><span s="t13 num">{{ now }}</span><span s="x1 rel r99" style="height: 4px; background: rgba(245,243,239,.25)"><span s="abs r99 bg:gold" style="left: 0; top: 0; height: 4px; width: {{ pc }}"></span><span s="abs" style="left: {{ pc }}; top: -11px; margin-left: -13px">[[spark|26]]</span></span><span s="t13 num">5:12</span><button aria-label="Full screen" s="b0 star if ac jc w44 h44" style="margin: -12px">[[i|maximize|20]]</button></div></div>
+<div data-scroll s="rel x1 sy px20" style="padding-top: 22px; padding-bottom: 130px"><h1 s="m0 bo t34 lh110">Ask before you pitch</h1><p s="mt8 mb0 sil">Lesson 3 of 4</p><p s="lh160 t17 mt16 mb0">Write down <b>three questions</b> you'll ask before you talk about price.</p><ul s="lh160 t17 mt12 mb0" style="padding-left: 20px"><li>What have you tried already?</li><li>When does this need to be done?</li><li>Who else decides?</li></ul>
+<h2 s="bo t24 mb0" style="margin-top: 30px">Comments</h2><div s="f g12 pt14">[[av|LM|40|silver]]<span s="x1"><b s="b6">Leo Moore</b><p s="mt4 mb0 lh150">"Who else decides?" saved me two weeks.</p></span></div></div>
+<div s="abs left0 right0 bot0 z20 f g10 px20" style="padding-top: 30px; padding-bottom: 38px; background: linear-gradient(180deg, transparent, #0e0e14 34%)"><button aria-label="Previous lesson" s="btns" style="padding: 0; width: 56px; min-height: 56px; background: #0e0e14">[[i|chevron-left|22]]</button><button onClick="{{ done }}" s="btnp x1" style="min-height: 56px">{{ cta }}</button><button aria-label="Next lesson" s="btns" style="padding: 0; width: 56px; min-height: 56px; background: #0e0e14">[[i|chevron-right|22]]</button></div>
+@@js
+state = { p: 0.18, on: false, ok: false };
+renderVals() {
+  const s = this.state, t = Math.round(s.p * 312);
+  return { zoom: s.on ? 1.18 : 1, stopped: !s.on, going: s.on, btn: s.on ? 0.25 : 1, playL: s.on ? 'Pause' : 'Play', pc: s.p * 100 + '%', now: Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'), cta: s.ok ? 'Done. 3 of 4' : 'Mark complete',
+    play: () => { clearInterval(this.iv); if (!s.on) this.iv = setInterval(() => this.setState({ p: Math.min(1, this.state.p + 0.0032) }), 250); this.setState({ on: !s.on }); },
+    done: (e) => { if (!s.ok) { const a = this.at(e); this.snd('win'); this.confetti(44, a.x, a.y - 20, 9); } this.setState({ ok: !s.ok }); } };
+}
