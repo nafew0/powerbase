@@ -5,7 +5,7 @@ import { getModuleRecordings, getModuleAssets, reorderLessons } from '@/services
 import { deleteGroupAsset, deleteRecording } from '@/services/group';
 import { deleteFile, getSignedDownloadUrl } from '@/services/s3';
 import { useAuth } from '@/contexts/AuthContext';
-import { Button, EmptyState, ProgressBar, Skeleton, Tabs } from '@/ui';
+import { Button, EmptyState, ProgressBar, Skeleton, Tabs, askFirst } from '@/ui';
 import { lessonThumbnail } from './videoSource';
 
 interface ModuleDetailProps {
@@ -84,8 +84,8 @@ export default function ModuleDetail({
         void change(() => reorderLessons(next.map(row => row.id)), 'The order could not be saved.');
     }
 
-    function removeLesson(recording: RecordingWithCompletion) {
-        if (!window.confirm(`Delete the lesson "${recording.title}"? Its comments and everyone's progress on it go too.`)) return;
+    async function removeLesson(recording: RecordingWithCompletion) {
+        if (!await askFirst({ title: `Delete “${recording.title}”?`, text: 'Its comments and everyone’s progress on it go too.', action: 'Delete', danger: true })) return;
         void change(async () => {
             await deleteRecording(recording.id);
             if (recording.video_platform === 'upload' && recording.video_url) {
@@ -94,8 +94,8 @@ export default function ModuleDetail({
         }, 'The lesson could not be deleted.');
     }
 
-    function removeFile(asset: GroupAssetWithDetails) {
-        if (!window.confirm(`Remove "${asset.filename}" from this module?`)) return;
+    async function removeFile(asset: GroupAssetWithDetails) {
+        if (!await askFirst({ title: `Remove “${asset.filename}”?`, text: 'It leaves this module.', action: 'Remove', danger: true })) return;
         void change(() => deleteGroupAsset(asset.id), 'The file could not be removed.');
     }
 

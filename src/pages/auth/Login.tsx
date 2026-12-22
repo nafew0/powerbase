@@ -128,13 +128,13 @@ function PasswordLogin() {
 
     // Tab toggle component
     const TabToggle = ({ active }: { active: 'login' | 'signup' }) => (
-        <div className="flex bg-surface-100 dark:bg-surface-800 rounded-xl p-1 mb-8">
+        <div className="flex bg-pb-raised rounded-xl p-1 mb-8">
             <Link
                 to="/login"
                 className={`flex-1 py-2.5 text-center text-sm font-medium rounded-lg transition-all duration-200 ${
                     active === 'login'
-                        ? 'bg-white dark:bg-surface-700 text-surface-900 dark:text-surface-100 shadow-sm'
-                        : 'text-surface-500 dark:text-surface-400 hover:text-surface-700 dark:hover:text-surface-300'
+                        ? 'bg-pb-surface text-pb-text'
+                        : 'text-pb-muted hover:text-pb-text'
                 }`}
             >
                 Login
@@ -144,8 +144,8 @@ function PasswordLogin() {
                     to="/signup"
                     className={`flex-1 py-2.5 text-center text-sm font-medium rounded-lg transition-all duration-200 ${
                         active === 'signup'
-                            ? 'bg-white dark:bg-surface-700 text-surface-900 dark:text-surface-100 shadow-sm'
-                            : 'text-surface-500 dark:text-surface-400 hover:text-surface-700 dark:hover:text-surface-300'
+                            ? 'bg-pb-surface text-pb-text'
+                            : 'text-pb-muted hover:text-pb-text'
                     }`}
                 >
                     Sign Up
@@ -160,30 +160,30 @@ function PasswordLogin() {
             <div className="animate-fade-in">
                 {/* Header */}
                 <div className="text-center mb-6">
-                    <div className="w-16 h-16 bg-amber-100 dark:bg-amber-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
-                        <Mail className="w-8 h-8 text-amber-600 dark:text-amber-400" />
+                    <div className="w-16 h-16 bg-warning/15 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <Mail className="w-8 h-8 text-warning" />
                     </div>
-                    <h1 className="text-2xl font-bold text-surface-900 dark:text-surface-100">
+                    <h1 className="text-2xl text-pb-text">
                         Email Not Confirmed
                     </h1>
-                    <p className="text-surface-500 dark:text-surface-400 mt-2 text-sm">
+                    <p className="text-pb-muted mt-2 text-sm">
                         Please confirm your email address to continue
                     </p>
                 </div>
 
                 {/* Email display */}
-                <div className="bg-surface-100 dark:bg-surface-800 rounded-lg px-4 py-3 mb-6 text-center">
-                    <p className="font-medium text-surface-900 dark:text-white text-sm">
+                <div className="bg-pb-raised rounded-lg px-4 py-3 mb-6 text-center">
+                    <p className="font-medium text-pb-text text-sm">
                         {unconfirmedEmail}
                     </p>
                 </div>
 
                 {/* Instructions */}
-                <div className="bg-surface-50 dark:bg-surface-800/50 rounded-lg p-4 mb-6">
-                    <p className="text-sm text-surface-600 dark:text-surface-400 mb-3">
+                <div className="bg-pb-raised/50 rounded-lg p-4 mb-6">
+                    <p className="text-sm text-pb-muted mb-3">
                         Check your email for a six-digit code.
                     </p>
-                    <ol className="text-sm text-surface-600 dark:text-surface-400 space-y-2 list-decimal list-inside">
+                    <ol className="text-sm text-pb-muted space-y-2 list-decimal list-inside">
                         <li>Check your inbox (and spam folder)</li>
                         <li><Link className="underline" to="/join">Choose “I have a code” on the join page</Link></li>
                         <li>Enter your email and code</li>
@@ -192,14 +192,14 @@ function PasswordLogin() {
 
                 {/* Resend status messages */}
                 {resendStatus === 'sent' && (
-                    <div className="flex items-center justify-center gap-2 text-green-600 dark:text-green-400 mb-4">
+                    <div className="flex items-center justify-center gap-2 text-success mb-4">
                         <CheckCircle className="w-5 h-5" />
                         <span className="text-sm">Confirmation email sent!</span>
                     </div>
                 )}
 
                 {error && resendStatus === 'error' && (
-                    <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 rounded-lg text-sm">
+                    <div className="mb-4 p-3 bg-danger/15 border border-danger/40 text-danger rounded-lg text-sm">
                         {error}
                     </div>
                 )}
@@ -209,7 +209,7 @@ function PasswordLogin() {
                     <button
                         onClick={handleResendConfirmation}
                         disabled={resendStatus === 'sending' || resendStatus === 'sent'}
-                        className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-primary-600 hover:bg-primary-700 disabled:bg-primary-400 text-white rounded-lg font-medium transition-colors text-sm"
+                        className="btn-primary min-h-11 w-full"
                     >
                         {resendStatus === 'sending' ? (
                             <>
@@ -231,14 +231,14 @@ function PasswordLogin() {
 
                     <button
                         onClick={handleBackToCredentials}
-                        className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-surface-100 hover:bg-surface-200 dark:bg-surface-800 dark:hover:bg-surface-700 text-surface-700 dark:text-surface-300 rounded-lg font-medium transition-colors text-sm"
+                        className="btn-secondary min-h-11 w-full"
                     >
                         Back to Login
                     </button>
                 </div>
 
                 {/* Help text */}
-                <p className="text-xs text-surface-500 mt-6 text-center">
+                <p className="text-xs text-pb-muted mt-6 text-center">
                     Didn't receive the email? Check your spam folder or try resending.
                 </p>
             </div>
@@ -254,15 +254,15 @@ function PasswordLogin() {
 
                 {/* Header */}
                 <div className="text-center mb-8">
-                    <h1 className="text-2xl font-bold text-surface-900 dark:text-surface-100">{APP_CONFIG.demo.enabled ? 'Explore Roost' : 'Welcome back'}</h1>
-                    <p className="text-surface-500 dark:text-surface-400 mt-1 text-sm">{APP_CONFIG.demo.enabled ? 'A sample community, ready for you to explore.' : 'Sign in to your account to continue'}</p>
+                    <h1 className="text-2xl text-pb-text">{APP_CONFIG.demo.enabled ? 'Explore Roost' : 'Welcome back'}</h1>
+                    <p className="text-pb-muted mt-1 text-sm">{APP_CONFIG.demo.enabled ? 'A sample community, ready for you to explore.' : 'Sign in to your account to continue'}</p>
                 </div>
 
-                {APP_CONFIG.demo.enabled && <p className="mb-6 rounded-xl bg-primary-50 p-4 text-sm text-primary-800 dark:bg-primary-900/30 dark:text-primary-200">Use the prefilled shared login below. This demo is read-only: accounts, content, and files cannot be changed. All people and community content are examples.</p>}
+                {APP_CONFIG.demo.enabled && <p className="mb-6 rounded-xl bg-pb-accent/15 p-4 text-sm text-pb-accent-text">Use the prefilled shared login below. This demo is read-only: accounts, content, and files cannot be changed. All people and community content are examples.</p>}
 
                 {/* Error message */}
                 {error && (
-                    <div className="mb-6 p-3 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 rounded-lg text-sm">
+                    <div className="mb-6 p-3 bg-danger/15 border border-danger/40 text-danger rounded-lg text-sm">
                         {error}
                     </div>
                 )}
@@ -271,7 +271,7 @@ function PasswordLogin() {
                 <form onSubmit={handleCredentialsSubmit} className="space-y-5">
                     {/* Email field */}
                     <div>
-                        <label htmlFor="email" className="block text-sm font-medium text-surface-900 dark:text-surface-200 mb-1.5">
+                        <label htmlFor="email" className="block text-sm font-medium text-pb-text mb-1.5">
                             Email
                         </label>
                         <input
@@ -288,7 +288,7 @@ function PasswordLogin() {
 
                     {/* Password field */}
                     <div>
-                        <label htmlFor="password" className="block text-sm font-medium text-surface-900 dark:text-surface-200 mb-1.5">
+                        <label htmlFor="password" className="block text-sm font-medium text-pb-text mb-1.5">
                             Password
                         </label>
                         <div className="relative">
@@ -305,7 +305,7 @@ function PasswordLogin() {
                             <button
                                 type="button"
                                 onClick={() => setShowPassword(!showPassword)}
-                                className="absolute right-3 top-1/2 -translate-y-1/2 text-surface-400 hover:text-surface-600 dark:hover:text-surface-300 transition-colors"
+                                className="absolute right-3 top-1/2 -translate-y-1/2 text-pb-muted hover:text-pb-muted transition-colors"
                             >
                                 {showPassword ? (
                                     <EyeOff className="w-4 h-4" />
@@ -320,7 +320,7 @@ function PasswordLogin() {
                     {!APP_CONFIG.demo.enabled && <div className="flex justify-end">
                         <Link
                             to="/forgot-password"
-                            className="text-sm text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300 font-medium"
+                            className="text-sm text-pb-accent-text hover:text-pb-accent-text font-medium"
                         >
                             Forgot password?
                         </Link>
@@ -351,20 +351,20 @@ function PasswordLogin() {
         <div className="animate-fade-in">
             {/* Header */}
             <div className="text-center mb-8">
-                <div className="w-16 h-16 bg-primary-100 dark:bg-primary-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <Shield className="w-8 h-8 text-primary-600 dark:text-primary-400" />
+                <div className="w-16 h-16 bg-pb-accent/15 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <Shield className="w-8 h-8 text-pb-accent-text" />
                 </div>
-                <h1 className="text-2xl font-bold text-surface-900 dark:text-surface-100">
+                <h1 className="text-2xl text-pb-text">
                     Two-Factor Authentication
                 </h1>
-                <p className="text-surface-500 dark:text-surface-400 mt-2 text-sm">
+                <p className="text-pb-muted mt-2 text-sm">
                     Enter the 6-digit code from your authenticator app
                 </p>
             </div>
 
             {/* Error message */}
             {error && (
-                <div className="mb-6 p-3 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 rounded-lg text-sm">
+                <div className="mb-6 p-3 bg-danger/15 border border-danger/40 text-danger rounded-lg text-sm">
                     {error}
                 </div>
             )}
@@ -372,7 +372,7 @@ function PasswordLogin() {
             {/* 2FA form */}
             <form onSubmit={handle2FASubmit} className="space-y-5">
                 <div>
-                        <label htmlFor="twoFactorCode" className="block text-sm font-medium text-surface-900 dark:text-surface-200 mb-1.5">
+                        <label htmlFor="twoFactorCode" className="block text-sm font-medium text-pb-text mb-1.5">
                             Verification Code
                         </label>
                         <input
@@ -414,7 +414,7 @@ function PasswordLogin() {
                 <button
                     type="button"
                     onClick={handleBackToCredentials}
-                    className="text-sm text-surface-500 hover:text-surface-700 dark:text-surface-400 dark:hover:text-surface-200"
+                    className="text-sm text-pb-muted hover:text-pb-text"
                 >
                     &larr; Back to login
                 </button>

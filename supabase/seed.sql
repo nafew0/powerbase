@@ -406,6 +406,16 @@ END $$;
 -- wait for everyone's first visit.
 DELETE FROM reward_inbox WHERE NOT (key='full_profile_unlocked' AND user_id=(SELECT id FROM profiles WHERE username='leo'));
 
+-- P9 (opus). For the weekly numbers: the days members had PowerBase open (the days
+-- they posted or commented, and today), and what Sara spent on admin work.
+INSERT INTO member_visits (user_id, day)
+SELECT DISTINCT author_id, et_day(created_at) FROM (SELECT author_id, created_at FROM posts UNION ALL SELECT author_id, created_at FROM comments) x
+WHERE created_at > now() - interval '30 days' ON CONFLICT DO NOTHING;
+INSERT INTO admin_minutes (user_id, day, minutes, last_at)
+SELECT p.id, d.day, d.minutes, now() - interval '1 day' FROM profiles p, (VALUES
+    (et_day(now()) - 13, 34), (et_day(now()) - 11, 21), (et_day(now()) - 9, 48), (et_day(now()) - 6, 17), (et_day(now()) - 4, 26), (et_day(now()) - 2, 12)
+) AS d(day, minutes) WHERE p.username = 'sara';
+
 -- P8 (astra). Reports in every state, a hidden comment, a warning, an
 -- announcement and an alert of each kind for Maya. Comments here are shorter than
 -- 20 characters, so nobody's points or streak changes. Blocked words come with

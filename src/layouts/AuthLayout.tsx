@@ -7,8 +7,8 @@ import { EASE } from '@/ui/tokens';
 function NebulaBackdrop() {
     return (
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-            <div className="absolute -right-40 -top-40 h-[36rem] w-[36rem] rounded-full bg-honest-nebula-glow/25 blur-3xl" />
-            <div className="absolute -bottom-48 -left-40 h-[34rem] w-[34rem] rounded-full bg-honest-nebula-haze/35 blur-3xl" />
+            <div className="absolute -right-40 -top-40 h-[36rem] w-[36rem] rounded-full bg-honest-nebula-glow/10 blur-3xl dark:bg-honest-nebula-glow/25" />
+            <div className="absolute -bottom-48 -left-40 h-[34rem] w-[34rem] rounded-full bg-honest-nebula-haze/10 blur-3xl dark:bg-honest-nebula-haze/35" />
             <div className="absolute left-1/3 top-1/2 h-72 w-72 rounded-full bg-honest-gold/10 blur-3xl" />
             <div className="pb-stars absolute inset-0 opacity-60" />
         </div>

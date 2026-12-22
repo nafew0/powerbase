@@ -12,14 +12,14 @@ const ITEMS_PER_PAGE = 15;
 
 // Map action types to icons and labels
 const ACTION_CONFIG = {
-    post_created: { icon: FileText, label: 'Created a post', color: 'text-blue-500' },
-    comment_created: { icon: MessageCircle, label: 'Wrote a comment', color: 'text-green-500' },
-    reaction_given: { icon: ThumbsUp, label: 'Reacted to content', color: 'text-purple-500' },
-    reaction_received: { icon: Award, label: 'Received a reaction', color: 'text-yellow-500' },
-    event_attended: { icon: Calendar, label: 'Attended an event', color: 'text-pink-500' },
-    daily_login: { icon: Award, label: 'Daily login', color: 'text-indigo-500' },
-    profile_completed: { icon: Award, label: 'Completed profile', color: 'text-teal-500' },
-    manual_adjustment: { icon: Award, label: 'Manual adjustment', color: 'text-gray-500' },
+    post_created: { icon: FileText, label: 'Created a post', color: 'text-pb-accent-text' },
+    comment_created: { icon: MessageCircle, label: 'Wrote a comment', color: 'text-success' },
+    reaction_given: { icon: ThumbsUp, label: 'Reacted to content', color: 'text-pb-accent-text' },
+    reaction_received: { icon: Award, label: 'Received a reaction', color: 'text-warning' },
+    event_attended: { icon: Calendar, label: 'Attended an event', color: 'text-pb-accent-text' },
+    daily_login: { icon: Award, label: 'Daily login', color: 'text-pb-accent-text' },
+    profile_completed: { icon: Award, label: 'Completed profile', color: 'text-success' },
+    manual_adjustment: { icon: Award, label: 'Manual adjustment', color: 'text-pb-muted' },
 } as const;
 
 export default function PointActivityFeed({ userId, limit = ITEMS_PER_PAGE }: PointActivityFeedProps) {
@@ -110,10 +110,10 @@ export default function PointActivityFeed({ userId, limit = ITEMS_PER_PAGE }: Po
             <div className="space-y-3">
                 {[...Array(5)].map((_, i) => (
                     <div key={i} className="flex items-start gap-3 animate-pulse">
-                        <div className="w-10 h-10 bg-gray-200 dark:bg-surface-700 rounded-full" />
+                        <div className="w-10 h-10 bg-pb-raised rounded-full" />
                         <div className="flex-1">
-                            <div className="h-4 bg-gray-200 dark:bg-surface-700 rounded w-3/4 mb-2" />
-                            <div className="h-3 bg-gray-200 dark:bg-surface-700 rounded w-1/2" />
+                            <div className="h-4 bg-pb-raised rounded w-3/4 mb-2" />
+                            <div className="h-3 bg-pb-raised rounded w-1/2" />
                         </div>
                     </div>
                 ))}
@@ -123,7 +123,7 @@ export default function PointActivityFeed({ userId, limit = ITEMS_PER_PAGE }: Po
 
     if (error) {
         return (
-            <div className="text-center py-8 text-red-600 dark:text-red-400">
+            <div className="text-center py-8 text-danger">
                 <p>{error}</p>
             </div>
         );
@@ -131,7 +131,7 @@ export default function PointActivityFeed({ userId, limit = ITEMS_PER_PAGE }: Po
 
     if (activities.length === 0) {
         return (
-            <div className="text-center py-8 text-gray-500 dark:text-gray-400">
+            <div className="text-center py-8 text-pb-muted">
                 <Award size={48} className="mx-auto mb-2 opacity-20" />
                 <p>No point activities yet</p>
                 <p className="text-sm mt-1">Start earning points by creating posts and engaging!</p>
@@ -140,7 +140,7 @@ export default function PointActivityFeed({ userId, limit = ITEMS_PER_PAGE }: Po
     }
 
     // Default config for unknown action types
-    const DEFAULT_CONFIG = { icon: Award, label: 'Activity', color: 'text-gray-500' };
+    const DEFAULT_CONFIG = { icon: Award, label: 'Activity', color: 'text-pb-muted' };
 
     return (
         <div className="space-y-3">
@@ -149,23 +149,23 @@ export default function PointActivityFeed({ userId, limit = ITEMS_PER_PAGE }: Po
                 const Icon = config.icon;
 
                 return (
-                    <div key={activity.id} className="flex items-start gap-3 group hover:bg-gray-50 dark:hover:bg-surface-800 -mx-2 px-2 py-2 rounded-lg transition-colors">
+                    <div key={activity.id} className="flex items-start gap-3 group hover:bg-pb-raised/50 -mx-2 px-2 py-2 rounded-lg transition-colors">
                         {/* Icon */}
-                        <div className={`w-10 h-10 rounded-full bg-gray-100 dark:bg-surface-800 flex items-center justify-center ${config.color}`}>
+                        <div className={`w-10 h-10 rounded-full bg-pb-raised flex items-center justify-center ${config.color}`}>
                             <Icon size={20} />
                         </div>
 
                         {/* Content */}
                         <div className="flex-1 min-w-0">
                             <div className="flex items-baseline gap-2">
-                                <p className="text-sm text-gray-700 dark:text-gray-300">
+                                <p className="text-sm text-pb-text">
                                     {activity.description || config.label}
                                 </p>
-                                <span className={`text-sm font-semibold ${activity.points > 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
+                                <span className={`text-sm font-semibold ${activity.points > 0 ? 'text-success' : 'text-danger'}`}>
                                     {activity.points > 0 ? '+' : ''}{activity.points}
                                 </span>
                             </div>
-                            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                            <p className="text-xs text-pb-muted mt-0.5">
                                 {formatTimestamp(activity.created_at || new Date().toISOString())}
                             </p>
                         </div>
@@ -177,12 +177,12 @@ export default function PointActivityFeed({ userId, limit = ITEMS_PER_PAGE }: Po
             {hasMore && (
                 <div ref={observerTarget} className="py-3 text-center">
                     {loadingMore ? (
-                        <div className="flex items-center justify-center gap-2 text-gray-500 dark:text-gray-400">
+                        <div className="flex items-center justify-center gap-2 text-pb-muted">
                             <Loader2 className="w-4 h-4 animate-spin" />
                             <span className="text-xs">Loading more...</span>
                         </div>
                     ) : (
-                        <span className="text-xs text-gray-400 dark:text-gray-500">Scroll for more</span>
+                        <span className="text-xs text-pb-muted">Scroll for more</span>
                     )}
                 </div>
             )}

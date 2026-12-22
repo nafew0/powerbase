@@ -1,3 +1,4 @@
+import { tell } from '@/ui';
 import { PB_FEATURES } from '@/config/features';
 import { useState, useEffect, useCallback } from 'react';
 import { Navigate, useParams, useNavigate } from 'react-router-dom';
@@ -67,7 +68,7 @@ export default function GroupSettings({ kind }: { kind: GroupKind }) {
             fetchGroup();
         } catch (err) {
             console.error('Error updating layout:', err);
-            alert('Failed to update layout');
+            tell('The layout was not changed.', { bad: true });
         } finally {
             setIsUpdatingLayout(false);
         }
@@ -82,7 +83,7 @@ export default function GroupSettings({ kind }: { kind: GroupKind }) {
             fetchGroup();
         } catch (err) {
             console.error('Error updating access type:', err);
-            alert('Failed to update access type');
+            tell('The access was not changed.', { bad: true });
         } finally {
             setIsUpdatingAccess(false);
         }
@@ -97,7 +98,7 @@ export default function GroupSettings({ kind }: { kind: GroupKind }) {
             navigate(words.base, { replace: true });
         } catch (err) {
             console.error('Error deleting group:', err);
-            alert(`Failed to delete ${words.one}`);
+            tell(`The ${words.one} was not deleted.`, { bad: true });
         } finally {
             setIsDeleting(false);
         }
@@ -106,7 +107,7 @@ export default function GroupSettings({ kind }: { kind: GroupKind }) {
     if (isLoading) {
         return (
             <div className="flex items-center justify-center min-h-[60vh]">
-                <Loader2 className="w-8 h-8 text-primary-600 animate-spin" />
+                <Loader2 className="w-8 h-8 text-pb-accent-text animate-spin" />
             </div>
         );
     }
@@ -115,12 +116,12 @@ export default function GroupSettings({ kind }: { kind: GroupKind }) {
         return (
             <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
                 <div className="text-center py-12">
-                    <h2 className="text-xl font-semibold text-surface-900 dark:text-surface-100 mb-2">
+                    <h2 className="text-xl font-semibold text-pb-text mb-2">
                         {error || `${words.One} not found`}
                     </h2>
                     <button
                         onClick={() => navigate(words.base)}
-                        className="mt-4 px-4 py-2 text-primary-600 font-medium hover:bg-primary-50 rounded-lg transition-colors"
+                        className="mt-4 px-4 py-2 text-pb-accent-text font-medium hover:bg-pb-accent/15 rounded-lg transition-colors"
                     >
                         Browse {words.Many}
                     </button>
@@ -140,22 +141,23 @@ export default function GroupSettings({ kind }: { kind: GroupKind }) {
             <div className="flex items-center gap-4 mb-8">
                 <button
                     onClick={() => navigate(groupPath(group))}
-                    className="p-2 hover:bg-surface-100 rounded-lg transition-colors"
+                    aria-label="Back"
+                    className="btn-ghost min-h-11 min-w-11 p-2"
                 >
-                    <ArrowLeft className="w-5 h-5 text-surface-600 dark:text-surface-400" />
+                    <ArrowLeft className="w-5 h-5 text-pb-muted" />
                 </button>
                 <div>
-                    <h1 className="text-2xl font-bold text-surface-900 dark:text-surface-100">{words.One} Settings</h1>
-                    <p className="text-surface-500 dark:text-surface-400">{group.name}</p>
+                    <h1 className="text-2xl text-pb-text">{words.One} settings</h1>
+                    <p className="text-pb-muted">{group.name}</p>
                 </div>
             </div>
 
             <div className="space-y-8">
                 {/* General Settings */}
                 <section className="card">
-                    <div className="p-6 border-b border-surface-100 dark:border-surface-700">
-                        <h2 className="text-lg font-semibold text-surface-900 dark:text-surface-50">General</h2>
-                        <p className="text-sm text-surface-500 dark:text-surface-400 mt-1">
+                    <div className="p-6 border-b border-pb-border">
+                        <h2 className="text-lg font-semibold text-pb-text">General</h2>
+                        <p className="text-sm text-pb-muted mt-1">
                             Manage your {words.one}'s basic information
                         </p>
                     </div>
@@ -169,22 +171,22 @@ export default function GroupSettings({ kind }: { kind: GroupKind }) {
                                     className="w-16 h-16 rounded-xl object-cover"
                                 />
                             ) : (
-                                <div className="w-16 h-16 rounded-xl bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center text-white text-2xl font-bold">
+                                <div className="w-16 h-16 rounded-xl bg-pb-accent/15 flex items-center justify-center text-pb-accent-text text-2xl font-bold">
                                     {group.name.charAt(0).toUpperCase()}
                                 </div>
                             )}
                             <div className="flex-1">
-                                <h3 className="font-medium text-surface-900 dark:text-surface-100">{group.name}</h3>
-                                <p className="text-sm text-surface-500 dark:text-surface-400 mt-1">
+                                <h3 className="font-medium text-pb-text">{group.name}</h3>
+                                <p className="text-sm text-pb-muted mt-1">
                                     {group.description || 'No description'}
                                 </p>
-                                <p className="text-sm text-surface-400 dark:text-surface-500 mt-2">
+                                <p className="text-sm text-pb-muted mt-2">
                                     {groupPath(group)}
                                 </p>
                             </div>
                             <button
                                 onClick={() => setShowEditModal(true)}
-                                className="px-4 py-2 bg-surface-100 dark:bg-surface-700 text-surface-700 dark:text-surface-200 rounded-lg font-medium hover:bg-surface-200 dark:hover:bg-surface-600 transition-colors"
+                                className="btn-secondary min-h-11"
                             >
                                 Edit
                             </button>
@@ -194,9 +196,9 @@ export default function GroupSettings({ kind }: { kind: GroupKind }) {
 
                 {/* Layout Settings: a classroom always uses the lesson layout */}
                 {kind === 'league' && (<section className="card">
-                    <div className="p-6 border-b border-surface-100 dark:border-surface-700">
-                        <h2 className="text-lg font-semibold text-surface-900 dark:text-surface-50">Layout</h2>
-                        <p className="text-sm text-surface-500 dark:text-surface-400 mt-1">
+                    <div className="p-6 border-b border-pb-border">
+                        <h2 className="text-lg font-semibold text-pb-text">Layout</h2>
+                        <p className="text-sm text-pb-muted mt-1">
                             Choose the {words.one} detail page layout
                         </p>
                     </div>
@@ -209,25 +211,25 @@ export default function GroupSettings({ kind }: { kind: GroupKind }) {
                                 className={`
                                     relative p-4 rounded-lg border-2 transition-all text-left
                                     ${group.layout_mode === 'default'
-                                        ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20'
-                                        : 'border-surface-200 dark:border-surface-700 hover:border-surface-300 dark:hover:border-surface-600'
+                                        ? 'border-pb-accent bg-pb-accent/15'
+                                        : 'border-pb-border hover:border-pb-border'
                                     }
                                     disabled:opacity-50 disabled:cursor-not-allowed
                                 `}
                             >
                                 <div className="flex items-start gap-3">
-                                    <LayoutGrid className={`w-5 h-5 mt-0.5 ${group.layout_mode === 'default' ? 'text-primary-600 dark:text-primary-400' : 'text-surface-400 dark:text-surface-500'}`} />
+                                    <LayoutGrid className={`w-5 h-5 mt-0.5 ${group.layout_mode === 'default' ? 'text-pb-accent-text' : 'text-pb-muted'}`} />
                                     <div>
-                                        <h3 className={`font-medium ${group.layout_mode === 'default' ? 'text-primary-900 dark:text-primary-100' : 'text-surface-900 dark:text-surface-100'}`}>
+                                        <h3 className={`font-medium ${group.layout_mode === 'default' ? 'text-pb-accent-text' : 'text-pb-text'}`}>
                                             Default Layout
                                         </h3>
-                                        <p className="text-sm text-surface-500 dark:text-surface-400 mt-1">
+                                        <p className="text-sm text-pb-muted mt-1">
                                             Header at top, tabs below, content in grid
                                         </p>
                                     </div>
                                 </div>
                                 {group.layout_mode === 'default' && (
-                                    <div className="absolute top-3 right-3 w-5 h-5 bg-primary-600 rounded-full flex items-center justify-center">
+                                    <div className="absolute top-3 right-3 w-5 h-5 bg-pb-accent rounded-full flex items-center justify-center">
                                         <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
                                             <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                                         </svg>
@@ -242,25 +244,25 @@ export default function GroupSettings({ kind }: { kind: GroupKind }) {
                                 className={`
                                     relative p-4 rounded-lg border-2 transition-all text-left
                                     ${group.layout_mode === 'sidebar'
-                                        ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20'
-                                        : 'border-surface-200 dark:border-surface-700 hover:border-surface-300 dark:hover:border-surface-600'
+                                        ? 'border-pb-accent bg-pb-accent/15'
+                                        : 'border-pb-border hover:border-pb-border'
                                     }
                                     disabled:opacity-50 disabled:cursor-not-allowed
                                 `}
                             >
                                 <div className="flex items-start gap-3">
-                                    <SidebarIcon className={`w-5 h-5 mt-0.5 ${group.layout_mode === 'sidebar' ? 'text-primary-600 dark:text-primary-400' : 'text-surface-400 dark:text-surface-500'}`} />
+                                    <SidebarIcon className={`w-5 h-5 mt-0.5 ${group.layout_mode === 'sidebar' ? 'text-pb-accent-text' : 'text-pb-muted'}`} />
                                     <div>
-                                        <h3 className={`font-medium ${group.layout_mode === 'sidebar' ? 'text-primary-900 dark:text-primary-100' : 'text-surface-900 dark:text-surface-100'}`}>
+                                        <h3 className={`font-medium ${group.layout_mode === 'sidebar' ? 'text-pb-accent-text' : 'text-pb-text'}`}>
                                             Sidebar Layout
                                         </h3>
-                                        <p className="text-sm text-surface-500 dark:text-surface-400 mt-1">
-                                            Header in right sidebar, tabs inline with content
+                                        <p className="text-sm text-pb-muted mt-1">
+                                            Name on top, members on the right
                                         </p>
                                     </div>
                                 </div>
                                 {group.layout_mode === 'sidebar' && (
-                                    <div className="absolute top-3 right-3 w-5 h-5 bg-primary-600 rounded-full flex items-center justify-center">
+                                    <div className="absolute top-3 right-3 w-5 h-5 bg-pb-accent rounded-full flex items-center justify-center">
                                         <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
                                             <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                                         </svg>
@@ -275,25 +277,25 @@ export default function GroupSettings({ kind }: { kind: GroupKind }) {
                                 className={`
                                     relative p-4 rounded-lg border-2 transition-all text-left
                                     ${group.layout_mode === 'learn'
-                                        ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20'
-                                        : 'border-surface-200 dark:border-surface-700 hover:border-surface-300 dark:hover:border-surface-600'
+                                        ? 'border-pb-accent bg-pb-accent/15'
+                                        : 'border-pb-border hover:border-pb-border'
                                     }
                                     disabled:opacity-50 disabled:cursor-not-allowed
                                 `}
                             >
                                 <div className="flex items-start gap-3">
-                                    <GraduationCap className={`w-5 h-5 mt-0.5 ${group.layout_mode === 'learn' ? 'text-primary-600 dark:text-primary-400' : 'text-surface-400 dark:text-surface-500'}`} />
+                                    <GraduationCap className={`w-5 h-5 mt-0.5 ${group.layout_mode === 'learn' ? 'text-pb-accent-text' : 'text-pb-muted'}`} />
                                     <div>
-                                        <h3 className={`font-medium ${group.layout_mode === 'learn' ? 'text-primary-900 dark:text-primary-100' : 'text-surface-900 dark:text-surface-100'}`}>
+                                        <h3 className={`font-medium ${group.layout_mode === 'learn' ? 'text-pb-accent-text' : 'text-pb-text'}`}>
                                             Learn Mode
                                         </h3>
-                                        <p className="text-sm text-surface-500 dark:text-surface-400 mt-1">
+                                        <p className="text-sm text-pb-muted mt-1">
                                             Course-like layout with modules, lessons, and progress tracking
                                         </p>
                                     </div>
                                 </div>
                                 {group.layout_mode === 'learn' && (
-                                    <div className="absolute top-3 right-3 w-5 h-5 bg-primary-600 rounded-full flex items-center justify-center">
+                                    <div className="absolute top-3 right-3 w-5 h-5 bg-pb-accent rounded-full flex items-center justify-center">
                                         <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
                                             <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                                         </svg>
@@ -306,9 +308,9 @@ export default function GroupSettings({ kind }: { kind: GroupKind }) {
 
                 {/* Access Type Settings */}
                 {PB_FEATURES.payments && (<section className="card">
-                    <div className="p-6 border-b border-surface-100 dark:border-surface-700">
-                        <h2 className="text-lg font-semibold text-surface-900 dark:text-surface-50">Access Type</h2>
-                        <p className="text-sm text-surface-500 dark:text-surface-400 mt-1">
+                    <div className="p-6 border-b border-pb-border">
+                        <h2 className="text-lg font-semibold text-pb-text">Access Type</h2>
+                        <p className="text-sm text-pb-muted mt-1">
                             Control who can access this {words.one}
                         </p>
                     </div>
@@ -321,25 +323,25 @@ export default function GroupSettings({ kind }: { kind: GroupKind }) {
                                 className={`
                                     relative p-4 rounded-lg border-2 transition-all text-left
                                     ${!group.is_premium
-                                        ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20'
-                                        : 'border-surface-200 dark:border-surface-700 hover:border-surface-300 dark:hover:border-surface-600'
+                                        ? 'border-pb-accent bg-pb-accent/15'
+                                        : 'border-pb-border hover:border-pb-border'
                                     }
                                     disabled:opacity-50 disabled:cursor-not-allowed
                                 `}
                             >
                                 <div className="flex items-start gap-3">
-                                    <Users className={`w-5 h-5 mt-0.5 ${!group.is_premium ? 'text-primary-600 dark:text-primary-400' : 'text-surface-400 dark:text-surface-500'}`} />
+                                    <Users className={`w-5 h-5 mt-0.5 ${!group.is_premium ? 'text-pb-accent-text' : 'text-pb-muted'}`} />
                                     <div>
-                                        <h3 className={`font-medium ${!group.is_premium ? 'text-primary-900 dark:text-primary-100' : 'text-surface-900 dark:text-surface-100'}`}>
+                                        <h3 className={`font-medium ${!group.is_premium ? 'text-pb-accent-text' : 'text-pb-text'}`}>
                                             Free Access
                                         </h3>
-                                        <p className="text-sm text-surface-500 dark:text-surface-400 mt-1">
+                                        <p className="text-sm text-pb-muted mt-1">
                                             All members can join this {words.one}
                                         </p>
                                     </div>
                                 </div>
                                 {!group.is_premium && (
-                                    <div className="absolute top-3 right-3 w-5 h-5 bg-primary-600 rounded-full flex items-center justify-center">
+                                    <div className="absolute top-3 right-3 w-5 h-5 bg-pb-accent rounded-full flex items-center justify-center">
                                         <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
                                             <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                                         </svg>
@@ -354,25 +356,25 @@ export default function GroupSettings({ kind }: { kind: GroupKind }) {
                                 className={`
                                     relative p-4 rounded-lg border-2 transition-all text-left
                                     ${group.is_premium
-                                        ? 'border-amber-500 bg-amber-50 dark:bg-amber-900/20'
-                                        : 'border-surface-200 dark:border-surface-700 hover:border-surface-300 dark:hover:border-surface-600'
+                                        ? 'border-warning bg-warning/15'
+                                        : 'border-pb-border hover:border-pb-border'
                                     }
                                     disabled:opacity-50 disabled:cursor-not-allowed
                                 `}
                             >
                                 <div className="flex items-start gap-3">
-                                    <Crown className={`w-5 h-5 mt-0.5 ${group.is_premium ? 'text-amber-600 dark:text-amber-400' : 'text-surface-400 dark:text-surface-500'}`} />
+                                    <Crown className={`w-5 h-5 mt-0.5 ${group.is_premium ? 'text-warning' : 'text-pb-muted'}`} />
                                     <div>
-                                        <h3 className={`font-medium ${group.is_premium ? 'text-amber-900 dark:text-amber-100' : 'text-surface-900 dark:text-surface-100'}`}>
+                                        <h3 className={`font-medium ${group.is_premium ? 'text-warning' : 'text-pb-text'}`}>
                                             Premium Only
                                         </h3>
-                                        <p className="text-sm text-surface-500 dark:text-surface-400 mt-1">
+                                        <p className="text-sm text-pb-muted mt-1">
                                             Only premium members can access
                                         </p>
                                     </div>
                                 </div>
                                 {group.is_premium && (
-                                    <div className="absolute top-3 right-3 w-5 h-5 bg-amber-600 rounded-full flex items-center justify-center">
+                                    <div className="absolute top-3 right-3 w-5 h-5 bg-warning rounded-full flex items-center justify-center">
                                         <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
                                             <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                                         </svg>
@@ -386,8 +388,8 @@ export default function GroupSettings({ kind }: { kind: GroupKind }) {
                 {/* Members Management */}
                 <section>
                     <div className="mb-4">
-                        <h2 className="text-lg font-semibold text-surface-900 dark:text-surface-50">Members</h2>
-                        <p className="text-sm text-surface-500 dark:text-surface-400 mt-1">
+                        <h2 className="text-lg font-semibold text-pb-text">Members</h2>
+                        <p className="text-sm text-pb-muted mt-1">
                             Manage {words.one} members and their roles
                         </p>
                     </div>
@@ -402,9 +404,9 @@ export default function GroupSettings({ kind }: { kind: GroupKind }) {
 
                 {/* Danger Zone */}
                 {canDelete && (
-                    <section className="card border-red-200 dark:border-red-900">
-                        <div className="p-6 border-b border-red-100 dark:border-red-900 bg-red-50/50 dark:bg-red-900/20">
-                            <h2 className="text-lg font-semibold text-red-900 dark:text-red-400 flex items-center gap-2">
+                    <section className="card border-danger/40">
+                        <div className="p-6 border-b border-danger/40 bg-danger/15">
+                            <h2 className="text-lg font-semibold text-pb-text flex items-center gap-2 [&>svg]:text-danger">
                                 <AlertTriangle className="w-5 h-5" />
                                 Danger Zone
                             </h2>
@@ -412,14 +414,14 @@ export default function GroupSettings({ kind }: { kind: GroupKind }) {
                         <div className="p-6">
                             <div className="flex flex-col sm:flex-row items-start justify-between gap-4">
                                 <div>
-                                    <h3 className="font-medium text-surface-900 dark:text-surface-100">Delete this {words.one}</h3>
-                                    <p className="text-sm text-surface-500 dark:text-surface-400 mt-1">
+                                    <h3 className="font-medium text-pb-text">Delete this {words.one}</h3>
+                                    <p className="text-sm text-pb-muted mt-1">
                                         Once you delete a {words.one}, there is no going back. All {kind === 'classroom' ? 'modules, lessons, ' : ''}posts, comments, and member data will be permanently deleted.
                                     </p>
                                 </div>
                                 <button
                                     onClick={() => setShowDeleteConfirm(true)}
-                                    className="px-4 py-2 bg-red-600 text-white rounded-lg font-medium hover:bg-red-700 transition-colors flex items-center gap-2 flex-shrink-0"
+                                    className="px-4 py-2 bg-danger text-honest-void rounded-lg font-medium hover:bg-danger transition-colors flex items-center gap-2 flex-shrink-0"
                                 >
                                     <Trash2 className="w-4 h-4" />
                                     Delete {words.One}
@@ -440,18 +442,18 @@ export default function GroupSettings({ kind }: { kind: GroupKind }) {
 
             {/* Delete Confirmation Modal */}
             {showDeleteConfirm && (
-                <div className="fixed inset-0 bg-black/50 dark:bg-black/70 flex items-center justify-center z-50 p-4">
-                    <div role="dialog" aria-modal="true" aria-label={`Delete ${words.One}`} className="bg-white dark:bg-surface-900 rounded-xl w-full max-w-md max-h-[90dvh] overflow-y-auto p-6">
-                        <div className="flex items-center gap-3 text-red-600 dark:text-red-400 mb-4">
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+                    <div role="dialog" aria-modal="true" aria-label={`Delete ${words.One}`} className="bg-pb-surface rounded-xl w-full max-w-md max-h-[90dvh] overflow-y-auto p-6">
+                        <div className="flex items-center gap-3 text-danger mb-4">
                             <AlertTriangle className="w-6 h-6" />
                             <h2 className="text-xl font-semibold">Delete {words.One}</h2>
                         </div>
-                        <p className="text-surface-600 dark:text-surface-300 mb-4">
+                        <p className="text-pb-muted mb-4">
                             This action cannot be undone. This will permanently delete the
                             <strong> {group.name} </strong>
                             {words.one} and all of its content.
                         </p>
-                        <p className="text-surface-600 dark:text-surface-300 mb-4">
+                        <p className="text-pb-muted mb-4">
                             Please type <strong>{group.name}</strong> to confirm.
                         </p>
                         <input
@@ -460,7 +462,7 @@ export default function GroupSettings({ kind }: { kind: GroupKind }) {
                             value={deleteConfirmText}
                             onChange={(e) => setDeleteConfirmText(e.target.value)}
                             placeholder={group.name}
-                            className="input focus:ring-red-500 mb-4"
+                            className="input focus:ring-danger mb-4"
                         />
                         <div className="flex gap-3">
                             <button
@@ -468,14 +470,14 @@ export default function GroupSettings({ kind }: { kind: GroupKind }) {
                                     setShowDeleteConfirm(false);
                                     setDeleteConfirmText('');
                                 }}
-                                className="flex-1 px-4 py-2.5 border border-surface-200 dark:border-surface-700 rounded-lg text-surface-700 dark:text-surface-300 font-medium hover:bg-surface-50 dark:hover:bg-surface-800 transition-colors"
+                                className="flex-1 px-4 py-2.5 border border-pb-border rounded-lg text-pb-text font-medium hover:bg-pb-raised/50 transition-colors"
                             >
                                 Cancel
                             </button>
                             <button
                                 onClick={handleDelete}
                                 disabled={deleteConfirmText !== group.name || isDeleting}
-                                className="flex-1 px-4 py-2.5 bg-red-600 text-white rounded-lg font-medium hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                                className="flex-1 px-4 py-2.5 bg-danger text-honest-void rounded-lg font-medium hover:bg-danger transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                             >
                                 {isDeleting && <Loader2 className="w-4 h-4 animate-spin" />}
                                 Delete {words.One}

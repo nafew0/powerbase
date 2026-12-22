@@ -20,15 +20,16 @@ import {
     deleteAnnouncement,
     getGroups,
 } from '../../services';
+import { askFirst, tell } from '@/ui';
 import type { Announcement, AnnouncementType, AnnouncementScope } from '../../services';
 import type { Group } from '../../types/database';
 import { useAuth } from '../../contexts/AuthContext';
 
 const TYPE_OPTIONS: { value: AnnouncementType; label: string; icon: typeof Info; color: string }[] = [
-    { value: 'info', label: 'Info', icon: Info, color: 'text-blue-500' },
-    { value: 'success', label: 'Success', icon: CheckCircle, color: 'text-green-500' },
-    { value: 'warning', label: 'Warning', icon: AlertTriangle, color: 'text-yellow-500' },
-    { value: 'error', label: 'Error', icon: AlertCircle, color: 'text-red-500' },
+    { value: 'info', label: 'News', icon: Info, color: 'text-pb-accent-text' },
+    { value: 'success', label: 'Good news', icon: CheckCircle, color: 'text-success' },
+    { value: 'warning', label: 'Take note', icon: AlertTriangle, color: 'text-warning' },
+    { value: 'error', label: 'Urgent', icon: AlertCircle, color: 'text-danger' },
 ];
 
 interface AnnouncementFormData {
@@ -53,6 +54,13 @@ const defaultForm: AnnouncementFormData = {
     expires_at: '',
 };
 
+/** A stored moment as the date field wants it: this admin's own clock. */
+function localTime(at: string | null): string {
+    if (!at) return '';
+    const date = new Date(at);
+    return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+}
+
 export default function AdminAnnouncements() {
     const { user } = useAuth();
     const [announcements, setAnnouncements] = useState<Announcement[]>([]);
@@ -68,12 +76,13 @@ export default function AdminAnnouncements() {
         try {
             const [announcementsData, groupsData] = await Promise.all([
                 getAnnouncements({ includeInactive: true }),
-                getGroups({}),
+                getGroups({ kind: 'league' }),
             ]);
             setAnnouncements(announcementsData);
             setGroups(groupsData.groups);
         } catch (err) {
             console.error('Failed to load data:', err);
+            tell('The announcements did not load. Refresh the page to try again.', { bad: true });
         } finally {
             setLoading(false);
         }
@@ -97,8 +106,8 @@ export default function AdminAnnouncements() {
             scope: announcement.scope,
             group_id: announcement.group_id || '',
             is_dismissible: announcement.is_dismissible,
-            starts_at: announcement.starts_at ? new Date(announcement.starts_at).toISOString().slice(0, 16) : '',
-            expires_at: announcement.expires_at ? new Date(announcement.expires_at).toISOString().slice(0, 16) : '',
+            starts_at: localTime(announcement.starts_at),
+            expires_at: localTime(announcement.expires_at),
         });
         setEditingId(announcement.id);
         setShowForm(true);
@@ -116,8 +125,8 @@ export default function AdminAnnouncements() {
                     scope: form.scope,
                     group_id: form.scope === 'group' ? form.group_id : null,
                     is_dismissible: form.is_dismissible,
-                    starts_at: form.starts_at || null,
-                    expires_at: form.expires_at || null,
+                    starts_at: form.starts_at ? new Date(form.starts_at).toISOString() : null,
+                    expires_at: form.expires_at ? new Date(form.expires_at).toISOString() : null,
                 });
             } else {
                 await createAnnouncement({
@@ -127,8 +136,8 @@ export default function AdminAnnouncements() {
                     scope: form.scope,
                     group_id: form.scope === 'group' ? form.group_id || null : null,
                     is_dismissible: form.is_dismissible,
-                    starts_at: form.starts_at || null,
-                    expires_at: form.expires_at || null,
+                    starts_at: form.starts_at ? new Date(form.starts_at).toISOString() : null,
+                    expires_at: form.expires_at ? new Date(form.expires_at).toISOString() : null,
                     created_by: user.id,
                 });
             }
@@ -138,7 +147,7 @@ export default function AdminAnnouncements() {
             loadData();
         } catch (err) {
             console.error('Failed to save announcement:', err);
-            alert('Failed to save announcement');
+            tell('The announcement was not saved.', { bad: true });
         } finally {
             setSaving(false);
         }
@@ -152,16 +161,18 @@ export default function AdminAnnouncements() {
             loadData();
         } catch (err) {
             console.error('Failed to toggle announcement:', err);
+            tell('That did not work. Please try again.', { bad: true });
         }
     };
 
     const handleDelete = async (id: string) => {
-        if (!confirm('Are you sure you want to delete this announcement?')) return;
+        if (!await askFirst({ title: 'Delete this announcement?', text: 'To take it off Home and keep it here, turn it off instead.', action: 'Delete', danger: true })) return;
         try {
             await deleteAnnouncement(id);
             loadData();
         } catch (err) {
             console.error('Failed to delete announcement:', err);
+            tell('The announcement was not deleted.', { bad: true });
         }
     };
 
@@ -169,106 +180,110 @@ export default function AdminAnnouncements() {
     return (
         <div className="space-y-6">
             {/* Header */}
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Announcements</h1>
-                    <p className="text-gray-500 dark:text-gray-400 mt-1">Manage site-wide and group announcements</p>
+                    <h1 className="text-2xl text-pb-text">Announcements</h1>
+                    <p className="mt-1 text-sm text-pb-muted">A message at the top of Home for everyone, or on the page of one league.</p>
                 </div>
                 {!showForm && (
                     <button
                         onClick={handleCreate}
-                        className="flex items-center gap-2 px-4 py-2.5 bg-primary-500 text-white rounded-lg font-medium hover:bg-primary-600 transition-colors"
+                        className="btn-primary min-h-11"
                     >
                         <Plus className="w-5 h-5" />
-                        New Announcement
+                        New announcement
                     </button>
                 )}
             </div>
 
             {/* Form */}
             {showForm && (
-                <div className="bg-white dark:bg-surface-900 rounded-xl shadow-sm border border-gray-100 dark:border-surface-700 p-6">
-                    <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">
-                        {editingId ? 'Edit Announcement' : 'New Announcement'}
+                <div className="card p-6">
+                    <h3 className="text-lg font-semibold text-pb-text mb-4">
+                        {editingId ? 'Edit announcement' : 'New announcement'}
                     </h3>
                     <div className="space-y-4">
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Title</label>
+                            <label className="block text-sm font-medium text-pb-text mb-1">Title</label>
                             <input
+ aria-label="Title"
                                 type="text"
                                 value={form.title}
                                 onChange={(e) => setForm({ ...form, title: e.target.value })}
-                                placeholder="Announcement title"
-                                className="w-full px-4 py-2 border border-gray-200 dark:border-surface-700 rounded-lg bg-white dark:bg-surface-800 text-gray-900 dark:text-gray-100 placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:ring-2 focus:ring-primary-500"
+                                placeholder="One line"
+                                className="input"
                             />
                         </div>
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Content</label>
+                            <label className="block text-sm font-medium text-pb-text mb-1">Text</label>
                             <textarea
+ aria-label="Text"
                                 value={form.content}
                                 onChange={(e) => setForm({ ...form, content: e.target.value })}
-                                placeholder="Announcement content"
+                                placeholder="What members should know"
                                 rows={3}
-                                className="w-full px-4 py-2 border border-gray-200 dark:border-surface-700 rounded-lg bg-white dark:bg-surface-800 text-gray-900 dark:text-gray-100 placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:ring-2 focus:ring-primary-500 resize-none"
+                                className="input resize-none"
                             />
                         </div>
-                        <div className="grid grid-cols-2 gap-4">
+                        <div className="grid gap-4 md:grid-cols-2">
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Type</label>
-                                <div className="flex gap-2">
+                                <label className="block text-sm font-medium text-pb-text mb-2">Look</label>
+                                <div className="flex flex-wrap gap-2">
                                     {TYPE_OPTIONS.map(({ value, label, icon: Icon, color }) => (
                                         <button
                                             key={value}
                                             type="button"
+                                            aria-pressed={form.type === value}
                                             onClick={() => setForm({ ...form, type: value })}
                                             className={`flex items-center gap-1.5 px-3 py-2 rounded-lg border transition-colors ${form.type === value
-                                                ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/30'
-                                                : 'border-gray-200 dark:border-surface-700 hover:bg-gray-50 dark:hover:bg-surface-800'
+                                                ? 'border-pb-accent bg-pb-accent/15'
+                                                : 'border-pb-border hover:bg-pb-raised/50'
                                                 }`}
                                         >
                                             <Icon className={`w-4 h-4 ${color}`} />
-                                            <span className="text-sm text-gray-700 dark:text-gray-300">{label}</span>
+                                            <span className="text-sm text-pb-text">{label}</span>
                                         </button>
                                     ))}
                                 </div>
                             </div>
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Scope</label>
-                                <div className="flex gap-2">
+                                <label className="block text-sm font-medium text-pb-text mb-2">Who sees it</label>
+                                <div className="flex flex-wrap gap-2">
                                     <button
                                         type="button"
                                         onClick={() => setForm({ ...form, scope: 'global', group_id: '' })}
                                         className={`flex items-center gap-1.5 px-3 py-2 rounded-lg border transition-colors ${form.scope === 'global'
-                                            ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/30'
-                                            : 'border-gray-200 dark:border-surface-700 hover:bg-gray-50 dark:hover:bg-surface-800'
+                                            ? 'border-pb-accent bg-pb-accent/15'
+                                            : 'border-pb-border hover:bg-pb-raised/50'
                                             }`}
                                     >
-                                        <Globe className="w-4 h-4 text-gray-700 dark:text-gray-300" />
-                                        <span className="text-sm text-gray-700 dark:text-gray-300">Global</span>
+                                        <Globe className="w-4 h-4 text-pb-text" />
+                                        <span className="text-sm text-pb-text">Everyone</span>
                                     </button>
                                     <button
                                         type="button"
                                         onClick={() => setForm({ ...form, scope: 'group' })}
                                         className={`flex items-center gap-1.5 px-3 py-2 rounded-lg border transition-colors ${form.scope === 'group'
-                                            ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/30'
-                                            : 'border-gray-200 dark:border-surface-700 hover:bg-gray-50 dark:hover:bg-surface-800'
+                                            ? 'border-pb-accent bg-pb-accent/15'
+                                            : 'border-pb-border hover:bg-pb-raised/50'
                                             }`}
                                     >
-                                        <Users className="w-4 h-4 text-gray-700 dark:text-gray-300" />
-                                        <span className="text-sm text-gray-700 dark:text-gray-300">Group</span>
+                                        <Users className="w-4 h-4 text-pb-text" />
+                                        <span className="text-sm text-pb-text">One league</span>
                                     </button>
                                 </div>
                             </div>
                         </div>
                         {form.scope === 'group' && (
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Select Group</label>
+                                <label className="block text-sm font-medium text-pb-text mb-1">League</label>
                                 <select
+ aria-label="League"
                                     value={form.group_id}
                                     onChange={(e) => setForm({ ...form, group_id: e.target.value })}
-                                    className="w-full px-4 py-2 border border-gray-200 dark:border-surface-700 rounded-lg bg-white dark:bg-surface-800 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-primary-500"
+                                    className="input"
                                 >
-                                    <option value="">Select a group...</option>
+                                    <option value="">Choose a league</option>
                                     {groups.map((group) => (
                                         <option key={group.id} value={group.id}>
                                             {group.name}
@@ -277,23 +292,25 @@ export default function AdminAnnouncements() {
                                 </select>
                             </div>
                         )}
-                        <div className="grid grid-cols-2 gap-4">
+                        <div className="grid gap-4 md:grid-cols-2">
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Start Date (optional)</label>
+                                <label className="block text-sm font-medium text-pb-text mb-1">Starts (optional, your time)</label>
                                 <input
+ aria-label="Starts"
                                     type="datetime-local"
                                     value={form.starts_at}
                                     onChange={(e) => setForm({ ...form, starts_at: e.target.value })}
-                                    className="w-full px-4 py-2 border border-gray-200 dark:border-surface-700 rounded-lg bg-white dark:bg-surface-800 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-primary-500"
+                                    className="input"
                                 />
                             </div>
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">End Date (optional)</label>
+                                <label className="block text-sm font-medium text-pb-text mb-1">Ends (optional, your time)</label>
                                 <input
+ aria-label="Ends"
                                     type="datetime-local"
                                     value={form.expires_at}
                                     onChange={(e) => setForm({ ...form, expires_at: e.target.value })}
-                                    className="w-full px-4 py-2 border border-gray-200 dark:border-surface-700 rounded-lg bg-white dark:bg-surface-800 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-primary-500"
+                                    className="input"
                                 />
                             </div>
                         </div>
@@ -302,18 +319,18 @@ export default function AdminAnnouncements() {
                                 type="checkbox"
                                 checked={form.is_dismissible}
                                 onChange={(e) => setForm({ ...form, is_dismissible: e.target.checked })}
-                                className="w-4 h-4 text-primary-500 rounded focus:ring-primary-500"
+                                className="w-4 h-4 text-pb-accent-text rounded focus:ring-pb-accent"
                             />
-                            <span className="text-sm text-gray-700 dark:text-gray-300">Allow users to dismiss</span>
+                            <span className="text-sm text-pb-text">Members can close it</span>
                         </label>
                         <div className="flex gap-3 pt-2">
                             <button
                                 onClick={handleSave}
-                                disabled={saving || !form.title.trim() || !form.content.trim()}
-                                className="flex items-center gap-2 px-4 py-2 bg-primary-500 text-white rounded-lg font-medium hover:bg-primary-600 disabled:opacity-50"
+                                disabled={saving || !form.title.trim() || !form.content.trim() || (form.scope === 'group' && !form.group_id)}
+                                className="btn-primary min-h-11"
                             >
                                 <Check className="w-4 h-4" />
-                                {saving ? 'Saving...' : editingId ? 'Save Changes' : 'Create'}
+                                {saving ? 'Saving…' : editingId ? 'Save' : 'Publish'}
                             </button>
                             <button
                                 onClick={() => {
@@ -321,7 +338,7 @@ export default function AdminAnnouncements() {
                                     setEditingId(null);
                                     setForm(defaultForm);
                                 }}
-                                className="flex items-center gap-2 px-4 py-2 bg-gray-100 dark:bg-surface-800 text-gray-700 dark:text-gray-300 rounded-lg font-medium hover:bg-gray-200 dark:hover:bg-surface-700"
+                                className="btn-secondary min-h-11"
                             >
                                 <X className="w-4 h-4" />
                                 Cancel
@@ -332,73 +349,76 @@ export default function AdminAnnouncements() {
             )}
 
             {/* Announcements List */}
-            <div className="bg-white dark:bg-surface-900 rounded-xl shadow-sm border border-gray-100 dark:border-surface-700 overflow-hidden">
+            <div className="card overflow-hidden">
                 {loading ? (
-                    <div className="p-8 text-center text-gray-500 dark:text-gray-400">Loading...</div>
+                    <div className="p-8 text-center text-pb-muted">Loading…</div>
                 ) : announcements.length === 0 ? (
-                    <div className="p-8 text-center text-gray-500 dark:text-gray-400">
-                        <Megaphone className="w-12 h-12 mx-auto text-gray-300 dark:text-gray-600 mb-3" />
-                        <p>No announcements yet</p>
+                    <div className="p-8 text-center text-pb-muted">
+                        <Megaphone className="mx-auto mb-3 h-8 w-8" aria-hidden="true" />
+                        <p>No announcements yet.</p>
                     </div>
                 ) : (
-                    <ul className="divide-y divide-gray-100 dark:divide-surface-700">
+                    <ul className="divide-y divide-pb-border">
                         {announcements.map((announcement) => {
                             const typeInfo = TYPE_OPTIONS.find((t) => t.value === announcement.type);
                             const Icon = typeInfo?.icon || Info;
                             const isExpired = announcement.expires_at && new Date(announcement.expires_at) < new Date();
 
                             return (
-                                <li key={announcement.id} className="p-4 hover:bg-gray-50 dark:hover:bg-surface-800">
-                                    <div className="flex items-start gap-4">
+                                <li key={announcement.id} className="p-4 hover:bg-pb-raised/50">
+                                    <div className="flex flex-wrap items-start gap-x-4 gap-y-2 sm:flex-nowrap">
                                         <div className={`mt-1 ${typeInfo?.color}`}>
                                             <Icon className="w-5 h-5" />
                                         </div>
-                                        <div className="flex-1 min-w-0">
-                                            <div className="flex items-center gap-2">
-                                                <h4 className="font-medium text-gray-900 dark:text-gray-100">{announcement.title}</h4>
+                                        <div className="min-w-0 flex-1 basis-40 break-words">
+                                            <div className="flex flex-wrap items-center gap-2">
+                                                <h4 className="font-medium text-pb-text">{announcement.title}</h4>
                                                 {announcement.scope === 'group' && (
-                                                    <span className="px-2 py-0.5 text-xs bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400 rounded">
-                                                        Group
+                                                    <span className="px-2 py-0.5 text-xs bg-pb-accent/15 text-pb-accent-text rounded">
+                                                        {groups.find(group => group.id === announcement.group_id)?.name ?? 'League'}
                                                     </span>
                                                 )}
                                                 {!announcement.is_active && (
-                                                    <span className="px-2 py-0.5 text-xs bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 rounded">
-                                                        Inactive
+                                                    <span className="px-2 py-0.5 text-xs bg-pb-raised text-pb-muted rounded">
+                                                        Off
                                                     </span>
                                                 )}
                                                 {isExpired && (
-                                                    <span className="px-2 py-0.5 text-xs bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 rounded">
-                                                        Expired
+                                                    <span className="px-2 py-0.5 text-xs bg-danger/15 text-danger rounded">
+                                                        Ended
                                                     </span>
                                                 )}
                                             </div>
-                                            <p className="text-sm text-gray-600 dark:text-gray-400 mt-1 line-clamp-2">{announcement.content}</p>
-                                            <p className="text-xs text-gray-400 dark:text-gray-500 mt-2">
+                                            <p className="text-sm text-pb-muted mt-1 line-clamp-2">{announcement.content}</p>
+                                            <p className="text-xs text-pb-muted mt-2">
                                                 Created {new Date(announcement.created_at).toLocaleDateString()}
-                                                {announcement.expires_at && ` • Expires ${new Date(announcement.expires_at).toLocaleDateString()}`}
+                                                {announcement.expires_at && `, ends ${new Date(announcement.expires_at).toLocaleDateString()}`}
                                             </p>
                                         </div>
                                         <div className="flex items-center gap-2">
                                             <button
                                                 onClick={() => handleToggleActive(announcement)}
-                                                className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${announcement.is_active
-                                                    ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 hover:bg-green-200 dark:hover:bg-green-900/50'
-                                                    : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'
+                                                aria-label={`${announcement.is_active ? 'Turn off' : 'Turn on'} ${announcement.title}`}
+                                                className={`min-h-11 px-3 text-sm font-medium rounded-xl border border-pb-border transition-colors ${announcement.is_active
+                                                    ? 'text-pb-accent-text hover:bg-pb-raised'
+                                                    : 'text-pb-accent-text hover:bg-pb-raised'
                                                     }`}
                                             >
-                                                {announcement.is_active ? 'Active' : 'Inactive'}
+                                                {announcement.is_active ? 'Turn off' : 'Turn on'}
                                             </button>
                                             <button
                                                 onClick={() => handleEdit(announcement)}
-                                                className="p-2 hover:bg-gray-100 dark:hover:bg-surface-700 rounded-lg"
+                                                aria-label={`Edit ${announcement.title}`}
+                                                className="btn-ghost min-h-11 min-w-11 p-2"
                                             >
-                                                <Edit2 className="w-4 h-4 text-gray-500 dark:text-gray-400" />
+                                                <Edit2 className="w-4 h-4 text-pb-muted" />
                                             </button>
                                             <button
                                                 onClick={() => handleDelete(announcement.id)}
-                                                className="p-2 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg"
+                                                aria-label={`Delete ${announcement.title}`}
+                                                className="btn-ghost min-h-11 min-w-11 p-2"
                                             >
-                                                <Trash2 className="w-4 h-4 text-red-500 dark:text-red-400" />
+                                                <Trash2 className="w-4 h-4 text-danger" />
                                             </button>
                                         </div>
                                     </div>

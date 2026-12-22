@@ -19,8 +19,8 @@ Flags are in `src/config/features.ts` (`VITE_FEATURE_<NAME>`). Unset flags are o
 | `me/` | Opus | P6, done | `/me/*`; `GameRail` and `GameStrip` for Home | `me` |
 | `leaderboard/` | Opus | P6, done | `/leaderboard`, `/leagues/:slug/leaderboard`; `TopFiveCard` for right rails. Roost's page stays in `src/pages/` | — |
 | `classrooms/` | Opus | done | `/classrooms`; `/classrooms/:slug` and its settings use the shared group pages with `kind="classroom"` | `classrooms` |
-| `library/` | Opus | P9 | `/library/*`, `/how-it-works` | `library`, `howItWorks` |
-| `admin-powerbase/` | Opus | P9 | `/admin/metrics/*` | `adminMetrics` |
+| `library/` | Opus | P9, done | `/library/*`, `/how-it-works`, `/admin/library/*`; applicants read them under `/join/library/*` and `/join/how-it-works` | `library`, `howItWorks` |
+| `admin-powerbase/` | Opus | P9, done | `/admin` (what waits), `/admin/metrics/*` | `adminMetrics` |
 | `design-kit/` | Opus | P1 | `/design-kit/*` (development only) | `designKit` |
 | `_shared/` | Opus | P0 | `PhaseStub` placeholder | — |
 

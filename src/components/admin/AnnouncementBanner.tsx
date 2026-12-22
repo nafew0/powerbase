@@ -76,7 +76,7 @@ export default function AnnouncementBanner({ groupId }: AnnouncementBannerProps)
                         </div>
                         {announcement.is_dismissible && (
                             <button type="button" onClick={() => handleDismiss(announcement.id)} aria-label="Close this announcement"
-                                className="-mr-2 -mt-1 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl text-pb-muted hover:bg-pb-raised hover:text-pb-text">
+                                className="-mr-2 -mt-1.5 flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl text-pb-muted hover:bg-pb-raised hover:text-pb-text">
                                 <X className="h-4 w-4" />
                             </button>
                         )}

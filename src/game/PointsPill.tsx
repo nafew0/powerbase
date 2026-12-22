@@ -34,14 +34,14 @@ export function PointsPill({ compact = false }: { compact?: boolean }) {
         <Link
             to="/me"
             className="group flex items-center gap-2 rounded-full border border-pb-border bg-pb-surface/70 py-1 pl-1 pr-3 transition-colors hover:border-primary-400/70"
-            aria-label={game ? `${total} points, ${streak} day streak` : 'Your points and day streak'}
         >
-            <span ref={target} className={`flex items-center gap-1.5 rounded-full bg-pb-raised px-2 py-0.5 transition-opacity duration-300 ${game ? '' : 'opacity-60'}`}>
+            <span className="sr-only">{game ? `${total} points, ${streak} day streak` : 'Your points and day streak'}</span>
+            <span aria-hidden="true" ref={target} className={`flex items-center gap-1.5 rounded-full bg-pb-raised px-2 py-0.5 transition-opacity duration-300 ${game ? '' : 'opacity-60'}`}>
                 <Coin size={18} />
                 {game ? <StatCounter value={total} className="text-sm font-semibold text-pb-accent-text" /> : <span className="w-6 text-sm">&nbsp;</span>}
             </span>
             {!compact && (
-                <span className="flex items-center gap-1 text-sm font-semibold text-pb-text" title={streak && !lit ? 'Post today to keep your streak' : undefined}>
+                <span aria-hidden="true" className="flex items-center gap-1 text-sm font-semibold text-pb-text" title={streak && !lit ? 'Post today to keep your streak' : undefined}>
                     <StreakFlame days={streak} inactive={!lit} size={18} flare={streakFlare > 0} flareKey={streakFlare} />
                     {game ? <StatCounter value={streak} /> : <span className="w-2">&nbsp;</span>}
                 </span>

@@ -50,7 +50,7 @@ describe('badge shelf', () => {
 describe('checklist', () => {
     it('sends every step somewhere it can be done', () => {
         const game = { welcome_post: 'p1', commented_members: 2 };
-        expect(CHECKLIST_STEPS.map(step => openStep(step, game).to)).toEqual(['/post/p1', '/profile?edit=listing', '/?compose=1', '/', '/directory', '/library']);
+        expect(CHECKLIST_STEPS.map(step => openStep(step, game).to)).toEqual(['/post/p1', '/profile?edit=listing', '/?compose=1', '/', '/directory', '/library/rules']);
         expect(openStep('three_comments', game).hint).toContain('2 of 3');
         expect(doneCount({ steps: ['intro_post', 'read_rules'] })).toBe(2);
     });

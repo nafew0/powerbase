@@ -3,11 +3,12 @@ interface NotificationBadgeProps {
   className?: string;
 }
 
+/** The count on an icon. The button's own label says it in words. */
 export default function NotificationBadge({ count, className = '' }: NotificationBadgeProps) {
   if (count === 0) return null;
 
   return (
-    <span className={`absolute top-1 right-1 inline-flex items-center justify-center w-5 h-5 text-xs font-semibold text-white bg-error rounded-full ${className}`}>
+    <span aria-hidden="true" className={`absolute -right-0.5 -top-0.5 inline-flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full bg-pb-accent px-1 text-[11px] font-semibold leading-none text-pb-on-accent num ${className}`}>
       {count > 9 ? '9+' : count}
     </span>
   );

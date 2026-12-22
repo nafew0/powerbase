@@ -55,10 +55,10 @@ export default function LearnSidebar({
                         onBackToModules();
                         setIsMobileOpen(false);
                     }}
-                    className="flex items-center gap-2 px-4 py-3 text-sm font-medium text-primary-600 dark:text-primary-400 hover:bg-surface-50 dark:hover:bg-surface-800 border-b border-surface-200 dark:border-surface-700 transition-colors"
+                    className="flex items-center gap-2 px-4 py-3 text-sm font-medium text-pb-accent-text hover:bg-pb-raised/50 border-b border-pb-border transition-colors"
                 >
                     <ArrowLeft className="w-4 h-4" />
-                    Back to Modules
+                    Back to modules
                 </button>
             )}
 
@@ -70,7 +70,7 @@ export default function LearnSidebar({
                     const isActive = module.id === activeModuleId;
 
                     return (
-                        <div key={module.id} className="border-b border-surface-100 dark:border-surface-800">
+                        <div key={module.id} className="border-b border-pb-border">
                             {/* Module header */}
                             <button
                                 onClick={() => {
@@ -78,17 +78,17 @@ export default function LearnSidebar({
                                     onSelectModule(module.id);
                                     setIsMobileOpen(false);
                                 }}
-                                className={`w-full flex items-center gap-2 px-4 py-3 text-left hover:bg-surface-50 dark:hover:bg-surface-800/50 transition-colors ${
-                                    isActive ? 'bg-surface-50 dark:bg-surface-800/50' : ''
+                                className={`w-full flex items-center gap-2 px-4 py-3 text-left hover:bg-pb-raised/50 transition-colors ${
+                                    isActive ? 'bg-pb-raised/50' : ''
                                 }`}
                             >
                                 {isExpanded ? (
-                                    <ChevronDown className="w-4 h-4 text-surface-400 flex-shrink-0" />
+                                    <ChevronDown className="w-4 h-4 text-pb-muted flex-shrink-0" />
                                 ) : (
-                                    <ChevronRight className="w-4 h-4 text-surface-400 flex-shrink-0" />
+                                    <ChevronRight className="w-4 h-4 text-pb-muted flex-shrink-0" />
                                 )}
                                 <div className="flex-1 min-w-0">
-                                    <h3 className="text-sm font-medium text-surface-900 dark:text-surface-100 truncate">
+                                    <h3 className="text-sm font-medium text-pb-text truncate">
                                         {module.title}
                                     </h3>
                                     <div className="mt-1">
@@ -108,14 +108,14 @@ export default function LearnSidebar({
                                                 onClick={() => handleLessonClick(module.id, recording.id)}
                                                 className={`w-full flex items-center gap-2.5 pl-10 pr-4 py-2 text-left transition-colors ${
                                                     isActiveLesson
-                                                        ? 'bg-primary-50 dark:bg-primary-900/20 text-primary-700 dark:text-primary-300'
-                                                        : 'hover:bg-surface-50 dark:hover:bg-surface-800/50 text-surface-600 dark:text-surface-400'
+                                                        ? 'bg-pb-accent/15 text-pb-accent-text'
+                                                        : 'hover:bg-pb-raised/50 text-pb-muted'
                                                 }`}
                                             >
                                                 {recording.is_completed ? (
-                                                    <CheckCircle2 className="w-4 h-4 text-green-500 flex-shrink-0" />
+                                                    <CheckCircle2 className="w-4 h-4 text-success flex-shrink-0" />
                                                 ) : (
-                                                    <Circle className="w-4 h-4 text-surface-300 dark:text-surface-600 flex-shrink-0" />
+                                                    <Circle className="w-4 h-4 text-pb-muted flex-shrink-0" />
                                                 )}
                                                 <span className="text-sm truncate">
                                                     {recording.title}
@@ -127,7 +127,7 @@ export default function LearnSidebar({
                             )}
 
                             {isExpanded && recordings.length === 0 && (
-                                <p className="text-xs text-surface-400 dark:text-surface-500 pl-10 pr-4 pb-3">
+                                <p className="text-xs text-pb-muted pl-10 pr-4 pb-3">
                                     No lessons yet
                                 </p>
                             )}
@@ -144,7 +144,7 @@ export default function LearnSidebar({
             <button
                 onClick={() => setIsMobileOpen(!isMobileOpen)}
                 aria-label={isMobileOpen ? 'Close lesson list' : 'Open lesson list'}
-                className="lg:hidden fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 z-30 p-3 bg-primary-600 text-white rounded-full hover:bg-primary-700 transition-colors"
+                className="lg:hidden fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 z-30 p-3 bg-pb-accent text-pb-on-accent rounded-full hover:brightness-110 transition-colors"
             >
                 {isMobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -162,8 +162,8 @@ export default function LearnSidebar({
                 className={`
                     fixed lg:sticky top-0 lg:top-16 left-0 z-[60] lg:z-auto
                     w-72 h-full lg:h-[calc(100vh-4rem)]
-                    bg-white dark:bg-surface-900
-                    border-r border-surface-200 dark:border-surface-700
+                    bg-pb-surface
+                    border-r border-pb-border
                     transition-transform duration-300 lg:transition-none
                     ${isMobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
                     overflow-hidden flex-shrink-0

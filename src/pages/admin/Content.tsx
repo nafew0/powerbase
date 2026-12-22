@@ -1,15 +1,7 @@
 import { MemberAvatar } from '../../components/common/MemberAvatar';
 import { useEffect, useState, useCallback } from 'react';
-import {
-    Search,
-    FileText,
-    MessageSquare,
-    Trash2,
-    ExternalLink,
-    ChevronLeft,
-    ChevronRight,
-    Eye,
-} from 'lucide-react';
+import { ChevronLeft, ChevronRight, ExternalLink, Eye, Search, Trash2 } from 'lucide-react';
+import { Tabs, askFirst, tell } from '../../ui';
 import {
     getPostsForModeration,
     getCommentsForModeration,
@@ -96,7 +88,7 @@ export default function AdminContent() {
     }, [loadContent]);
 
     const handleDeletePost = async (postId: string) => {
-        if (!confirm('Are you sure you want to delete this post? This action cannot be undone.')) {
+        if (!await askFirst({ title: 'Delete this post?', text: 'Its comments go too, and its points are taken back. This cannot be undone.', action: 'Delete', danger: true })) {
             return;
         }
         setDeleting(postId);
@@ -105,14 +97,14 @@ export default function AdminContent() {
             loadContent();
         } catch (err) {
             console.error('Failed to delete post:', err);
-            alert('Failed to delete post');
+            tell('The post was not deleted. Please try again.', { bad: true });
         } finally {
             setDeleting(null);
         }
     };
 
     const handleDeleteComment = async (commentId: string) => {
-        if (!confirm('Are you sure you want to delete this comment? This action cannot be undone.')) {
+        if (!await askFirst({ title: 'Delete this comment?', text: 'Its points are taken back. This cannot be undone.', action: 'Delete', danger: true })) {
             return;
         }
         setDeleting(commentId);
@@ -121,7 +113,7 @@ export default function AdminContent() {
             loadContent();
         } catch (err) {
             console.error('Failed to delete comment:', err);
-            alert('Failed to delete comment');
+            tell('The comment was not deleted. Please try again.', { bad: true });
         } finally {
             setDeleting(null);
         }
@@ -138,42 +130,15 @@ export default function AdminContent() {
         <div className="space-y-6">
             {/* Header */}
             <div>
-                <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Content Moderation</h1>
-                <p className="text-gray-500 dark:text-gray-400 mt-1">Review and moderate posts and comments</p>
+                <h1 className="text-2xl text-pb-text">Posts and comments</h1>
+                <p className="mt-1 text-sm text-pb-muted">Find a post or a comment and delete it. Deleting takes its points back.</p>
             </div>
 
             {/* Tabs and Search */}
             <div className="flex flex-col sm:flex-row gap-4">
-                <div className="flex bg-gray-100 dark:bg-surface-800 rounded-lg p-1">
-                    <button
-                        onClick={() => {
-                            setContentType('posts');
-                            setPage(1);
-                        }}
-                        className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors ${contentType === 'posts'
-                                ? 'bg-white dark:bg-surface-700 text-gray-900 dark:text-gray-100 shadow-sm'
-                                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
-                            }`}
-                    >
-                        <FileText className="w-4 h-4" />
-                        Posts
-                    </button>
-                    <button
-                        onClick={() => {
-                            setContentType('comments');
-                            setPage(1);
-                        }}
-                        className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors ${contentType === 'comments'
-                                ? 'bg-white dark:bg-surface-700 text-gray-900 dark:text-gray-100 shadow-sm'
-                                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
-                            }`}
-                    >
-                        <MessageSquare className="w-4 h-4" />
-                        Comments
-                    </button>
-                </div>
+                <div><Tabs value={contentType} onChange={next => { setContentType(next); setPage(1); }} tabs={[{ value: 'posts', label: 'Posts' }, { value: 'comments', label: 'Comments' }]} /></div>
                 <div className="relative flex-1">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 dark:text-gray-500" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-pb-muted" aria-hidden="true" />
                     <input
                         type="text"
                         value={search}
@@ -181,108 +146,112 @@ export default function AdminContent() {
                             setSearch(e.target.value);
                             setPage(1);
                         }}
-                        placeholder={`Search ${contentType}...`}
-                        className="w-full pl-10 pr-4 py-2.5 border border-gray-200 dark:border-surface-700 rounded-lg bg-white dark:bg-surface-800 text-gray-900 dark:text-gray-100 placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                        aria-label={`Search ${contentType}`}
+                        placeholder={`Search ${contentType}`}
+                        className="input min-h-11 pl-10"
                     />
                 </div>
             </div>
 
             {/* Content Table */}
-            <div className="bg-white dark:bg-surface-900 rounded-xl shadow-sm border border-gray-100 dark:border-surface-700 overflow-hidden">
+            <div className="card overflow-hidden">
                 <div className="overflow-x-auto">
                     <table className="w-full">
-                        <thead className="bg-gray-50 dark:bg-surface-800 border-b border-gray-100 dark:border-surface-700">
+                        <thead className="bg-pb-raised/50 border-b border-pb-border">
                             <tr>
-                                <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                                <th className="px-4 sm:px-6 py-3 text-left text-xs font-semibold text-pb-muted">
                                     {contentType === 'posts' ? 'Post' : 'Comment'}
                                 </th>
-                                <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                                <th className="hidden px-6 py-3 text-left text-xs font-semibold text-pb-muted md:table-cell">
                                     Author
                                 </th>
-                                <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                                    {contentType === 'posts' ? 'Category' : 'On Post'}
+                                <th className="hidden px-6 py-3 text-left text-xs font-semibold text-pb-muted md:table-cell">
+                                    {contentType === 'posts' ? 'Category' : 'On post'}
                                 </th>
-                                <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                                <th className="hidden px-6 py-3 text-left text-xs font-semibold text-pb-muted md:table-cell">
                                     Date
                                 </th>
-                                <th className="px-6 py-3 text-right text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                                    Actions
+                                <th className="px-6 py-3 text-right text-xs font-semibold text-pb-muted">
+                                    <span className="sr-only">Actions</span>
                                 </th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-gray-100 dark:divide-surface-700">
+                        <tbody className="divide-y divide-pb-border">
                             {loading ? (
                                 <tr>
-                                    <td colSpan={5} className="px-6 py-8 text-center text-gray-500 dark:text-gray-400">
-                                        Loading...
+                                    <td colSpan={5} className="px-6 py-8 text-center text-pb-muted">
+                                        Loading…
                                     </td>
                                 </tr>
                             ) : contentType === 'posts' && posts.length === 0 ? (
                                 <tr>
-                                    <td colSpan={5} className="px-6 py-8 text-center text-gray-500 dark:text-gray-400">
+                                    <td colSpan={5} className="px-6 py-8 text-center text-pb-muted">
                                         No posts found
                                     </td>
                                 </tr>
                             ) : contentType === 'comments' && comments.length === 0 ? (
                                 <tr>
-                                    <td colSpan={5} className="px-6 py-8 text-center text-gray-500 dark:text-gray-400">
+                                    <td colSpan={5} className="px-6 py-8 text-center text-pb-muted">
                                         No comments found
                                     </td>
                                 </tr>
                             ) : contentType === 'posts' ? (
                                 posts.map((post) => (
-                                    <tr key={post.id} className="hover:bg-gray-50 dark:hover:bg-surface-800">
-                                        <td className="px-6 py-4 max-w-md">
-                                            <p className="font-medium text-gray-900 dark:text-gray-100 truncate">
-                                                {post.title || 'Untitled'}
+                                    <tr key={post.id} className="hover:bg-pb-raised/50">
+                                        <td className="max-w-[11.5rem] px-4 py-3 sm:max-w-md sm:px-6">
+                                            <p className="font-medium text-pb-text truncate">
+                                                {post.title || 'No title'}
                                             </p>
-                                            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 line-clamp-2">
+                                            <p className="text-sm text-pb-muted mt-1 line-clamp-2">
                                                 {truncateHtml(post.content)}
                                             </p>
+                                            <p className="mt-1 text-xs text-pb-muted md:hidden">{post.author.display_name}, {new Date(post.created_at).toLocaleDateString()}</p>
                                         </td>
-                                        <td className="px-6 py-4">
+                                        <td className="hidden px-6 py-3 md:table-cell">
                                             <div className="flex items-center gap-2">
                                                 <MemberAvatar src={post.author.avatar_url} name={post.author.display_name} className="w-8 h-8" />
                                                 <div>
-                                                    <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{post.author.display_name}</p>
-                                                    <p className="text-xs text-gray-500 dark:text-gray-400">@{post.author.username}</p>
+                                                    <p className="text-sm font-medium text-pb-text">{post.author.display_name}</p>
+                                                    <p className="text-xs text-pb-muted">@{post.author.username}</p>
                                                 </div>
                                             </div>
                                         </td>
-                                        <td className="px-6 py-4">
+                                        <td className="hidden px-6 py-3 md:table-cell">
                                             {post.category ? (
                                                 <span
-                                                    className="inline-flex px-2 py-1 rounded-full text-xs font-medium"
+                                                    className="inline-flex rounded-full px-2 py-1 text-xs font-medium text-pb-text"
                                                     style={{
                                                         backgroundColor: `${post.category.color}20`,
-                                                        color: post.category.color || '#666',
+                                                        color: 'inherit',
                                                     }}
                                                 >
                                                     {post.category.name}
                                                 </span>
                                             ) : (
-                                                <span className="text-gray-400 dark:text-gray-500 text-sm">None</span>
+                                                <span className="text-pb-muted text-sm">None</span>
                                             )}
                                         </td>
-                                        <td className="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">
+                                        <td className="hidden px-6 py-3 text-sm text-pb-muted md:table-cell">
                                             {new Date(post.created_at).toLocaleDateString()}
                                         </td>
-                                        <td className="px-6 py-4 text-right">
-                                            <div className="flex items-center justify-end gap-2">
+                                        <td className="px-2 py-3 text-right sm:px-6">
+                                            <div className="flex flex-col items-end justify-end sm:flex-row sm:items-center sm:gap-2">
                                                 <a
                                                     href={`/post/${post.id}`}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
-                                                    className="p-2 hover:bg-gray-100 dark:hover:bg-surface-700 rounded-lg transition-colors"
+                                                    className="btn-ghost min-h-11 min-w-11 p-2"
                                                     title="View post"
+                                                    aria-label="View post"
                                                 >
-                                                    <Eye className="w-4 h-4 text-gray-500 dark:text-gray-400" />
+                                                    <Eye className="w-4 h-4 text-pb-muted" />
                                                 </a>
                                                 <button
                                                     onClick={() => handleDeletePost(post.id)}
                                                     disabled={deleting === post.id}
-                                                    className="p-2 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors text-red-500 dark:text-red-400"
+                                                    className="btn-ghost min-h-11 min-w-11 p-2 text-danger"
                                                     title="Delete post"
+                                                    aria-label={`Delete the post ${post.title || ''}`}
                                                 >
                                                     <Trash2 className="w-4 h-4" />
                                                 </button>
@@ -292,41 +261,43 @@ export default function AdminContent() {
                                 ))
                             ) : (
                                 comments.map((comment) => (
-                                    <tr key={comment.id} className="hover:bg-gray-50 dark:hover:bg-surface-800">
-                                        <td className="px-6 py-4 max-w-md">
-                                            <p className="text-sm text-gray-700 dark:text-gray-300 line-clamp-3">
+                                    <tr key={comment.id} className="hover:bg-pb-raised/50">
+                                        <td className="max-w-[11.5rem] px-4 py-3 sm:max-w-md sm:px-6">
+                                            <p className="text-sm text-pb-text line-clamp-3">
                                                 {truncateHtml(comment.content)}
                                             </p>
+                                            <p className="mt-1 text-xs text-pb-muted md:hidden">{comment.author.display_name}, {new Date(comment.created_at).toLocaleDateString()}</p>
                                         </td>
-                                        <td className="px-6 py-4">
+                                        <td className="hidden px-6 py-3 md:table-cell">
                                             <div className="flex items-center gap-2">
                                                 <MemberAvatar src={comment.author.avatar_url} name={comment.author.display_name} className="w-8 h-8" />
                                                 <div>
-                                                    <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{comment.author.display_name}</p>
-                                                    <p className="text-xs text-gray-500 dark:text-gray-400">@{comment.author.username}</p>
+                                                    <p className="text-sm font-medium text-pb-text">{comment.author.display_name}</p>
+                                                    <p className="text-xs text-pb-muted">@{comment.author.username}</p>
                                                 </div>
                                             </div>
                                         </td>
-                                        <td className="px-6 py-4">
+                                        <td className="hidden px-6 py-3 md:table-cell">
                                             <a
                                                 href={`/post/${comment.post.id}`}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                className="text-sm text-primary-600 dark:text-primary-400 hover:underline flex items-center gap-1"
+                                                className="text-sm text-pb-accent-text hover:underline flex items-center gap-1"
                                             >
                                                 {comment.post.title || 'View post'}
                                                 <ExternalLink className="w-3 h-3" />
                                             </a>
                                         </td>
-                                        <td className="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">
+                                        <td className="hidden px-6 py-3 text-sm text-pb-muted md:table-cell">
                                             {new Date(comment.created_at).toLocaleDateString()}
                                         </td>
-                                        <td className="px-6 py-4 text-right">
+                                        <td className="px-2 py-3 text-right sm:px-6">
                                             <button
                                                 onClick={() => handleDeleteComment(comment.id)}
                                                 disabled={deleting === comment.id}
-                                                className="p-2 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors text-red-500 dark:text-red-400"
+                                                className="btn-ghost min-h-11 min-w-11 p-2 text-danger"
                                                 title="Delete comment"
+                                                aria-label={`Delete the comment by ${comment.author.display_name}`}
                                             >
                                                 <Trash2 className="w-4 h-4" />
                                             </button>
@@ -340,27 +311,29 @@ export default function AdminContent() {
 
                 {/* Pagination */}
                 {totalPages > 1 && (
-                    <div className="px-6 py-4 border-t border-gray-100 dark:border-surface-700 flex items-center justify-between">
-                        <p className="text-sm text-gray-500 dark:text-gray-400">
+                    <div className="px-6 py-4 border-t border-pb-border flex items-center justify-between">
+                        <p className="text-sm text-pb-muted">
                             Showing {(page - 1) * pageSize + 1} to {Math.min(page * pageSize, total)} of {total}
                         </p>
                         <div className="flex items-center gap-2">
                             <button
+                                aria-label="Previous page"
                                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                                 disabled={page === 1}
-                                className="p-2 border border-gray-200 dark:border-surface-700 rounded-lg hover:bg-gray-50 dark:hover:bg-surface-800 disabled:opacity-50"
+                                className="btn-secondary min-h-11 min-w-11 p-2"
                             >
-                                <ChevronLeft className="w-5 h-5 text-gray-700 dark:text-gray-300" />
+                                <ChevronLeft className="w-5 h-5 text-pb-text" />
                             </button>
-                            <span className="px-4 py-2 text-sm text-gray-700 dark:text-gray-300">
+                            <span className="px-4 py-2 text-sm text-pb-text">
                                 Page {page} of {totalPages}
                             </span>
                             <button
+                                aria-label="Next page"
                                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                                 disabled={page === totalPages}
-                                className="p-2 border border-gray-200 dark:border-surface-700 rounded-lg hover:bg-gray-50 dark:hover:bg-surface-800 disabled:opacity-50"
+                                className="btn-secondary min-h-11 min-w-11 p-2"
                             >
-                                <ChevronRight className="w-5 h-5 text-gray-700 dark:text-gray-300" />
+                                <ChevronRight className="w-5 h-5 text-pb-text" />
                             </button>
                         </div>
                     </div>

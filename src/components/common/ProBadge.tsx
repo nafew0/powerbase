@@ -52,11 +52,12 @@ interface RoleBadgeProps {
 }
 
 const roleConfig = {
-    superadmin: { label: 'Admin', icon: ShieldCheck, gradient: 'from-red-500 to-rose-600', text: 'text-white' },
-    admin: { label: 'Admin', icon: ShieldCheck, gradient: 'from-red-500 to-rose-600', text: 'text-white' },
-    moderator: { label: 'Mod', icon: Shield, gradient: 'from-blue-500 to-indigo-600', text: 'text-white' },
+    superadmin: { label: 'Admin', icon: ShieldCheck },
+    admin: { label: 'Admin', icon: ShieldCheck },
+    moderator: { label: 'Moderator', icon: Shield },
 } as const;
 
+/** Who runs PowerBase: a quiet gold outline, never red (docs/DESIGN.md §2). */
 export function RoleBadge({ role, size = 'sm', className = '' }: RoleBadgeProps) {
     if (!role || !(role in roleConfig)) return null;
 
@@ -78,9 +79,7 @@ export function RoleBadge({ role, size = 'sm', className = '' }: RoleBadgeProps)
     return (
         <span
             className={`
-                inline-flex items-center font-semibold rounded-full
-                bg-gradient-to-r ${config.gradient}
-                ${config.text} shadow-sm
+                inline-flex shrink-0 items-center rounded-full border border-pb-accent/50 bg-pb-accent/10 font-medium text-pb-accent-text
                 ${sizeClasses[size]}
                 ${className}
             `}

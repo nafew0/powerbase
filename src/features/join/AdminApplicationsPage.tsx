@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '@/services/supabase';
 import type { Tables } from '@/types';
-import { Button, Card } from '@/ui';
+import { Avatar, Button, Card, EmptyState, Skeleton, askFirst } from '@/ui';
 import { AdminPage, adminPost, useChoices } from './shared';
 
 export default function AdminApplicationsPage() {
@@ -29,7 +29,8 @@ function Queue() {
     }, []);
 
     async function review(row: Tables<'applications'>, approve: boolean, reason: string) {
-        if (!window.confirm(`${approve ? 'Approve' : 'Decline'} ${row.name} and send an email?`)) return;
+        if (!await askFirst(approve ? { title: `Approve ${row.name}?`, text: 'They get an email and can use PowerBase at once.', action: 'Approve' }
+            : { title: `Decline ${row.name}?`, text: reason.trim() ? 'They get an email with your reason.' : 'They get an email without a reason. You can still write one first.', action: 'Decline', danger: true })) return;
         setBusy(true);
         try {
             const { sent } = await adminPost('join/review', { userId: row.user_id, approve, reason });
@@ -41,35 +42,35 @@ function Queue() {
 
     return <>
         {(notice || error) && <p role="status">{notice || error}</p>}
-        {!rows && !notice && <p>Loading applications…</p>}
-        {rows?.length === 0 && <p>No applications waiting for review.</p>}
+        {!rows && !notice && <div className="space-y-3" role="status" aria-label="Loading applications">{[0, 1].map(n => <Skeleton key={n} className="h-64 w-full" rounded="rounded-2xl" />)}</div>}
+        {rows?.length === 0 && <EmptyState title="Nobody is waiting. New applications appear here." />}
         {rows?.map(row => <Card key={row.user_id} className="space-y-4 break-words">
             <div className="flex items-center gap-3">
-                {row.avatar_url && <img className="size-12 rounded-full object-cover" src={row.avatar_url} alt="" />}
+                <Avatar name={row.name} src={row.avatar_url} size={48} />
                 <div className="min-w-0">
-                    <h2 className="text-lg font-semibold">{row.name}</h2>
-                    <p className="text-pb-muted">{row.email} · {new Date(row.submitted_at).toLocaleString()}</p>
+                    <h2 className="font-sans text-lg font-semibold">{row.name}</h2>
+                    <p className="text-pb-muted">{row.email} · {new Date(row.submitted_at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</p>
                 </div>
             </div>
             <dl className="grid gap-2 sm:grid-cols-[10rem_1fr]">
-                <dt className="text-pb-muted">Services</dt><dd>{row.intent === 'both' ? 'Find and offer' : row.intent === 'offer' ? 'Offer' : 'Find'}</dd>
+                <dt className="text-pb-muted">Wants to</dt><dd>{row.intent === 'both' ? 'Find and offer services' : row.intent === 'offer' ? 'Offer services' : 'Find services'}</dd>
                 <dt className="text-pb-muted">Leagues</dt><dd>{choices?.leagues.filter(g => row.league_ids.includes(g.id)).map(g => g.name).join(', ')}</dd>
                 {row.trade_id && <>
                     <dt className="text-pb-muted">Trade and area</dt>
                     <dd>{choices?.trades.find(t => t.id === row.trade_id)?.name} · {choices?.markets.find(m => m.id === row.market_id)?.name}</dd>
                 </>}
-                <dt className="text-pb-muted">Contribution</dt><dd>{row.contribution}</dd>
+                <dt className="text-pb-muted">Adds value by</dt><dd>{row.contribution}</dd>
                 <dt className="text-pb-muted">Heard about us</dt><dd>{row.heard_from}</dd>
-                <dt className="text-pb-muted">Source</dt><dd>{row.source_code ? sources[row.source_code] || row.source_code : 'Direct'}</dd>
+                <dt className="text-pb-muted">QR code</dt><dd>{row.source_code ? sources[row.source_code] || row.source_code : 'None'}</dd>
             </dl>
             <form className="flex flex-wrap gap-2" onSubmit={e => {
                 e.preventDefault();
                 const submitter = (e.nativeEvent as SubmitEvent).submitter;
                 if (submitter) void review(row, submitter.getAttribute('value') === 'approve', String(new FormData(e.currentTarget).get('reason')));
             }}>
-                <input name="reason" className="input min-w-0 flex-auto" aria-label="Reason" placeholder="Reason shared with applicant (optional)" maxLength={500} />
-                <Button type="submit" value="approve" disabled={busy || !choices}>Approve</Button>
-                <Button type="submit" value="decline" variant="secondary" disabled={busy || !choices}>Decline</Button>
+                <input name="reason" className="input min-w-0 flex-auto" aria-label={`Reason for ${row.name}`} placeholder="Reason, sent to them (optional)" maxLength={500} />
+                <Button type="submit" className="min-h-11" value="approve" disabled={busy || !choices}>Approve</Button>
+                <Button type="submit" className="min-h-11" value="decline" variant="secondary" disabled={busy || !choices}>Decline</Button>
             </form>
         </Card>)}
     </>;

@@ -31,21 +31,21 @@ export function CommunityMembersWidget() {
     }, [activeTab]);
 
     return (
-        <div className="card bg-white dark:bg-surface-900 border border-surface-200 dark:border-surface-700 rounded-xl overflow-hidden shadow-none">
-            <div className="p-4 border-b border-surface-200 dark:border-surface-700 flex items-center justify-between">
-                <h3 className="font-semibold text-surface-900 dark:text-surface-100">Community Members</h3>
-                <Link to={PB_FEATURES.directory ? '/directory' : '/members'} className="text-xs text-primary-600 dark:text-primary-400 hover:underline">
+        <div className="card bg-pb-surface border border-pb-border rounded-xl overflow-hidden shadow-none">
+            <div className="p-4 border-b border-pb-border flex items-center justify-between">
+                <h3 className="font-semibold text-pb-text">Community Members</h3>
+                <Link to={PB_FEATURES.directory ? '/directory' : '/members'} className="text-xs text-pb-accent-text hover:underline">
                     {PB_FEATURES.directory ? 'Directory' : 'View All'}
                 </Link>
             </div>
 
             {/* Tabs */}
-            <div className="flex border-b border-surface-200 dark:border-surface-700">
+            <div className="flex border-b border-pb-border">
                 <button
                     onClick={() => setActiveTab('active')}
                     className={`flex-1 py-3 text-sm font-medium transition-colors ${activeTab === 'active'
-                        ? 'text-primary-600 dark:text-primary-400 bg-surface-100 dark:bg-surface-800'
-                        : 'text-surface-500 dark:text-surface-400 hover:bg-surface-50 dark:hover:bg-surface-800/50'
+                        ? 'text-pb-accent-text bg-pb-raised'
+                        : 'text-pb-muted hover:bg-pb-raised/50'
                         }`}
                 >
                     Active
@@ -53,8 +53,8 @@ export function CommunityMembersWidget() {
                 <button
                     onClick={() => setActiveTab('newest')}
                     className={`flex-1 py-3 text-sm font-medium transition-colors ${activeTab === 'newest'
-                        ? 'text-primary-600 dark:text-primary-400 bg-surface-100 dark:bg-surface-800'
-                        : 'text-surface-500 dark:text-surface-400 hover:bg-surface-50 dark:hover:bg-surface-800/50'
+                        ? 'text-pb-accent-text bg-pb-raised'
+                        : 'text-pb-muted hover:bg-pb-raised/50'
                         }`}
                 >
                     Newest
@@ -67,10 +67,10 @@ export function CommunityMembersWidget() {
                     // Skeleton
                     [...Array(3)].map((_, i) => (
                         <div key={i} className="flex items-center gap-3 animate-pulse">
-                            <div className="w-10 h-10 rounded-full bg-surface-200 dark:bg-surface-700" />
+                            <div className="w-10 h-10 rounded-full bg-pb-raised" />
                             <div className="flex-1 space-y-2">
-                                <div className="h-4 w-20 bg-surface-200 dark:bg-surface-700 rounded" />
-                                <div className="h-3 w-12 bg-surface-200 dark:bg-surface-700 rounded" />
+                                <div className="h-4 w-20 bg-pb-raised rounded" />
+                                <div className="h-3 w-12 bg-pb-raised rounded" />
                             </div>
                         </div>
                     ))
@@ -82,7 +82,7 @@ export function CommunityMembersWidget() {
                             className="flex items-center gap-3 group"
                         >
                             <div className="relative">
-                                <div className="w-10 h-10 rounded-full overflow-hidden bg-surface-100 dark:bg-surface-800 ring-1 ring-surface-200 dark:ring-surface-700 group-hover:ring-primary-500/50 dark:group-hover:ring-primary-400/50 transition-all">
+                                <div className="w-10 h-10 rounded-full overflow-hidden bg-pb-raised ring-1 ring-pb-border group-hover:ring-pb-accent transition-all">
                                     {member.avatar_url ? (
                                         <img
                                             src={member.avatar_url}
@@ -90,21 +90,21 @@ export function CommunityMembersWidget() {
                                             className="w-full h-full object-cover"
                                         />
                                     ) : (
-                                        <div className="w-full h-full flex items-center justify-center text-sm font-bold text-surface-500 dark:text-surface-400">
+                                        <div className="w-full h-full flex items-center justify-center text-sm font-bold text-pb-muted">
                                             {(member.display_name || member.username || '?')[0].toUpperCase()}
                                         </div>
                                     )}
                                 </div>
                                 {member.is_online && (
-                                    <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-white dark:border-surface-900 rounded-full" />
+                                    <div className="absolute bottom-0 right-0 w-3 h-3 bg-success border-2 border-pb-border rounded-full" />
                                 )}
                             </div>
 
                             <div className="flex-1 min-w-0">
-                                <p className="text-sm font-medium text-surface-900 dark:text-surface-100 truncate group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
+                                <p className="text-sm font-medium text-pb-text truncate group-hover:text-pb-accent-text transition-colors">
                                     {member.display_name || member.username}
                                 </p>
-                                <p className="text-xs text-surface-500 dark:text-surface-400 truncate">
+                                <p className="text-xs text-pb-muted truncate">
                                     @{member.username}
                                 </p>
                             </div>
@@ -113,7 +113,7 @@ export function CommunityMembersWidget() {
                 )}
 
                 {!loading && members.length === 0 && (
-                    <div className="text-center py-4 text-surface-500 dark:text-surface-400 text-sm">
+                    <div className="text-center py-4 text-pb-muted text-sm">
                         No members found.
                     </div>
                 )}

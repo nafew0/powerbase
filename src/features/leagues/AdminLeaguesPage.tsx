@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '@/services/supabase';
 import type { Tables } from '@/types';
-import { Button, Card } from '@/ui';
+import { Button, Card, askFirst } from '@/ui';
 
 type League = Pick<Tables<'groups'>, 'id' | 'name' | 'slug'>;
 type Entry = { id: string; name: string };
@@ -35,7 +35,7 @@ function LookupEditor({ table, choices, rows, reload }: {
     }
 
     async function save(remove?: Entry) {
-        if (remove && !window.confirm(`Remove ${remove.name} from this list?`)) return;
+        if (remove && !await askFirst({ title: `Remove ${remove.name}?`, text: 'Members can no longer choose it.', action: 'Remove', danger: true })) return;
         setBusy(true);
         setError('');
         try {

@@ -55,6 +55,8 @@ INSERT INTO boards VALUES ('leaderboard_weekly'), ('leaderboard_all_time'), ('ga
 CREATE TEMP TABLE calls (proc text, sql text);
 INSERT INTO calls VALUES
     ('admin_member_points', NULL), ('admin_moderation_log', NULL), ('admin_reports', NULL), ('admin_requests', NULL), -- admins only, tested below
+    ('admin_metrics', NULL), ('admin_sources', NULL), ('admin_waiting', NULL), -- admins only and counts only, tested in p9_metrics
+    ('rules_read_at', 'SELECT rules_read_at()'),
     ('conversation_list', 'SELECT * FROM conversation_list()'),
     ('feed_page', 'SELECT * FROM feed_page(p_limit => 50)'),
     ('feed_page', 'SELECT * FROM feed_page(p_group => current_setting(''test.sflbl'')::uuid, p_limit => 50)'),

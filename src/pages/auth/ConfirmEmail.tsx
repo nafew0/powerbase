@@ -53,37 +53,37 @@ export default function ConfirmEmail() {
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-surface-50 dark:bg-surface-900 px-4">
+        <div className="min-h-screen flex items-center justify-center bg-pb-raised/50 px-4">
             <div className="max-w-md w-full">
-                <div className="bg-white dark:bg-surface-800 rounded-xl shadow-lg p-8 text-center">
+                <div className="bg-pb-surface rounded-xl p-8 text-center">
                     {/* Icon */}
-                    <div className="w-16 h-16 bg-primary-100 dark:bg-primary-900/30 rounded-full flex items-center justify-center mx-auto mb-6">
-                        <Mail className="w-8 h-8 text-primary-600 dark:text-primary-400" />
+                    <div className="w-16 h-16 bg-pb-accent/15 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <Mail className="w-8 h-8 text-pb-accent-text" />
                     </div>
 
                     {/* Title */}
-                    <h1 className="text-2xl font-bold text-surface-900 dark:text-white mb-2">
+                    <h1 className="text-2xl text-pb-text mb-2">
                         Confirm Your Email
                     </h1>
 
                     {/* Description */}
-                    <p className="text-surface-600 dark:text-surface-400 mb-6">
+                    <p className="text-pb-muted mb-6">
                         We sent a six-digit code to
                     </p>
 
                     {/* Email display */}
-                    <div className="bg-surface-100 dark:bg-surface-700 rounded-lg px-4 py-3 mb-6">
-                        <p className="font-medium text-surface-900 dark:text-white">
+                    <div className="bg-pb-raised rounded-lg px-4 py-3 mb-6">
+                        <p className="font-medium text-pb-text">
                             {user?.email}
                         </p>
                     </div>
 
                     {/* Instructions */}
-                    <div className="text-left bg-surface-50 dark:bg-surface-700/50 rounded-lg p-4 mb-6">
-                        <p className="text-sm text-surface-600 dark:text-surface-400 mb-3">
+                    <div className="text-left bg-pb-raised/50 rounded-lg p-4 mb-6">
+                        <p className="text-sm text-pb-muted mb-3">
                             To confirm your email
                         </p>
-                        <ol className="text-sm text-surface-600 dark:text-surface-400 space-y-2 list-decimal list-inside">
+                        <ol className="text-sm text-pb-muted space-y-2 list-decimal list-inside">
                             <li>Open the email from {APP_CONFIG.name}</li>
                             <li><Link className="underline" to="/join">Choose “I have a code” on the join page</Link></li>
                             <li>Enter your email and code</li>
@@ -92,14 +92,14 @@ export default function ConfirmEmail() {
 
                     {/* Resend status messages */}
                     {resendStatus === 'sent' && (
-                        <div className="flex items-center justify-center gap-2 text-green-600 dark:text-green-400 mb-4">
+                        <div className="flex items-center justify-center gap-2 text-success mb-4">
                             <CheckCircle className="w-5 h-5" />
                             <span className="text-sm">Confirmation email sent!</span>
                         </div>
                     )}
 
                     {resendStatus === 'error' && (
-                        <div className="text-red-600 dark:text-red-400 text-sm mb-4">
+                        <div className="text-danger text-sm mb-4">
                             {errorMessage || 'Failed to resend email. Please try again.'}
                         </div>
                     )}
@@ -109,7 +109,7 @@ export default function ConfirmEmail() {
                         <button
                             onClick={handleResendEmail}
                             disabled={resendStatus === 'sending' || resendStatus === 'sent'}
-                            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-primary-600 hover:bg-primary-700 disabled:bg-primary-400 text-white rounded-lg font-medium transition-colors"
+                            className="btn-primary min-h-11 w-full"
                         >
                             {resendStatus === 'sending' ? (
                                 <>
@@ -131,7 +131,7 @@ export default function ConfirmEmail() {
 
                         <button
                             onClick={() => window.location.reload()}
-                            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-surface-100 hover:bg-surface-200 dark:bg-surface-700 dark:hover:bg-surface-600 text-surface-700 dark:text-surface-300 rounded-lg font-medium transition-colors"
+                            className="btn-secondary min-h-11 w-full"
                         >
                             <RefreshCw className="w-5 h-5" />
                             I've Confirmed - Refresh
@@ -139,7 +139,7 @@ export default function ConfirmEmail() {
 
                         <button
                             onClick={handleSignOut}
-                            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 text-surface-600 dark:text-surface-400 hover:text-surface-900 dark:hover:text-white transition-colors"
+                            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 text-pb-muted hover:text-pb-text transition-colors"
                         >
                             <LogOut className="w-5 h-5" />
                             Sign Out
@@ -147,7 +147,7 @@ export default function ConfirmEmail() {
                     </div>
 
                     {/* Help text */}
-                    <p className="text-xs text-surface-500 dark:text-surface-500 mt-6">
+                    <p className="text-xs text-pb-muted mt-6">
                         Didn't receive the email? Check your spam folder or try resending.
                     </p>
                 </div>

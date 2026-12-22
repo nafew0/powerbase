@@ -49,57 +49,57 @@ export default function Banned() {
 
     if (isLoading) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-surface-50 dark:bg-surface-950">
-                <p className="text-surface-500 dark:text-surface-400">Loading...</p>
+            <div className="min-h-screen flex items-center justify-center bg-pb-raised/50">
+                <p className="text-pb-muted">Loading...</p>
             </div>
         );
     }
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-surface-50 dark:bg-surface-950 px-4">
+        <div className="min-h-screen flex items-center justify-center bg-pb-raised/50 px-4">
             <div className="max-w-md w-full">
-                <div className="bg-white dark:bg-surface-900 rounded-xl shadow-lg dark:shadow-none border border-surface-200 dark:border-surface-700 overflow-hidden">
+                <div className="card dark:shadow-none overflow-hidden">
                     {/* Header */}
-                    <div className="bg-red-500 px-6 py-8 text-center">
-                        <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-white/20 mb-4">
-                            <Ban className="w-8 h-8 text-white" />
+                    <div className="border-b border-pb-border px-6 py-8 text-center">
+                        <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-danger/15 mb-4">
+                            <Ban className="w-8 h-8 text-danger" />
                         </div>
-                        <h1 className="text-2xl font-bold text-white">Account Suspended</h1>
-                        <p className="text-red-100 mt-2">Your access to the community has been restricted</p>
+                        <h1 className="text-2xl text-pb-text">You cannot open PowerBase right now</h1>
+                        <p className="mt-2 text-sm text-pb-muted">An admin removed or suspended your account.</p>
                     </div>
 
                     {/* Content */}
                     <div className="p-6 space-y-6">
                         {/* Reason */}
                         {banInfo?.reason && (
-                            <div className="bg-surface-50 dark:bg-surface-800 rounded-lg p-4">
+                            <div className="bg-pb-raised/50 rounded-lg p-4">
                                 <div className="flex items-start gap-3">
-                                    <AlertCircle className="w-5 h-5 text-surface-400 dark:text-surface-500 mt-0.5 flex-shrink-0" />
+                                    <AlertCircle className="w-5 h-5 text-pb-muted mt-0.5 flex-shrink-0" />
                                     <div>
-                                        <p className="text-sm font-medium text-surface-700 dark:text-surface-300">Reason</p>
-                                        <p className="text-sm text-surface-600 dark:text-surface-400 mt-1">{banInfo.reason}</p>
+                                        <p className="text-sm font-medium text-pb-text">Reason</p>
+                                        <p className="text-sm text-pb-muted mt-1">{banInfo.reason}</p>
                                     </div>
                                 </div>
                             </div>
                         )}
 
                         {/* Duration */}
-                        <div className="bg-surface-50 dark:bg-surface-800 rounded-lg p-4">
+                        <div className="bg-pb-raised/50 rounded-lg p-4">
                             <div className="flex items-start gap-3">
-                                <Clock className="w-5 h-5 text-surface-400 dark:text-surface-500 mt-0.5 flex-shrink-0" />
+                                <Clock className="w-5 h-5 text-pb-muted mt-0.5 flex-shrink-0" />
                                 <div>
-                                    <p className="text-sm font-medium text-surface-700 dark:text-surface-300">Duration</p>
+                                    <p className="text-sm font-medium text-pb-text">How long</p>
                                     {banInfo?.isPermanent ? (
-                                        <p className="text-sm text-red-600 dark:text-red-400 mt-1 font-medium">
-                                            This suspension is permanent
+                                        <p className="text-sm text-danger mt-1 font-medium">
+                                            There is no end date.
                                         </p>
                                     ) : banInfo?.expiresAt ? (
                                         <div className="mt-1 space-y-1">
-                                            <p className="text-sm text-surface-600 dark:text-surface-400">
-                                                Expires: {formatExpirationDate(banInfo.expiresAt)}
+                                            <p className="text-sm text-pb-muted">
+                                                Until {formatExpirationDate(banInfo.expiresAt)}
                                             </p>
-                                            <p className="text-sm text-primary-600 dark:text-primary-400 font-medium">
-                                                Time remaining: {getTimeRemaining(banInfo.expiresAt)}
+                                            <p className="text-sm text-pb-accent-text font-medium">
+                                                Left: {getTimeRemaining(banInfo.expiresAt)}
                                             </p>
                                         </div>
                                     ) : null}
@@ -108,8 +108,8 @@ export default function Banned() {
                         </div>
 
                         {/* Help text */}
-                        <p className="text-sm text-surface-500 dark:text-surface-400 text-center">
-                            If you believe this was a mistake, please contact support for assistance.
+                        <p className="text-sm text-pb-muted text-center">
+                            Is this a mistake? Write to the person who invited you or to an admin.
                         </p>
 
                         <p className="text-sm text-center"><a href="/delete-account" className="text-pb-accent-text underline">Delete my account</a></p>
@@ -117,10 +117,10 @@ export default function Banned() {
                         {/* Sign out button */}
                         <button
                             onClick={handleSignOut}
-                            className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-surface-100 dark:bg-surface-800 hover:bg-surface-200 dark:hover:bg-surface-700 text-surface-700 dark:text-surface-300 rounded-lg font-medium transition-colors"
+                            className="btn-secondary min-h-11 w-full"
                         >
                             <LogOut className="w-4 h-4" />
-                            Sign Out
+                            Sign out
                         </button>
                     </div>
                 </div>

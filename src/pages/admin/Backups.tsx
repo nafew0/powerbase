@@ -28,6 +28,7 @@ export default function AdminBackups() {
             setBackups(data.backups);
         } catch (error) {
             console.error('Error fetching backups:', error);
+            setBackupResult({ type: 'error', message: 'The list of backups did not load. The backup storage may not be set up on this server.' });
         } finally {
             setIsLoading(false);
         }
@@ -110,7 +111,7 @@ export default function AdminBackups() {
     if (isLoading) {
         return (
             <div className="flex items-center justify-center h-64">
-                <RefreshCw className="w-8 h-8 animate-spin text-primary-500" />
+                <RefreshCw className="w-8 h-8 animate-spin text-pb-accent-text" />
             </div>
         );
     }
@@ -121,16 +122,16 @@ export default function AdminBackups() {
     return (
         <div className="space-y-6">
             {/* Header */}
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h1 className="text-2xl font-bold text-surface-900 dark:text-surface-100">Database Backups</h1>
-                    <p className="text-surface-500 dark:text-surface-400 mt-1">
-                        Manage database backups stored in S3
+                    <h1 className="text-2xl text-pb-text">Backups</h1>
+                    <p className="mt-1 max-w-xl text-sm text-pb-muted">
+                        Copies of the database, kept in our own storage. They hold private messages and notes, so download with care.
                     </p>
                 </div>
                 <button
                     onClick={fetchBackups}
-                    className="flex items-center gap-2 px-4 py-2 bg-surface-100 dark:bg-surface-800 hover:bg-surface-200 dark:hover:bg-surface-700 rounded-lg text-surface-700 dark:text-surface-300 transition-colors"
+                    className="btn-secondary min-h-11"
                 >
                     <RefreshCw className="w-4 h-4" />
                     Refresh
@@ -142,19 +143,19 @@ export default function AdminBackups() {
                 <div
                     className={`p-4 rounded-lg flex items-center gap-3 ${
                         backupResult.type === 'success'
-                            ? 'bg-green-50 dark:bg-green-900/20 text-green-800 dark:text-green-400 border border-green-200 dark:border-green-800'
-                            : 'bg-red-50 dark:bg-red-900/20 text-red-800 dark:text-red-400 border border-red-200 dark:border-red-800'
+                            ? 'border border-success/40 bg-success/15 text-pb-text'
+                            : 'border border-danger/40 bg-danger/15 text-pb-text'
                     }`}
                 >
                     {backupResult.type === 'success' ? (
-                        <CheckCircle className="w-5 h-5 text-green-500 flex-shrink-0" />
+                        <CheckCircle className="w-5 h-5 text-success flex-shrink-0" />
                     ) : (
-                        <XCircle className="w-5 h-5 text-red-500 flex-shrink-0" />
+                        <XCircle className="w-5 h-5 text-danger flex-shrink-0" />
                     )}
                     <div>
                         <p className="font-medium">{backupResult.message}</p>
                         {lastBackupDetails && (
-                            <p className="text-sm mt-1 opacity-80">
+                            <p className="text-sm mt-1 text-pb-muted">
                                 File: {lastBackupDetails.filename} ({((lastBackupDetails.size || 0) / (1024 * 1024)).toFixed(2)} MB)
                             </p>
                         )}
@@ -164,82 +165,81 @@ export default function AdminBackups() {
 
             {/* Stats Cards */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="bg-white dark:bg-surface-900 rounded-xl border border-surface-200 dark:border-surface-700 p-6">
+                <div className="card p-6">
                     <div className="flex items-center gap-3">
-                        <div className="p-3 bg-blue-100 dark:bg-blue-900/30 rounded-lg">
-                            <Database className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+                        <div className="p-3 bg-pb-accent/15 rounded-lg">
+                            <Database className="w-6 h-6 text-pb-accent-text" />
                         </div>
                         <div>
-                            <p className="text-2xl font-bold text-surface-900 dark:text-surface-100">{backups.length}</p>
-                            <p className="text-sm text-surface-500 dark:text-surface-400">Total Backups</p>
+                            <p className="text-2xl font-semibold text-pb-text">{backups.length}</p>
+                            <p className="text-sm text-pb-muted">Backups</p>
                         </div>
                     </div>
                 </div>
 
-                <div className="bg-white dark:bg-surface-900 rounded-xl border border-surface-200 dark:border-surface-700 p-6">
+                <div className="card p-6">
                     <div className="flex items-center gap-3">
-                        <div className="p-3 bg-green-100 dark:bg-green-900/30 rounded-lg">
-                            <HardDrive className="w-6 h-6 text-green-600 dark:text-green-400" />
+                        <div className="p-3 bg-pb-accent/15 rounded-lg">
+                            <HardDrive className="w-6 h-6 text-pb-accent-text" />
                         </div>
                         <div>
-                            <p className="text-2xl font-bold text-surface-900 dark:text-surface-100">
+                            <p className="text-2xl font-semibold text-pb-text">
                                 {totalSize.toFixed(1)} MB
                             </p>
-                            <p className="text-sm text-surface-500 dark:text-surface-400">Total Storage Used</p>
+                            <p className="text-sm text-pb-muted">Storage used</p>
                         </div>
                     </div>
                 </div>
 
-                <div className="bg-white dark:bg-surface-900 rounded-xl border border-surface-200 dark:border-surface-700 p-6">
+                <div className="card p-6">
                     <div className="flex items-center gap-3">
-                        <div className="p-3 bg-amber-100 dark:bg-amber-900/30 rounded-lg">
-                            <Clock className="w-6 h-6 text-amber-600 dark:text-amber-400" />
+                        <div className="p-3 bg-pb-accent/15 rounded-lg">
+                            <Clock className="w-6 h-6 text-pb-accent-text" />
                         </div>
                         <div>
-                            <p className="text-2xl font-bold text-surface-900 dark:text-surface-100">
+                            <p className="text-2xl font-semibold text-pb-text">
                                 {latestBackup ? getTimeSince(latestBackup.createdAt) : 'Never'}
                             </p>
-                            <p className="text-sm text-surface-500 dark:text-surface-400">Last Backup</p>
+                            <p className="text-sm text-pb-muted">Latest backup</p>
                         </div>
                     </div>
                 </div>
             </div>
 
             {/* Trigger Backup */}
-            <div className="bg-white dark:bg-surface-900 rounded-xl border border-surface-200 dark:border-surface-700 p-6">
-                <h2 className="text-lg font-semibold text-surface-900 dark:text-surface-100 mb-4">Create Backup</h2>
+            <div className="card p-6">
+                <h2 className="text-lg font-semibold text-pb-text mb-4">Make a backup</h2>
                 <div className="flex flex-col sm:flex-row sm:items-center gap-4">
                     <button
                         onClick={handleTriggerBackup}
                         disabled={isBackingUp}
-                        className="flex min-w-[300px] items-center justify-center gap-2 px-6 py-3 bg-primary-500 hover:bg-primary-600 text-white rounded-lg disabled:opacity-50 transition-colors font-medium"
+                        className="btn-primary min-h-11 w-full sm:w-auto"
                     >
                         {isBackingUp ? (
                             <>
                                 <RefreshCw className="w-5 h-5 animate-spin" />
-                                Creating Backup...
+                                Working…
                             </>
                         ) : (
                             <>
                                 <Play className="w-5 h-5" />
-                                Create Backup Now
+                                Back up now
                             </>
                         )}
                     </button>
-                    <p className="text-sm text-surface-500 dark:text-surface-400">
-                        Creates a compressed SQL dump of the database and uploads it to S3.
-                        This may take a few minutes depending on database size.
+                    <p className="text-sm text-pb-muted">
+                        Takes a few minutes. You can keep working.
                     </p>
                 </div>
 
                 {/* Auto-backup info */}
-                <div className="mt-4 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+                <div className="mt-4 p-4 bg-pb-accent/15 rounded-lg border border-pb-accent/40">
                     <div className="flex items-start gap-3">
-                        <AlertTriangle className="w-5 h-5 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" />
-                        <div className="text-sm text-blue-800 dark:text-blue-300">
-                            <p className="font-medium">Automatic Backups</p>
-                            <p className="mt-1 opacity-80">
-                                Configure the deployment backup hook or a scheduled job for automatic backups. Retention follows your server configuration. Back up uploaded files separately.
+                        <AlertTriangle className="w-5 h-5 text-pb-accent-text flex-shrink-0 mt-0.5" />
+                        <div className="text-sm text-pb-text">
+                            <p className="font-medium">Automatic backups</p>
+                            <p className="mt-1 text-pb-muted">
+                                They are set up on the server by a programmer, and so is how long backups are kept. Uploaded photos and videos are not in these copies.
                             </p>
                         </div>
                     </div>
@@ -247,35 +247,32 @@ export default function AdminBackups() {
             </div>
 
             {/* Backup List */}
-            <div className="bg-white dark:bg-surface-900 rounded-xl border border-surface-200 dark:border-surface-700 p-6">
-                <h2 className="text-lg font-semibold text-surface-900 dark:text-surface-100 mb-4">Backup History</h2>
+            <div className="card p-6">
+                <h2 className="text-lg font-semibold text-pb-text mb-4">Earlier backups</h2>
 
                 {backups.length === 0 ? (
                     <div className="text-center py-12">
-                        <FileArchive className="w-12 h-12 text-surface-300 dark:text-surface-600 mx-auto mb-4" />
-                        <p className="text-surface-500 dark:text-surface-400">No backups found</p>
-                        <p className="text-sm text-surface-400 dark:text-surface-500 mt-1">
-                            Create your first backup using the button above
-                        </p>
+                        <FileArchive className="w-8 h-8 text-pb-muted mx-auto mb-3" />
+                        <p className="text-pb-muted">No backups yet.</p>
                     </div>
                 ) : (
                     <div className="overflow-x-auto">
                         <table className="w-full">
                             <thead>
-                                <tr className="border-b border-surface-200 dark:border-surface-700">
-                                    <th className="text-left py-3 px-4 text-sm font-medium text-surface-500 dark:text-surface-400">
+                                <tr className="border-b border-pb-border">
+                                    <th className="text-left py-3 px-4 text-sm font-medium text-pb-muted">
                                         Filename
                                     </th>
-                                    <th className="text-left py-3 px-4 text-sm font-medium text-surface-500 dark:text-surface-400">
+                                    <th className="text-left py-3 px-4 text-sm font-medium text-pb-muted">
                                         Size
                                     </th>
-                                    <th className="text-left py-3 px-4 text-sm font-medium text-surface-500 dark:text-surface-400">
+                                    <th className="text-left py-3 px-4 text-sm font-medium text-pb-muted">
                                         Created
                                     </th>
-                                    <th className="text-left py-3 px-4 text-sm font-medium text-surface-500 dark:text-surface-400">
+                                    <th className="text-left py-3 px-4 text-sm font-medium text-pb-muted">
                                         Age
                                     </th>
-                                    <th className="text-right py-3 px-4 text-sm font-medium text-surface-500 dark:text-surface-400">
+                                    <th className="text-right py-3 px-4 text-sm font-medium text-pb-muted">
                                         Actions
                                     </th>
                                 </tr>
@@ -284,35 +281,35 @@ export default function AdminBackups() {
                                 {backups.map((backup, index) => (
                                     <tr
                                         key={backup.filename}
-                                        className={`border-b border-surface-100 dark:border-surface-800 ${
-                                            index === 0 ? 'bg-green-50/50 dark:bg-green-900/10' : ''
+                                        className={`border-b border-pb-border ${
+                                            index === 0 ? 'bg-success/15' : ''
                                         }`}
                                     >
                                         <td className="py-3 px-4">
                                             <div className="flex items-center gap-2">
-                                                <FileArchive className="w-4 h-4 text-surface-400" />
-                                                <code className="text-sm text-surface-700 dark:text-surface-300 font-mono">
+                                                <FileArchive className="w-4 h-4 text-pb-muted" />
+                                                <code className="text-sm text-pb-text font-mono">
                                                     {backup.filename}
                                                 </code>
                                                 {index === 0 && (
-                                                    <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400">
+                                                    <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-success/15 text-success">
                                                         Latest
                                                     </span>
                                                 )}
                                             </div>
                                         </td>
                                         <td className="py-3 px-4">
-                                            <span className="text-sm text-surface-600 dark:text-surface-400">
+                                            <span className="text-sm text-pb-muted">
                                                 {backup.sizeMB} MB
                                             </span>
                                         </td>
                                         <td className="py-3 px-4">
-                                            <span className="text-sm text-surface-600 dark:text-surface-400">
+                                            <span className="text-sm text-pb-muted">
                                                 {formatDate(backup.createdAt)}
                                             </span>
                                         </td>
                                         <td className="py-3 px-4">
-                                            <span className="text-sm text-surface-500 dark:text-surface-500">
+                                            <span className="text-sm text-pb-muted">
                                                 {getTimeSince(backup.createdAt)}
                                             </span>
                                         </td>
@@ -320,7 +317,7 @@ export default function AdminBackups() {
                                             <button
                                                 onClick={() => handleDownload(backup.filename)}
                                                 disabled={downloadingFile === backup.filename}
-                                                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-primary-600 dark:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/20 rounded-lg transition-colors disabled:opacity-50"
+                                                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-pb-accent-text hover:bg-pb-accent/15 rounded-lg transition-colors disabled:opacity-50"
                                                 title="Download backup"
                                             >
                                                 {downloadingFile === backup.filename ? (

@@ -11,7 +11,7 @@ export default function ModuleCard({ module, onClick }: ModuleCardProps) {
     return (
         <button
             onClick={() => onClick(module.id)}
-            className="card overflow-hidden text-left hover:border-primary-300 dark:hover:border-primary-700 transition-colors w-full"
+            className="card overflow-hidden text-left hover:border-pb-accent/40 transition-colors w-full"
         >
             {/* Thumbnail */}
             <div className="relative w-full h-40 bg-gradient-to-br from-surface-800 to-surface-900 overflow-hidden">
@@ -26,18 +26,18 @@ export default function ModuleCard({ module, onClick }: ModuleCardProps) {
                     />
                 ) : (
                     <div className="w-full h-full flex items-center justify-center">
-                        <Video className="w-10 h-10 text-surface-500" />
+                        <Video className="w-10 h-10 text-pb-muted" />
                     </div>
                 )}
             </div>
 
             {/* Content */}
             <div className="p-4 space-y-3">
-                <h3 className="font-semibold text-surface-900 dark:text-surface-50 line-clamp-2">
+                <h3 className="font-semibold text-pb-text line-clamp-2">
                     {module.title}
                 </h3>
                 {module.description && (
-                    <p className="text-sm text-surface-500 dark:text-surface-400 line-clamp-2">
+                    <p className="text-sm text-pb-muted line-clamp-2">
                         {module.description}
                     </p>
                 )}
@@ -45,7 +45,7 @@ export default function ModuleCard({ module, onClick }: ModuleCardProps) {
                 {/* Progress */}
                 <div className="space-y-1.5">
                     <ProgressBar value={module.progress_percentage} size="md" />
-                    <p className="text-xs text-surface-500 dark:text-surface-400">
+                    <p className="text-xs text-pb-muted">
                         {module.progress_percentage}%
                         {module.recording_count > 0 && (
                             <span className="ml-1">

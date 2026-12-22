@@ -115,8 +115,8 @@ function PasswordForm() {
     if (isValidating) {
         return (
             <div className="card p-8 animate-fade-in text-center max-w-md w-full mx-auto">
-                <Loader2 className="w-8 h-8 animate-spin text-primary-600 mx-auto mb-4" />
-                <p className="text-surface-500 dark:text-surface-400">Verifying reset link...</p>
+                <Loader2 className="w-8 h-8 animate-spin text-pb-accent-text mx-auto mb-4" />
+                <p className="text-pb-muted">Verifying reset link...</p>
             </div>
         );
     }
@@ -125,11 +125,11 @@ function PasswordForm() {
     if (isValidToken === false) {
         return (
             <div className="card p-8 animate-fade-in text-center max-w-md w-full mx-auto">
-                <div className="w-16 h-16 bg-red-100 dark:bg-red-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <AlertCircle className="w-8 h-8 text-red-600 dark:text-red-400" />
+                <div className="w-16 h-16 bg-danger/15 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <AlertCircle className="w-8 h-8 text-danger" />
                 </div>
-                <h1 className="text-2xl font-bold text-surface-900 dark:text-surface-100 mb-2">Invalid or Expired Link</h1>
-                <p className="text-surface-500 dark:text-surface-400 mb-6">
+                <h1 className="text-2xl text-pb-text mb-2">Invalid or Expired Link</h1>
+                <p className="text-pb-muted mb-6">
                     This password reset link is invalid or has expired. Please request a new one.
                 </p>
                 <Link to="/forgot-password" className="btn-primary w-full py-2.5">
@@ -143,11 +143,11 @@ function PasswordForm() {
     if (success) {
         return (
             <div className="card p-8 animate-fade-in text-center max-w-md w-full mx-auto">
-                <div className="w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <Check className="w-8 h-8 text-green-600 dark:text-green-400" />
+                <div className="w-16 h-16 bg-success/15 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <Check className="w-8 h-8 text-success" />
                 </div>
-                <h1 className="text-2xl font-bold text-surface-900 dark:text-surface-100 mb-2">Password Reset!</h1>
-                <p className="text-surface-500 dark:text-surface-400 mb-6">
+                <h1 className="text-2xl text-pb-text mb-2">Password Reset!</h1>
+                <p className="text-pb-muted mb-6">
                     Your password has been successfully reset. Redirecting you to the login page...
                 </p>
                 <Link to="/login" className="btn-primary w-full py-2.5">
@@ -161,13 +161,13 @@ function PasswordForm() {
         <div className="card p-8 animate-fade-in max-w-md w-full mx-auto">
             {/* Header */}
             <div className="text-center mb-8">
-                <h1 className="text-2xl font-bold text-surface-900 dark:text-surface-100">Reset Password</h1>
-                <p className="text-surface-500 dark:text-surface-400 mt-2">Enter your new password below</p>
+                <h1 className="text-2xl text-pb-text">Reset Password</h1>
+                <p className="text-pb-muted mt-2">Enter your new password below</p>
             </div>
 
             {/* Error message */}
             {error && (
-                <div className="mb-6 p-3 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 rounded-lg text-sm flex items-center gap-2">
+                <div className="mb-6 p-3 bg-danger/15 border border-danger/40 text-danger rounded-lg text-sm flex items-center gap-2">
                     <AlertCircle className="w-4 h-4 flex-shrink-0" />
                     <span>{error}</span>
                 </div>
@@ -181,7 +181,7 @@ function PasswordForm() {
                         New Password
                     </label>
                     <div className="relative">
-                        <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-surface-400" />
+                        <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-pb-muted" />
                         <input
                             id="password"
                             type={showPassword ? 'text' : 'password'}
@@ -195,7 +195,7 @@ function PasswordForm() {
                         <button
                             type="button"
                             onClick={() => setShowPassword(!showPassword)}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-surface-400 hover:text-surface-600 dark:hover:text-surface-300"
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-pb-muted hover:text-pb-muted"
                         >
                             {showPassword ? (
                                 <EyeOff className="w-4 h-4" />
@@ -212,11 +212,11 @@ function PasswordForm() {
                             return (
                                 <div
                                     key={index}
-                                    className={`flex items-center gap-2 text-xs ${isMet ? 'text-green-600 dark:text-green-400' : 'text-surface-400 dark:text-surface-500'
+                                    className={`flex items-center gap-2 text-xs ${isMet ? 'text-success' : 'text-pb-muted'
                                         }`}
                                 >
                                     <div
-                                        className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center ${isMet ? 'bg-green-600 border-green-600' : 'border-surface-300 dark:border-surface-600'
+                                        className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center ${isMet ? 'bg-success border-success' : 'border-pb-border'
                                             }`}
                                     >
                                         {isMet && <Check className="w-2.5 h-2.5 text-white" />}
@@ -234,7 +234,7 @@ function PasswordForm() {
                         Confirm New Password
                     </label>
                     <div className="relative">
-                        <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-surface-400" />
+                        <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-pb-muted" />
                         <input
                             id="confirmPassword"
                             type={showPassword ? 'text' : 'password'}

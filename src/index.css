@@ -15,7 +15,7 @@
   --pb-raised: 236 233 226;
   --pb-border: 228 223 212;
   --pb-text: 14 14 20;           /* void */
-  --pb-muted: 107 106 114;
+  --pb-muted: 96 95 103;        /* 5.2:1 on raised, 5.9:1 on starlight */
   --pb-accent: 122 101 66;       /* deep gold: fills (5.0:1 with light text) */
   --pb-on-accent: 251 250 247;
   --pb-accent-text: 79 57 33;    /* gold-metal-1: links and highlights */
@@ -305,10 +305,6 @@
     @apply border-b border-pb-border hover:bg-pb-raised/40;
   }
 
-  .table-cell {
-    @apply text-pb-text;
-  }
-
   /* Celebration layer backdrops (docs/DESIGN.md §7.1) */
   .pb-celebration-glow {
     background: radial-gradient(40rem 30rem at 50% 40%, rgb(139 111 192 / 0.35), transparent 70%);
@@ -376,6 +372,20 @@
   .pb-podium-silver {
     background: linear-gradient(180deg, rgb(176 176 184 / 0.25), rgb(42 31 61 / 0.6));
   }
+
+  /* Status words on Day: the palette's green, orange and red are too light to
+     read on Starlight (2 to 3:1), so text gets a deeper step of the same hue.
+     NightPanel and other .dark islands keep the palette. */
+  :root:not(.dark) .text-success:not(.dark *) { color: rgb(56 101 61); }
+  :root:not(.dark) .text-warning:not(.dark *) { color: rgb(138 80 8); }
+  :root:not(.dark) :is(.text-danger, .text-error):not(.dark *) { color: rgb(163 53 41); }
+
+  /* Roost compatibility: its light greys for small text are below 4.5:1 in both
+     themes, and so is its middle gold under light text on Day. */
+  :root:not(.dark) :is(.text-surface-400, .text-gray-400):not(.dark *) { color: rgb(var(--pb-muted)); }
+  html.dark :is([class~="dark:text-surface-500"], [class~="dark:text-gray-500"], [class~="dark:text-surface-600"]) { color: rgb(var(--pb-muted)); }
+  html.dark :is(.text-surface-500, .text-surface-600, .text-gray-500, .text-gray-600):not([class*="dark:text-"]) { color: rgb(var(--pb-muted)); }
+  :root:not(.dark) .text-white:is([class~="bg-primary-500"]) { background-color: rgb(var(--pb-accent)); }
 
   /* Roost compatibility: on Night, gold fills always carry void text
      (Roost screens pair bg-primary-600 with text-white). */

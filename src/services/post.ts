@@ -272,12 +272,14 @@ export async function createPost(post: PostInsert): Promise<Post> {
 }
 
 /**
- * Update an existing post
+ * Update an existing post. Without changes it only touches the post, so open
+ * lists load its photos again; that is not an edit (the composer does this right
+ * after a post with photos).
  */
 export async function updatePost(postId: string, updates: PostUpdate): Promise<Post> {
     const { data, error } = await supabase
         .from('posts')
-        .update({ ...updates, is_edited: true, updated_at: new Date().toISOString() } as never)
+        .update({ ...updates, ...(Object.keys(updates).length > 0 && { is_edited: true }), updated_at: new Date().toISOString() } as never)
         .eq('id', postId)
         .select()
         .single();
