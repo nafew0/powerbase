@@ -25,7 +25,7 @@ export function WeekBars({ bars, goal, goalText, name }: { bars: Bar[]; goal: nu
         <div>
             <div className="relative h-32 border-b border-pb-border">
                 <div className="pointer-events-none absolute inset-x-0 z-10 border-t-[1.5px] border-dashed border-pb-muted" style={{ bottom: `${goal / top * 100}%` }} aria-hidden="true">
-                    <span className="absolute -top-5 left-0 rounded bg-pb-surface/90 pr-1.5 text-xs text-pb-muted num">Goal {goalText}</span>
+                    <span className="absolute -top-5 left-0 rounded bg-pb-surface pr-1.5 text-xs text-pb-muted num">Goal {goalText}</span>
                 </div>
                 <div ref={row} role="group" aria-label={`${name} by week. Use the arrow keys.`} className="absolute inset-0 flex" onKeyDown={walk}>
                     {bars.map((bar, index) => (
@@ -47,7 +47,7 @@ export function WeekBars({ bars, goal, goalText, name }: { bars: Bar[]; goal: nu
                 )}
             </div>
             <div className="flex text-xs text-pb-muted num" aria-hidden="true">
-                {bars.map((bar, index) => <span key={bar.label} className={`flex-1 pt-1.5 text-center ${(bars.length - 1 - index) % 2 ? 'invisible' : ''}`}><span className="whitespace-nowrap">{bar.running ? 'Now' : bar.label}</span></span>)}
+                {bars.map((bar, index) => <span key={bar.label} className={`flex min-w-0 flex-1 justify-center pt-1.5 ${(bars.length - 1 - index) % 2 ? 'invisible' : ''}`}><span className="whitespace-nowrap">{bar.running ? 'Now' : bar.label}</span></span>)}
             </div>
         </div>
     );

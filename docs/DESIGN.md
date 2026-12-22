@@ -150,6 +150,8 @@ Opus builds these in `src/ui/` (plain components) and `src/game/` (reward and mo
 | `Tabs`, `Sheet`, `Modal`, `Toast`, `BottomTabBar`, `TopBar`, `SideNav` | Shell pieces. |
 | `CelebrationOverlay`, `Confetti`, `CoinBurst`, `PointsToast`, `BadgeReveal`, `PodiumReveal` | The reward layer (section 7). |
 
+**Questions and messages.** Never use `window.confirm()` or `window.alert()`. `if (!await askFirst({ title, text, action, danger })) return;` asks in a dialog, and `tell('Saved.')` or `tell('That was not saved.', { bad: true })` shows a short message. Both come from `@/ui` and work anywhere; `DialogHost` in `App.tsx` draws them.
+
 A dev-only page at `/design-kit` shows every component and lets you fire every celebration. Check it before building a screen. Import components from `@/ui` and the reward API from `@/game`.
 
 **Rewards from screens.** Points come from the database (docs/REWARD_CONTRACT.md); screens never add points themselves. When the member presses a button that will earn points (post, comment), call `rememberOrigin(event.currentTarget)` from `useRewardContext()`: the coins then fly from that button when the points arrive. Call `celebrate()` directly only for moments the database does not send.

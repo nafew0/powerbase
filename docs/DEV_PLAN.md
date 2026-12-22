@@ -266,7 +266,7 @@ Starts on mock data from the contract while P5 is in progress; finishes after P5
 
 **Done when:** a reported post can be hidden by an admin and the reason is logged; each notification type reaches the right person; a blocked member is hidden everywhere; deleting an account leaves its posts under "Former member".
 
-### P9 Library, admin metrics and polish (Opus, M)
+### P9 Library, admin metrics and polish (Opus, M) — part 1 done 23 December 2026, see `docs/handoff/P9-opus.md`; part 2 (feed, chat, profile, settings, alerts) follows after P8
 
 1. Library: rules, welcome guide, sales examples; Reasons We Market when Dylan approves. Classrooms are their own section (done), so the Library is for short guides to read.
 2. "How PowerBase works" page.

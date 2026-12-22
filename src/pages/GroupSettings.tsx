@@ -257,7 +257,7 @@ export default function GroupSettings({ kind }: { kind: GroupKind }) {
                                             Sidebar Layout
                                         </h3>
                                         <p className="text-sm text-pb-muted mt-1">
-                                            Header in right sidebar, tabs inline with content
+                                            Name on top, members on the right
                                         </p>
                                     </div>
                                 </div>

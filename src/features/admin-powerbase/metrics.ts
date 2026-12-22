@@ -73,19 +73,19 @@ export const METRICS: Metric[] = [
         key: 'answered', title: 'Requests answered in 48 hours', goal: 70, goalText: '70%',
         value: week => share(week.answered, week.requests), show: percent, counts: week => `${week.answered} of ${count(week.requests, 'request')}`,
         sentence: week => `${week.answered} of ${count(week.requests, 'request')} had at least one interested member within 48 hours.`,
-        advice: 'When this is low, bring in more people with the trades that buyers ask for.', nothing: 'No request is 48 hours old yet.',
+        advice: 'When this is low, bring in more people with the trades that buyers ask for.', nothing: 'No finished week has a request to count yet.',
     },
     {
         key: 'connected', title: 'Buyers who talked to someone', goal: 30, goalText: '30%',
         value: week => share(week.connected, week.asked), show: percent, counts: week => `${week.connected} of ${count(week.asked, 'request')}`,
         sentence: week => `for ${week.connected} of ${count(week.asked, 'request')}, the buyer told us they talked to someone.`,
-        advice: 'We ask on day 3 and day 7, so the last two weeks can still go up. When people answer but nobody talks, make profiles clearer and contact easier.', nothing: 'No request is 3 days old yet.',
+        advice: 'We ask on day 3 and day 7, so the last two weeks can still go up. When people answer but nobody talks, make profiles clearer and contact easier.', nothing: 'No finished week has a request to count yet.',
     },
     {
         key: 'returned', title: 'Back in their second week', goal: 40, goalText: '40%',
         value: week => share(week.returned, week.finished), show: percent, counts: week => `${week.returned} of ${count(week.finished, 'new member')}`,
         sentence: week => `${count(week.finished, 'new member')} finished the second week, and ${week.returned === week.finished && week.finished > 1 ? 'all of them' : week.returned === 0 ? 'none of them' : week.finished === 1 ? 'they' : `${week.returned} of them`} opened PowerBase during it.`,
-        advice: 'Counts days 8 to 14 after approval, in the app or on the web.', nothing: 'Nobody finished a second week yet.',
+        advice: 'Counts days 8 to 14 after approval, in the app or on the web.', nothing: 'No new member had finished a second week when last week ended.',
     },
     {
         key: 'admin', title: 'Admin time', goal: 180, goalText: 'under 3 h', lowerIsBetter: true,
