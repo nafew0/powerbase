@@ -8,7 +8,7 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#0e0e14",
-    "ios": { "supportsTablet": false },
+    "ios": { "supportsTablet": false, "infoPlist": { "UIViewControllerBasedStatusBarAppearance": false } },
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#1c1530",
@@ -23,7 +23,10 @@
       "expo-status-bar",
       ["expo-splash-screen", { "image": "./assets/splash-icon.png", "imageWidth": 180, "resizeMode": "contain", "backgroundColor": "#0e0e14" }],
       "expo-font",
-      "expo-secure-store",
+      ["expo-video", { "supportsBackgroundPlayback": false, "supportsPictureInPicture": false }],
+      ["expo-calendar", { "calendarPermission": "PowerBase adds the events you choose to your calendar.", "remindersPermission": false }],
+      ["expo-secure-store", { "faceIDPermission": false }],
+      ["expo-notifications", { "color": "#c1b38d", "defaultChannel": "default", "icon": "./assets/android-icon-monochrome.png" }],
       ["expo-image-picker", { "photosPermission": "PowerBase uses the photos you choose for your profile and posts.", "cameraPermission": false, "microphonePermission": false }]
     ]
   }

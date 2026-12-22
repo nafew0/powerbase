@@ -1,6 +1,7 @@
 import { useId } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
 import { HONEST, SPRING_REWARD } from './tokens';
+import { useLessMotion } from './motionPreference';
 
 interface StreakFlameProps {
     /** Current streak in days; the flame grows with it. */
@@ -17,7 +18,7 @@ interface StreakFlameProps {
 /** Streak flame (docs/DESIGN.md §6): amber core, gold edge, flicker grows with the streak. */
 export function StreakFlame({ days, size = 22, inactive = false, flare = false, flareKey = 0, className = '' }: StreakFlameProps) {
     const id = useId().replace(/:/g, '');
-    const reduceMotion = useReducedMotion();
+    const reduceMotion = useLessMotion();
     const grow = 1 + Math.min(Math.max(days, 0), 30) / 75;
     const outer = inactive ? HONEST.silverMid : HONEST.gold;
     const core = inactive ? HONEST.silverShadow : HONEST.amber;

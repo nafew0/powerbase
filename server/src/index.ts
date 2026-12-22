@@ -40,6 +40,7 @@ import {
 import { enforceAccountStatus } from './middleware/auth-assurance.js';
 import { supabaseAdmin } from './lib/supabase.js';
 import { startDemoMaintenance } from './services/demo-maintenance.js';
+import { startPush } from './services/push.js';
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -209,6 +210,7 @@ async function startServer() {
   await initRedis();
   console.log(`[Cache] Redis available: ${isRedisAvailable()}`);
   const stopDemoMaintenance = startDemoMaintenance(supabaseAdmin, process.env);
+  const stopPush = startPush(supabaseAdmin, process.env);
 
   const server = app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
@@ -220,6 +222,7 @@ async function startServer() {
   async function gracefulShutdown(signal: string) {
     console.log(`${signal} received, shutting down gracefully...`);
     stopDemoMaintenance();
+    stopPush();
     server.close(async () => {
       console.log('HTTP server closed');
       await closeRedis();

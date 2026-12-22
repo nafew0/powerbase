@@ -1,6 +1,6 @@
 import { APP_CONFIG } from '@/config/app';
 import { Link } from 'react-router-dom';
-import { Settings, Users, Lock, Globe, LogOut, UserPlus } from 'lucide-react';
+import { Settings, Users, Lock, Globe, LogOut, Trophy, UserPlus } from 'lucide-react';
 import type { GroupWithDetails } from '@/services/group';
 import { hasPermission } from '@/services/group';
 import { groupKind, groupPath, kindWords } from '@/lib/groupKind';
@@ -123,6 +123,12 @@ export default function GroupHeader({
                             <span className="font-medium">{group.member_count}</span>
                             <span>members</span>
                         </div>
+                        {groupKind(group) === 'league' && (
+                            <Link to={groupPath(group, '/leaderboard')} className="flex min-h-11 items-center gap-2 text-sm font-medium text-pb-accent-text hover:underline">
+                                <Trophy className="h-4 w-4" />
+                                Leaderboard
+                            </Link>
+                        )}
                         {group.is_member && group.user_role && (
                             <span className={`
                                 text-sm px-3 py-1 rounded-full font-medium

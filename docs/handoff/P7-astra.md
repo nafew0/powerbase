@@ -51,7 +51,7 @@ Notices name the trade and area, never the buyer or their words. `email_pending`
 10. Notes may hold a link only from badge holders and admins, as on profiles.
 11. At most 10 requests a day per buyer, so opening and closing cannot flood a holder.
 12. A buyer who leaves the league closes their open requests there.
-13. The first interested provider plays the tier 3 milestone (DESIGN §7.1), once per request and browser. No points.
+13. The first interested provider plays the tier 3 milestone (DESIGN §7.1) through `queue_milestone()`, once per request on any device. No points.
 
 ## Chat today
 

@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import Svg, { Circle } from 'react-native-svg';
 import { memberStatus } from '@/api/join';
+import { PushPrompt } from '@/features/inbox/PushPrompt';
 import { useSession } from '@/session/SessionProvider';
 import { HONEST } from '@/theme/tokens';
 import { Avatar } from '@/ui/Avatar';
@@ -62,6 +63,7 @@ export function Waiting({ declined }: { declined: boolean }) {
             <Txt v="lead" color="muted" style={styles.center}>
                 {declined ? application?.reason || "We can't approve your application at this time." : "They read every one. This screen opens PowerBase by itself when you're approved, and you'll get an email either way."}
             </Txt>
+            {!declined && <PushPrompt text="Want to know the moment they answer?" action="Tell me when I'm approved" />}
         </Page>
     );
 }

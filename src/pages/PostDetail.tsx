@@ -5,7 +5,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { getPostById, PostWithDetails, getUserReactionsForItems } from '@/services';
 import { useAuth } from '@/contexts/AuthContext';
 import PostCard from '@/components/feed/PostCard';
-import { LeaderboardCard } from '@/components/leaderboard';
+import TopFiveCard from '@/features/leaderboard/TopFiveCard';
 import { CommunityMembersWidget } from '@/components/members/CommunityMembersWidget';
 import { ReactionType } from '@/types';
 
@@ -182,7 +182,7 @@ export default function PostDetail() {
                 </div>
 
                 {/* Leaderboard card */}
-                <LeaderboardCard period={30} limit={5} title="Top Contributors" />
+                <TopFiveCard />
 
                 {/* Community Members Widget */}
                 <CommunityMembersWidget />

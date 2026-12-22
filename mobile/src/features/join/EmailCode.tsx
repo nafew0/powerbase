@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { sendCode, verifyCode } from '@/api/join';
 import { IS_LOCAL } from '@/api/env';
 import { rewardHaptic } from '@/game/haptics';
@@ -28,6 +28,9 @@ export function EmailCode({ onBack, joining }: { onBack: () => void; joining: bo
     const [done, setDone] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const address = email.trim().toLowerCase();
+    // The newest typed text. On a slow phone the screen can be a few letters behind it.
+    const typed = useRef('');
+    const typedAddress = () => { setEmail(typed.current); return typed.current.trim().toLowerCase(); };
 
     async function run(job: () => Promise<void>) {
         setBusy(true);
@@ -35,11 +38,13 @@ export function EmailCode({ onBack, joining }: { onBack: () => void; joining: bo
         try { await job(); } catch (e) { setError(explain(e)); } finally { setBusy(false); }
     }
     const send = () => {
+        const address = typedAddress();
         if (!EMAIL.test(address)) return setError('Enter your full email address.');
         if (IS_LOCAL && !address.endsWith('@example.test')) return setError('Use an example.test address while testing.');
         void run(async () => { await sendCode(address); setCode(''); setEntering(true); });
     };
     const haveCode = () => {
+        const address = typedAddress();
         if (!EMAIL.test(address)) return setError('Enter the email your code was sent to.');
         setError(null); setCode(''); setEntering(true);
     };
@@ -57,7 +62,7 @@ export function EmailCode({ onBack, joining }: { onBack: () => void; joining: bo
         <Page onBack={onBack} seed={9} footer={<Button title="Send my code" busy={busy} onPress={send} />}>
             <Txt v="title" accessibilityRole="header">What's your email?</Txt>
             <Txt v="lead" color="muted">We'll send a six-digit code. There's no password to remember.</Txt>
-            <Field label="Email" value={email} onChangeText={setEmail} placeholder="you@example.com" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="email" textContentType="emailAddress" returnKeyType="send" onSubmitEditing={send} autoFocus />
+            <Field label="Email" value={email} onChangeText={text => { typed.current = text; setEmail(text); setError(null); }} placeholder="you@example.com" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="email" textContentType="emailAddress" returnKeyType="send" onSubmitEditing={event => { typed.current = event.nativeEvent.text; send(); }} autoFocus />
             <ErrorText>{error}</ErrorText>
             <Button title={joining ? 'I have an invitation code' : 'I already have a code'} kind="ghost" onPress={haveCode} />
         </Page>

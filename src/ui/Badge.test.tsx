@@ -17,13 +17,14 @@ describe('Badge', () => {
 });
 
 describe('StatCounter', () => {
+    const spoken = (value: number) => render(<StatCounter value={value} />).container.querySelector('.sr-only')?.textContent;
+
     it('exposes the whole number, not the rolling digits', () => {
-        render(<StatCounter value={1248} />);
-        expect(screen.getByLabelText('1248')).toBeInTheDocument();
+        expect(spoken(1248)).toBe('1,248');
+        for (const digit of screen.getAllByText('7')) expect(digit.closest('[aria-hidden="true"]')).not.toBeNull();
     });
 
     it('never shows negative or fractional points', () => {
-        render(<StatCounter value={-3.6} />);
-        expect(screen.getByLabelText('0')).toBeInTheDocument();
+        expect(spoken(-3.4)).toBe('0');
     });
 });

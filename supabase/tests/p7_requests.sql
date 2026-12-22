@@ -327,6 +327,10 @@ SET LOCAL ROLE authenticated; SELECT pg_temp.become('ella'); SELECT answer_follo
 RESET ROLE; SELECT pg_temp.become('');
 SELECT is(run_request_jobs(now()+interval '7 days'),0,'day 7 stays quiet');
 
+-- The first interested provider plays a milestone for the buyer, once per request.
+SELECT is((SELECT count(*) FROM reward_inbox i JOIN service_requests r ON r.buyer_id=i.user_id AND r.id=pg_temp.id('film') WHERE i.kind='milestone'),1::bigint,'one milestone for the first interest');
+SELECT is((SELECT count(*) FROM push_rules WHERE type LIKE 'request\_%' AND topic='requests' AND private),5::bigint,'request alerts reach phones, without their text');
+
 -- Leaving, points, and a member who may not use the app.
 DELETE FROM group_members WHERE user_id=pg_temp.id('ella') AND group_id=pg_temp.id('dfwbl');
 SELECT is((SELECT close_reason FROM service_requests WHERE id=pg_temp.id('shop3')),'left_league','leaving the league closes the request');

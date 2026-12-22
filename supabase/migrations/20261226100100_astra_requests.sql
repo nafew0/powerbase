@@ -322,6 +322,10 @@ BEGIN
     INSERT INTO request_interests (request_id, provider_id, note) VALUES (p_request, actor, line)
         ON CONFLICT (request_id, provider_id) DO UPDATE SET note = excluded.note, withdrawn_at = NULL;
     UPDATE service_requests SET first_interest_at = coalesce(first_interest_at, now()) WHERE id = p_request;
+    -- Tier 3 for the buyer (docs/DESIGN.md §7.1), once per request, on whichever screen they open next.
+    IF r.first_interest_at IS NULL THEN
+        PERFORM queue_milestone(r.buyer_id, (SELECT display_name FROM profiles WHERE id = actor) || ' is interested', request_label(p_request));
+    END IF;
     -- Changing the note, or coming back after withdrawing, does not notify again.
     IF first_time THEN
         PERFORM notify_request(r.buyer_id, 'request_interest', p_request, (SELECT display_name FROM profiles WHERE id = actor) || ' is interested', 'Read the note and choose who to contact.');

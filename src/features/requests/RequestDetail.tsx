@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { ArrowLeft, ClipboardList } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
-import { useRewardContext } from '@/game';
 import { Avatar, Button, Card, Countdown, EmptyState, Modal, Skeleton } from '@/ui';
 import ListingCard from '../directory/ListingCard';
 import { ContactButtons } from '../profile-business/BusinessSections';
@@ -58,19 +57,10 @@ function Head({ request, status, eyebrow, children }: { request: RequestBase; st
 // ---------------------------------------------------------------- the buyer
 
 function BuyerView({ request, reload, sentTo }: { request: BuyerRequest; reload: () => Promise<void>; sentTo?: string }) {
-    const { celebrate } = useRewardContext();
     const [closing, setClosing] = useState(false);
     const [notice, setNotice] = useState('');
     const first = request.interested[0];
     const open = request.status === 'open';
-
-    // Tier 3: the first interested provider (docs/DESIGN.md §7.1), once per request.
-    useEffect(() => {
-        if (!first || !open) return;
-        const key = `pb-request-first-${request.id}`;
-        try { if (localStorage.getItem(key)) return; localStorage.setItem(key, '1'); } catch { return; }
-        celebrate({ tier: 3, title: `${first.display_name} is interested`, detail: `${request.trade} in ${request.area}` });
-    }, [first, open, request.id, request.trade, request.area, celebrate]);
 
     const close = useCallback(() => setClosing(false), []);
     const recommendation = request.recommendation;
