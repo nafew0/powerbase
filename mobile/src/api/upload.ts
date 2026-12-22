@@ -49,3 +49,8 @@ export async function uploadPhoto(uri: string, folder: string, maxSide = 1600, o
     const file = await image.saveAsync({ format: SaveFormat.JPEG, compress: 0.82 });
     return sendFile(file.uri, folder, await token(), onProgress);
 }
+
+/** Removes a file of your own. A failure only leaves an unused file behind. */
+export async function deleteUpload(marker: string): Promise<void> {
+    await fetch(`${ENV.apiUrl}/api/upload/delete`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await token()}` }, body: JSON.stringify({ key: marker.replace(/^private:/, '') }) }).catch(() => undefined);
+}

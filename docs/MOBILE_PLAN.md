@@ -148,12 +148,16 @@ These came from reading the current code. They belong to the web and database si
 | B8 | Blocking hides posts, comments, profiles and chat both ways | P8 currently describes blocking for chat only | Astra, P8 | M8 |
 | B9 | A blocked-words filter on posts, comments and messages | Apple requires a way to filter objectionable content, besides report and block | Astra, P8 | M8 |
 | B10 | Link files on the live domain (`apple-app-site-association`, `assetlinks.json`) | Lets QR codes and web links open the app | Opus, P11 | M9 |
-| B11 | Accept only MP4 for new lesson videos, if M0 confirms the problem | WebM is not expected to play in the iPhone's built-in player, and some MOV files may fail on Android | Opus | M4 |
+| B11 | Done: new lesson videos are MP4 or MOV, not WebM | WebM does not play on iPhones (tested). MOV plays on iPhones; test it on Android | Opus | M4 |
 | B12 | A sign-in for store reviewers | They cannot read our email codes. One ordinary test account gets a password, and we explain it in the review notes. | Opus | M9 |
 
 ## 7. Push notifications
 
-**Path:** a row is added to `notifications` → the database calls the Express server → the server sends to Expo → Apple or Google delivers. A sweep every minute retries anything missed. Fifteen minutes later the server checks receipts and deletes devices that no longer exist.
+**Path:** a row is added to `notifications` → the database adds a job to `push_jobs` → the Express server collects the queue every 5 seconds → the server sends to Expo → Apple or Google delivers. A failed job is tried again, with a longer wait each time. Fifteen minutes later the server checks receipts and deletes devices that no longer exist. Sending is off unless `PUSH_ENABLED=true` on the server.
+
+(The first plan had the database call the server. The queue needs no shared secret and catches up after a restart.)
+
+**What is pushed:** the table `push_rules`. A new alert type is pushed only when its migration adds a row there. **What a member turned off:** `push_muted`.
 
 **New table `device_tokens`:** member, push token, platform, app version, last seen. A member can touch only their own rows. Pending applicants can register too, so they hear about their approval. Signing out removes the token.
 

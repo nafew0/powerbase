@@ -65,7 +65,7 @@ export function CommentBar({ target, replyTo, onCancelReply, onSent }: { target:
                     multiline
                     maxLength={5000}
                     maxFontSizeMultiplier={1.5}
-                    style={[styles.input, { color: colors.text, backgroundColor: colors.surface, borderColor: colors.border }]}
+                    style={[styles.input, !text && { height: 50 }, { color: colors.text, backgroundColor: colors.surface, borderColor: colors.border }]}
                 />
                 <View ref={button} collapsable={false}>
                     <Pressable accessibilityRole="button" accessibilityLabel="Send" accessibilityState={{ disabled: !ready }} disabled={!ready} onPress={() => void send()} style={[styles.send, { backgroundColor: colors.accent, opacity: ready || busy ? 1 : 0.45 }]}>

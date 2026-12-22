@@ -1,8 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState } from 'react-native';
 import { supabase } from '@/api/client';
+import { setOnline } from '@/api/chat';
 import { saved } from '@/api/feed';
+import { forgetDevice } from '@/api/push';
 import { queryClient } from '@/api/query';
+import { forgetFiles } from '@/features/learn/openFile';
 import { forgetPhotos } from '@/ui/Photo';
 import { loadMembership, mustUpdate, type Membership } from '@/api/membership';
 
@@ -73,9 +76,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         refresh,
         signOut: async () => {
             setJustJoined(false);
+            // While still signed in: stop this phone's notifications and the online dot.
+            const wait = new Promise(resolve => setTimeout(resolve, 3000));
+            await Promise.race([wait, Promise.allSettled([forgetDevice(), ...(current.current && access.current === 'member' ? [setOnline(current.current, false)] : [])])]);
             const { error } = await supabase.auth.signOut({ scope: 'local' });
             // Nothing from this account stays for the next person on this phone.
             queryClient.clear();
+            forgetFiles();
             await Promise.all([saved.clear(), forgetPhotos()]).catch(() => undefined);
             if (error) await load(null);
         },

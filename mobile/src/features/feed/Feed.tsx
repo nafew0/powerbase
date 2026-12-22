@@ -8,6 +8,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { Button } from '@/ui/Button';
 import { ArrowUp } from '@/ui/icons';
 import { Txt } from '@/ui/Txt';
+import { usePull } from '@/ui/usePull';
 import { PostCard } from './PostCard';
 import { useFeed, type FeedOptions } from './useFeed';
 
@@ -17,7 +18,8 @@ export function Feed({ group, author, header, bottom = 40, empty }: FeedProps) {
     const { colors } = useTheme();
     const list = useRef<FlatList<Post>>(null);
     const feed = useFeed({ group, author });
-    const { posts, fresh, refresh, hasNextPage, isFetchingNextPage, fetchNextPage, isPending, isError, isRefetching } = feed;
+    const { posts, fresh, refresh, hasNextPage, isFetchingNextPage, fetchNextPage, isPending, isError } = feed;
+    const pull = usePull(refresh);
     const render = useCallback(({ item }: { item: Post }) => <PostCard post={item} />, []);
     const showNew = async () => { tap(); await refresh(); list.current?.scrollToOffset({ offset: 0, animated: true }); };
     return (
@@ -31,7 +33,7 @@ export function Feed({ group, author, header, bottom = 40, empty }: FeedProps) {
                 contentContainerStyle={{ paddingBottom: bottom }}
                 onEndReachedThreshold={0.6}
                 onEndReached={() => { if (hasNextPage && !isFetchingNextPage) void fetchNextPage(); }}
-                refreshControl={<RefreshControl refreshing={isRefetching && !isFetchingNextPage} onRefresh={() => void refresh()} tintColor={colors.accent} colors={[colors.accent]} progressBackgroundColor={colors.surface} />}
+                refreshControl={<RefreshControl {...pull} tintColor={colors.accent} colors={[colors.accent]} progressBackgroundColor={colors.surface} />}
                 initialNumToRender={6}
                 maxToRenderPerBatch={6}
                 windowSize={9}

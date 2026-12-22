@@ -8,6 +8,7 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { FONT_FILES } from '@/theme/fonts';
 import { queryClient } from '@/api/query';
+import { InboxProvider } from '@/features/inbox/InboxProvider';
 import { PointsProvider } from '@/game/PointsProvider';
 import { LogoMark } from '@/ui/Logo';
 import { HONEST } from '@/theme/tokens';
@@ -42,6 +43,16 @@ function Routes() {
                     <Stack.Screen name="leagues/[slug]" />
                     <Stack.Screen name="member/[id]" />
                     <Stack.Screen name="search" />
+                    <Stack.Screen name="messages/index" />
+                    <Stack.Screen name="messages/[id]" />
+                    <Stack.Screen name="alert-settings" />
+                    <Stack.Screen name="classrooms/index" />
+                    <Stack.Screen name="classrooms/[slug]" />
+                    <Stack.Screen name="lesson/[id]" />
+                    <Stack.Screen name="calendar" />
+                    <Stack.Screen name="event/[id]" />
+                    <Stack.Screen name="contacts" />
+                    <Stack.Screen name="edit-profile" />
                 </Stack.Protected>
                 <Stack.Protected guard={signedOut} redirectTo={start}>
                     <Stack.Screen name="welcome" />
@@ -66,7 +77,7 @@ export default function RootLayout() {
     if (!ready) return null;
     return (
         <SafeAreaProvider>
-            <ThemeProvider><QueryClientProvider client={queryClient}><SessionProvider><PointsProvider><Routes /></PointsProvider></SessionProvider></QueryClientProvider></ThemeProvider>
+            <ThemeProvider><QueryClientProvider client={queryClient}><SessionProvider><InboxProvider><PointsProvider><Routes /></PointsProvider></InboxProvider></SessionProvider></QueryClientProvider></ThemeProvider>
         </SafeAreaProvider>
     );
 }

@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { useEffect, type ReactNode } from 'react';
+import { Keyboard, Modal, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { tap } from '@/game/haptics';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -8,13 +8,16 @@ import type { LucideIcon } from './icons';
 import { Txt } from './Txt';
 
 /** Choices that slide up from the bottom. Tap outside to close. */
-export function Sheet({ open, onClose, children }: { open: boolean; onClose: () => void; children: ReactNode }) {
+export function Sheet({ open, onClose, children, above }: { open: boolean; onClose: () => void; children: ReactNode; /** Drawn over everything, such as confetti. */ above?: ReactNode }) {
     const { colors } = useTheme();
     const { bottom } = useSafeAreaInsets();
+    // An open keyboard behind a sheet swallows the first tap on it.
+    useEffect(() => { if (open) Keyboard.dismiss(); }, [open]);
     return (
         <Modal visible={open} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
             <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} style={styles.shade} />
             <View accessibilityViewIsModal style={[styles.sheet, { backgroundColor: colors.surface, paddingBottom: bottom + 14 }]}>{children}</View>
+            {above}
         </Modal>
     );
 }
