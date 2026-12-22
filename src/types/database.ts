@@ -23,7 +23,27 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "activation_product_secrets": {
+            "achievements": {
+                  Row: {
+                    "created_at": string,"id": string,"key": string,"metadata": NonNullable<Json>,"period_start": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"key": string,"metadata"?: NonNullable<Json>,"period_start"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"key"?: string,"metadata"?: NonNullable<Json>,"period_start"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "achievements_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"activation_product_secrets": {
                   Row: {
                     "license_key": string | null,"product_id": string,"updated_at": string | null
                   }
@@ -274,6 +294,40 @@ isOneToOne: false
       referencedRelation: "groups"
       referencedColumns: ["id"]
     }
+                  ]
+                },"checklist_progress": {
+                  Row: {
+                    "completed_at": string,"step_key": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "completed_at"?: string,"step_key": string,"user_id": string
+                  }
+                  Update: {
+                    "completed_at"?: string,"step_key"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "checklist_progress_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"closed_weeks": {
+                  Row: {
+                    "closed_at": string,"week_start": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "closed_at"?: string,"week_start": string
+                  }
+                  Update: {
+                    "closed_at"?: string,"week_start"?: string
+                  }
+                  Relationships: [
+                    
                   ]
                 },"comment_votes": {
                   Row: {
@@ -729,6 +783,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"member_streaks": {
+                  Row: {
+                    "current_streak": number,"last_post_day": string | null,"longest_streak": number,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "current_streak"?: number,"last_post_day"?: string | null,"longest_streak"?: number,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "current_streak"?: number,"last_post_day"?: string | null,"longest_streak"?: number,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "member_streaks_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"messages": {
                   Row: {
                     "content": string,"created_at": string | null,"id": string,"is_read": boolean | null,"read_at": string | null,"recipient_id": string,"sender_id": string
@@ -861,16 +935,68 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"posts": {
+                },"point_reports": {
                   Row: {
-                    "author_id": string,"category_id": string | null,"content": string,"created_at": string | null,"group_id": string,"id": string,"is_edited": boolean | null,"is_pinned": boolean | null,"title": string | null,"updated_at": string | null
+                    "answer": string | null,"answered_at": string | null,"answered_by": string | null,"created_at": string,"id": string,"message": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "author_id": string,"category_id"?: string | null,"content": string,"created_at"?: string | null,"group_id": string,"id"?: string,"is_edited"?: boolean | null,"is_pinned"?: boolean | null,"title"?: string | null,"updated_at"?: string | null
+                    "answer"?: string | null,"answered_at"?: string | null,"answered_by"?: string | null,"created_at"?: string,"id"?: string,"message": string,"user_id": string
                   }
                   Update: {
-                    "author_id"?: string,"category_id"?: string | null,"content"?: string,"created_at"?: string | null,"group_id"?: string,"id"?: string,"is_edited"?: boolean | null,"is_pinned"?: boolean | null,"title"?: string | null,"updated_at"?: string | null
+                    "answer"?: string | null,"answered_at"?: string | null,"answered_by"?: string | null,"created_at"?: string,"id"?: string,"message"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "point_reports_answered_by_fkey"
+      columns: ["answered_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "point_reports_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"points_admin_log": {
+                  Row: {
+                    "action": string,"admin_id": string | null,"created_at": string,"detail": string,"id": string,"reason": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action": string,"admin_id"?: string | null,"created_at"?: string,"detail": string,"id"?: string,"reason": string,"user_id": string
+                  }
+                  Update: {
+                    "action"?: string,"admin_id"?: string | null,"created_at"?: string,"detail"?: string,"id"?: string,"reason"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "points_admin_log_admin_id_fkey"
+      columns: ["admin_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "points_admin_log_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"posts": {
+                  Row: {
+                    "author_id": string,"category_id": string | null,"content": string,"created_at": string | null,"group_id": string,"id": string,"is_edited": boolean | null,"is_pinned": boolean | null,"is_welcome": boolean,"title": string | null,"updated_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "author_id": string,"category_id"?: string | null,"content": string,"created_at"?: string | null,"group_id": string,"id"?: string,"is_edited"?: boolean | null,"is_pinned"?: boolean | null,"is_welcome"?: boolean,"title"?: string | null,"updated_at"?: string | null
+                  }
+                  Update: {
+                    "author_id"?: string,"category_id"?: string | null,"content"?: string,"created_at"?: string | null,"group_id"?: string,"id"?: string,"is_edited"?: boolean | null,"is_pinned"?: boolean | null,"is_welcome"?: boolean,"title"?: string | null,"updated_at"?: string | null
                   }
                   Relationships: [
                     {
@@ -1123,6 +1249,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"streak_restores": {
+                  Row: {
+                    "created_at": string,"day": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"day": string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"day"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "streak_restores_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"stripe_customers": {
                   Row: {
                     "created_at": string | null,"email": string,"id": string,"stripe_customer_id": string,"updated_at": string | null,"user_id": string | null
@@ -1191,13 +1337,144 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"week_one_actions": {
+                  Row: {
+                    "action": string,"admin_id": string | null,"created_at": string,"id": string,"note": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action": string,"admin_id"?: string | null,"created_at"?: string,"id"?: string,"note": string,"user_id": string
+                  }
+                  Update: {
+                    "action"?: string,"admin_id"?: string | null,"created_at"?: string,"id"?: string,"note"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "week_one_actions_admin_id_fkey"
+      columns: ["admin_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "week_one_actions_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"week_one_checks": {
+                  Row: {
+                    "check_day": number,"checked_at": string,"needs_review": boolean,"outcome": string,"points": number,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "check_day": number,"checked_at"?: string,"needs_review": boolean,"outcome": string,"points": number,"user_id": string
+                  }
+                  Update: {
+                    "check_day"?: number,"checked_at"?: string,"needs_review"?: boolean,"outcome"?: string,"points"?: number,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "week_one_checks_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"weekly_standings": {
+                  Row: {
+                    "badge": string | null,"points": number,"rank": number,"user_id": string,"week_start": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "badge"?: string | null,"points": number,"rank": number,"user_id": string,"week_start": string
+                  }
+                  Update: {
+                    "badge"?: string | null,"points"?: number,"rank"?: number,"user_id"?: string,"week_start"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "weekly_standings_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "weekly_standings_week_start_fkey"
+      columns: ["week_start"]
+isOneToOne: false
+      referencedRelation: "closed_weeks"
+      referencedColumns: ["week_start"]
+    }
+                  ]
                 }
           }
           Views: {
-            [_ in never]: never
+            "leaderboard_all_time": {
+                  Row: {
+                    "avatar_url": string | null,"display_name": string,"points": number | null,"rank": number | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "point_activities_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"leaderboard_weekly": {
+                  Row: {
+                    "avatar_url": string | null,"display_name": string,"points": number | null,"rank": number | null,"user_id": string,"week_start": string | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "point_activities_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"week_boards": {
+                  Row: {
+                    "points": number | null,"rank": number | null,"user_id": string,"week_start": string | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "point_activities_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                }
           }
           Functions: {
-            "award_achievement":
+            "admin_adjust_points":
+{ Args: { "p_points": number,"p_reason": string,"p_user": string }; Returns: string
+                           },
+"admin_answer_points_report":
+{ Args: { "p_answer": string,"p_report": string }; Returns: undefined
+                           },
+"admin_member_points":
+{ Args: { "p_user": string }; Returns: {
+              "current_streak": number,"last_post_day": string,"longest_streak": number,"this_week": number,"total": number
+            }[]
+                           },
+"admin_restore_streak":
+{ Args: { "p_reason": string,"p_user": string }; Returns: number
+                           },
+"admin_week_one_action":
+{ Args: { "p_action": string,"p_note": string,"p_user": string }; Returns: undefined
+                           },
+"award_achievement":
 { Args: { "p_key": string,"p_metadata"?: Json,"p_period_start"?: string,"p_user": string }; Returns: undefined
                            },
 "award_points":
@@ -1224,14 +1501,35 @@ isOneToOne: false
 "claim_invite":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"clean_reason":
+{ Args: { "p_reason": string }; Returns: string
+                           },
 "cleanup_expired_reset_tokens":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
 "cleanup_old_notifications":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
+"close_finished_weeks":
+{ Args: { "p_now"?: string }; Returns: number
+                           },
+"close_week":
+{ Args: { "p_now"?: string,"p_week": string }; Returns: boolean
+                           },
 "complete_checklist_step":
 { Args: { "p_step": string,"p_user": string }; Returns: undefined
+                           },
+"et_day":
+{ Args: { "p_at": string }; Returns: string
+                           },
+"et_midnight":
+{ Args: { "p_day": string }; Returns: string
+                           },
+"et_week":
+{ Args: { "p_at": string }; Returns: string
+                           },
+"expire_streaks":
+{ Args: { "p_now"?: string }; Returns: number
                            },
 "extract_mentions":
 { Args: { "content": string }; Returns: (string)[]
@@ -1339,6 +1637,9 @@ isOneToOne: false
 "is_group_public":
 { Args: { "p_group_id": string }; Returns: boolean
                            },
+"is_live_activity":
+{ Args: { "p_activity": string }; Returns: boolean
+                           },
 "is_platform_admin":
 { Args: { "user_uuid": string }; Returns: boolean
                            },
@@ -1357,6 +1658,9 @@ isOneToOne: false
 "join_choices":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"lock_member_points":
+{ Args: { "p_user": string }; Returns: undefined
+                           },
 "mark_all_notifications_read":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
@@ -1366,8 +1670,19 @@ isOneToOne: false
 "mark_notification_email_sent":
 { Args: { "p_notification_id": string }; Returns: undefined
                            },
+"mark_rules_read":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
 "member_points":
 { Args: { "p_user": string }; Returns: number
+                           },
+"my_points":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "this_week": number,"total": number
+            }[]
+                           },
+"next_two_steps":
+{ Args: { "p_user": string }; Returns: string
                            },
 "onboarding_allowed":
 { Args: Record<PropertyKey, never>; Returns: boolean
@@ -1375,11 +1690,29 @@ isOneToOne: false
 "process_activation_request":
 { Args: { "p_admin_notes"?: string,"p_processor_id": string,"p_request_id": string,"p_status": Database["public"]['Enums']["activation_request_status"] }; Returns: boolean
                            },
+"refresh_member_streak":
+{ Args: { "p_today"?: string,"p_user": string }; Returns: number
+                           },
+"report_points":
+{ Args: { "p_message": string }; Returns: string
+                           },
 "request_activation":
 { Args: { "p_notes"?: string,"p_product_id": string,"p_user_id": string,"p_website_url": string,"p_wp_password": string,"p_wp_username": string }; Returns: string
                            },
+"require_points_admin":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"restore_content_points":
+{ Args: { "p_reference": string }; Returns: number
+                           },
+"reverse_content_points":
+{ Args: { "p_reason"?: string,"p_reference": string }; Returns: number
+                           },
 "review_application":
 { Args: { "p_actor": string,"p_approve": boolean,"p_reason": string,"p_user": string }; Returns: string
+                           },
+"run_week_one_checks":
+{ Args: { "p_now"?: string }; Returns: number
                            },
 "search_posts":
 { Args: { "p_group_id"?: string,"p_search_term": string }; Returns: {
@@ -1391,8 +1724,17 @@ isOneToOne: false
               "avatar_url": string,"bio": string,"display_name": string,"id": string,"username": string
             }[]
                            },
+"set_welcome_post":
+{ Args: { "p_on": boolean,"p_post": string }; Returns: undefined
+                           },
 "setup_first_admin":
 { Args: { "admin_email": string }; Returns: string
+                           },
+"streak_gap_covered":
+{ Args: { "p_from": string,"p_to": string,"p_user": string }; Returns: boolean
+                           },
+"streak_stats":
+{ Args: { "p_day": string,"p_user": string }; Returns: Record<string, unknown>
                            },
 "submit_join":
 { Args: { "p_avatar": string,"p_contribution": string,"p_heard": string,"p_intent": string,"p_leagues": (string)[],"p_market": string,"p_name": string,"p_source": string,"p_trade": string }; Returns: undefined
@@ -1408,10 +1750,18 @@ isOneToOne: false
                            },
 "update_leaderboard_entry":
 { Args: { "p_group_id"?: string,"p_period_end"?: string,"p_period_start"?: string,"p_user_id": string }; Returns: undefined
+                           },
+"visible_text":
+{ Args: { "p_html": string }; Returns: string
+                           },
+"weekly_results":
+{ Args: { "week_start"?: string }; Returns: {
+              "avatar_url": string,"badge": string,"display_name": string,"is_me": boolean,"points": number,"rank": number,"user_id": string,"week": string
+            }[]
                            }
           }
           Enums: {
-            "activation_request_status": "pending"|"in_progress"|"completed"|"rejected","announcement_scope": "global"|"group","announcement_type": "info"|"warning"|"success"|"error","asset_type": "image"|"video"|"document"|"other","feature_request_status": "under_review"|"planned"|"in_progress"|"released"|"declined"|"duplicate","feature_request_type": "feature_request"|"bug_report"|"improvement","group_role": "admin"|"moderator"|"member","member_status": "pending"|"approved"|"declined","notification_type": "new_comment"|"new_reaction"|"new_message"|"new_follower"|"mention"|"group_invite"|"group_join"|"event_reminder"|"comment_reply"|"application_decision","point_action_type": "post_created"|"comment_created"|"reaction_given"|"reaction_received"|"event_attended"|"daily_login"|"profile_completed"|"manual_adjustment"|"showcase_approved","reactable_type": "post"|"comment"|"showcase"|"feature_request","reaction_type": "like"|"love"|"fire"|"clap"|"think"|"haha","rsvp_status": "going"|"maybe"|"not_going","showcase_category": "web_app"|"mobile_app"|"saas"|"tool"|"api"|"website"|"game"|"extension"|"other","showcase_status": "pending"|"approved"|"rejected"|"featured","user_role": "user"|"moderator"|"admin"|"superadmin"
+            "activation_request_status": "pending"|"in_progress"|"completed"|"rejected","announcement_scope": "global"|"group","announcement_type": "info"|"warning"|"success"|"error","asset_type": "image"|"video"|"document"|"other","feature_request_status": "under_review"|"planned"|"in_progress"|"released"|"declined"|"duplicate","feature_request_type": "feature_request"|"bug_report"|"improvement","group_role": "admin"|"moderator"|"member","member_status": "pending"|"approved"|"declined","notification_type": "new_comment"|"new_reaction"|"new_message"|"new_follower"|"mention"|"group_invite"|"group_join"|"event_reminder"|"comment_reply"|"application_decision"|"week_one"|"points_report","point_action_type": "post_created"|"comment_created"|"reaction_given"|"reaction_received"|"event_attended"|"daily_login"|"profile_completed"|"manual_adjustment"|"showcase_approved"|"streak_bonus"|"first_comment_bonus"|"points_reversed"|"points_restored","reactable_type": "post"|"comment"|"showcase"|"feature_request","reaction_type": "like"|"love"|"fire"|"clap"|"think"|"haha","rsvp_status": "going"|"maybe"|"not_going","showcase_category": "web_app"|"mobile_app"|"saas"|"tool"|"api"|"website"|"game"|"extension"|"other","showcase_status": "pending"|"approved"|"rejected"|"featured","user_role": "user"|"moderator"|"admin"|"superadmin"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -1531,7 +1881,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "activation_request_status": ["pending", "in_progress", "completed", "rejected"],"announcement_scope": ["global", "group"],"announcement_type": ["info", "warning", "success", "error"],"asset_type": ["image", "video", "document", "other"],"feature_request_status": ["under_review", "planned", "in_progress", "released", "declined", "duplicate"],"feature_request_type": ["feature_request", "bug_report", "improvement"],"group_role": ["admin", "moderator", "member"],"member_status": ["pending", "approved", "declined"],"notification_type": ["new_comment", "new_reaction", "new_message", "new_follower", "mention", "group_invite", "group_join", "event_reminder", "comment_reply", "application_decision"],"point_action_type": ["post_created", "comment_created", "reaction_given", "reaction_received", "event_attended", "daily_login", "profile_completed", "manual_adjustment", "showcase_approved"],"reactable_type": ["post", "comment", "showcase", "feature_request"],"reaction_type": ["like", "love", "fire", "clap", "think", "haha"],"rsvp_status": ["going", "maybe", "not_going"],"showcase_category": ["web_app", "mobile_app", "saas", "tool", "api", "website", "game", "extension", "other"],"showcase_status": ["pending", "approved", "rejected", "featured"],"user_role": ["user", "moderator", "admin", "superadmin"]
+            "activation_request_status": ["pending", "in_progress", "completed", "rejected"],"announcement_scope": ["global", "group"],"announcement_type": ["info", "warning", "success", "error"],"asset_type": ["image", "video", "document", "other"],"feature_request_status": ["under_review", "planned", "in_progress", "released", "declined", "duplicate"],"feature_request_type": ["feature_request", "bug_report", "improvement"],"group_role": ["admin", "moderator", "member"],"member_status": ["pending", "approved", "declined"],"notification_type": ["new_comment", "new_reaction", "new_message", "new_follower", "mention", "group_invite", "group_join", "event_reminder", "comment_reply", "application_decision", "week_one", "points_report"],"point_action_type": ["post_created", "comment_created", "reaction_given", "reaction_received", "event_attended", "daily_login", "profile_completed", "manual_adjustment", "showcase_approved", "streak_bonus", "first_comment_bonus", "points_reversed", "points_restored"],"reactable_type": ["post", "comment", "showcase", "feature_request"],"reaction_type": ["like", "love", "fire", "clap", "think", "haha"],"rsvp_status": ["going", "maybe", "not_going"],"showcase_category": ["web_app", "mobile_app", "saas", "tool", "api", "website", "game", "extension", "other"],"showcase_status": ["pending", "approved", "rejected", "featured"],"user_role": ["user", "moderator", "admin", "superadmin"]
           }
         }
 } as const

@@ -1,0 +1,16 @@
+My profile
+[[sky|.5|51]][[fx]]
+[[hd|My profile|Me|<button style="background: none; border: 0; color: #e2d7bb; font: 600 15px Inter, sans-serif; min-height: 44px; padding: 0 12px" onClick="{{ save }}">{{ saveT }}</button>]]
+<div data-scroll s="rel x1 sy px20" style="padding-bottom: 50px"><div s="f ac g16"><span s="rel">[[av|MR|84]]<span s="abs if ac jc r% void bg:gold" style="right: -4px; bottom: -2px; width: 34px; height: 34px; border: 3px solid #0e0e14">[[i|camera|16|2]]</span></span><div s="x1"><h1 s="m0 bo t30 lh110">Maya Reyes</h1><p s="mt4 mb0 sil t14">Your listing is live in the directory</p></div></div>
+<div s="c g16 mt24"><div s="c g8"><label for="of" s="b6 t14">What you offer, in one line</label><input id="of" value="{{ offer }}" onChange="{{ type }}" s="inp"></div>
+<div s="gc2 g12"><div s="c g8"><span s="b6 t14">Trade</span><button s="inp f ac jb" style="text-align: left">Other [[i|chevron-down|18]]</button></div><div s="c g8"><span s="b6 t14">Main area</span><button s="inp f ac jb" style="text-align: left">Miami [[i|chevron-down|18]]</button></div></div>
+<div s="c g4"><span s="b6 t14">How members reach you</span><sc-for list="{{ ways }}" as="w" hint-placeholder-count="3"><button onClick="{{ w.tap }}" role="switch" aria-checked="{{ w.on }}" s="b0 f ac jb bb" style="min-height: 56px"><span>{{ w.t }}</span><span aria-hidden="true" s="rel r99" style="width: 52px; height: 32px; background: {{ w.bg }}; transition: background .25s"><span s="abs r%" style="top: 3px; left: {{ w.x }}; width: 26px; height: 26px; background: #f5f3ef; transition: left .3s cubic-bezier(.34,1.5,.5,1)"></span></span></button></sc-for></div></div>
+<div s="r24 rel ov p20" style="margin-top: 28px; background: linear-gradient(150deg, #2a1f3d, #1a1a22 75%); border: 1px solid rgba(193,179,141,.35)"><div s="f ac g16"><div s="rel" style="width: 92px; height: 92px">[[arc|.947|92|5]]<span s="abs in0 f ac jc gold">[[i|lock-keyhole|24]]</span></div><div s="x1"><h2 s="m0 bo t24 lh120">4 points to your full profile</h2><p s="mt6 mb0 t14 sil">You have 71 of 75, and your first 7 days are done tonight.</p></div></div>
+<div aria-hidden="true" s="gc3 g8 mt18" style="filter: blur(5px); opacity: .55"><div s="ov r14">[[scene|bread|100%|76px]]</div><div s="ov r14">[[scene|cafe|100%|76px]]</div><div s="ov r14">[[scene|talk|100%|76px]]</div></div><p s="mt14 mb0 t14">Opens 5 work photos, 5 more areas, a longer introduction and your social links.</p><a href="Compose.dc.html" s="btnp w% mt16">Post to unlock it</a></div></div>
+@@js
+state = { offer: 'Fresh bread and coffee for small events', on: { Phone: true, Email: true, WhatsApp: false }, done: false };
+renderVals() {
+  const s = this.state;
+  return { offer: s.offer, type: (e) => this.setState({ offer: e.target.value, done: false }), saveT: s.done ? 'Saved' : 'Save', save: () => { this.snd('tap'); this.setState({ done: true }); },
+    ways: Object.keys(s.on).map((t) => ({ t, on: s.on[t], bg: s.on[t] ? '#958464' : '#2a2a32', x: s.on[t] ? '23px' : '3px', tap: () => this.setState({ on: { ...s.on, [t]: !s.on[t] } }) })) };
+}

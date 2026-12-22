@@ -1,0 +1,20 @@
+Waiting for approval
+[[sky|1|21]][[fx]]
+<div s="rel c ac x1 px28" style="padding-top: 96px">
+<div aria-hidden="true" s="rel" style="width: 270px; height: 270px"><svg width="270" height="270" viewBox="0 0 270 270" s="abs in0"><g fill="none" stroke="#c1b38d"><circle cx="135" cy="135" r="126" stroke-opacity=".22"></circle><circle cx="135" cy="135" r="84" stroke-opacity=".35" stroke-dasharray="3 7"></circle></g></svg>
+<div class="spin" s="abs in0" style="animation-duration: 16s"><span s="abs" style="left: 4px; top: 122px">[[spark|26]]</span></div>
+<div class="spin" s="abs in0" style="animation-duration: 38s; animation-direction: reverse"><span s="abs" style="left: 206px; top: 56px; width: 14px; height: 14px; border-radius: 50%; background: #8b6fc0"></span><span s="abs" style="left: 66px; top: 214px; width: 9px; height: 9px; border-radius: 50%; background: #b78f65"></span></div>
+<span class="pulse" s="abs r%" style="left: 87px; top: 87px; width: 96px; height: 96px; border: 1px solid rgba(193,179,141,.6)"></span>
+<span s="abs" style="left: 87px; top: 87px">[[av|MR|96]]</span></div>
+<h1 s="bo t34 tc lh110 mb0" style="margin-top: 36px">Your application is with Dylan and Lexi</h1>
+<p s="mt12 mb0 tc sil t16">Most people hear back within a day. You'll get an email either way.</p>
+<sc-if value="{{ ask }}" hint-placeholder-val="{{ true }}"><button onClick="{{ allow }}" s="btnp w% mt24" style="min-height: 56px">[[i|bell|20|2]] Tell me when I'm approved</button></sc-if>
+<sc-if value="{{ told }}" hint-placeholder-val="{{ false }}"><p class="up" s="f ac g8 ok b5 mt24 mb0" style="min-height: 56px">[[i|check|20|2.2]] We'll notify this phone.</p></sc-if>
+<div s="gc2 g12 w% mt12"><a href="Library.dc.html" s="btns">Read the rules</a><button onClick="{{ approve }}" s="btns">Preview approval</button></div>
+</div>
+<sc-if value="{{ ok }}" hint-placeholder-val="{{ false }}"><div class="sh" s="sheet c ac g12 tc" style="padding-top: 34px">[[badge|star|92]]<h2 s="m0 bo t30">You're in, Maya</h2><p s="m0 sil">Welcome to SFLBL and ESMG. Say hello on the welcome post for your first points.</p><a href="Home.dc.html" s="btnp w% mt8" style="min-height: 56px">Enter PowerBase</a></div></sc-if>
+@@js
+state = { told: false, ok: false };
+renderVals() {
+  return { ask: !this.state.told, told: this.state.told, ok: this.state.ok, allow: () => this.setState({ told: true }), approve: () => { this.setState({ ok: true }); this.snd('win'); this.confetti(70, 195, 520, 10); } };
+}

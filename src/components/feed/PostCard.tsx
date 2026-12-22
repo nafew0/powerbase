@@ -27,6 +27,7 @@ import CommentSection from './CommentSection';
 import ReactorListModal from './ReactorListModal';
 import { ProBadge, RoleBadge } from '@/components/common/ProBadge';
 import { getRtlClass } from '@/lib/rtl';
+import { setWelcomePost } from '@/features/points/api';
 
 // Configure DOMPurify for safe HTML rendering
 const ALLOWED_TAGS = [
@@ -90,6 +91,24 @@ function PostCard({
 
     const isAuthor = user?.id === post.author_id;
     const isAdmin = !!profile?.role && ['admin', 'superadmin', 'moderator'].includes(profile.role);
+    // The welcome post of a league: commenting on it ticks a checklist step (P5).
+    const canSetWelcome = (profile?.role === 'admin' || profile?.role === 'superadmin') && post.league?.kind === 'league';
+    const [isWelcome, setIsWelcome] = useState(post.is_welcome);
+    const [isPinned, setIsPinned] = useState(post.is_pinned);
+    useEffect(() => { setIsWelcome(post.is_welcome); setIsPinned(post.is_pinned); }, [post.is_welcome, post.is_pinned]);
+
+    const handleToggleWelcome = async () => {
+        setShowMenu(false);
+        const on = !isWelcome;
+        try {
+            await setWelcomePost(post.id, on);
+            setIsWelcome(on);
+            if (on) setIsPinned(true);
+        } catch (error) {
+            console.error('Error choosing the welcome post:', error);
+            alert('The welcome post was not changed. Please try again.');
+        }
+    };
 
     // Sanitize post content to prevent XSS attacks
     const sanitizedContent = useMemo(() => {
@@ -233,10 +252,10 @@ function PostCard({
     return (
         <article className="card p-6 shadow-none hover:shadow-elevated transition-shadow duration-200 relative">
             {/* Pinned indicator */}
-            {post.is_pinned && (
+            {(isPinned || isWelcome) && (
                 <div className="flex items-center gap-1.5 text-xs text-amber-600 dark:text-amber-400 mb-3">
                     <Pin className="w-3 h-3" />
-                    <span className="font-medium">Pinned</span>
+                    <span className="font-medium">{isWelcome ? 'Welcome post' : 'Pinned'}</span>
                 </div>
             )}
 
@@ -326,7 +345,7 @@ function PostCard({
                             </button>
 
                             {showMenu && (
-                                <div className="absolute right-0 top-full mt-1 w-40 bg-white dark:bg-surface-800 rounded-lg shadow-lg border border-surface-200 dark:border-surface-700 py-1 z-10">
+                                <div className="absolute right-0 top-full mt-1 w-52 bg-white dark:bg-surface-800 rounded-lg shadow-lg border border-surface-200 dark:border-surface-700 py-1 z-10">
                                     {isAdmin && (
                                         <button
                                             onClick={() => {
@@ -336,7 +355,16 @@ function PostCard({
                                             className="w-full flex items-center gap-2 px-4 py-2 text-sm text-surface-700 dark:text-surface-200 hover:bg-surface-50 dark:hover:bg-surface-700"
                                         >
                                             <Pin className="w-4 h-4" />
-                                            {post.is_pinned ? 'Unpin' : 'Pin'}
+                                            {isPinned ? 'Unpin' : 'Pin'}
+                                        </button>
+                                    )}
+                                    {canSetWelcome && (
+                                        <button
+                                            onClick={() => void handleToggleWelcome()}
+                                            className="w-full flex items-center gap-2 px-4 py-2 text-left text-sm text-surface-700 dark:text-surface-200 hover:bg-surface-50 dark:hover:bg-surface-700"
+                                        >
+                                            <Hand className="w-4 h-4 flex-shrink-0" />
+                                            {isWelcome ? 'Not the welcome post' : 'Make welcome post'}
                                         </button>
                                     )}
                                     {isAuthor && (
@@ -552,6 +580,7 @@ export default memo(PostCard, (prev, next) => {
         prev.post.id === next.post.id &&
         prev.post.updated_at === next.post.updated_at &&
         prev.post.is_pinned === next.post.is_pinned &&
+        prev.post.is_welcome === next.post.is_welcome &&
         prev.post.comment_count === next.post.comment_count &&
         prev.post.reaction_counts.total === next.post.reaction_counts.total &&
         prev.userReaction === next.userReaction &&

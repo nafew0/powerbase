@@ -1,0 +1,14 @@
+Request detail
+[[sky|.7|91]][[fx]]
+[[hd||Requests]]
+<div data-scroll s="rel x1 sy" style="padding-bottom: 40px"><div s="px20"><h1 s="m0 bo t34 lh110">A film of my café's opening morning</h1><p s="mt10 mb0 sil">Videographer, Miami. Sent today at 10:20</p></div>
+<div s="c ac" style="margin-top: 14px"><div s="rel" style="width: 250px; height: 250px">[[arc|.778|250|7|-135|270|17]]<div s="abs in0 c ac jc"><span s="bo num lh100" style="font-size: 56px">{{ h }}h</span><span s="bo t26 num gold">{{ m }}m {{ sec }}s</span><span s="t13 sil mt6 tc" style="max-width: 130px">left for Arif before it opens to everyone</span></div></div></div>
+<div s="px20"><h2 s="m0 bo t24">Interested</h2>
+<div s="r24 p20 mt14" style="background: linear-gradient(150deg, #2a1f3d, #1a1a22 70%); border: 1px solid rgba(193,179,141,.4)"><a href="Profile.dc.html" s="a0 f ac g14">[[av|AK|56|gold]]<span s="c x1"><span s="f ac g6 b6 t17">Arif Khan [[badge|holder|22]][[badge|verified|22]]</span><span s="t14 sil">Holds the videographer badge</span></span>[[i|chevron-right|20]]</a><p s="bo t20 lh140 mt16 mb0">"I can do Thursday the 7th. I'd arrive at 5:15 and be gone before your first customer."</p><div s="f g10 mt18"><a href="Chat.dc.html" s="btnp x1">Message Arif</a><button aria-label="Call Arif" s="btns" style="padding: 0; width: 54px">[[i|phone|20]]</button></div></div>
+<div s="f as g12 mt20 pt18 bt">[[av|DM|44]]<div s="x1"><p s="m0"><b>Dylan recommends Arif</b></p><p s="mt4 mb0 t14 sil lh150">"Filmed two of our members last month. On time both days."</p></div></div>
+<h2 s="bo t24 mb0" style="margin-top: 32px">What happens next</h2><ol s="m0 mt12 p0" style="list-style: none"><li s="f g14 pb16"><span s="x0 if ac jc r% ok" style="width: 26px; height: 26px; border: 1.5px solid currentColor">[[i|check|15|2.6]]</span><span>Sent to Arif at 10:20</span></li><li s="f g14 pb16"><span s="x0 if ac jc" style="width: 26px">[[spark|24]]</span><span>Opens to every Miami videographer tomorrow at 10:20</span></li><li s="f g14 pb16 sil"><span s="x0 r%" style="width: 10px; height: 10px; margin: 7px 8px; background: #2a2a32"></span><span>We'll ask if you connected on Saturday</span></li><li s="f g14 sil"><span s="x0 r%" style="width: 10px; height: 10px; margin: 7px 8px; background: #2a2a32"></span><span>Closes on 6 January</span></li></ol>
+<button s="b0 bad b5 mt16" style="min-height: 44px">Close this request</button></div></div>
+@@js
+state = { left: 18 * 3600 + 40 * 60 };
+componentDidMount() { if (!this.calm()) this.iv = setInterval(() => this.setState({ left: this.state.left - 1 }), 1000); }
+renderVals() { const l = this.state.left, p = (n) => String(n).padStart(2, '0'); return { h: Math.floor(l / 3600), m: p(Math.floor(l / 60) % 60), sec: p(l % 60) }; }

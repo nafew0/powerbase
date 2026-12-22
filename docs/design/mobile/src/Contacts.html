@@ -1,0 +1,17 @@
+Saved contacts
+[[sky|1|63]][[fx]]
+[[hd|Saved contacts|Me|<a href="Directory.dc.html" aria-label="Find people" style="display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; color: #e2d7bb">[[i|plus|24]]</a>]]
+<div s="rel px20"><h1 s="m0 bo t34 lh110">Your constellation</h1><p s="mt6 mb0 sil">Four people you trust. Only you can see this.</p></div>
+<div s="rel x1"><svg aria-hidden="true" width="390" height="440" viewBox="0 0 390 440" s="abs" style="left: 0; top: 0"><g fill="none" stroke="#c1b38d" stroke-width="1.2" stroke-opacity=".55"><path class="dr" style="stroke-dasharray: 1000 9999; animation-duration: 2.6s" d="M96 92 L206 176 L308 96 M206 176 L286 294 L120 330 L206 176"></path></g><path d="M308 96 L352 190" stroke="#c1b38d" stroke-opacity=".3" stroke-dasharray="2 6" fill="none"></path></svg>
+<span s="abs" style="left: 180px; top: 150px">[[av|MR|52]]</span>
+<sc-for list="{{ stars }}" as="p" hint-placeholder-count="4"><button onClick="{{ p.pick }}" aria-label="{{ p.name }}" s="b0 abs c ac g6" style="left: {{ p.x }}; top: {{ p.y }}; width: 110px; margin-left: -55px; margin-top: -34px; transform: scale({{ p.s }}); transition: transform .5s cubic-bezier(.34,1.8,.5,1)">[[avh|p|66]]<span s="b6 t14">{{ p.name }}</span><span s="t12 sil" style="margin-top: -4px">{{ p.trade }}</span></button></sc-for>
+<a href="Directory.dc.html" aria-label="Add someone" s="abs if ac jc r% sil" style="left: 330px; top: 178px; width: 44px; height: 44px; border: 1.5px dashed rgba(193,179,141,.5)">[[i|plus|18]]</a></div>
+<div s="rel z10" style="background: #1a1a22; border-top: 1px solid rgba(193,179,141,.35); border-radius: 28px 28px 0 0; padding: 20px 20px 38px"><div s="f ac jb"><h2 s="m0 bo t24">{{ cur.name }}</h2><div s="f g8"><a href="Chat.dc.html" aria-label="Message" s="if ac jc r% bg:v3" style="width: 44px; height: 44px">[[i|message-circle|20]]</a><button aria-label="Call" s="b0 if ac jc r% bg:v3 goldl" style="width: 44px; height: 44px">[[i|phone|20]]</button></div></div>
+<label for="nt" s="f ac g6 t13 sil mt12 mb8">[[i|lock|14]] Private note</label><textarea id="nt" rows="3" value="{{ cur.note }}" onChange="{{ type }}" s="inp py12 lh150" style="resize: none; background: #0e0e14"></textarea></div>
+@@js
+state = { at: 'AK', note: { AK: 'Met at the Miami meetup. Asked about the opening-day film. Prefers mornings.', RD: 'Quoted the counter. Can start in the second week of January.', TG: 'Rosa works with him. Ask about the back room.', SA: 'Helped me set up a simple follow-up list.' } };
+renderVals() {
+  const s = this.state, D = [['AK', 'Arif', 'Videographer', 96, 92], ['RD', 'Rosa', 'Contractor', 308, 96], ['TG', 'Theo', 'Builder', 286, 294], ['SA', 'Sara', 'CRM', 120, 330]], c = D.find((d) => d[0] === s.at);
+  return { cur: { name: c[1], note: s.note[c[0]] }, type: (e) => this.setState({ note: { ...s.note, [s.at]: e.target.value } }),
+    stars: D.map((d) => ({ ...this.ppl[d[0]], name: d[1], trade: d[2], x: d[3] + 'px', y: d[4] + 'px', s: d[0] === s.at ? 1.14 : 0.9, pick: () => { this.snd('tap'); this.setState({ at: d[0] }); } })) };
+}

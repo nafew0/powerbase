@@ -1,0 +1,17 @@
+Monday ceremony
+<div aria-hidden="true" s="abs in0" style="background: radial-gradient(100% 60% at 50% 100%, #4a3a6b 0%, #2a1f3d 40%, #08080c 100%)"></div>[[sky|1|171]][[fx]]
+<div s="rel z5 f je px8" style="padding-top: 54px"><a href="Home.dc.html" s="btng" style="min-height: 44px">Skip</a></div>
+<div s="rel z5 tc px24"><h1 s="m0 bo lh100" style="font-size: 46px">{{ title }}</h1><p s="mt12 mb0 sil t16" style="min-height: 48px">{{ line }}</p></div>
+<div s="rel x1"><div aria-hidden="true" s="abs" style="left: 50%; bottom: 60px; width: 420px; height: 420px; margin-left: -210px; background: radial-gradient(closest-side, rgba(193,179,141,.3), transparent); opacity: {{ glow }}; transition: opacity 1s"></div>
+<div s="abs f ae g6" style="left: 14px; right: 14px; bottom: 0; height: 420px"><sc-for list="{{ cols }}" as="p" hint-placeholder-count="5"><div s="x1 c ac je" style="height: 100%"><span s="c ac g8" style="opacity: {{ p.o }}; transform: translateY({{ p.ty }}) scale({{ p.sc }}); transition: all .8s cubic-bezier(.34,1.5,.5,1) .25s">[[avh|p|58]]<b s="b6 t14">{{ p.name }}</b><b s="num t14 goldl" style="margin-top: -6px">{{ p.pts }}</b></span><span s="w% f jc pt10 bo t28 mt10" style="height: {{ p.h }}; border-radius: 14px 14px 0 0; background: {{ p.bg }}; transition: height .9s cubic-bezier(.19,1,.22,1)">{{ p.rk }}</span></div></sc-for></div></div>
+<div s="rel z10 px20 bg:deep" style="padding-top: 18px; padding-bottom: 38px; border-top: 1px solid rgba(193,179,141,.4)"><sc-if value="{{ end }}" hint-placeholder-val="{{ false }}"><div class="up" s="f ac g14 mb16">[[av|MR|52]]<span s="x1 c"><b s="b6 t16">You came 8th, with 43 points</b><span s="t14 sil">In only four days. Bronze starts at 50.</span></span></div></sc-if><button onClick="{{ go }}" s="btnp w%" style="min-height: 56px">{{ cta }}</button></div>
+@@js
+state = { n: 0 };
+componentDidMount() { if (!this.calm()) this.tm = setTimeout(() => this.play(), 1100); }
+play() { this.setState({ n: 0 }); const go = () => { const n = this.state.n + 1; this.setState({ n }); if (n < 5) { if (this.ac) this.snd('coin'); this.tm = setTimeout(go, n === 4 ? 1300 : 750); } else { if (this.ac) this.snd('fan'); this.confetti(150, 195, 330, 13); } }; this.tm = setTimeout(go, 500); }
+renderVals() {
+  const n = this.state.n, O = [['NH', 'Noah', 121, 3, 150], ['SA', 'Sara', 137, 2, 200], ['AK', 'Arif', 142, 1, 258], ['IL', 'Imani', 118, 4, 112], ['LM', 'Leo', 96, 5, 78]];
+  return { title: n < 5 ? 'Last week' : 'Arif takes Gold', line: n < 5 ? '14 to 20 December. Here come the top five.' : 'Sara, Noah, Imani and Leo take Silver.', end: n >= 5, glow: n >= 5 ? 1 : 0, cta: n >= 5 ? 'Play it again' : 'Reveal',
+    cols: O.map(([k, name, pts, rk, h]) => { const on = n >= 6 - rk; return { ...this.ppl[k], name, pts, rk: on ? rk : '', h: on ? h + 'px' : '14px', o: on ? 1 : 0, ty: on ? '0px' : '40px', sc: on ? (rk === 1 ? 1.12 : 1) : 0.4, bg: rk === 1 ? 'linear-gradient(180deg, rgba(193,179,141,.8), rgba(79,57,33,.35))' : 'linear-gradient(180deg, rgba(176,176,184,.38), rgba(42,31,61,.3))' }; }),
+    go: () => { clearTimeout(this.tm); this.snd('tap'); this.play(); } };
+}

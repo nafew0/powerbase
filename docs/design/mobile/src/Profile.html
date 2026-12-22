@@ -1,0 +1,23 @@
+Member profile
+<div aria-hidden="true" s="abs left0 right0 top0" style="height: 470px; background: radial-gradient(120% 80% at 50% 0%, #4f3921 0%, #2a1f3d 46%, #0e0e14 100%)"></div>[[sky|.45|44]][[fx]]
+[[hd||Directory|<a href="Report.dc.html" aria-label="Report or block" style="display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; color: #f5f3ef">[[i|ellipsis|22]]</a>]]
+<div data-scroll s="rel x1 sy" style="padding-bottom: 130px"><div s="c ac tc px20 pt8">
+<div s="rel" style="width: 168px; height: 168px"><div s="abs in0">[[arc|.9|168|3|-135|270|11]]</div><span s="abs" style="left: 26px; top: 26px">[[av|AK|116]]</span><span s="abs" style="right: 10px; bottom: 14px">[[badge|holder|46]]</span></div>
+<h1 s="bo lh100 mb0 mt12" style="font-size: 44px">Arif Khan</h1><p s="mt8 mb0 t16 goldl">Videographer, Miami</p>
+<p s="mt12 mb0 bo t22 lh130" style="max-width: 310px">Short films for local businesses, shot before you open.</p>
+<div s="f g18 jc mt16 t13 sil"><span s="f ac g6">[[badge|verified|22]] Verified</span><span s="f ac g6">[[badge|gold|22]] Gold last week</span></div></div>
+<div s="f jc g18 mt24"><button onClick="{{ call }}" s="b0 c ac g8 t13 sil"><span s="if ac jc r% star" style="width: 56px; height: 56px; background: rgba(42,42,50,.8)">[[i|phone|22]]</span>Call</button><button onClick="{{ call }}" s="b0 c ac g8 t13 sil"><span s="if ac jc r% star" style="width: 56px; height: 56px; background: rgba(42,42,50,.8)">[[i|mail|22]]</span>Email</button><button onClick="{{ call }}" s="b0 c ac g8 t13 sil"><span s="if ac jc r% star" style="width: 56px; height: 56px; background: rgba(42,42,50,.8)">[[i|phone-call|22]]</span>WhatsApp</button><button onClick="{{ save }}" aria-pressed="{{ saved }}" s="b0 c ac g8 t13 sil"><span s="if ac jc r%" style="width: 56px; height: 56px; background: {{ sBg }}; color: {{ sInk }}; transform: scale({{ sSc }}); transition: all .4s cubic-bezier(.34,2,.5,1)">[[i|star|22]]</span>{{ sT }}</button></div>
+<h2 s="bo t24 px20 mb0" style="margin-top: 34px">Recent work</h2>
+<div s="f g10 sx px20 mt14"><div s="x0 ov r20 rel" style="width: 250px">[[scene|cafe|250px|310px]]<span s="abs b6" style="left: 16px; bottom: 14px">Before opening</span></div><div s="x0 ov r20 rel" style="width: 190px">[[scene|lens|190px|310px]]<span s="abs b6" style="left: 16px; bottom: 14px">The kit</span></div><div s="x0 ov r20 rel" style="width: 250px">[[scene|sky|250px|310px]]<span s="abs b6" style="left: 16px; bottom: 14px">Downtown at dusk</span></div></div>
+<div s="px20"><h2 s="bo t24 mb0" style="margin-top: 34px">About</h2><p s="mt10 mb0 lh160">I've filmed kitchens, barbershops and one very patient florist. Most shoots take a morning. You get a 60-second film and the photos.</p>
+<h2 s="bo t24 mb0" style="margin-top: 34px">Works in</h2><div s="f wr g8 mt12"><span s="px14 py10 r99 t14 void bg:gold b6">Miami</span><span s="px14 py10 r99 t14 bd">Fort Lauderdale</span><span s="px14 py10 r99 t14 bd">Hollywood</span><span s="px14 py10 r99 t14 bd">Boca Raton</span></div>
+<div s="f g20 mt24">[[chip|SFLBL]][[chip|ESMG]]</div></div></div>
+<div s="abs left0 right0 bot0 z20 f g12 px20" style="padding-top: 26px; padding-bottom: 36px; background: linear-gradient(180deg, transparent, #0e0e14 34%)"><a href="Chat.dc.html" s="btnp x1" style="min-height: 56px">[[i|message-circle|20|2]] Message Arif</a></div>
+<sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}"><a href="Contacts.dc.html" class="up" s="a0 abs z30 f ac g12 r20 p14 bg:v3" style="left: 16px; right: 16px; top: 56px; border: 1px solid rgba(193,179,141,.45)">[[badge|star|40]]<span s="c x1"><span s="b6">Arif is in your constellation</span><span s="t13 sil">Add a private note</span></span>[[i|chevron-right|20]]</a></sc-if>
+@@js
+state = { saved: false, toast: false };
+renderVals() {
+  const on = this.state.saved;
+  return { saved: on, toast: this.state.toast, sBg: on ? '#c1b38d' : 'rgba(42,42,50,.8)', sInk: on ? '#0e0e14' : '#f5f3ef', sSc: on ? 1.08 : 1, sT: on ? 'Saved' : 'Save', call: () => this.snd('tap'),
+    save: (e) => { const a = this.at(e); if (!on) { this.snd('win'); this.confetti(40, a.x, a.y - 20, 7); } this.setState({ saved: !on, toast: !on }); } };
+}

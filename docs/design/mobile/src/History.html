@@ -1,0 +1,14 @@
+Point history
+[[sky|.5|151]]
+[[hd|Point history|Me]]
+<div data-scroll s="rel x1 sy px20" style="padding-bottom: 50px"><h1 s="m0 bo t34 lh110">71 points in seven days</h1>
+<div aria-hidden="true" s="f ae jb mt24" style="height: 104px"><sc-for list="{{ days }}" as="d" hint-placeholder-count="7"><span s="c ac g8"><span s="t13 num goldl b6">{{ d.n }}</span><span class="up" s="r%" style="width: {{ d.s }}; height: {{ d.s }}; background: radial-gradient(circle at 30% 24%, #efe8d6, #c1b38d 40%, #4f3921); animation-delay: {{ d.w }}"></span><span s="t12 sil">{{ d.d }}</span></span></sc-for></div>
+<sc-for list="{{ groups }}" as="g" hint-placeholder-count="4"><h2 s="f jb b6 t15 mb0" style="margin-top: 26px"><span>{{ g.d }}</span><span s="num goldl">+{{ g.n }}</span></h2><sc-for list="{{ g.r }}" as="r" hint-placeholder-count="2"><div s="f ac g12 py12 bb"><span s="x1">{{ r.t }}</span><span s="if ac g6 num b6">[[coin|16]] +{{ r.p }}</span></div></sc-for></sc-for>
+<sc-if value="{{ ask }}" hint-placeholder-val="{{ true }}"><button onClick="{{ tell }}" s="btns w% mt24">My points look wrong</button></sc-if><sc-if value="{{ told }}" hint-placeholder-val="{{ false }}"><p class="up" s="f ac g10 mt24 ok b5">[[i|check|20|2.2]] Dylan and Lexi will check your points.</p></sc-if></div>
+@@js
+state = { told: false };
+renderVals() {
+  const G = [['Today', [['Comment on “A morning in Miami”', 3]]], ['Tuesday', [['Post, “Menu boards that sell”', 5], ['Day 6 streak', 5], ['Comment', 3]]], ['Monday', [['Post, “Two bakers, one oven”', 5], ['Day 5 streak', 4], ['Comment', 3]]], ['Sunday', [['Post', 5], ['Day 4 streak', 3], ['2 comments', 6]]], ['Saturday', [['Post', 5], ['Day 3 streak', 2]]], ['Friday', [['Post', 5], ['Day 2 streak', 1], ['Comment', 3]]], ['Thursday 17 December', [['Post, “Hello from Miami”', 5], ['First comment', 3], ['First comment bonus', 5]]]];
+  const g = G.map(([d, r]) => ({ d, n: r.reduce((a, x) => a + x[1], 0), r: r.map(([t, p]) => ({ t, p })) }));
+  return { groups: g, days: [...g].reverse().map((x, i) => ({ n: x.n, d: ['Thu', 'Fri', 'Sat', 'Sun', 'Mon', 'Tue', 'Wed'][i], s: 12 + x.n * 2 + 'px', w: i * 0.07 + 's' })), ask: !this.state.told, told: this.state.told, tell: () => this.setState({ told: true }) };
+}

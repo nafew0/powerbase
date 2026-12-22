@@ -6,59 +6,28 @@ import type {
     UserRankInfo,
 } from '../types';
 
+/** Start of a period; 365 means all time. */
+function startOf(periodDays: number): Date {
+    if (periodDays >= 365) return new Date('2000-01-01T00:00:00Z');
+    const start = new Date();
+    start.setDate(start.getDate() - periodDays);
+    return start;
+}
+
 /**
- * Get global leaderboard for a time period
+ * Get global leaderboard for a time period.
  *
- * NOTE: The leaderboard_entries table stores pre-computed totals with fixed period dates.
- * For "all-time" (periodDays >= 365), we use the fixed all-time period (2000-01-01 to 2099-12-31).
- * For rolling periods, we calculate directly from point_activities to get accurate results.
+ * Totals come from point_activities (P5's rules). Roost's leaderboard_entries
+ * table is no longer written, so nothing here reads it.
  */
 export async function getGlobalLeaderboard(
     periodDays: number = 30,
     limit: number = 100,
     offset: number = 0
 ): Promise<{ entries: LeaderboardRank[]; hasMore: boolean }> {
-    // For all-time leaderboard, use the fixed period stored in the database
-    if (periodDays >= 365) {
-        const { data, error } = await supabase
-            .from('leaderboard_entries')
-            .select(`
-                *,
-                user:profiles!user_id (
-                    id,
-                    username,
-                    display_name,
-                    avatar_url,
-                    location,
-                    membership_type
-                )
-            `)
-            .is('group_id', null)
-            .eq('period_start', '2000-01-01')
-            .eq('period_end', '2099-12-31')
-            .order('total_points', { ascending: false })
-            .range(offset, offset + limit);
-
-        if (error) throw error;
-
-        const entries = (data || []).map((entry, index) => ({
-            ...(entry as any),
-            rank: offset + index + 1,
-        })) as LeaderboardRank[];
-
-        return {
-            entries,
-            hasMore: entries.length > limit,
-        };
-    }
-
-    // For rolling periods (7, 30 days), calculate from point_activities directly
-    const periodStart = new Date();
-    periodStart.setDate(periodStart.getDate() - periodDays);
+    const periodStart = startOf(periodDays);
     const periodStartISO = periodStart.toISOString();
 
-    // Query point_activities and aggregate by user using RPC function
-    // Note: get_leaderboard_for_period is added via migration 037
     const { data, error } = await (supabase.rpc as any)('get_leaderboard_for_period', {
         p_group_id: null,
         p_period_start: periodStartISO,
@@ -66,11 +35,7 @@ export async function getGlobalLeaderboard(
         p_offset: offset
     });
 
-    if (error) {
-        // Fallback: Try querying leaderboard_entries with closest match
-        console.warn('RPC get_leaderboard_for_period not available, falling back to all-time:', error.message);
-        return getGlobalLeaderboard(365, limit, offset);
-    }
+    if (error) throw error;
 
     const results = (data || []) as any[];
     const entries = results.map((entry: any, index: number) => ({
@@ -99,47 +64,9 @@ export async function getGroupLeaderboard(
     limit: number = 100,
     offset: number = 0
 ): Promise<{ entries: LeaderboardRank[]; hasMore: boolean }> {
-    // For all-time leaderboard, use the fixed period stored in the database
-    if (periodDays >= 365) {
-        const { data, error } = await supabase
-            .from('leaderboard_entries')
-            .select(`
-                *,
-                user:profiles!user_id (
-                    id,
-                    username,
-                    display_name,
-                    avatar_url,
-                    location,
-                    membership_type
-                )
-            `)
-            .eq('group_id', groupId)
-            .eq('period_start', '2000-01-01')
-            .eq('period_end', '2099-12-31')
-            .order('total_points', { ascending: false })
-            .range(offset, offset + limit);
-
-        if (error) throw error;
-
-        const entries = (data || []).map((entry, index) => ({
-            ...(entry as any),
-            rank: offset + index + 1,
-        })) as LeaderboardRank[];
-
-        return {
-            entries,
-            hasMore: entries.length > limit,
-        };
-    }
-
-    // For rolling periods (7, 30 days), calculate from point_activities directly
-    const periodStart = new Date();
-    periodStart.setDate(periodStart.getDate() - periodDays);
+    const periodStart = startOf(periodDays);
     const periodStartISO = periodStart.toISOString();
 
-    // Query using RPC function for rolling periods
-    // Note: get_leaderboard_for_period is added via migration 037
     const { data, error } = await (supabase.rpc as any)('get_leaderboard_for_period', {
         p_group_id: groupId,
         p_period_start: periodStartISO,
@@ -147,11 +74,7 @@ export async function getGroupLeaderboard(
         p_offset: offset
     });
 
-    if (error) {
-        // Fallback: Try querying leaderboard_entries with all-time period
-        console.warn('RPC get_leaderboard_for_period not available, falling back to all-time:', error.message);
-        return getGroupLeaderboard(groupId, 365, limit, offset);
-    }
+    if (error) throw error;
 
     const results = (data || []) as any[];
     const entries = results.map((entry: any, index: number) => ({
@@ -172,34 +95,17 @@ export async function getGroupLeaderboard(
 }
 
 /**
- * Get user's leaderboard rank using database function
+ * A member's all-time rank and points. Admins and moderators are not on the
+ * boards, so they have none. (The period argument is kept for Roost's callers.)
  */
 export async function getUserRank(
     userId: string,
     groupId?: string,
-    periodDays: number = 30
+    _periodDays?: number
 ): Promise<UserRankInfo | null> {
-    // Use fixed all-time period for consistent results
-    // The database stores entries with either rolling dates OR all-time (2000-01-01 to 2099-12-31)
-    let periodStartDate: string;
-    let periodEndDate: string;
-
-    if (periodDays >= 365) {
-        // All-time uses fixed period
-        periodStartDate = '2000-01-01';
-        periodEndDate = '2099-12-31';
-    } else {
-        // For rolling periods, try to use all-time as fallback since rolling periods
-        // in leaderboard_entries may not match today's date calculation
-        periodStartDate = '2000-01-01';
-        periodEndDate = '2099-12-31';
-    }
-
     const { data, error } = await supabase.rpc('get_user_rank', {
         p_user_id: userId,
         p_group_id: groupId || null,
-        p_period_start: periodStartDate,
-        p_period_end: periodEndDate,
     } as any);
 
     if (error) throw error;
@@ -257,23 +163,9 @@ export async function adjustUserPoints(
  * Get leaderboard statistics
  */
 export async function getLeaderboardStats(groupId?: string): Promise<LeaderboardStats> {
-    // Use fixed all-time period to get accurate stats
-    let query = supabase
-        .from('leaderboard_entries')
-        .select('total_points')
-        .eq('period_start', '2000-01-01')
-        .eq('period_end', '2099-12-31');
-
-    if (groupId) {
-        query = query.eq('group_id', groupId);
-    } else {
-        query = query.is('group_id', null);
-    }
-
-    const { data, error } = await query;
-    if (error) throw error;
-
-    const points = ((data || []) as any[]).map((e) => e.total_points || 0);
+    // Up to 100 members, the most one leaderboard call returns.
+    const { entries } = groupId ? await getGroupLeaderboard(groupId, 365, 99) : await getGlobalLeaderboard(365, 99);
+    const points = entries.map(entry => Number(entry.total_points) || 0);
     const totalPoints = points.reduce((sum, p) => sum + p, 0);
     const avgPoints = points.length > 0 ? totalPoints / points.length : 0;
     const maxPoints = Math.max(...points, 0);

@@ -1,0 +1,16 @@
+Library
+[[sky|.6|221]][[fx]]
+[[hd||Me]]
+<div data-scroll s="rel x1 sy" style="padding-bottom: 50px"><h1 s="m0 px20 bo t34">Library</h1>
+<div s="f ae g10 sx px20 mt20" style="height: 246px"><sc-for list="{{ books }}" as="b" hint-placeholder-count="4"><button onClick="{{ b.pick }}" aria-pressed="{{ b.on }}" s="b0 x0 rel ov c jb p16" style="width: {{ b.w }}; height: {{ b.h }}; border-radius: 6px 14px 14px 6px; background: {{ b.bg }}; color: {{ b.ink }}; transition: all .5s cubic-bezier(.19,1,.22,1)"><span aria-hidden="true" s="abs" style="left: 8px; top: 0; bottom: 0; width: 1px; background: rgba(8,8,12,.35)"></span><span s="bo t18 lh120 pl4">{{ b.t }}</span><span s="t13 pl4">{{ b.m }}</span></button></sc-for></div>
+<div s="px20" style="margin-top: 28px"><h2 s="m0 bo t28 lh120">{{ cur.t }}</h2><sc-for list="{{ cur.p }}" as="p" hint-placeholder-count="4"><div s="f g14 mt18"><span s="x0 mt2">[[spark|20]]</span><p s="m0 lh160"><b s="b6">{{ p.a }}</b> {{ p.b }}</p></div></sc-for>
+<sc-if value="{{ rules }}" hint-placeholder-val="{{ true }}"><button onClick="{{ read }}" s="btnp w%" style="margin-top: 28px; min-height: 56px">{{ readT }}</button></sc-if></div></div>
+<sc-if value="{{ ok }}" hint-placeholder-val="{{ false }}"><div class="sh" s="sheet c ac tc g12">[[badge|star|96]]<h2 s="m0 bo t30">Checklist complete</h2><p s="m0 sil">All six steps. You know your way around.</p><a href="Me.dc.html" s="btnp w% mt8">Back to Me</a></div></sc-if>
+@@js
+state = { i: 0, ok: false };
+renderVals() {
+  const s = this.state, B = [['Community rules', '2 min', 'linear-gradient(160deg, #e2d7bb, #958464)', '#0e0e14', [['Quality over volume.', "Short filler comments don't earn points, and spam gets removed."], ['Links are earned.', 'Website links and links in posts are for badge holders and admins.'], ['Keep buyers private.', "Never share someone's request or details outside PowerBase."], ['Report, then move on.', 'Dylan and Lexi read every report.']]], ['Welcome guide', '6 min', 'linear-gradient(160deg, #8b6fc0, #2a1f3d)', '#f5f3ef', [['Say who you are.', 'Name, city, and one thing you know well.'], ['Answer someone.', 'A useful comment is worth 3 points, and your first earns 5 more.'], ['Save one person.', 'Your contacts replace the list in your phone.']]], ['Sales examples', '9 min', 'linear-gradient(160deg, #b78f65, #4f3921)', '#f5f3ef', [['Ask first.', 'Three questions before any price.'], ['One next step.', 'End with one date and one action.']]], ['How PowerBase works', '4 min', 'linear-gradient(160deg, #2f7f9c, #14202c)', '#f5f3ef', [['Points.', 'Comment 3, post 5, plus one more for each day of your streak.'], ['Weeks.', 'The week starts on Monday at midnight, Eastern Time.'], ['Badges.', 'First takes Gold, second to fifth take Silver, 50 points earns Bronze.']]]];
+  const c = B[s.i];
+  return { rules: s.i === 0, ok: s.ok, readT: "I've read the rules", read: () => { this.setState({ ok: true }); this.snd('fan'); this.confetti(110, 195, 480, 12); }, cur: { t: c[0], p: c[4].map(([a, b]) => ({ a, b })) },
+    books: B.map((b, i) => ({ t: b[0], m: b[1], bg: b[2], ink: b[3], on: i === s.i, w: i === s.i ? '158px' : '122px', h: i === s.i ? '236px' : '196px', pick: () => { this.snd('tap'); this.setState({ i }); } })) };
+}

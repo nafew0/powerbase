@@ -1,0 +1,20 @@
+Reward moments
+[[sky|.7|181]][[fx]]
+[[hd|Reward moments|Me]]
+<div s="rel z5 f jc" style="transform: scale({{ bump }}); transition: transform .35s cubic-bezier(.34,2.2,.5,1)">[[pill|{{ pts }}|{{ st }}]]</div>
+<div data-scroll s="rel x1 sy px20 pt20" style="padding-bottom: 50px"><h1 s="m0 bo t34 lh110">Tap to feel each one</h1><p s="mt8 mb20 sil">Sound plays here too. On a phone, each comes with a vibration.</p>
+<button onClick="{{ t1 }}" s="b0 f ac g16 w% py16 bb">[[coin|44]]<span s="x1 c"><b s="b6 t17">Points earned</b><span s="t14 sil">A comment or a post. Coins fly to your total.</span></span><b s="num goldl">+3</b></button>
+<button onClick="{{ t2 }}" s="b0 f ac g16 w% py16 bb">[[flame|44]]<span s="x1 c"><b s="b6 t17">Streak grows</b><span s="t14 sil">First post of a new day. The flame flares.</span></span><b s="num goldl">+11</b></button>
+<button onClick="{{ t3 }}" s="b0 f ac g16 w% py16 bb">[[badge|star|44]]<span s="x1 c"><b s="b6 t17">Milestone</b><span s="t14 sil">First contact, a finished module, a full profile.</span></span></button>
+<a href="Celebrate.dc.html" s="a0 f ac g16 w% py16 bb">[[badge|streak|44]]<span s="x1 c"><b s="b6 t17">Achievement</b><span s="t14 sil">Takes over the screen, for the big ones.</span></span>[[i|chevron-right|20]]</a>
+<a href="Ceremony.dc.html" s="a0 f ac g16 w% py16 bb">[[badge|gold|44]]<span s="x1 c"><b s="b6 t17">Monday ceremony</b><span s="t14 sil">The podium, once a week.</span></span>[[i|chevron-right|20]]</a>
+<h2 s="bo t24 mb0" style="margin-top: 28px">Badges you can win</h2><div s="gc3 g12 mt16 tc t13"><span s="c ac g8">[[badge|gold|76]]Gold, 1st</span><span s="c ac g8">[[badge|silver|76]]Silver, 2nd to 5th</span><span s="c ac g8">[[badge|bronze|76]]Bronze, 50 points</span></div></div>
+<sc-if value="{{ mile }}" hint-placeholder-val="{{ false }}"><div class="sh" s="abs z30 f ac g14 p16 r24 bg:v3" style="left: 16px; right: 16px; bottom: 36px; border: 1px solid rgba(193,179,141,.5)">[[badge|star|56]]<span s="x1 c"><b s="bo t22">First contact saved</b><span s="t14 sil">Your constellation has begun.</span></span></div></sc-if>
+@@js
+state = { pts: 71, st: 6, bump: 1, mile: false };
+renderVals() {
+  const s = this.state, add = (n, d) => { this.tm = setTimeout(() => { this.setState({ pts: this.state.pts + n, bump: 1.18, ...d }); this.tm = setTimeout(() => this.setState({ bump: 1 }), 220); }, 700); };
+  return { pts: s.pts, st: s.st, bump: s.bump, mile: s.mile, t1: (e) => { this.coins(3, { x: 42, y: this.at(e).y }, { x: 160, y: 127 }); setTimeout(() => this.snd('coin'), 600); add(3); },
+    t2: (e) => { this.coins(6, { x: 42, y: this.at(e).y }, { x: 160, y: 127 }); this.confetti(24, 225, 127, 5); this.snd('streak'); add(11, { st: s.st + 1 }); },
+    t3: () => { this.snd('win'); this.confetti(46, 195, 730, 9); this.setState({ mile: true }); this.tm = setTimeout(() => this.setState({ mile: false }), 3200); } };
+}
