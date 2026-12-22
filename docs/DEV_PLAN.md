@@ -221,7 +221,7 @@ Rewritten 19 December 2026: hide, never delete (section 2). Opus has already reg
 
 **Done when:** Maya can find Arif by "videographer" and "Miami", save him with a note, and nobody but Maya sees the note; a member cannot unlock the full profile early by any route.
 
-### P5 Points engine and checklist (Astra, L)
+### P5 Points engine and checklist (built on `opus`) — done 23 December 2026, see `docs/handoff/P5-opus.md`
 
 1. Replace Roost's point triggers with Dylan's rules: comment 3 (20 characters or more, not on your own post), post 5 plus the streak bonus, first comment +5 once, reactions 0; daily caps of 10 comments and 3 posts; deleting or removing content takes its points back.
 2. Streaks by Eastern Time day; admin streak restore.

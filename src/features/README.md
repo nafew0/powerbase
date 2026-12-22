@@ -11,7 +11,7 @@ Flags are in `src/config/features.ts` (`VITE_FEATURE_<NAME>`). Unset flags are o
 | `directory/` | Astra | P4 | `/directory/*` | `directory` |
 | `profile-business/` | Astra | P4 | `/admin/badges/*`; business fields extend `/profile/:username` | `adminBadges` |
 | `contacts/` | Astra | P4 | `/contacts/*` | `contacts` |
-| `points/` | Astra | P5 | `/admin/points/*`, `/admin/week-one/*` | `adminPoints`, `adminWeekOne` |
+| `points/` | Opus | P5, done | `/admin/points/*`, `/admin/week-one/*`; `PointsReportDialog` for the Me page (P6) | `adminPoints`, `adminWeekOne` |
 | `checklist/` | Astra (data, P5), Opus (screens, P6) | P5, P6 | shown inside Me and Home | — |
 | `requests/` | Astra | P7 | `/requests/*`, `/admin/requests/*` | `requests`, `adminRequests` |
 | `moderation/` | Astra | P8 | `/admin/reports/*` | `adminReports` |
