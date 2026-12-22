@@ -3119,6 +3119,9 @@ isOneToOne: false
 "moderate_item":
 { Args: { "p_action": string,"p_kind": string,"p_reason": string,"p_target": string }; Returns: undefined
                            },
+"my_ban_reason":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
 "my_blocked_members":
 { Args: Record<PropertyKey, never>; Returns: {
               "avatar_url": string,"blocked_at": string,"display_name": string,"user_id": string,"username": string

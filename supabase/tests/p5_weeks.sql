@@ -201,6 +201,6 @@ SELECT lives_ok($$SELECT admin_week_one_action(pg_temp.u('zed'),'removed','No re
 SELECT is((SELECT count(*) FROM week_one_actions WHERE user_id=pg_temp.u('zed') AND admin_id=auth.uid()),2::bigint,'both decisions are recorded with the admin');
 RESET ROLE;
 SELECT is((SELECT message FROM notifications WHERE user_id=pg_temp.u('zed') AND title='A note about your first weeks'),'Can we help you get started?','the note reached the member');
-SELECT is((SELECT ban_reason FROM profiles WHERE id=pg_temp.u('zed')),'No reply after two weeks','removal closes the account, with the reason');
+SELECT is((SELECT reason FROM private.ban_reasons WHERE user_id=pg_temp.u('zed')),'No reply after two weeks','removal closes the account, with the reason');
 SELECT * FROM finish();
 ROLLBACK;
