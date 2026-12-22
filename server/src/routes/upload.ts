@@ -28,9 +28,11 @@ const ALLOWED_TYPES = new Set([
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'text/markdown', 'text/x-markdown',
   'application/zip', 'application/x-zip-compressed', 'application/x-rar-compressed', 'application/vnd.rar', 'application/x-7z-compressed',
 ]);
-const ALLOWED_FOLDER = /^(images|videos|documents|uploads|messages|activations\/products|avatars\/[a-f0-9-]{36}|groups\/[a-f0-9-]{36}\/(documents|posts|videos))$/;
+const ALLOWED_FOLDER = /^(images|videos|documents|uploads|messages|business|activations\/products|avatars\/[a-f0-9-]{36}|groups\/[a-f0-9-]{36}\/(documents|posts|videos))$/;
 const VIDEO_TYPES = ['video/mp4', 'video/webm', 'video/quicktime'];
 const LESSON_VIDEO_KEY = /^users\/([a-f0-9-]{36})\/groups\/([a-f0-9-]{36})\/videos\/[A-Za-z0-9._-]+$/;
+// Photos on a member's business profile (P4): private, readable once the profile shows them.
+const BUSINESS_PHOTO_KEY = /^users\/[a-f0-9-]{36}\/business\/[A-Za-z0-9._-]+$/;
 const PUBLIC_FOLDER = /^(images|avatars\/)/;
 const MAX_FILE_SIZE = 100 * 1024 * 1024;
 const upload = multer({
@@ -82,6 +84,11 @@ uploadRouter.post('/file', upload.single('file'), async (req, res) => {
   if (!ALLOWED_FOLDER.test(folder)) return res.status(400).json({ error: 'Invalid upload folder' });
   if (!ALLOWED_TYPES.has(req.file.mimetype)) return res.status(400).json({ error: `File type not allowed: ${req.file.mimetype}` });
   if (folder.endsWith('/videos') && !VIDEO_TYPES.includes(req.file.mimetype)) return res.status(400).json({ error: 'Upload an MP4, WebM or MOV video' });
+  if (folder === 'business') {
+    if (!ALLOWED_IMAGE_TYPES.includes(req.file.mimetype)) return res.status(400).json({ error: 'Upload a JPG, PNG, GIF or WebP picture' });
+    const { data: unlock } = await supabaseAdmin.from('full_profile_unlocks').select('user_id').eq('user_id', user.id).maybeSingle();
+    if (!unlock) return res.status(403).json({ error: 'Your full profile is still locked' });
+  }
   const typeLimit = folder.startsWith('avatars/') ? 5 * 1024 * 1024 : ALLOWED_IMAGE_TYPES.includes(req.file.mimetype) ? 10 * 1024 * 1024 : MAX_FILE_SIZE;
   if (req.file.size > typeLimit) return res.status(413).json({ error: 'File is larger than the allowed limit' });
 
@@ -118,6 +125,11 @@ uploadRouter.get('/public/:encodedKey', async (req, res) => {
 });
 
 async function canReadPrivateKey(userId: string, key: string): Promise<boolean> {
+  // Same gate for everyone, admins included: the photo is on an open profile, or it is your own.
+  if (BUSINESS_PHOTO_KEY.test(key)) {
+    const { data } = await supabaseAdmin.rpc('can_view_business_photo', { p_viewer: userId, p_key: key });
+    return data === true;
+  }
   const { data: profile } = await supabaseAdmin.from('profiles').select('role, membership_type').eq('id', userId).single();
   if (profile?.role === 'admin' || profile?.role === 'superadmin') return true;
 

@@ -73,6 +73,12 @@ isOneToOne: true
       foreignKeyName: "activation_requests_processed_by_fkey"
       columns: ["processed_by"]
 isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "activation_requests_processed_by_fkey"
+      columns: ["processed_by"]
+isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     },{
@@ -81,6 +87,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "activation_products"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "activation_requests_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
     },{
       foreignKeyName: "activation_requests_user_id_fkey"
       columns: ["user_id"]
@@ -111,6 +123,12 @@ isOneToOne: false
       foreignKeyName: "activation_usage_user_id_fkey"
       columns: ["user_id"]
 isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "activation_usage_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
@@ -137,6 +155,12 @@ isOneToOne: false
       foreignKeyName: "announcement_dismissals_user_id_fkey"
       columns: ["user_id"]
 isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "announcement_dismissals_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
@@ -154,6 +178,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "announcements_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
       foreignKeyName: "announcements_created_by_fkey"
       columns: ["created_by"]
 isOneToOne: false
@@ -195,6 +225,12 @@ isOneToOne: false
       foreignKeyName: "applications_reviewed_by_fkey"
       columns: ["reviewed_by"]
 isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "applications_reviewed_by_fkey"
+      columns: ["reviewed_by"]
+isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     },{
@@ -209,6 +245,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "trades"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "applications_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
     },{
       foreignKeyName: "applications_user_id_fkey"
       columns: ["user_id"]
@@ -251,6 +293,76 @@ isOneToOne: false
       foreignKeyName: "assets_uploaded_by_fkey"
       columns: ["uploaded_by"]
 isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "assets_uploaded_by_fkey"
+      columns: ["uploaded_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"business_areas": {
+                  Row: {
+                    "market_id": string,"position": number,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "market_id": string,"position": number,"user_id": string
+                  }
+                  Update: {
+                    "market_id"?: string,"position"?: number,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "business_areas_market_id_fkey"
+      columns: ["market_id"]
+isOneToOne: false
+      referencedRelation: "markets"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "business_areas_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "business_profiles"
+      referencedColumns: ["user_id"]
+    }
+                  ]
+                },"business_profiles": {
+                  Row: {
+                    "bio": string | null,"headline": string | null,"intent": string | null,"listing_saved_at": string | null,"market_id": string | null,"photos": (string)[],"social_links": NonNullable<Json>,"trade_id": string | null,"updated_at": string,"user_id": string,"website": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "bio"?: string | null,"headline"?: string | null,"intent"?: string | null,"listing_saved_at"?: string | null,"market_id"?: string | null,"photos"?: (string)[],"social_links"?: NonNullable<Json>,"trade_id"?: string | null,"updated_at"?: string,"user_id": string,"website"?: string | null
+                  }
+                  Update: {
+                    "bio"?: string | null,"headline"?: string | null,"intent"?: string | null,"listing_saved_at"?: string | null,"market_id"?: string | null,"photos"?: (string)[],"social_links"?: NonNullable<Json>,"trade_id"?: string | null,"updated_at"?: string,"user_id"?: string,"website"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "business_profiles_market_id_fkey"
+      columns: ["market_id"]
+isOneToOne: false
+      referencedRelation: "markets"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "business_profiles_trade_id_fkey"
+      columns: ["trade_id"]
+isOneToOne: false
+      referencedRelation: "trades"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "business_profiles_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "business_profiles_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
@@ -297,6 +409,12 @@ isOneToOne: false
       foreignKeyName: "comment_votes_user_id_fkey"
       columns: ["user_id"]
 isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "comment_votes_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
@@ -314,6 +432,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "comments_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
       foreignKeyName: "comments_author_id_fkey"
       columns: ["author_id"]
 isOneToOne: false
@@ -339,6 +463,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"contact_methods": {
+                  Row: {
+                    "email": string | null,"messenger": string | null,"phone": string | null,"updated_at": string,"user_id": string,"whatsapp": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "email"?: string | null,"messenger"?: string | null,"phone"?: string | null,"updated_at"?: string,"user_id": string,"whatsapp"?: string | null
+                  }
+                  Update: {
+                    "email"?: string | null,"messenger"?: string | null,"phone"?: string | null,"updated_at"?: string,"user_id"?: string,"whatsapp"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "contact_methods_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "contact_methods_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"event_attendees": {
                   Row: {
                     "created_at": string | null,"event_id": string,"id": string,"status": Database["public"]['Enums']["rsvp_status"] | null,"updated_at": string | null,"user_id": string
@@ -361,6 +511,12 @@ isOneToOne: false
       foreignKeyName: "event_attendees_user_id_fkey"
       columns: ["user_id"]
 isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "event_attendees_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
@@ -378,6 +534,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "events_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
       foreignKeyName: "events_created_by_fkey"
       columns: ["created_by"]
 isOneToOne: false
@@ -404,6 +566,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "feature_request_comments_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
       foreignKeyName: "feature_request_comments_author_id_fkey"
       columns: ["author_id"]
 isOneToOne: false
@@ -439,6 +607,12 @@ isOneToOne: false
       foreignKeyName: "feature_requests_author_id_fkey"
       columns: ["author_id"]
 isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "feature_requests_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
@@ -459,12 +633,50 @@ isOneToOne: false
       foreignKeyName: "follows_follower_id_fkey"
       columns: ["follower_id"]
 isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "follows_follower_id_fkey"
+      columns: ["follower_id"]
+isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "follows_following_id_fkey"
       columns: ["following_id"]
 isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "follows_following_id_fkey"
+      columns: ["following_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"full_profile_unlocks": {
+                  Row: {
+                    "full_profile_unlocked_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "full_profile_unlocked_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "full_profile_unlocked_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "full_profile_unlocks_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "full_profile_unlocks_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
@@ -503,6 +715,12 @@ isOneToOne: false
       foreignKeyName: "group_assets_uploaded_by_fkey"
       columns: ["uploaded_by"]
 isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "group_assets_uploaded_by_fkey"
+      columns: ["uploaded_by"]
+isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
@@ -529,6 +747,12 @@ isOneToOne: false
       foreignKeyName: "group_members_user_id_fkey"
       columns: ["user_id"]
 isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "group_members_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
@@ -546,6 +770,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "groups_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
       foreignKeyName: "groups_created_by_fkey"
       columns: ["created_by"]
 isOneToOne: false
@@ -569,8 +799,20 @@ isOneToOne: false
       foreignKeyName: "invites_accepted_by_fkey"
       columns: ["accepted_by"]
 isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "invites_accepted_by_fkey"
+      columns: ["accepted_by"]
+isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "invites_invited_by_fkey"
+      columns: ["invited_by"]
+isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
     },{
       foreignKeyName: "invites_invited_by_fkey"
       columns: ["invited_by"]
@@ -597,6 +839,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "groups"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "leaderboard_entries_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
     },{
       foreignKeyName: "leaderboard_entries_user_id_fkey"
       columns: ["user_id"]
@@ -633,6 +881,12 @@ isOneToOne: false
       foreignKeyName: "lesson_completions_user_id_fkey"
       columns: ["user_id"]
 isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "lesson_completions_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
@@ -655,6 +909,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "live_sessions"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "live_session_messages_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
     },{
       foreignKeyName: "live_session_messages_user_id_fkey"
       columns: ["user_id"]
@@ -685,6 +945,12 @@ isOneToOne: false
       foreignKeyName: "live_session_rsvps_user_id_fkey"
       columns: ["user_id"]
 isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "live_session_rsvps_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
@@ -702,6 +968,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "live_sessions_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
       foreignKeyName: "live_sessions_created_by_fkey"
       columns: ["created_by"]
 isOneToOne: false
@@ -729,6 +1001,56 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"member_verifications": {
+                  Row: {
+                    "id": string,"removed_at": string | null,"removed_by": string | null,"user_id": string,"verified_at": string,"verified_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: string,"removed_at"?: string | null,"removed_by"?: string | null,"user_id": string,"verified_at"?: string,"verified_by"?: string | null
+                  }
+                  Update: {
+                    "id"?: string,"removed_at"?: string | null,"removed_by"?: string | null,"user_id"?: string,"verified_at"?: string,"verified_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "member_verifications_removed_by_fkey"
+      columns: ["removed_by"]
+isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "member_verifications_removed_by_fkey"
+      columns: ["removed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "member_verifications_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "member_verifications_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "member_verifications_verified_by_fkey"
+      columns: ["verified_by"]
+isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "member_verifications_verified_by_fkey"
+      columns: ["verified_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"messages": {
                   Row: {
                     "content": string,"created_at": string | null,"id": string,"is_read": boolean | null,"read_at": string | null,"recipient_id": string,"sender_id": string
@@ -745,8 +1067,20 @@ isOneToOne: false
       foreignKeyName: "messages_recipient_id_fkey"
       columns: ["recipient_id"]
 isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "messages_recipient_id_fkey"
+      columns: ["recipient_id"]
+isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "messages_sender_id_fkey"
+      columns: ["sender_id"]
+isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
     },{
       foreignKeyName: "messages_sender_id_fkey"
       columns: ["sender_id"]
@@ -768,6 +1102,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "modules_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
       foreignKeyName: "modules_created_by_fkey"
       columns: ["created_by"]
 isOneToOne: false
@@ -797,6 +1137,12 @@ isOneToOne: false
       foreignKeyName: "notification_preferences_user_id_fkey"
       columns: ["user_id"]
 isOneToOne: true
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "notification_preferences_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
@@ -814,6 +1160,12 @@ isOneToOne: true
                   }
                   Relationships: [
                     {
+      foreignKeyName: "notifications_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
       foreignKeyName: "notifications_user_id_fkey"
       columns: ["user_id"]
 isOneToOne: false
@@ -857,6 +1209,12 @@ isOneToOne: false
       foreignKeyName: "point_activities_user_id_fkey"
       columns: ["user_id"]
 isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "point_activities_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
@@ -874,6 +1232,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "posts_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
       foreignKeyName: "posts_author_id_fkey"
       columns: ["author_id"]
 isOneToOne: false
@@ -909,8 +1273,20 @@ isOneToOne: false
       foreignKeyName: "profiles_banned_by_fkey"
       columns: ["banned_by"]
 isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "profiles_banned_by_fkey"
+      columns: ["banned_by"]
+isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "profiles_invited_by_fkey"
+      columns: ["invited_by"]
+isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
     },{
       foreignKeyName: "profiles_invited_by_fkey"
       columns: ["invited_by"]
@@ -935,6 +1311,12 @@ isOneToOne: false
       foreignKeyName: "qr_sources_created_by_fkey"
       columns: ["created_by"]
 isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "qr_sources_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
@@ -952,6 +1334,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "reactions_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
       foreignKeyName: "reactions_user_id_fkey"
       columns: ["user_id"]
 isOneToOne: false
@@ -986,6 +1374,50 @@ isOneToOne: false
     },{
       foreignKeyName: "recordings_published_by_fkey"
       columns: ["published_by"]
+isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "recordings_published_by_fkey"
+      columns: ["published_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"saved_contacts": {
+                  Row: {
+                    "contact_id": string,"created_at": string,"note": string | null,"owner_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "contact_id": string,"created_at"?: string,"note"?: string | null,"owner_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "contact_id"?: string,"created_at"?: string,"note"?: string | null,"owner_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "saved_contacts_contact_id_fkey"
+      columns: ["contact_id"]
+isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "saved_contacts_contact_id_fkey"
+      columns: ["contact_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "saved_contacts_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "saved_contacts_owner_id_fkey"
+      columns: ["owner_id"]
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
@@ -1024,6 +1456,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "showcase_reviews_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
       foreignKeyName: "showcase_reviews_author_id_fkey"
       columns: ["author_id"]
 isOneToOne: false
@@ -1093,8 +1531,20 @@ isOneToOne: false
       foreignKeyName: "showcases_author_id_fkey"
       columns: ["author_id"]
 isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "showcases_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "showcases_moderated_by_fkey"
+      columns: ["moderated_by"]
+isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
     },{
       foreignKeyName: "showcases_moderated_by_fkey"
       columns: ["moderated_by"]
@@ -1119,6 +1569,12 @@ isOneToOne: false
       foreignKeyName: "site_settings_updated_by_fkey"
       columns: ["updated_by"]
 isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "site_settings_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
@@ -1136,6 +1592,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "stripe_customers_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
       foreignKeyName: "stripe_customers_user_id_fkey"
       columns: ["user_id"]
 isOneToOne: false
@@ -1159,6 +1621,12 @@ isOneToOne: false
       foreignKeyName: "stripe_subscriptions_user_id_fkey"
       columns: ["user_id"]
 isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "stripe_subscriptions_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
@@ -1177,6 +1645,68 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"trade_badges": {
+                  Row: {
+                    "assigned_at": string,"assigned_by": string | null,"group_id": string,"id": string,"removed_at": string | null,"removed_by": string | null,"trade_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "assigned_at"?: string,"assigned_by"?: string | null,"group_id": string,"id"?: string,"removed_at"?: string | null,"removed_by"?: string | null,"trade_id": string,"user_id": string
+                  }
+                  Update: {
+                    "assigned_at"?: string,"assigned_by"?: string | null,"group_id"?: string,"id"?: string,"removed_at"?: string | null,"removed_by"?: string | null,"trade_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "trade_badges_assigned_by_fkey"
+      columns: ["assigned_by"]
+isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "trade_badges_assigned_by_fkey"
+      columns: ["assigned_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "trade_badges_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "groups"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "trade_badges_removed_by_fkey"
+      columns: ["removed_by"]
+isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "trade_badges_removed_by_fkey"
+      columns: ["removed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "trade_badges_trade_id_fkey"
+      columns: ["trade_id"]
+isOneToOne: false
+      referencedRelation: "trades"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "trade_badges_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "trade_badges_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"trades": {
                   Row: {
                     "id": string,"name": string,"scope": string
@@ -1194,7 +1724,27 @@ isOneToOne: false
                 }
           }
           Views: {
-            [_ in never]: never
+            "member_listings": {
+                  Row: {
+                    "area": string | null,"avatar_url": string | null,"badges": Json | null,"display_name": string,"full_profile": boolean | null,"headline": string | null,"intent": string | null,"invited": boolean | null,"invited_by": string | null,"market_id": string | null,"tier": number | null,"trade": string | null,"trade_id": string | null,"user_id": string,"username": string,"verified": boolean | null,"words": string | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "business_profiles_market_id_fkey"
+      columns: ["market_id"]
+isOneToOne: false
+      referencedRelation: "markets"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "business_profiles_trade_id_fkey"
+      columns: ["trade_id"]
+isOneToOne: false
+      referencedRelation: "trades"
+      referencedColumns: ["id"]
+    }
+                  ]
+                }
           }
           Functions: {
             "award_achievement":
@@ -1212,8 +1762,23 @@ isOneToOne: false
 "can_access_group":
 { Args: { "p_group_id": string,"p_user_id": string }; Returns: boolean
                            },
+"can_have_website":
+{ Args: { "p_member": string }; Returns: boolean
+                           },
 "can_manage_event":
 { Args: { "p_group_id": string }; Returns: boolean
+                           },
+"can_use_market":
+{ Args: { "p_market": string,"p_member": string }; Returns: boolean
+                           },
+"can_view_business_photo":
+{ Args: { "p_key": string,"p_viewer": string }; Returns: boolean
+                           },
+"can_view_contacts":
+{ Args: { "p_member": string,"p_viewer": string }; Returns: boolean
+                           },
+"can_view_member":
+{ Args: { "p_member": string,"p_viewer": string }; Returns: boolean
                            },
 "check_group_admin":
 { Args: { "p_group_id": string,"p_user_id": string }; Returns: boolean
@@ -1235,6 +1800,11 @@ isOneToOne: false
                            },
 "extract_mentions":
 { Args: { "content": string }; Returns: (string)[]
+                           },
+"full_profile_progress":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "days_left": number,"points": number,"points_left": number,"unlocked": boolean,"unlocked_at": string
+            }[]
                            },
 "get_activation_stats":
 { Args: Record<PropertyKey, never>; Returns: Json
@@ -1330,6 +1900,9 @@ isOneToOne: false
 "is_feature_available":
 { Args: { "p_key": string }; Returns: boolean
                            },
+"is_full_profile_open":
+{ Args: { "p_member": string }; Returns: boolean
+                           },
 "is_group_admin_or_mod":
 { Args: { "group_id": string,"user_id": string }; Returns: boolean
                            },
@@ -1357,6 +1930,11 @@ isOneToOne: false
 "join_choices":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"list_saved_contacts":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "area": string,"avatar_url": string,"badges": Json,"display_name": string,"full_profile": boolean,"headline": string,"invited": boolean,"invited_by": string,"note": string,"saved_at": string,"trade": string,"user_id": string,"username": string,"verified": boolean
+            }[]
+                           },
 "mark_all_notifications_read":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
@@ -1366,20 +1944,49 @@ isOneToOne: false
 "mark_notification_email_sent":
 { Args: { "p_notification_id": string }; Returns: undefined
                            },
+"member_business_profile":
+{ Args: { "p_member": string }; Returns: Json
+                           },
 "member_points":
 { Args: { "p_user": string }; Returns: number
                            },
 "onboarding_allowed":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"prefill_listing":
+{ Args: { "p_user": string }; Returns: undefined
+                           },
 "process_activation_request":
 { Args: { "p_admin_notes"?: string,"p_processor_id": string,"p_request_id": string,"p_status": Database["public"]['Enums']["activation_request_status"] }; Returns: boolean
+                           },
+"remove_contact":
+{ Args: { "p_contact": string }; Returns: undefined
+                           },
+"remove_trade_badge":
+{ Args: { "p_badge": string }; Returns: undefined
                            },
 "request_activation":
 { Args: { "p_notes"?: string,"p_product_id": string,"p_user_id": string,"p_website_url": string,"p_wp_password": string,"p_wp_username": string }; Returns: string
                            },
 "review_application":
 { Args: { "p_actor": string,"p_approve": boolean,"p_reason": string,"p_user": string }; Returns: string
+                           },
+"save_business_listing":
+{ Args: { "p_headline": string,"p_intent": string,"p_market": string,"p_trade": string }; Returns: undefined
+                           },
+"save_contact":
+{ Args: { "p_contact": string,"p_note"?: string }; Returns: undefined
+                           },
+"save_contact_methods":
+{ Args: { "p_email": string,"p_messenger": string,"p_phone": string,"p_whatsapp": string }; Returns: undefined
+                           },
+"save_full_profile":
+{ Args: { "p_areas": (string)[],"p_bio": string,"p_photos": (string)[],"p_social_links": Json,"p_website": string }; Returns: undefined
+                           },
+"search_directory":
+{ Args: { "p_area"?: string,"p_league"?: string,"p_limit"?: number,"p_offset"?: number,"p_query"?: string,"p_trade"?: string }; Returns: {
+              "area": string,"avatar_url": string,"badges": Json,"display_name": string,"full_profile": boolean,"headline": string,"invited": boolean,"invited_by": string,"saved": boolean,"total": number,"trade": string,"user_id": string,"username": string,"verified": boolean
+            }[]
                            },
 "search_posts":
 { Args: { "p_group_id"?: string,"p_search_term": string }; Returns: {
@@ -1390,6 +1997,12 @@ isOneToOne: false
 { Args: { "p_search_term": string }; Returns: {
               "avatar_url": string,"bio": string,"display_name": string,"id": string,"username": string
             }[]
+                           },
+"set_member_verified":
+{ Args: { "p_member": string,"p_verified": boolean }; Returns: undefined
+                           },
+"set_trade_badge":
+{ Args: { "p_league": string,"p_member": string,"p_trade": string }; Returns: undefined
                            },
 "setup_first_admin":
 { Args: { "admin_email": string }; Returns: string
@@ -1403,11 +2016,23 @@ isOneToOne: false
 "toggle_reaction":
 { Args: { "p_reactable_id": string,"p_reactable_type": string,"p_reaction_type": string,"p_user_id": string }; Returns: Json
                            },
+"trade_badge_holder":
+{ Args: { "p_league": string,"p_trade": string }; Returns: string
+                           },
 "unban_user":
 { Args: { "admin_user_id": string,"target_user_id": string }; Returns: boolean
                            },
+"unlock_full_profiles":
+{ Args: { "p_now"?: string,"p_user"?: string }; Returns: number
+                           },
 "update_leaderboard_entry":
 { Args: { "p_group_id"?: string,"p_period_end"?: string,"p_period_start"?: string,"p_user_id": string }; Returns: undefined
+                           },
+"valid_business_photos":
+{ Args: { "p_photos": (string)[],"p_user": string }; Returns: boolean
+                           },
+"valid_social_links":
+{ Args: { "p_links": Json }; Returns: boolean
                            }
           }
           Enums: {
