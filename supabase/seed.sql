@@ -316,6 +316,91 @@ BEGIN
     PERFORM unlock_full_profiles();
 END $$;
 
+-- P7 (astra). Service requests in four states, and two more providers, so a
+-- request has someone to open to after its first 24 hours: Rosa films in Miami
+-- like Arif, Omar is a contractor in Detroit like Imani. Both joined two days
+-- ago, so they have the basic listing only and no first-week check yet.
+DO $$
+DECLARE person record; uid uuid; made uuid; admin uuid;
+BEGIN
+    SELECT id INTO admin FROM profiles WHERE username='sara';
+    FOR person IN SELECT * FROM (VALUES
+        ('rosa','Rosa Diaz','sflbl','Videographer','Miami','Quick, friendly videos for restaurants and salons.','(305) 555-0177'),
+        ('omar','Omar Haddad','mibl','Contractor','Detroit','Kitchens, bathrooms and small repairs in Detroit.','(313) 555-0148')
+    ) AS people(handle,full_name,slug,trade,area,headline,phone) LOOP
+        uid := gen_random_uuid();
+        INSERT INTO auth.users (id,instance_id,aud,role,email,encrypted_password,email_confirmed_at,
+            raw_app_meta_data,raw_user_meta_data,created_at,updated_at,confirmation_token,recovery_token,email_change_token_new,email_change)
+        VALUES (uid,'00000000-0000-0000-0000-000000000000','authenticated','authenticated',person.handle||'@example.test',
+            extensions.crypt('PowerBaseDemo1!',extensions.gen_salt('bf')),now(),
+            '{"provider":"email","providers":["email"]}',jsonb_build_object('username',person.handle,'display_name',person.full_name),
+            now(),now(),'','','','');
+        INSERT INTO auth.identities (provider_id,user_id,identity_data,provider,created_at,updated_at)
+        VALUES (uid::text,uid,jsonb_build_object('sub',uid,'email',person.handle||'@example.test','email_verified',true),'email',now(),now());
+        UPDATE profiles SET member_status='approved' WHERE id=uid;
+        UPDATE profiles SET approved_at=now()-interval '2 days' WHERE id=uid;
+        INSERT INTO group_members(group_id,user_id) SELECT id,uid FROM groups WHERE slug=person.slug;
+        UPDATE business_profiles SET intent='offer',headline=person.headline,listing_saved_at=now(),
+            trade_id=(SELECT id FROM trades WHERE name=person.trade AND scope='regional'),
+            market_id=(SELECT m.id FROM markets m JOIN groups g ON g.id=m.group_id WHERE g.slug=person.slug AND m.name=person.area)
+        WHERE user_id=uid;
+        INSERT INTO contact_methods(user_id,phone,email) VALUES(uid,person.phone,person.handle||'@example.test');
+    END LOOP;
+
+    -- 1. Maya's request is with Arif, alone, for another 21 hours.
+    INSERT INTO service_requests(buyer_id,group_id,trade_id,market_id,details,badge_holder_id,created_at,opens_at,closes_at)
+    SELECT b.id,g.id,t.id,m.id,'I open a twelve-seat café in Little Havana in ten days. I need one short film for the website and a few clips of the first morning.',
+        h.id,now()-interval '3 hours',now()+interval '21 hours',now()-interval '3 hours'+interval '14 days'
+    FROM profiles b,profiles h,groups g,trades t,markets m
+    WHERE b.username='maya' AND h.username='arif' AND g.slug='sflbl' AND t.name='Videographer' AND m.group_id=g.id AND m.name='Miami'
+    RETURNING id INTO made;
+    PERFORM notify_request((SELECT id FROM profiles WHERE username='arif'),'request_routed',made,'A new request for you','Only you see it for the first 24 hours.');
+    UPDATE notifications SET created_at=now()-interval '3 hours' WHERE type='request_routed';
+
+    -- 2. Ben's request had its day with Imani and is open. Two are interested.
+    INSERT INTO service_requests(buyer_id,group_id,trade_id,market_id,details,badge_holder_id,created_at,opens_at,closes_at,announced_at,first_interest_at)
+    SELECT b.id,g.id,t.id,m.id,'Two bathrooms in a 1920s duplex need new floors and plumbing. I would like to start in January and keep the old tile where we can.',
+        h.id,now()-interval '2 days',now()-interval '1 day',now()+interval '12 days',now()-interval '1 day',now()-interval '46 hours'
+    FROM profiles b,profiles h,groups g,trades t,markets m
+    WHERE b.username='ben' AND h.username='imani' AND g.slug='mibl' AND t.name='Contractor' AND m.group_id=g.id AND m.name='Detroit'
+    RETURNING id INTO made;
+    INSERT INTO request_interests(request_id,provider_id,note,created_at)
+    SELECT made,p.id,x.note,now()-x.ago FROM (VALUES
+        ('imani','I have restored three duplexes on that street. I can walk through it with you on Saturday.',interval '46 hours'),
+        ('omar','I do bathrooms every month and I am free from January 6. Happy to give you a price per room.',interval '20 hours')
+    ) AS x(handle,note,ago) JOIN profiles p ON p.username=x.handle;
+    PERFORM notify_request(b.id,'request_interest',made,p.display_name||' is interested','Read the note and choose who to contact.')
+        FROM profiles b,profiles p WHERE b.username='ben' AND p.username IN ('imani','omar');
+
+    -- 3. Ella's request opened at once, because nobody holds the Builder badge.
+    -- Sara recommends Noah, and the day 3 question is waiting.
+    INSERT INTO service_requests(buyer_id,group_id,trade_id,market_id,details,created_at,opens_at,closes_at)
+    SELECT b.id,g.id,t.id,m.id,'I am turning a small office into my second coffee bar. I need a counter, a sink and someone who knows the permits.',
+        now()-interval '74 hours',now()-interval '74 hours',now()-interval '74 hours'+interval '14 days'
+    FROM profiles b,groups g,trades t,markets m
+    WHERE b.username='ella' AND g.slug='dfwbl' AND t.name='Builder' AND m.group_id=g.id AND m.name='Dallas'
+    RETURNING id INTO made;
+    INSERT INTO request_recommendations(request_id,member_id,admin_id,created_at)
+    SELECT made,id,admin,now()-interval '2 days' FROM profiles WHERE username='noah';
+
+    -- 4. Leo's request is closed: Leo talked to Sara.
+    INSERT INTO service_requests(buyer_id,group_id,trade_id,market_id,details,status,created_at,opens_at,closes_at,announced_at,
+        first_interest_at,connected_at,connected_with,closed_at,close_reason)
+    SELECT b.id,g.id,t.id,m.id,'Our leads live in three spreadsheets. I want one simple place for them and an hour of training for the team.',
+        'closed',now()-interval '10 days',now()-interval '10 days',now()+interval '4 days',now()-interval '10 days',
+        now()-interval '9 days',now()-interval '7 days',admin,now()-interval '6 days','connected'
+    FROM profiles b,groups g,trades t,markets m
+    WHERE b.username='leo' AND g.slug='esmg' AND t.name='CRM' AND m.group_id=g.id AND m.name='United States'
+    RETURNING id INTO made;
+    INSERT INTO request_interests(request_id,provider_id,note,created_at)
+    VALUES(made,admin,'I set this up for small teams. Two calls are usually enough.',now()-interval '9 days');
+    INSERT INTO request_followups(request_id,day,asked_at,answer,provider_id,answered_at)
+    VALUES(made,3,now()-interval '7 days','yes',admin,now()-interval '7 days');
+
+    -- What the scheduled job would have done by now.
+    PERFORM run_request_jobs();
+END $$;
+
 -- P6 (opus). The fortnight above was played long ago, so nothing waits, except two
 -- things to try: Leo's full profile opened while he was away, and last week's results
 -- wait for everyone's first visit.

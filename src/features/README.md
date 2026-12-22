@@ -13,7 +13,7 @@ Flags are in `src/config/features.ts` (`VITE_FEATURE_<NAME>`). Unset flags are o
 | `contacts/` | Astra | P4 | `/contacts/*` | `contacts` |
 | `points/` | Opus | P5, done | `/admin/points/*`, `/admin/week-one/*`; `PointsReportDialog` for the Me page (P6) | `adminPoints`, `adminWeekOne` |
 | `checklist/` | Opus | P5, P6, done | shown inside Me and Home | — |
-| `requests/` | Astra | P7 | `/requests/*`, `/admin/requests/*` | `requests`, `adminRequests` |
+| `requests/` | Astra | P7, done | `/requests/*`, `/admin/requests/*` | `requests`, `adminRequests` |
 | `moderation/` | Astra | P8 | `/admin/reports/*` | `adminReports` |
 | `alerts/` | Astra | P8 | `/alerts/*` | `alerts` |
 | `me/` | Opus | P6, done | `/me/*`; `GameRail` and `GameStrip` for Home | `me` |

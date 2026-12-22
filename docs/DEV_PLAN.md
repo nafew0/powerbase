@@ -243,7 +243,7 @@ Starts on mock data from the contract while P5 is in progress; finishes after P5
 
 **Done when:** every event in the contract triggers its tier on desktop and phone, with sound, and with reduced motion on.
 
-### P7 Service requests (Astra, L)
+### P7 Service requests (Astra, L) — done 23 December 2026, see `docs/handoff/P7-astra.md`
 
 1. `service_requests`, `request_interests`, `request_recommendations`; a buyer has at most 3 open requests.
 2. Routing: the badge holder for the trade in that league has 24 hours alone (pg_cron opens it after that); then every member with that trade whose primary or other areas include the request's area; no badge holder means open at once.

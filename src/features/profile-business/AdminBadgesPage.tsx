@@ -5,7 +5,7 @@ import { Avatar, Button, Card, Modal } from '@/ui';
 import { AdminPage } from '../join/shared';
 import { sayError, searchDirectory, useLookups } from './business';
 
-type Person = { id: string; username: string; display_name: string; avatar_url: string | null };
+export type Person = { id: string; username: string; display_name: string; avatar_url: string | null };
 type Name = { display_name: string } | null;
 interface BadgeRow { id: string; group_id: string; trade_id: string; assigned_at: string; removed_at: string | null; holder: Person; assigner: Name; remover: Name }
 interface VerifiedRow { id: string; verified_at: string; removed_at: string | null; member: Person; verifier: Name; remover: Name }
@@ -18,7 +18,7 @@ export default function AdminBadgesPage() {
     return <AdminPage title="Badges and verification"><Badges /><Verified /></AdminPage>;
 }
 
-function PersonLink({ person }: { person: Person }) {
+export function PersonLink({ person }: { person: Person }) {
     return (
         <Link to={`/profile/${person.username}`} className="flex min-w-0 items-center gap-2 text-pb-text hover:text-pb-accent-text">
             <Avatar name={person.display_name} src={person.avatar_url} size={28} /><span className="truncate">{person.display_name}</span>
@@ -27,7 +27,7 @@ function PersonLink({ person }: { person: Person }) {
 }
 
 /** Finds a member by name and hands them back. */
-function MemberPicker({ title, hint, search, onPick, onClose }: {
+export function MemberPicker({ title, hint, search, onPick, onClose }: {
     title: string; hint: string; search: (text: string) => Promise<Person[]>; onPick: (person: Person) => Promise<string | void>; onClose: () => void;
 }) {
     const [text, setText] = useState('');

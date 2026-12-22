@@ -43,7 +43,7 @@ const EditButton = ({ label, onClick }: { label: string; onClick: () => void }) 
     <Button variant="ghost" size="sm" className="min-h-11" onClick={onClick}><Pencil className="h-3.5 w-3.5" />{label}</Button>
 );
 
-function ContactButtons({ contacts }: { contacts: ContactMethods }) {
+export function ContactButtons({ contacts }: { contacts: ContactMethods }) {
     const links = [
         contacts.phone && { href: `tel:${contacts.phone.replace(/[^\d+]/g, '')}`, icon: Phone, label: 'Call', text: contacts.phone },
         contacts.email && { href: `mailto:${contacts.email}`, icon: Mail, label: 'Email', text: contacts.email },
