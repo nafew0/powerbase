@@ -6,6 +6,7 @@
 # Run after `npx supabase db reset` (the reset removes every user):
 #   scripts/dev/create-local-admin.sh          # default stack (ports 543xx)
 #   scripts/dev/create-local-admin.sh --alt    # second stack (ports 553xx)
+#   ALT_NAME=opus scripts/dev/create-local-admin.sh --alt    # opus stack (563xx)
 #
 # Optional: ADMIN_EMAIL (default admin@powerbase.local).
 set -euo pipefail
@@ -16,7 +17,7 @@ EMAIL="${ADMIN_EMAIL:-admin@powerbase.local}"
 
 if [[ "${1:-}" == "--alt" ]]; then
     STATUS="$(scripts/dev/alt-supabase.sh status -o env 2>/dev/null)"
-    DB_CONTAINER="supabase_db_powerbase-alt"
+    DB_CONTAINER="supabase_db_powerbase-${ALT_NAME:-alt}"
 else
     STATUS="$(npx supabase status -o env 2>/dev/null)"
     DB_CONTAINER="supabase_db_powerbase"

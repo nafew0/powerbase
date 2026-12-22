@@ -14,21 +14,31 @@
 #   scripts/dev/alt-supabase.sh db reset  # rebuild it from migrations and seed.sql
 #   scripts/dev/alt-supabase.sh stop
 #
+# A third stack for the opus worktree: set ALT_NAME=opus (project "powerbase-opus",
+# ports 563xx, site URL on 5174). Keep it light with
+#   ALT_NAME=opus scripts/dev/alt-supabase.sh start -x studio,vector,logflare,imgproxy,edge-runtime,supavisor
+#
 # ALT_FRONTEND_PORT (default 5175) sets the auth site URL for that worktree.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 ALT="$ROOT/.supabase-alt"
-FRONTEND_PORT="${ALT_FRONTEND_PORT:-5175}"
+ALT_NAME="${ALT_NAME:-alt}"
+case "$ALT_NAME" in
+    alt) PREFIX=553; INSPECTOR=8183; DEFAULT_FRONTEND=5175 ;;
+    opus) PREFIX=563; INSPECTOR=8283; DEFAULT_FRONTEND=5174 ;;
+    *) echo "ALT_NAME must be alt or opus" >&2; exit 1 ;;
+esac
+FRONTEND_PORT="${ALT_FRONTEND_PORT:-$DEFAULT_FRONTEND}"
 
 mkdir -p "$ALT/supabase"
 
 # Regenerate the alternate config from the committed one on every run, so it
 # always follows changes on the branch.
 sed -E \
-    -e 's/^project_id = "[^"]+"/project_id = "powerbase-alt"/' \
-    -e 's/^([a-z_]*port) = 543([0-9]{2})$/\1 = 553\2/' \
-    -e 's/^inspector_port = 8083$/inspector_port = 8183/' \
+    -e 's/^project_id = "[^"]+"/project_id = "powerbase-'"$ALT_NAME"'"/' \
+    -e 's/^([a-z_]*port) = 543([0-9]{2})$/\1 = '"$PREFIX"'\2/' \
+    -e 's/^inspector_port = 8083$/inspector_port = '"$INSPECTOR"'/' \
     -e "s#^site_url = .*#site_url = \"http://localhost:${FRONTEND_PORT}\"#" \
     "$ROOT/supabase/config.toml" > "$ALT/supabase/config.toml"
 
