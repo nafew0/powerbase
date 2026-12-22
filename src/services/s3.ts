@@ -6,6 +6,8 @@ const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 // File type configurations
 export const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
 export const ALLOWED_VIDEO_TYPES = ['video/mp4', 'video/webm', 'video/quicktime'];
+// Lesson videos also play in the mobile app, and iPhones cannot play WebM.
+export const LESSON_VIDEO_TYPES = ['video/mp4', 'video/quicktime'];
 export const ALLOWED_DOCUMENT_TYPES = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'text/markdown', 'text/x-markdown'];
 export const MAX_FILE_SIZE = 100 * 1024 * 1024; // 100MB
 export const MAX_IMAGE_SIZE = 10 * 1024 * 1024; // 10MB
@@ -108,7 +110,7 @@ export async function uploadVideo(file: File): Promise<UploadResult> {
 
 /** Upload a lesson video to its classroom's private folder, reporting progress from 0 to 1. */
 export async function uploadLessonVideo(file: File, groupId: string, onProgress?: (part: number) => void): Promise<UploadResult> {
-    if (!ALLOWED_VIDEO_TYPES.includes(file.type)) throw new Error('Choose an MP4, WebM or MOV video.');
+    if (!LESSON_VIDEO_TYPES.includes(file.type)) throw new Error('Choose an MP4 or MOV video. WebM does not play on iPhones.');
     if (file.size > MAX_FILE_SIZE) {
         throw new Error(`This video is ${Math.ceil(file.size / 1024 / 1024)} MB. Uploads can be up to ${MAX_FILE_SIZE / 1024 / 1024} MB; for longer videos, use a YouTube or Vimeo link.`);
     }

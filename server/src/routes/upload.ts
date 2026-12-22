@@ -29,7 +29,8 @@ const ALLOWED_TYPES = new Set([
   'application/zip', 'application/x-zip-compressed', 'application/x-rar-compressed', 'application/vnd.rar', 'application/x-7z-compressed',
 ]);
 const ALLOWED_FOLDER = /^(images|videos|documents|uploads|messages|business|activations\/products|avatars\/[a-f0-9-]{36}|groups\/[a-f0-9-]{36}\/(documents|posts|videos))$/;
-const VIDEO_TYPES = ['video/mp4', 'video/webm', 'video/quicktime'];
+// Lesson videos. Not WebM: iPhones cannot play it.
+const VIDEO_TYPES = ['video/mp4', 'video/quicktime'];
 const LESSON_VIDEO_KEY = /^users\/([a-f0-9-]{36})\/groups\/([a-f0-9-]{36})\/videos\/[A-Za-z0-9._-]+$/;
 // Photos on a member's business profile (P4): private, readable once the profile shows them.
 const BUSINESS_PHOTO_KEY = /^users\/[a-f0-9-]{36}\/business\/[A-Za-z0-9._-]+$/;
@@ -83,7 +84,7 @@ uploadRouter.post('/file', upload.single('file'), async (req, res) => {
   if (res.locals.avatarOnly && (folder !== `avatars/${user.id}` || !ALLOWED_IMAGE_TYPES.includes(req.file.mimetype))) return res.status(403).end();
   if (!ALLOWED_FOLDER.test(folder)) return res.status(400).json({ error: 'Invalid upload folder' });
   if (!ALLOWED_TYPES.has(req.file.mimetype)) return res.status(400).json({ error: `File type not allowed: ${req.file.mimetype}` });
-  if (folder.endsWith('/videos') && !VIDEO_TYPES.includes(req.file.mimetype)) return res.status(400).json({ error: 'Upload an MP4, WebM or MOV video' });
+  if (folder.endsWith('/videos') && !VIDEO_TYPES.includes(req.file.mimetype)) return res.status(400).json({ error: 'Upload an MP4 or MOV video. WebM does not play on iPhones.' });
   if (folder === 'business') {
     if (!ALLOWED_IMAGE_TYPES.includes(req.file.mimetype)) return res.status(400).json({ error: 'Upload a JPG, PNG, GIF or WebP picture' });
     const { data: unlock } = await supabaseAdmin.from('full_profile_unlocks').select('user_id').eq('user_id', user.id).maybeSingle();

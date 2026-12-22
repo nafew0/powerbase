@@ -4,7 +4,7 @@
 // Tested in test/html.check.ts.
 
 export interface Span { text: string; bold?: boolean; italic?: boolean; underline?: boolean; strike?: boolean; code?: boolean; href?: string }
-export interface Block { kind: 'text' | 'heading' | 'item' | 'quote' | 'code'; spans: Span[]; marker?: string; depth?: number }
+export interface Block { kind: 'text' | 'heading' | 'item' | 'quote' | 'code' | 'image'; spans: Span[]; marker?: string; depth?: number; src?: string; alt?: string }
 
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', hellip: '…', mdash: '—', ndash: '–', rsquo: '’', lsquo: '‘', rdquo: '”', ldquo: '“', bull: '•', copy: '©' };
 const DROP = new Set(['script', 'style', 'iframe', 'object', 'embed', 'head', 'title', 'noscript', 'template', 'svg', 'math']);
@@ -78,7 +78,13 @@ export function toBlocks(html: string): Block[] {
             if ((tag === 'ul' || tag === 'ol') && lists.length) lists.pop();
             continue;
         }
-        if (/\/\s*$/.test(attrs) || tag === 'img' || tag === 'hr' || tag === 'input') continue;
+        if (tag === 'img') {
+            const read = (name: string) => decode(new RegExp(`\\b${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, 'i').exec(attrs)?.slice(1).find(Boolean) ?? '').trim();
+            const src = read('src');
+            if (/^(https?:\/\/|private:)[^\s]+$/i.test(src)) { flush(); blocks.push({ kind: 'image', spans: [], src, alt: read('alt') }); }
+            continue;
+        }
+        if (/\/\s*$/.test(attrs) || tag === 'hr' || tag === 'input') continue;
         open.push(tag === 'a' ? { tag, href: safeLink(/\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i.exec(attrs)?.slice(1).find(Boolean)) } : { tag });
         if (tag === 'ul' || tag === 'ol') lists.push({ ordered: tag === 'ol', n: 0 });
         if (tag === 'li') {
@@ -92,7 +98,7 @@ export function toBlocks(html: string): Block[] {
 }
 
 export function toPlain(html: string): string {
-    return toBlocks(html).map(block => `${block.marker ? `${block.marker} ` : ''}${block.spans.map(span => span.text).join('')}`).join('\n\n');
+    return toBlocks(html).filter(block => block.kind !== 'image').map(block => `${block.marker ? `${block.marker} ` : ''}${block.spans.map(span => span.text).join('')}`).join('\n\n');
 }
 
 /** What someone typed in the app, as the simple HTML the web expects. */

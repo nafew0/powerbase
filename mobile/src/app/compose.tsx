@@ -29,7 +29,7 @@ interface Picked { uri: string; key?: string; league?: string }
 const MAX_PHOTOS = 4;
 
 export default function Compose() {
-    const { edit, league: preset } = useLocalSearchParams<{ edit?: string; league?: string }>();
+    const { edit, league: preset, name: presetName } = useLocalSearchParams<{ edit?: string; league?: string; name?: string }>();
     const { userId } = useSession();
     const { colors, mode } = useTheme();
     const insets = useSafeAreaInsets();
@@ -124,7 +124,10 @@ export default function Compose() {
             </View>
             {!ready ? <View style={{ padding: 32 }}>{missing || editing === null ? <Txt color="muted">This post could not be opened.</Txt> : <ActivityIndicator color={colors.accent} />}</View> : <>
                 <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.body}>
-                    {!edit && (mine.length > 1
+                    {!edit && (presetName
+                        // A classroom: its discussion has one place to post.
+                        ? <Txt color="muted">Posting to {presetName}</Txt>
+                        : mine.length > 1
                         ? <View style={styles.chips}>{mine.map(item => <Chip key={item.id} label={item.name} selected={item.id === league} onPress={() => set({ league: item.id })} />)}</View>
                         : <Txt color="muted">{mine[0] ? `Posting to ${mine[0].name}` : leagues ? 'Join a league first, then you can post.' : ''}</Txt>)}
                     {formatted ? <Txt color="muted">This post has headings, links or lists made on the web. Edit it there, so nothing is lost.</Txt> : <>

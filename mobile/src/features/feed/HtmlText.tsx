@@ -1,9 +1,10 @@
-import { memo, useMemo } from 'react';
+import { memo, useMemo, useState } from 'react';
 import { Linking, Platform, View } from 'react-native';
 import { toBlocks, type Block } from '@/lib/html';
 import { FONT } from '@/theme/fonts';
 import { useTheme } from '@/theme/ThemeProvider';
 import { HONEST } from '@/theme/tokens';
+import { Photo } from '@/ui/Photo';
 import { Txt } from '@/ui/Txt';
 
 const MONO = Platform.select({ ios: 'Menlo', default: 'monospace' });
@@ -29,6 +30,12 @@ function shorten(blocks: Block[], max: number): { blocks: Block[]; cut: boolean 
     return { blocks: out, cut: false };
 }
 
+/** A picture inside the text, in its own shape. */
+function LessonPicture({ url, alt }: { url: string; alt?: string }) {
+    const [ratio, setRatio] = useState(16 / 10);
+    return <Photo url={url} accessibilityLabel={alt || 'Picture'} onLoad={event => { if (event.source.height) setRatio(event.source.width / event.source.height); }} style={{ width: '100%', aspectRatio: ratio, borderRadius: 16 }} />;
+}
+
 /** A post's text. With `max`, long posts end in "Read more". */
 export const HtmlText = memo(function HtmlText({ html, max, large }: { html: string; max?: number; large?: boolean }) {
     const { colors } = useTheme();
@@ -37,6 +44,7 @@ export const HtmlText = memo(function HtmlText({ html, max, large }: { html: str
     return (
         <View style={{ gap: large ? 14 : 9 }}>
             {blocks.map((block, i) => {
+                if (block.kind === 'image') return <LessonPicture key={i} url={block.src!} alt={block.alt} />;
                 const words = block.spans.map((span, j) => (
                     <Txt
                         key={j}
