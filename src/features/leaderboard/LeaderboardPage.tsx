@@ -225,8 +225,9 @@ function Row({ row, moved, note, pinned = false }: { row: BoardRow; moved?: numb
             <StatCounter value={row.points} className="shrink-0 font-semibold text-pb-accent-text" />
         </>
     );
+    // Only the climber lights up; everyone they passed just gets an arrow.
     const look = `flex min-h-14 items-center gap-2 rounded-2xl border px-3 py-2 transition-colors duration-420 ${
-        moved ? 'border-pb-accent bg-pb-accent/15' : row.is_me ? 'border-pb-accent/60 bg-pb-surface' : 'border-pb-border bg-pb-surface hover:border-primary-400/60'
+        (moved ?? 0) > 0 ? 'border-pb-accent bg-pb-accent/15' : row.is_me ? 'border-pb-accent/60 bg-pb-surface' : 'border-pb-border bg-pb-surface hover:border-primary-400/60'
     }`;
     return pinned
         ? <span className={`${look} border-pb-accent !bg-pb-surface/95 shadow-glow-gold backdrop-blur-xl`}>{content}</span>

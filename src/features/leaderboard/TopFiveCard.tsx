@@ -37,7 +37,7 @@ export function TopFiveCard() {
                             >
                                 <Link
                                     to={`/profile/${row.username}`}
-                                    className={`flex min-h-11 items-center gap-2 rounded-xl px-2 text-sm transition-colors hover:bg-pb-raised/60 ${moves.has(row.user_id) ? 'bg-pb-accent/15' : row.is_me ? 'bg-pb-raised/50' : ''}`}
+                                    className={`flex min-h-11 items-center gap-2 rounded-xl px-2 text-sm transition-colors hover:bg-pb-raised/60 ${(moves.get(row.user_id) ?? 0) > 0 ? 'bg-pb-accent/15' : row.is_me ? 'bg-pb-raised/50' : ''}`}
                                 >
                                     <span className={`w-6 shrink-0 whitespace-nowrap text-center font-display text-base num ${row.rank === 1 ? 'text-pb-accent-text' : 'text-pb-muted'}`}>{row.rank}</span>
                                     <Avatar name={row.display_name} src={row.avatar_url} size={28} />
