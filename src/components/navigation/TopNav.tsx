@@ -104,7 +104,7 @@ function TopNav() {
                     </Link>
 
                     <div className="hidden max-w-full flex-1 md:flex lg:max-w-3xl">
-                        <GlobalSearch className="w-full" placeholder="Search members, posts, classrooms..." />
+                        <GlobalSearch className="w-full" placeholder="Search members, posts and leagues" />
                     </div>
 
                     <div className="flex items-center gap-1">
@@ -120,7 +120,7 @@ function TopNav() {
                         </button>
 
                         {PB_FEATURES.messages && (
-                            <Link to="/messages" className={iconButton} title="Messages" aria-label="Messages">
+                            <Link to="/messages" className={iconButton} title="Messages" aria-label={unreadMessages ? `Messages, ${unreadMessages} unread` : 'Messages'}>
                                 <MessageSquare className="h-5 w-5" />
                                 <NotificationBadge count={unreadMessages} />
                             </Link>
@@ -128,7 +128,7 @@ function TopNav() {
 
                         <div className="relative hidden lg:block">
                             <button
-                                aria-label="Alerts"
+                                aria-label={unreadNotifications ? `Alerts, ${unreadNotifications} unread` : 'Alerts'}
                                 aria-expanded={isNotificationCenterOpen}
                                 onClick={() => setIsNotificationCenterOpen(!isNotificationCenterOpen)}
                                 className={iconButton}
@@ -155,11 +155,11 @@ function TopNav() {
 
                         <div className="relative">
                             <button
-                                aria-label="Account menu"
                                 aria-expanded={isProfileMenuOpen}
                                 onClick={() => setIsProfileMenuOpen(!isProfileMenuOpen)}
                                 className="rounded-full p-0.5 transition-shadow hover:shadow-glow-gold"
                             >
+                                <span className="sr-only">Account menu</span>
                                 <Avatar name={name} src={profile?.avatar_url} size={36} />
                             </button>
 
@@ -226,7 +226,7 @@ function TopNav() {
                     <div className="border-t border-pb-border py-3 md:hidden">
                         <GlobalSearch
                             className="w-full"
-                            placeholder="Search members, posts, classrooms..."
+                            placeholder="Search members, posts and leagues"
                             autoFocus
                             onClose={() => setIsSearchOpen(false)}
                         />

@@ -97,7 +97,7 @@ export default function GroupRecordings({ groupId, userRole }: GroupRecordingsPr
     if (isLoading) {
         return (
             <div className="flex items-center justify-center py-12">
-                <Loader2 className="w-8 h-8 animate-spin text-primary-600" />
+                <Loader2 className="w-8 h-8 animate-spin text-pb-accent-text" />
             </div>
         );
     }
@@ -107,8 +107,8 @@ export default function GroupRecordings({ groupId, userRole }: GroupRecordingsPr
             {/* Header */}
             <div className="flex items-center justify-between">
                 <div>
-                    <h2 className="text-2xl font-bold text-surface-900 dark:text-surface-50">Recordings</h2>
-                    <p className="text-sm text-surface-500 dark:text-surface-400 mt-1">
+                    <h2 className="text-2xl font-bold text-pb-text">Recordings</h2>
+                    <p className="text-sm text-pb-muted mt-1">
                         {recordings.length} {recordings.length === 1 ? 'recording' : 'recordings'} available
                     </p>
                 </div>
@@ -119,20 +119,20 @@ export default function GroupRecordings({ groupId, userRole }: GroupRecordingsPr
                             <select
                                 value={sortBy}
                                 onChange={(e) => setSortBy(e.target.value as SortOption)}
-                                className="appearance-none pl-3 pr-8 py-2 text-sm border border-surface-200 dark:border-surface-700 rounded-lg bg-white dark:bg-surface-800 text-surface-700 dark:text-surface-300 focus:outline-none focus:ring-2 focus:ring-primary-500 cursor-pointer"
+                                className="card appearance-none pl-3 pr-8 py-2 text-sm text-pb-text focus:outline-none focus:ring-2 focus:ring-pb-accent cursor-pointer"
                             >
                                 <option value="newest">Newest first</option>
                                 <option value="oldest">Oldest first</option>
                                 <option value="title_asc">Title A-Z</option>
                                 <option value="title_desc">Title Z-A</option>
                             </select>
-                            <ArrowUpDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-surface-400 pointer-events-none" />
+                            <ArrowUpDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-pb-muted pointer-events-none" />
                         </div>
                     )}
                     {canPublish && (
                         <button
                             onClick={() => setShowAddModal(true)}
-                            className="flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-lg font-medium hover:bg-primary-700 transition-colors"
+                            className="btn-primary min-h-11"
                         >
                             <Plus className="w-4 h-4" />
                             Add Recording
@@ -143,10 +143,10 @@ export default function GroupRecordings({ groupId, userRole }: GroupRecordingsPr
 
             {/* Recordings List */}
             {recordings.length === 0 ? (
-                <div className="text-center py-12 bg-surface-50 dark:bg-surface-900 rounded-lg border-2 border-dashed border-surface-200 dark:border-surface-700">
-                    <Video className="w-12 h-12 mx-auto text-surface-400 dark:text-surface-500 mb-3" />
-                    <h3 className="text-lg font-medium text-surface-900 dark:text-surface-50 mb-1">No recordings yet</h3>
-                    <p className="text-sm text-surface-500 dark:text-surface-400 mb-4">
+                <div className="text-center py-12 bg-pb-raised/50 rounded-lg border-2 border-dashed border-pb-border">
+                    <Video className="w-12 h-12 mx-auto text-pb-muted mb-3" />
+                    <h3 className="text-lg font-medium text-pb-text mb-1">No recordings yet</h3>
+                    <p className="text-sm text-pb-muted mb-4">
                         {canPublish
                             ? 'Share YouTube or Vimeo videos with your students.'
                             : 'Course recordings will appear here when published by instructors.'}
@@ -154,7 +154,7 @@ export default function GroupRecordings({ groupId, userRole }: GroupRecordingsPr
                     {canPublish && (
                         <button
                             onClick={() => setShowAddModal(true)}
-                            className="inline-flex items-center gap-2 px-4 py-2 bg-white dark:bg-surface-800 border border-surface-300 dark:border-surface-600 rounded-lg text-surface-700 dark:text-surface-300 font-medium hover:bg-surface-50 dark:hover:bg-surface-700 transition-colors"
+                            className="inline-flex items-center gap-2 px-4 py-2 bg-pb-surface border border-pb-border rounded-lg text-pb-text font-medium hover:bg-pb-raised/50 transition-colors"
                         >
                             <Plus className="w-4 h-4" />
                             Add Your First Recording
@@ -163,7 +163,7 @@ export default function GroupRecordings({ groupId, userRole }: GroupRecordingsPr
                 </div>
             ) : (
                 <>
-                    <div className="bg-white dark:bg-surface-900 rounded-lg border border-surface-200 dark:border-surface-700 divide-y divide-surface-100 dark:divide-surface-800">
+                    <div className="card divide-y divide-pb-border">
                         {paginatedRecordings.map((recording) => (
                             <RecordingCard
                                 key={recording.id}
@@ -178,14 +178,14 @@ export default function GroupRecordings({ groupId, userRole }: GroupRecordingsPr
                     {/* Pagination Controls */}
                     {totalPages > 1 && (
                         <div className="flex items-center justify-between pt-4">
-                            <p className="text-sm text-surface-500 dark:text-surface-400">
+                            <p className="text-sm text-pb-muted">
                                 Showing {startIndex + 1}-{Math.min(endIndex, sortedRecordings.length)} of {sortedRecordings.length} recordings
                             </p>
                             <div className="flex items-center gap-2">
                                 <button
                                     onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                                     disabled={currentPage === 1}
-                                    className="p-2 rounded-lg border border-surface-200 dark:border-surface-700 text-surface-600 dark:text-surface-400 hover:bg-surface-50 dark:hover:bg-surface-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                                    className="p-2 rounded-lg border border-pb-border text-pb-muted hover:bg-pb-raised/50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                                 >
                                     <ChevronLeft className="w-4 h-4" />
                                 </button>
@@ -196,8 +196,8 @@ export default function GroupRecordings({ groupId, userRole }: GroupRecordingsPr
                                             onClick={() => setCurrentPage(page)}
                                             className={`min-w-[32px] h-8 px-2 rounded-lg text-sm font-medium transition-colors ${
                                                 currentPage === page
-                                                    ? 'bg-primary-600 text-white'
-                                                    : 'text-surface-600 dark:text-surface-400 hover:bg-surface-100 dark:hover:bg-surface-800'
+                                                    ? 'bg-pb-accent text-pb-on-accent'
+                                                    : 'text-pb-muted hover:bg-pb-raised'
                                             }`}
                                         >
                                             {page}
@@ -207,7 +207,7 @@ export default function GroupRecordings({ groupId, userRole }: GroupRecordingsPr
                                 <button
                                     onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                                     disabled={currentPage === totalPages}
-                                    className="p-2 rounded-lg border border-surface-200 dark:border-surface-700 text-surface-600 dark:text-surface-400 hover:bg-surface-50 dark:hover:bg-surface-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                                    className="p-2 rounded-lg border border-pb-border text-pb-muted hover:bg-pb-raised/50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                                 >
                                     <ChevronRight className="w-4 h-4" />
                                 </button>

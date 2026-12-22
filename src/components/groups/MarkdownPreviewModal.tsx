@@ -74,7 +74,7 @@ export default function MarkdownPreviewModal({
         const processInline = (text: string): string => {
             // Process inline code first (to prevent other formatting inside)
             let processed = text.replace(/`([^`]+)`/g, (_, code) => {
-                return `<code class="px-1.5 py-0.5 bg-surface-100 dark:bg-surface-800 rounded text-sm font-mono">${escapeHtml(code)}</code>`;
+                return `<code class="px-1.5 py-0.5 bg-pb-raised rounded text-sm font-mono">${escapeHtml(code)}</code>`;
             });
 
             // Escape HTML in remaining text (but not the code tags we just added)
@@ -103,7 +103,7 @@ export default function MarkdownPreviewModal({
                     if (trimmedHref.startsWith('javascript:') || trimmedHref.startsWith('data:') || trimmedHref.startsWith('vbscript:')) {
                         return text;
                     }
-                    return `<a href="${href}" target="_blank" rel="noopener noreferrer" class="text-primary-600 dark:text-primary-400 hover:underline">${text}</a>`;
+                    return `<a href="${href}" target="_blank" rel="noopener noreferrer" class="text-pb-accent-text hover:underline">${text}</a>`;
                 }
             );
 
@@ -119,7 +119,7 @@ export default function MarkdownPreviewModal({
                 if (inCodeBlock) {
                     // End code block
                     result.push(
-                        `<pre class="bg-surface-100 dark:bg-surface-800 rounded-lg p-4 my-4 overflow-x-auto"><code class="text-sm font-mono text-surface-800 dark:text-surface-200">${escapeHtml(codeBlockContent.join('\n'))}</code></pre>`
+                        `<pre class="bg-surface-100 rounded-lg p-4 my-4 overflow-x-auto"><code class="text-sm font-mono text-pb-text dark:text-surface-200">${escapeHtml(codeBlockContent.join('\n'))}</code></pre>`
                     );
                     codeBlockContent = [];
                     inCodeBlock = false;
@@ -156,14 +156,14 @@ export default function MarkdownPreviewModal({
                     5: 'text-base font-semibold mt-4 mb-2',
                     6: 'text-sm font-semibold mt-3 mb-2',
                 };
-                result.push(`<h${level} class="${styles[level]} text-surface-900 dark:text-surface-50">${text}</h${level}>`);
+                result.push(`<h${level} class="${styles[level]} text-pb-text dark:text-surface-50">${text}</h${level}>`);
                 continue;
             }
 
             // Horizontal rule
             if (/^(---|\*\*\*|___)$/.test(trimmed)) {
                 closeList();
-                result.push('<hr class="my-6 border-surface-200 dark:border-surface-700" />');
+                result.push('<hr class="my-6 border-pb-border dark:border-surface-700" />');
                 continue;
             }
 
@@ -172,7 +172,7 @@ export default function MarkdownPreviewModal({
                 closeList();
                 const quoteText = processInline(trimmed.replace(/^>\s*/, ''));
                 result.push(
-                    `<blockquote class="border-l-4 border-primary-500 pl-4 py-2 my-3 bg-surface-50 dark:bg-surface-800/50 rounded-r text-surface-600 dark:text-surface-400">${quoteText}</blockquote>`
+                    `<blockquote class="border-l-4 border-pb-accent pl-4 py-2 my-3 bg-pb-raised/50 rounded-r text-pb-muted dark:text-surface-400">${quoteText}</blockquote>`
                 );
                 continue;
             }
@@ -211,7 +211,7 @@ export default function MarkdownPreviewModal({
         // Close any open code block
         if (inCodeBlock && codeBlockContent.length > 0) {
             result.push(
-                `<pre class="bg-surface-100 dark:bg-surface-800 rounded-lg p-4 my-4 overflow-x-auto"><code class="text-sm font-mono text-surface-800 dark:text-surface-200">${escapeHtml(codeBlockContent.join('\n'))}</code></pre>`
+                `<pre class="bg-surface-100 rounded-lg p-4 my-4 overflow-x-auto"><code class="text-sm font-mono text-pb-text dark:text-surface-200">${escapeHtml(codeBlockContent.join('\n'))}</code></pre>`
             );
         }
 
@@ -242,17 +242,17 @@ export default function MarkdownPreviewModal({
 
     return createPortal(
         <div
-            className="fixed inset-0 bg-black/50 dark:bg-black/70 flex items-center justify-center z-50 p-4"
+            className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
             onClick={(e) => {
                 if (e.target === e.currentTarget) onClose();
             }}
         >
-            <div role="dialog" aria-modal="true" aria-label={fileName} className="bg-white dark:bg-surface-900 rounded-xl w-full max-w-4xl max-h-[90vh] flex flex-col shadow-xl">
+            <div role="dialog" aria-modal="true" aria-label={fileName} className="bg-pb-surface rounded-xl w-full max-w-4xl max-h-[90vh] flex flex-col">
                 {/* Header */}
-                <div className="flex items-center justify-between p-4 border-b border-surface-200 dark:border-surface-700 flex-shrink-0">
+                <div className="flex items-center justify-between p-4 border-b border-pb-border flex-shrink-0">
                     <div className="flex items-center gap-3 min-w-0">
-                        <FileText className="w-5 h-5 text-primary-600 dark:text-primary-400 flex-shrink-0" />
-                        <h2 className="text-lg font-semibold text-surface-900 dark:text-surface-50 truncate">
+                        <FileText className="w-5 h-5 text-pb-accent-text flex-shrink-0" />
+                        <h2 className="text-lg font-semibold text-pb-text truncate">
                             {fileName}
                         </h2>
                     </div>
@@ -260,17 +260,17 @@ export default function MarkdownPreviewModal({
                         <a
                             href={fileUrl}
                             download={fileName}
-                            className="p-2 text-surface-500 dark:text-surface-400 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-surface-100 dark:hover:bg-surface-800 rounded-lg transition-colors"
+                            className="p-2 text-pb-muted hover:text-pb-accent-text hover:bg-pb-raised rounded-lg transition-colors"
                             title="Download"
                         >
                             <Download className="w-5 h-5" />
                         </a>
                         <button
                             onClick={onClose}
-                            className="p-2 hover:bg-surface-100 dark:hover:bg-surface-800 rounded-lg transition-colors"
+                            className="p-2 hover:bg-pb-raised rounded-lg transition-colors"
                             title="Close"
                         >
-                            <X className="w-5 h-5 text-surface-500 dark:text-surface-400" />
+                            <X className="w-5 h-5 text-pb-muted" />
                         </button>
                     </div>
                 </div>
@@ -279,15 +279,15 @@ export default function MarkdownPreviewModal({
                 <div className="flex-1 overflow-y-auto p-6 md:p-8">
                     {isLoading ? (
                         <div className="flex items-center justify-center py-12">
-                            <Loader2 className="w-8 h-8 animate-spin text-primary-600" />
+                            <Loader2 className="w-8 h-8 animate-spin text-pb-accent-text" />
                         </div>
                     ) : error ? (
                         <div className="text-center py-12">
-                            <p className="text-red-600 dark:text-red-400">{error}</p>
+                            <p className="text-danger">{error}</p>
                         </div>
                     ) : (
                         <article
-                            className="max-w-none text-surface-700 dark:text-surface-300"
+                            className="max-w-none text-pb-text"
                             dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(renderMarkdown(content), {
                                 ALLOWED_TAGS: ['p', 'br', 'b', 'i', 'em', 'strong', 'u', 's', 'strike',
                                     'ul', 'ol', 'li', 'blockquote', 'pre', 'code',

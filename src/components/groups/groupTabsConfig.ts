@@ -9,6 +9,6 @@ export interface Tab {
 
 export const groupTabs: Tab[] = [
     { value: 'feed', label: 'Feed', icon: BookOpen },
-    { value: 'assets', label: 'Assets', icon: FileText },
-    { value: 'recordings', label: 'Recordings', icon: Video },
+    { value: 'assets', label: 'Files', icon: FileText },
+    { value: 'recordings', label: 'Videos', icon: Video },
 ];

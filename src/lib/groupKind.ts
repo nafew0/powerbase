@@ -16,6 +16,15 @@ export function kindWords(kind: GroupKind) {
     return WORDS[kind];
 }
 
+/** What leaving costs, for the question before it (askFirst in src/ui). */
+export function leaveQuestion(kind: GroupKind, name: string) {
+    return {
+        title: `Leave ${name}?`,
+        text: kind === 'league' ? 'Your open requests in this league close, and a trade badge you hold in it ends. Your posts stay. You can join again.' : 'You no longer see its lessons and discussion.',
+        action: 'Leave', danger: true,
+    };
+}
+
 export function groupPath(group: { kind?: string | null; slug: string }, suffix = ''): string {
     return `${WORDS[groupKind(group)].base}/${group.slug}${suffix}`;
 }

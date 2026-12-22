@@ -52,7 +52,7 @@ Write colours only as tokens. Never put a hex value in a component. Tokens are C
 | `surface-raised` | `void-3` | `#ffffff` at 70% over `starlight` |
 | `border` | `void-3` | `#e4dfd4` |
 | `text` | `starlight` | `void` |
-| `text-muted` | `silver` | `#6b6a72` |
+| `text-muted` | `silver` | `#605f67` (5.2:1 on `surface-raised`; darkened in P9) |
 | `accent` (fills: buttons, progress) | `gold` with `void` text (9.25:1) | deep gold `#7a6542` with Starlight text (5.0:1) |
 | `accent-text` (links, highlighted words) | `gold` | `gold-metal-1` (9.8:1) |
 | `atmosphere` | nebula gradient, 60–100% | nebula gradient at 8–12%, warm |
@@ -254,6 +254,7 @@ Remove Roost's own logos (`public/logo-*.png`, `public/demo/`, `public/guide-scr
 ## 11. Accessibility
 
 - Text contrast at least 4.5:1 (gold on void is 9.25:1; never gold on starlight).
+- On Day, the words `text-success`, `text-warning` and `text-danger` use a deeper step of the same hue (`src/index.css`), because the palette values are 2 to 3:1 on Starlight. Icons, edges and fills keep the palette.
 - A visible gold focus ring (2 px, offset 2 px) on every focusable element.
 - Tap targets at least 44 × 44 px.
 - Celebrations never block the keyboard: Escape closes, focus returns to where it was.

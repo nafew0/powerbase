@@ -35,7 +35,7 @@ export function Avatar({ name, src, size = 40, tier = null, marks = [], online =
                     boxShadow: ring ? `0 0 0 2px ${HONEST.void}, 0 0 0 4px ${ring}` : undefined,
                 }}
             >
-                {src ? <img src={src} alt="" className="h-full w-full object-cover" /> : initials}
+                {src ? <img src={src} alt="" className="h-full w-full object-cover" /> : <span aria-hidden="true">{initials}</span>}
             </span>
             {marks.length > 0 && (
                 <span className="absolute -bottom-1 -right-1 flex">

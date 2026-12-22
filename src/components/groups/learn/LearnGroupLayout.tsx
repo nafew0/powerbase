@@ -4,7 +4,7 @@ import { Lock, Loader2 } from 'lucide-react';
 import { PostFeed } from '@/components/feed';
 import { useRewardContext } from '@/game';
 import { groupKind, kindWords } from '@/lib/groupKind';
-import { Button, Tabs } from '@/ui';
+import { Button, Tabs, askFirst, tell } from '@/ui';
 import { useAuth } from '@/contexts/AuthContext';
 import type { GroupWithDetails } from '@/services/group';
 import type { TabValue } from '@/components/groups/GroupTabs';
@@ -195,7 +195,7 @@ export default function LearnGroupLayout({
 
     const handleDeleteModule = async () => {
         if (!activeModule) return;
-        if (!confirm(`Are you sure you want to delete the module "${activeModule.title}"? Its lessons and files leave the classroom.`)) return;
+        if (!await askFirst({ title: `Delete “${activeModule.title}”?`, text: 'Its lessons and files leave the classroom.', action: 'Delete', danger: true })) return;
 
         try {
             await deleteModule(activeModule.id);
@@ -203,7 +203,7 @@ export default function LearnGroupLayout({
             loadModules();
         } catch (error) {
             console.error('Error deleting module:', error);
-            alert('Failed to delete module');
+            tell('The module was not deleted.', { bad: true });
         }
     };
 
@@ -232,7 +232,7 @@ export default function LearnGroupLayout({
         try {
             await reorderModules(group.id, next.map(module => module.id));
         } catch {
-            alert('The new order could not be saved.');
+            tell('The new order was not saved.', { bad: true });
         }
         void loadModules();
     };
@@ -246,13 +246,13 @@ export default function LearnGroupLayout({
         return (
             <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
                 <div className="card p-12 text-center">
-                    <div className="w-16 h-16 mx-auto mb-4 bg-surface-100 dark:bg-surface-800 rounded-full flex items-center justify-center">
-                        <Lock className="w-8 h-8 text-surface-400 dark:text-surface-500" />
+                    <div className="w-16 h-16 mx-auto mb-4 bg-pb-raised rounded-full flex items-center justify-center">
+                        <Lock className="w-8 h-8 text-pb-muted" />
                     </div>
-                    <h3 className="text-lg font-medium text-surface-900 dark:text-surface-50 mb-2">
+                    <h3 className="text-lg font-medium text-pb-text mb-2">
                         This is a private {words.one}
                     </h3>
-                    <p className="text-surface-500 dark:text-surface-400 max-w-md mx-auto">
+                    <p className="text-pb-muted max-w-md mx-auto">
                         An admin adds members to this {words.one}.
                     </p>
                 </div>
@@ -263,7 +263,7 @@ export default function LearnGroupLayout({
     if (isLoading && modules.length === 0) {
         return (
             <div className="flex items-center justify-center min-h-[60vh]">
-                <Loader2 className="w-8 h-8 text-primary-600 animate-spin" />
+                <Loader2 className="w-8 h-8 text-pb-accent-text animate-spin" />
             </div>
         );
     }

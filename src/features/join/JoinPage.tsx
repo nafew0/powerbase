@@ -93,8 +93,8 @@ export default function JoinPage() {
     const reading = /^\/join\/(library|how-it-works|rules)(\/|$)/.test(useLocation().pathname);
     return <RewardProvider>
         <main className={`relative flex min-h-screen justify-center overflow-hidden bg-pb-bg px-4 py-8 text-sm text-pb-text ${reading ? '' : 'items-center'}`}>
-            <div aria-hidden="true" className="absolute -right-32 -top-48 h-[36rem] w-[36rem] rounded-full bg-honest-nebula-glow/25 blur-3xl" />
-            <div aria-hidden="true" className="absolute -bottom-48 -left-40 h-[34rem] w-[34rem] rounded-full bg-honest-nebula-haze/35 blur-3xl" />
+            <div aria-hidden="true" className="absolute -right-32 -top-48 h-[36rem] w-[36rem] rounded-full bg-honest-nebula-glow/10 blur-3xl dark:bg-honest-nebula-glow/25" />
+            <div aria-hidden="true" className="absolute -bottom-48 -left-40 h-[34rem] w-[34rem] rounded-full bg-honest-nebula-haze/10 blur-3xl dark:bg-honest-nebula-haze/35" />
             <div aria-hidden="true" className="pb-stars pointer-events-none absolute inset-0 opacity-60" />
             <div className={`relative w-full ${reading ? 'max-w-3xl' : 'max-w-md'}`}>
                 <div className="mb-8 flex justify-center"><Logo size={44} /></div>

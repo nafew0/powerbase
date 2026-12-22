@@ -90,13 +90,14 @@ const AdminMetricsPage = lazy(() => import('./features/admin-powerbase/AdminMetr
 // Layouts - not lazy loaded for better UX
 import MainLayout from './layouts/MainLayout';
 import AuthLayout from './layouts/AuthLayout';
-import AdminLayout from './layouts/AdminLayout';
+// Only admins need this one, so it stays out of everyone's first load.
+const AdminLayout = lazy(() => import('./layouts/AdminLayout'));
 
 // Components
 import ProtectedRoute from './components/auth/ProtectedRoute';
 import AdminRoute from './components/auth/AdminRoute';
 import FeatureRoute from './components/auth/FeatureRoute';
-import { DialogHost } from './ui';
+import { DialogHost } from './ui/DialogHost';
 
 function App() {
     return (

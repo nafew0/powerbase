@@ -3,7 +3,7 @@ import { groupPath } from '@/lib/groupKind';
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, X, User, FileText, Users, Crown, Loader2 } from 'lucide-react';
-import { debounce } from 'lodash';
+import { debounce } from '@/lib/debounce';
 import { useAuth } from '@/contexts/AuthContext';
 import {
     globalSearch,
@@ -168,11 +168,21 @@ export default function GlobalSearch({
         }
     }, [autoFocus]);
 
+    // Arrow keys walk from the field through the results and back.
+    const walk = (e: React.KeyboardEvent<HTMLDivElement>) => {
+        if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+        const stops = [inputRef.current, ...(dropdownRef.current?.querySelectorAll('button') ?? [])];
+        const next = stops[stops.indexOf(document.activeElement as HTMLButtonElement) + (e.key === 'ArrowDown' ? 1 : -1)];
+        if (!next) return;
+        e.preventDefault();
+        next.focus();
+    };
+
     return (
-        <div className={`relative ${className}`}>
+        <div className={`relative ${className}`} onKeyDown={walk}>
             {/* Search Input */}
             <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-surface-400 dark:text-surface-500" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-pb-muted" />
                 <input
                     ref={inputRef}
                     type="text"
@@ -181,19 +191,20 @@ export default function GlobalSearch({
                     onFocus={() => query.trim().length >= 2 && setIsDropdownOpen(true)}
                     placeholder={placeholder}
                     aria-label={placeholder}
-                    className="w-full pl-10 pr-16 py-2 bg-surface-100 dark:bg-surface-800 border-0 rounded-lg text-sm text-surface-900 dark:text-surface-100 placeholder:text-surface-500 dark:placeholder:text-surface-400 focus:bg-white dark:focus:bg-surface-700 focus:ring-2 focus:ring-primary-500"
+                    className="min-h-11 w-full rounded-xl border-0 bg-pb-raised pl-10 pr-16 text-sm text-pb-text placeholder:text-pb-muted focus:bg-pb-surface focus:ring-2 focus:ring-pb-accent"
                     autoFocus={autoFocus}
                     name='global-search'
                 />
                 {/* Loading indicator or clear button */}
                 {isSearching && (
-                    <Loader2 aria-label="Searching" className="absolute right-9 top-1/2 -translate-y-1/2 w-4 h-4 text-surface-500 dark:text-surface-400 animate-spin" />
+                    <Loader2 aria-label="Searching" className="absolute right-11 top-[calc(50%-0.5rem)] w-4 h-4 text-pb-muted animate-spin" />
                 )}
                 {query.length > 0 && (
                     <button
                         aria-label="Clear search"
                         onClick={handleClear}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-surface-400 hover:text-surface-600 dark:hover:text-surface-300"
+                        type="button"
+                        className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center text-pb-muted hover:text-pb-text"
                     >
                         <X className="w-4 h-4" />
                     </button>
@@ -204,23 +215,23 @@ export default function GlobalSearch({
             {isDropdownOpen && query.trim().length >= 2 && (
                 <div
                     ref={dropdownRef}
-                    className="absolute top-full left-0 right-0 mt-2 bg-white dark:bg-surface-800 border border-surface-200 dark:border-surface-700 rounded-lg shadow-elevated z-50 max-h-[70vh] overflow-y-auto"
+                    className="absolute top-full left-0 right-0 mt-2 bg-pb-surface border border-pb-border rounded-2xl z-50 max-h-[70vh] overflow-y-auto"
                 >
                     {isSearching && !hasResults ? (
-                        <div className="p-4 text-center text-surface-500 dark:text-surface-400">
+                        <div className="p-4 text-center text-pb-muted">
                             <Loader2 className="w-5 h-5 animate-spin mx-auto mb-2" />
-                            <span className="text-sm">Searching...</span>
+                            <span className="text-sm">Searching…</span>
                         </div>
                     ) : !hasResults ? (
-                        <div className="p-4 text-center text-surface-500 dark:text-surface-400 text-sm">
-                            No results found for "{query}"
+                        <div className="p-4 text-center text-pb-muted text-sm">
+                            Nothing matches “{query}”. In the directory you can also search by trade and area.
                         </div>
                     ) : (
                         <div className="py-2">
                             {/* Users Section */}
                             {results.users.length > 0 && (
                                 <div>
-                                    <div className="px-3 py-1.5 text-xs font-semibold text-surface-500 dark:text-surface-400 uppercase tracking-wide">
+                                    <div className="px-3 py-1.5 text-xs font-semibold text-pb-muted">
                                         Members
                                     </div>
                                     {results.users.map((user) => (
@@ -237,9 +248,9 @@ export default function GlobalSearch({
                             {results.posts.length > 0 && (
                                 <div>
                                     {results.users.length > 0 && (
-                                        <div className="border-t border-surface-100 dark:border-surface-700 my-1" />
+                                        <div className="border-t border-pb-border my-1" />
                                     )}
-                                    <div className="px-3 py-1.5 text-xs font-semibold text-surface-500 dark:text-surface-400 uppercase tracking-wide">
+                                    <div className="px-3 py-1.5 text-xs font-semibold text-pb-muted">
                                         Posts
                                     </div>
                                     {results.posts.map((post) => (
@@ -256,9 +267,9 @@ export default function GlobalSearch({
                             {results.groups.length > 0 && (
                                 <div>
                                     {(results.users.length > 0 || results.posts.length > 0) && (
-                                        <div className="border-t border-surface-100 dark:border-surface-700 my-1" />
+                                        <div className="border-t border-pb-border my-1" />
                                     )}
-                                    <div className="px-3 py-1.5 text-xs font-semibold text-surface-500 dark:text-surface-400 uppercase tracking-wide">
+                                    <div className="px-3 py-1.5 text-xs font-semibold text-pb-muted">
                                         Leagues and classrooms
                                     </div>
                                     {results.groups.map((group) => (
@@ -290,7 +301,7 @@ function UserResult({
     return (
         <button
             onClick={onClick}
-            className="w-full flex items-center gap-3 px-3 py-2 hover:bg-surface-50 dark:hover:bg-surface-700/50 transition-colors text-left"
+            className="w-full flex items-center gap-3 min-h-11 px-3 py-2 hover:bg-pb-raised/50 transition-colors text-left focus-visible:ring-inset focus-visible:ring-offset-0"
         >
             <div className="relative flex-shrink-0">
                 {user.avatar_url ? (
@@ -300,19 +311,19 @@ function UserResult({
                         className="w-8 h-8 rounded-full object-cover"
                     />
                 ) : (
-                    <div className="w-8 h-8 rounded-full bg-primary-100 dark:bg-primary-900/50 flex items-center justify-center">
-                        <User className="w-4 h-4 text-primary-600 dark:text-primary-400" />
+                    <div className="w-8 h-8 rounded-full bg-pb-accent/15 flex items-center justify-center">
+                        <User className="w-4 h-4 text-pb-accent-text" />
                     </div>
                 )}
                 {user.is_online && (
-                    <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-green-500 border-2 border-white dark:border-surface-800 rounded-full" />
+                    <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-success border-2 border-pb-border rounded-full" />
                 )}
             </div>
             <div className="flex-1 min-w-0">
-                <div className="text-sm font-medium text-surface-900 dark:text-surface-100 truncate">
+                <div className="text-sm font-medium text-pb-text truncate">
                     {user.display_name}
                 </div>
-                <div className="text-xs text-surface-500 dark:text-surface-400 truncate">
+                <div className="text-xs text-pb-muted truncate">
                     @{user.username}
                 </div>
             </div>
@@ -331,23 +342,23 @@ function PostResult({
     return (
         <button
             onClick={onClick}
-            className="w-full flex items-start gap-3 px-3 py-2 hover:bg-surface-50 dark:hover:bg-surface-700/50 transition-colors text-left"
+            className="w-full flex items-start gap-3 min-h-11 px-3 py-2 hover:bg-pb-raised/50 transition-colors text-left focus-visible:ring-inset focus-visible:ring-offset-0"
         >
-            <div className="flex-shrink-0 w-8 h-8 rounded-lg bg-surface-100 dark:bg-surface-700 flex items-center justify-center">
-                <FileText className="w-4 h-4 text-surface-500 dark:text-surface-400" />
+            <div className="flex-shrink-0 w-8 h-8 rounded-lg bg-pb-raised flex items-center justify-center">
+                <FileText className="w-4 h-4 text-pb-muted" />
             </div>
             <div className="flex-1 min-w-0">
-                <div className="text-sm font-medium text-surface-900 dark:text-surface-100 truncate">
+                <div className="text-sm font-medium text-pb-text truncate">
                     {post.title || truncateText(post.content, 50)}
                 </div>
-                <div className="text-xs text-surface-500 dark:text-surface-400 truncate flex items-center gap-1">
+                <div className="text-xs text-pb-muted truncate flex items-center gap-1">
                     <span>by {post.author.display_name}</span>
                     {post.group_name && (
                         <>
                             <span>in</span>
                             <span className="font-medium">{post.group_name}</span>
                             {PB_FEATURES.payments && post.group_is_premium && (
-                                <Crown className="w-3 h-3 text-amber-500" />
+                                <Crown className="w-3 h-3 text-warning" />
                             )}
                         </>
                     )}
@@ -372,7 +383,7 @@ function GroupResult({
     return (
         <button
             onClick={onClick}
-            className="w-full flex items-center gap-3 px-3 py-2 hover:bg-surface-50 dark:hover:bg-surface-700/50 transition-colors text-left"
+            className="w-full flex items-center gap-3 min-h-11 px-3 py-2 hover:bg-pb-raised/50 transition-colors text-left focus-visible:ring-inset focus-visible:ring-offset-0"
         >
             <div className="relative flex-shrink-0">
                 {group.avatar_url ? (
@@ -382,26 +393,26 @@ function GroupResult({
                         className="w-8 h-8 rounded-lg object-cover"
                     />
                 ) : (
-                    <div className="w-8 h-8 rounded-lg bg-primary-100 dark:bg-primary-900/50 flex items-center justify-center">
-                        <Users className="w-4 h-4 text-primary-600 dark:text-primary-400" />
+                    <div className="w-8 h-8 rounded-lg bg-pb-accent/15 flex items-center justify-center">
+                        <Users className="w-4 h-4 text-pb-accent-text" />
                     </div>
                 )}
                 {PB_FEATURES.payments && group.is_premium && (
-                    <span className="absolute -top-1 -right-1 w-4 h-4 bg-amber-500 rounded-full flex items-center justify-center">
+                    <span className="absolute -top-1 -right-1 w-4 h-4 bg-warning rounded-full flex items-center justify-center">
                         <Crown className="w-2.5 h-2.5 text-white" />
                     </span>
                 )}
             </div>
             <div className="flex-1 min-w-0">
-                <div className="text-sm font-medium text-surface-900 dark:text-surface-100 truncate flex items-center gap-1.5">
+                <div className="text-sm font-medium text-pb-text truncate flex items-center gap-1.5">
                     {group.name}
                     {isLocked && (
-                        <span className="text-xs font-normal text-amber-600 dark:text-amber-400">
+                        <span className="text-xs font-normal text-warning">
                             (Premium)
                         </span>
                     )}
                 </div>
-                <div className="text-xs text-surface-500 dark:text-surface-400 truncate">
+                <div className="text-xs text-pb-muted truncate">
                     {group.member_count} {group.member_count === 1 ? 'member' : 'members'}
                     {group.description && ` • ${truncateText(group.description, 40)}`}
                 </div>

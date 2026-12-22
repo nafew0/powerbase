@@ -1,3 +1,5 @@
+import { MemberAvatar } from '@/components/common/MemberAvatar';
+import { askFirst, tell } from '@/ui';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Users, Crown, Shield, ChevronRight, MoreVertical, UserMinus, ShieldPlus, ShieldMinus, Loader2 } from 'lucide-react';
@@ -115,12 +117,13 @@ export default function GroupMembers({
             onMemberChange?.();
         } catch (error) {
             console.error('Error updating role:', error);
-            alert(error instanceof Error ? error.message : 'Failed to update role');
+            tell(error instanceof Error ? error.message : 'The role was not changed.', { bad: true });
         }
     };
 
     const handleRemoveMember = async (memberId: string) => {
-        if (!confirm('Are you sure you want to remove this member?')) return;
+        const name = members.find(member => member.user_id === memberId)?.profile.display_name ?? 'this member';
+        if (!await askFirst({ title: `Remove ${name}?`, text: 'They leave this group. Their account and posts stay.', action: 'Remove', danger: true })) return;
 
         try {
             await removeMember(groupId, memberId);
@@ -130,16 +133,16 @@ export default function GroupMembers({
             onMemberChange?.();
         } catch (error) {
             console.error('Error removing member:', error);
-            alert(error instanceof Error ? error.message : 'Failed to remove member');
+            tell(error instanceof Error ? error.message : 'The member was not removed.', { bad: true });
         }
     };
 
     const getRoleIcon = (role: GroupRole) => {
         switch (role) {
             case 'admin':
-                return <Crown className="w-3.5 h-3.5 text-primary-500" />;
+                return <Crown className="w-3.5 h-3.5 text-pb-accent-text" />;
             case 'moderator':
-                return <Shield className="w-3.5 h-3.5 text-amber-500" />;
+                return <Shield className="w-3.5 h-3.5 text-warning" />;
             default:
                 return null;
         }
@@ -148,16 +151,16 @@ export default function GroupMembers({
     if (isLoading) {
         return (
             <div className="card p-6">
-                <h3 className="font-semibold text-surface-900 dark:text-surface-50 mb-4 flex items-center gap-2">
+                <h3 className="font-semibold text-pb-text mb-4 flex items-center gap-2">
                     <Users className="w-5 h-5" />
                     Members
                 </h3>
                 <div className="space-y-3">
                     {[...Array(3)].map((_, i) => (
                         <div key={i} className="flex items-center gap-3 animate-pulse">
-                            <div className="w-8 h-8 rounded-full bg-surface-200 dark:bg-surface-700" />
+                            <div className="w-8 h-8 rounded-full bg-pb-raised" />
                             <div className="flex-1">
-                                <div className="h-4 w-24 bg-surface-200 dark:bg-surface-700 rounded" />
+                                <div className="h-4 w-24 bg-pb-raised rounded" />
                             </div>
                         </div>
                     ))}
@@ -169,7 +172,7 @@ export default function GroupMembers({
     if (compact) {
         return (
             <div className="card p-6">
-                <h3 className="font-semibold text-surface-900 dark:text-surface-50 mb-4 flex items-center gap-2">
+                <h3 className="font-semibold text-pb-text mb-4 flex items-center gap-2">
                     <Users className="w-5 h-5" />
                     Members
                 </h3>
@@ -187,13 +190,11 @@ export default function GroupMembers({
                                     className="w-8 h-8 rounded-full object-cover"
                                 />
                             ) : (
-                                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center text-white text-sm font-medium">
-                                    {member.profile.display_name.charAt(0).toUpperCase()}
-                                </div>
+                                <MemberAvatar name={member.profile.display_name} className="h-8 w-8 text-sm" />
                             )}
                             <div className="flex-1 min-w-0">
                                 <div className="flex items-center gap-1.5">
-                                    <span className="text-sm font-medium text-surface-700 dark:text-surface-300 truncate group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
+                                    <span className="text-sm font-medium text-pb-text truncate group-hover:text-pb-accent-text transition-colors">
                                         {member.profile.display_name}
                                     </span>
                                     {member.role && getRoleIcon(member.role)}
@@ -205,7 +206,7 @@ export default function GroupMembers({
                 {hasMore && (
                     <Link
                         to={PB_FEATURES.directory ? `/directory?league=${groupId}` : '/members'}
-                        className="flex items-center justify-center gap-1 mt-4 pt-4 border-t border-surface-100 dark:border-surface-700 text-sm text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 font-medium"
+                        className="flex items-center justify-center gap-1 mt-4 pt-4 border-t border-pb-border text-sm text-pb-accent-text hover:text-pb-accent-text font-medium"
                     >
                         {PB_FEATURES.directory ? 'Open the directory' : 'View all members'}
                         <ChevronRight className="w-4 h-4" />
@@ -218,17 +219,17 @@ export default function GroupMembers({
     // Full member list view
     return (
         <div className="card">
-            <div className="p-6 border-b border-surface-100 dark:border-surface-700">
-                <h3 className="font-semibold text-surface-900 dark:text-surface-50 flex items-center gap-2">
+            <div className="p-6 border-b border-pb-border">
+                <h3 className="font-semibold text-pb-text flex items-center gap-2">
                     <Users className="w-5 h-5" />
                     Members ({members.length}{hasMore ? '+' : ''})
                 </h3>
             </div>
-            <div className="divide-y divide-surface-100 dark:divide-surface-700">
+            <div className="divide-y divide-pb-border">
                 {members.map((member) => (
                     <div
                         key={member.id}
-                        className="flex items-center gap-4 p-4 hover:bg-surface-50 dark:hover:bg-surface-800"
+                        className="flex items-center gap-4 p-4 hover:bg-pb-raised/50"
                     >
                         <Link
                             to={`/profile/${member.profile.username}`}
@@ -241,18 +242,16 @@ export default function GroupMembers({
                                     className="w-10 h-10 rounded-full object-cover"
                                 />
                             ) : (
-                                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center text-white font-medium">
-                                    {member.profile.display_name.charAt(0).toUpperCase()}
-                                </div>
+                                <MemberAvatar name={member.profile.display_name} />
                             )}
                             <div className="flex-1 min-w-0">
                                 <div className="flex items-center gap-2">
-                                    <span className="font-medium text-surface-900 dark:text-surface-100 truncate group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
+                                    <span className="font-medium text-pb-text truncate group-hover:text-pb-accent-text transition-colors">
                                         {member.profile.display_name}
                                     </span>
                                     {member.role && getRoleIcon(member.role)}
                                 </div>
-                                <span className="text-sm text-surface-500 dark:text-surface-400">
+                                <span className="text-sm text-pb-muted">
                                     @{member.profile.username}
                                 </span>
                             </div>
@@ -261,9 +260,9 @@ export default function GroupMembers({
                         {/* Role badge */}
                         <span className={`
                             text-xs px-2 py-1 rounded-full font-medium
-                            ${member.role === 'admin' ? 'bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400' :
-                                member.role === 'moderator' ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400' :
-                                    'bg-surface-100 dark:bg-surface-800 text-surface-600 dark:text-surface-400'}
+                            ${member.role === 'admin' ? 'bg-pb-accent/15 text-pb-accent-text' :
+                                member.role === 'moderator' ? 'bg-warning/15 text-warning' :
+                                    'bg-pb-raised text-pb-muted'}
                         `}>
                             {member.role && (member.role.charAt(0).toUpperCase() + member.role.slice(1))}
                         </span>
@@ -273,43 +272,44 @@ export default function GroupMembers({
                             <div className="relative">
                                 <button
                                     onClick={() => setMenuOpen(menuOpen === member.id ? null : member.id)}
-                                    className="p-2 hover:bg-surface-100 dark:hover:bg-surface-700 rounded-lg transition-colors"
+                                    aria-label={`Actions for ${member.profile.display_name}`}
+                                    className="btn-ghost min-h-11 min-w-11 p-2"
                                 >
-                                    <MoreVertical className="w-4 h-4 text-surface-400 dark:text-surface-500" />
+                                    <MoreVertical className="w-4 h-4 text-pb-muted" />
                                 </button>
 
                                 {menuOpen === member.id && (
-                                    <div className="absolute right-0 top-full mt-1 w-48 bg-white dark:bg-surface-800 rounded-lg shadow-lg border border-surface-200 dark:border-surface-700 py-1 z-10">
+                                    <div className="absolute right-0 top-full mt-1 w-48 bg-pb-surface rounded-lg border border-pb-border py-1 z-10">
                                         {canPromote && member.role === 'member' && (
                                             <button
                                                 onClick={() => handleRoleChange(member.user_id, 'moderator')}
-                                                className="w-full flex items-center gap-2 px-4 py-2 text-sm text-surface-700 dark:text-surface-300 hover:bg-surface-50 dark:hover:bg-surface-700"
+                                                className="w-full flex items-center gap-2 px-4 py-2 text-sm text-pb-text hover:bg-pb-raised/50"
                                             >
                                                 <ShieldPlus className="w-4 h-4" />
-                                                Make Moderator
+                                                Make moderator
                                             </button>
                                         )}
                                         {canPromote && member.role === 'moderator' && (
                                             <>
                                                 <button
                                                     onClick={() => handleRoleChange(member.user_id, 'admin')}
-                                                    className="w-full flex items-center gap-2 px-4 py-2 text-sm text-surface-700 dark:text-surface-300 hover:bg-surface-50 dark:hover:bg-surface-700"
+                                                    className="w-full flex items-center gap-2 px-4 py-2 text-sm text-pb-text hover:bg-pb-raised/50"
                                                 >
                                                     <Crown className="w-4 h-4" />
-                                                    Make Admin
+                                                    Make admin
                                                 </button>
                                                 <button
                                                     onClick={() => handleRoleChange(member.user_id, 'member')}
-                                                    className="w-full flex items-center gap-2 px-4 py-2 text-sm text-surface-700 dark:text-surface-300 hover:bg-surface-50 dark:hover:bg-surface-700"
+                                                    className="w-full flex items-center gap-2 px-4 py-2 text-sm text-pb-text hover:bg-pb-raised/50"
                                                 >
                                                     <ShieldMinus className="w-4 h-4" />
-                                                    Remove Moderator
+                                                    Remove as moderator
                                                 </button>
                                             </>
                                         )}
                                         <button
                                             onClick={() => handleRemoveMember(member.user_id)}
-                                            className="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20"
+                                            className="w-full flex items-center gap-2 px-4 py-2 text-sm text-danger hover:bg-danger/15"
                                         >
                                             <UserMinus className="w-4 h-4" />
                                             Remove member
@@ -325,12 +325,12 @@ export default function GroupMembers({
                 {hasMore && (
                     <div ref={observerTarget} className="py-6 text-center">
                         {loadingMore ? (
-                            <div className="flex items-center justify-center gap-2 text-surface-500 dark:text-surface-400">
+                            <div className="flex items-center justify-center gap-2 text-pb-muted">
                                 <Loader2 className="w-5 h-5 animate-spin" />
                                 <span className="text-sm">Loading more members...</span>
                             </div>
                         ) : (
-                            <span className="text-sm text-surface-400 dark:text-surface-500">
+                            <span className="text-sm text-pb-muted">
                                 Scroll for more
                             </span>
                         )}

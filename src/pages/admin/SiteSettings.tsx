@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import type { FeatureAccess } from '@/contexts/SiteSettingsContext';
 
+const BRAND_COLOR: boolean = false;
 const COLOR_PRESETS = [
     { name: 'Sky Blue', value: '#0ea5e9' },
     { name: 'Indigo', value: '#6366f1' },
@@ -59,9 +60,9 @@ export default function AdminSiteSettings() {
                 ...(PB_FEATURES.roadmap && { feature_roadmap: form.feature_roadmap }),
                 ...(PB_FEATURES.showcase && { feature_showcase: form.feature_showcase }),
             });
-            setMessage({ type: 'success', text: 'Settings saved successfully!' });
+            setMessage({ type: 'success', text: 'Saved.' });
         } catch (err) {
-            setMessage({ type: 'error', text: err instanceof Error ? err.message : 'Failed to save settings' });
+            setMessage({ type: 'error', text: err instanceof Error ? err.message : 'The settings were not saved.' });
         } finally {
             setIsSaving(false);
         }
@@ -91,20 +92,20 @@ export default function AdminSiteSettings() {
     return (
         <div className="space-y-6">
             {/* Header */}
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h1 className="text-2xl font-bold text-surface-900 dark:text-surface-100">Site Settings</h1>
-                    <p className="text-sm text-surface-500 dark:text-surface-400 mt-1">
-                        Customize your community's branding and appearance
+                    <h1 className="text-2xl text-pb-text">Site settings</h1>
+                    <p className="text-sm text-pb-muted mt-1">
+                        The name, logo and support address people see.
                     </p>
                 </div>
                 <button
                     onClick={handleSave}
                     disabled={isSaving}
-                    className="inline-flex items-center gap-2 px-4 py-2 bg-primary-500 hover:bg-primary-600 text-white rounded-lg text-sm font-medium transition-colors disabled:opacity-50"
+                    className="btn-primary min-h-11"
                 >
                     {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-                    Save Changes
+                    Save
                 </button>
             </div>
 
@@ -112,8 +113,8 @@ export default function AdminSiteSettings() {
             {message && (
                 <div className={`flex items-center gap-2 p-3 rounded-lg text-sm ${
                     message.type === 'success'
-                        ? 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-800'
-                        : 'bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-800'
+                        ? 'border border-success/40 bg-success/15 text-pb-text'
+                        : 'border border-danger/40 bg-danger/15 text-pb-text'
                 }`}>
                     {message.type === 'success' ? <Check className="w-4 h-4" /> : <X className="w-4 h-4" />}
                     {message.text}
@@ -123,46 +124,49 @@ export default function AdminSiteSettings() {
             {/* Site Identity */}
             <div className="card p-6">
                 <div className="flex items-center gap-2 mb-4">
-                    <Type className="w-5 h-5 text-primary-500" />
-                    <h2 className="text-lg font-semibold text-surface-900 dark:text-surface-100">Site Identity</h2>
+                    <Type className="w-5 h-5 text-pb-accent-text" />
+                    <h2 className="text-lg font-semibold text-pb-text">Name</h2>
                 </div>
 
                 <div className="space-y-4">
                     <div>
-                        <label className="block text-sm font-medium text-surface-700 dark:text-surface-300 mb-1">
-                            Site Name
+                        <label className="block text-sm font-medium text-pb-text mb-1">
+                            Name
                         </label>
                         <input
+ aria-label="Name"
                             type="text"
                             value={form.site_name}
                             onChange={e => setForm(prev => ({ ...prev, site_name: e.target.value }))}
-                            className="w-full px-3 py-2 bg-white dark:bg-surface-800 border border-surface-200 dark:border-surface-700 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                            className="input"
                             placeholder="My Community"
                         />
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-surface-700 dark:text-surface-300 mb-1">
+                        <label className="block text-sm font-medium text-pb-text mb-1">
                             Tagline
                         </label>
                         <input
+ aria-label="Tagline"
                             type="text"
                             value={form.site_tagline}
                             onChange={e => setForm(prev => ({ ...prev, site_tagline: e.target.value }))}
-                            className="w-full px-3 py-2 bg-white dark:bg-surface-800 border border-surface-200 dark:border-surface-700 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                            className="input"
                             placeholder="Learn, Build, Grow Together"
                         />
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-surface-700 dark:text-surface-300 mb-1">
+                        <label className="block text-sm font-medium text-pb-text mb-1">
                             Description
                         </label>
                         <textarea
+ aria-label="Description"
                             value={form.site_description}
                             onChange={e => setForm(prev => ({ ...prev, site_description: e.target.value }))}
                             rows={2}
-                            className="w-full px-3 py-2 bg-white dark:bg-surface-800 border border-surface-200 dark:border-surface-700 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent resize-none"
+                            className="input resize-none"
                             placeholder="A community platform for learning and growing together."
                         />
                     </div>
@@ -172,21 +176,21 @@ export default function AdminSiteSettings() {
             {/* Logos */}
             <div className="card p-6">
                 <div className="flex items-center gap-2 mb-4">
-                    <Image className="w-5 h-5 text-primary-500" />
-                    <h2 className="text-lg font-semibold text-surface-900 dark:text-surface-100">Logos</h2>
+                    <Image className="w-5 h-5 text-pb-accent-text" />
+                    <h2 className="text-lg font-semibold text-pb-text">Logos</h2>
                 </div>
 
                 <div className="grid md:grid-cols-3 gap-6">
                     {/* Light Logo */}
                     <div>
-                        <label className="block text-sm font-medium text-surface-700 dark:text-surface-300 mb-2">
-                            Logo (Light Theme)
+                        <label className="block text-sm font-medium text-pb-text mb-2">
+                            Logo on Day
                         </label>
-                        <div className="border-2 border-dashed border-surface-200 dark:border-surface-700 rounded-lg p-4 text-center">
+                        <div className="border-2 border-dashed border-pb-border rounded-lg p-4 text-center">
                             {form.logo_url ? (
                                 <img src={form.logo_url} alt="Logo" className="h-16 mx-auto mb-2 object-contain" />
                             ) : (
-                                <div className="h-16 flex items-center justify-center text-surface-400">
+                                <div className="h-16 flex items-center justify-center text-pb-muted">
                                     <Image className="w-8 h-8" />
                                 </div>
                             )}
@@ -194,7 +198,7 @@ export default function AdminSiteSettings() {
                             <button
                                 onClick={() => logoRef.current?.click()}
                                 disabled={isUploading === 'logo'}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs bg-surface-100 dark:bg-surface-800 hover:bg-surface-200 dark:hover:bg-surface-700 text-surface-700 dark:text-surface-300 rounded-md transition-colors disabled:opacity-50"
+                                className="btn-secondary min-h-11"
                             >
                                 {isUploading === 'logo' ? <Loader2 className="w-3 h-3 animate-spin" /> : <Upload className="w-3 h-3" />}
                                 Upload
@@ -204,14 +208,14 @@ export default function AdminSiteSettings() {
 
                     {/* Dark Logo */}
                     <div>
-                        <label className="block text-sm font-medium text-surface-700 dark:text-surface-300 mb-2">
-                            Logo (Dark Theme)
+                        <label className="block text-sm font-medium text-pb-text mb-2">
+                            Logo on Night
                         </label>
-                        <div className="border-2 border-dashed border-surface-200 dark:border-surface-700 rounded-lg p-4 text-center bg-surface-900 dark:bg-surface-800">
+                        <div className="border-2 border-dashed border-pb-border rounded-lg p-4 text-center bg-surface-900">
                             {form.logo_dark_url ? (
-                                <img src={form.logo_dark_url} alt="Dark Logo" className="h-16 mx-auto mb-2 object-contain" />
+                                <img src={form.logo_dark_url} alt="Logo on Night" className="h-16 mx-auto mb-2 object-contain" />
                             ) : (
-                                <div className="h-16 flex items-center justify-center text-surface-500">
+                                <div className="h-16 flex items-center justify-center text-pb-muted">
                                     <Image className="w-8 h-8" />
                                 </div>
                             )}
@@ -219,7 +223,7 @@ export default function AdminSiteSettings() {
                             <button
                                 onClick={() => logoDarkRef.current?.click()}
                                 disabled={isUploading === 'logo_dark'}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs bg-surface-700 hover:bg-surface-600 text-surface-200 rounded-md transition-colors disabled:opacity-50"
+                                className="inline-flex min-h-11 items-center gap-1.5 px-3 text-xs bg-surface-700 text-surface-200 rounded-xl transition-colors disabled:opacity-50"
                             >
                                 {isUploading === 'logo_dark' ? <Loader2 className="w-3 h-3 animate-spin" /> : <Upload className="w-3 h-3" />}
                                 Upload
@@ -229,14 +233,14 @@ export default function AdminSiteSettings() {
 
                     {/* Favicon */}
                     <div>
-                        <label className="block text-sm font-medium text-surface-700 dark:text-surface-300 mb-2">
-                            Favicon
+                        <label className="block text-sm font-medium text-pb-text mb-2">
+                            Browser icon
                         </label>
-                        <div className="border-2 border-dashed border-surface-200 dark:border-surface-700 rounded-lg p-4 text-center">
+                        <div className="border-2 border-dashed border-pb-border rounded-lg p-4 text-center">
                             {form.favicon_url ? (
                                 <img src={form.favicon_url} alt="Favicon" className="h-16 w-16 mx-auto mb-2 object-contain" />
                             ) : (
-                                <div className="h-16 flex items-center justify-center text-surface-400">
+                                <div className="h-16 flex items-center justify-center text-pb-muted">
                                     <Globe className="w-8 h-8" />
                                 </div>
                             )}
@@ -244,28 +248,29 @@ export default function AdminSiteSettings() {
                             <button
                                 onClick={() => faviconRef.current?.click()}
                                 disabled={isUploading === 'favicon'}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs bg-surface-100 dark:bg-surface-800 hover:bg-surface-200 dark:hover:bg-surface-700 text-surface-700 dark:text-surface-300 rounded-md transition-colors disabled:opacity-50"
+                                className="btn-secondary min-h-11"
                             >
                                 {isUploading === 'favicon' ? <Loader2 className="w-3 h-3 animate-spin" /> : <Upload className="w-3 h-3" />}
                                 Upload
                             </button>
                         </div>
-                        <p className="text-xs text-surface-400 mt-1">Recommended: 32x32 or 64x64 PNG</p>
+                        <p className="text-xs text-pb-muted mt-1">A PNG of 32 × 32 or 64 × 64 pixels.</p>
                     </div>
                 </div>
             </div>
 
-            {/* Primary Color */}
-            <div className="card p-6">
+            {/* Roost's colour picker. PowerBase's colours are the HONEST tokens in
+                src/index.css, so a choice here would change nothing: hidden, code kept. */}
+            {BRAND_COLOR && <div className="card p-6">
                 <div className="flex items-center gap-2 mb-4">
-                    <Palette className="w-5 h-5 text-primary-500" />
-                    <h2 className="text-lg font-semibold text-surface-900 dark:text-surface-100">Brand Color</h2>
+                    <Palette className="w-5 h-5 text-pb-accent-text" />
+                    <h2 className="text-lg font-semibold text-pb-text">Brand Color</h2>
                 </div>
 
                 <div className="space-y-4">
                     {/* Color presets */}
                     <div>
-                        <label className="block text-sm font-medium text-surface-700 dark:text-surface-300 mb-2">
+                        <label className="block text-sm font-medium text-pb-text mb-2">
                             Presets
                         </label>
                         <div className="flex flex-wrap gap-2">
@@ -275,13 +280,13 @@ export default function AdminSiteSettings() {
                                     onClick={() => setForm(prev => ({ ...prev, primary_color: preset.value }))}
                                     className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
                                         form.primary_color === preset.value
-                                            ? 'border-surface-900 dark:border-white ring-2 ring-offset-2 ring-surface-400'
-                                            : 'border-surface-200 dark:border-surface-700 hover:border-surface-400'
+                                            ? 'border-pb-border ring-2 ring-offset-2 ring-pb-border'
+                                            : 'border-pb-border hover:border-pb-border'
                                     }`}
                                     title={preset.name}
                                 >
                                     <span
-                                        className="w-4 h-4 rounded-full border border-black/10"
+                                        className="w-4 h-4 rounded-full border border-pb-accent/40"
                                         style={{ backgroundColor: preset.value }}
                                     />
                                     {preset.name}
@@ -292,14 +297,15 @@ export default function AdminSiteSettings() {
 
                     {/* Custom color */}
                     <div className="flex items-center gap-3">
-                        <label className="text-sm font-medium text-surface-700 dark:text-surface-300">
+                        <label className="text-sm font-medium text-pb-text">
                             Custom
                         </label>
                         <input
+ aria-label="Custom"
                             type="color"
                             value={form.primary_color}
                             onChange={e => setForm(prev => ({ ...prev, primary_color: e.target.value }))}
-                            className="w-10 h-10 rounded-lg cursor-pointer border border-surface-200 dark:border-surface-700"
+                            className="w-10 h-10 rounded-lg cursor-pointer border border-pb-border"
                         />
                         <input
                             type="text"
@@ -310,12 +316,12 @@ export default function AdminSiteSettings() {
                                     setForm(prev => ({ ...prev, primary_color: val }));
                                 }
                             }}
-                            className="w-28 px-3 py-2 bg-white dark:bg-surface-800 border border-surface-200 dark:border-surface-700 rounded-lg text-sm font-mono"
+                            className="w-28 px-3 py-2 bg-pb-surface border border-pb-border rounded-lg text-sm font-mono"
                             placeholder="#0ea5e9"
                         />
                         {/* Preview */}
                         <div className="flex items-center gap-2 ml-4">
-                            <span className="text-xs text-surface-500">Preview:</span>
+                            <span className="text-xs text-pb-muted">Preview:</span>
                             <button
                                 className="px-4 py-1.5 rounded-lg text-white text-xs font-medium"
                                 style={{ backgroundColor: form.primary_color }}
@@ -331,38 +337,40 @@ export default function AdminSiteSettings() {
                         </div>
                     </div>
                 </div>
-            </div>
+            </div>}
 
             {/* Support */}
             <div className="card p-6">
                 <div className="flex items-center gap-2 mb-4">
-                    <Globe className="w-5 h-5 text-primary-500" />
-                    <h2 className="text-lg font-semibold text-surface-900 dark:text-surface-100">Support</h2>
+                    <Globe className="w-5 h-5 text-pb-accent-text" />
+                    <h2 className="text-lg font-semibold text-pb-text">Support</h2>
                 </div>
 
                 <div className="grid md:grid-cols-2 gap-4">
                     <div>
-                        <label className="block text-sm font-medium text-surface-700 dark:text-surface-300 mb-1">
-                            Support Email
+                        <label className="block text-sm font-medium text-pb-text mb-1">
+                            Support email
                         </label>
                         <input
+ aria-label="Support email"
                             type="email"
                             value={form.support_email}
                             onChange={e => setForm(prev => ({ ...prev, support_email: e.target.value }))}
-                            className="w-full px-3 py-2 bg-white dark:bg-surface-800 border border-surface-200 dark:border-surface-700 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                            className="input"
                             placeholder="support@example.com"
                         />
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-surface-700 dark:text-surface-300 mb-1">
-                            Support URL
+                        <label className="block text-sm font-medium text-pb-text mb-1">
+                            Support page
                         </label>
                         <input
+ aria-label="Support page"
                             type="url"
                             value={form.support_url}
                             onChange={e => setForm(prev => ({ ...prev, support_url: e.target.value }))}
-                            className="w-full px-3 py-2 bg-white dark:bg-surface-800 border border-surface-200 dark:border-surface-700 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                            className="input"
                             placeholder="https://support.example.com"
                         />
                     </div>
@@ -373,10 +381,10 @@ export default function AdminSiteSettings() {
             {(PB_FEATURES.liveRoom || PB_FEATURES.activations || PB_FEATURES.roadmap || PB_FEATURES.showcase) && (
             <div className="card p-6">
                 <div className="flex items-center gap-2 mb-4">
-                    <Puzzle className="w-5 h-5 text-primary-500" />
-                    <h2 className="text-lg font-semibold text-surface-900 dark:text-surface-100">Feature Modules</h2>
+                    <Puzzle className="w-5 h-5 text-pb-accent-text" />
+                    <h2 className="text-lg font-semibold text-pb-text">Feature Modules</h2>
                 </div>
-                <p className="text-sm text-surface-500 dark:text-surface-400 mb-4">
+                <p className="text-sm text-pb-muted mb-4">
                     Enable or disable features and control who can access them.
                 </p>
 
@@ -390,20 +398,20 @@ export default function AdminSiteSettings() {
                         const Icon = feature.icon;
                         const value = (form[feature.key] || 'all') as FeatureAccess;
                         return (
-                            <div key={feature.key} className="flex items-center justify-between p-3 bg-surface-50 dark:bg-surface-800/50 rounded-lg">
+                            <div key={feature.key} className="flex items-center justify-between p-3 bg-pb-raised/50 rounded-lg">
                                 <div className="flex items-center gap-3">
-                                    <div className="p-2 bg-white dark:bg-surface-700 rounded-lg">
-                                        <Icon className="w-4 h-4 text-surface-600 dark:text-surface-300" />
+                                    <div className="p-2 bg-pb-surface rounded-lg">
+                                        <Icon className="w-4 h-4 text-pb-muted" />
                                     </div>
                                     <div>
-                                        <p className="text-sm font-medium text-surface-900 dark:text-surface-100">{feature.name}</p>
-                                        <p className="text-xs text-surface-500 dark:text-surface-400">{feature.description}</p>
+                                        <p className="text-sm font-medium text-pb-text">{feature.name}</p>
+                                        <p className="text-xs text-pb-muted">{feature.description}</p>
                                     </div>
                                 </div>
                                 <select
                                     value={value}
                                     onChange={e => setForm(prev => ({ ...prev, [feature.key]: e.target.value as FeatureAccess }))}
-                                    className="px-3 py-1.5 bg-white dark:bg-surface-800 border border-surface-200 dark:border-surface-700 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                                    className="px-3 py-1.5 bg-pb-surface border border-pb-border rounded-lg text-sm focus:ring-2 focus:ring-pb-accent focus:border-transparent"
                                 >
                                     <option value="all">Everyone</option>
                                     {PB_FEATURES.payments && <option value="premium_only">Premium Only</option>}

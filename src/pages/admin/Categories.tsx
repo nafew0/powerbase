@@ -3,7 +3,6 @@ import {
     Plus,
     Edit2,
     Trash2,
-    GripVertical,
     X,
     Check,
     Tag,
@@ -14,6 +13,7 @@ import {
     updateCategory,
     deleteCategory,
 } from '../../services';
+import { askFirst, tell } from '@/ui';
 import type { Category } from '../../types/database';
 
 const PRESET_COLORS = [
@@ -74,7 +74,7 @@ export default function AdminCategories() {
             loadCategories();
         } catch (err) {
             console.error('Failed to create category:', err);
-            alert('Failed to create category');
+            tell('The category was not saved.', { bad: true });
         } finally {
             setSaving(false);
         }
@@ -103,14 +103,14 @@ export default function AdminCategories() {
             loadCategories();
         } catch (err) {
             console.error('Failed to update category:', err);
-            alert('Failed to update category');
+            tell('The category was not saved.', { bad: true });
         } finally {
             setSaving(false);
         }
     };
 
     const handleDelete = async (categoryId: string) => {
-        if (!confirm('Are you sure you want to delete this category? Posts using it will become uncategorized.')) {
+        if (!await askFirst({ title: 'Delete this category?', text: 'Its posts stay, without a category.', action: 'Delete', danger: true })) {
             return;
         }
         try {
@@ -118,58 +118,63 @@ export default function AdminCategories() {
             loadCategories();
         } catch (err) {
             console.error('Failed to delete category:', err);
-            alert('Failed to delete category');
+            tell('The category was not deleted.', { bad: true });
         }
     };
 
     return (
         <div className="space-y-6">
             {/* Header */}
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Category Management</h1>
-                    <p className="text-gray-500 dark:text-gray-400 mt-1">Manage post categories</p>
+                    <h1 className="text-2xl text-pb-text">Categories</h1>
+                    <p className="mt-1 text-sm text-pb-muted">Labels members can put on a post. Without categories, the choice does not show.</p>
                 </div>
                 {!isCreating && (
                     <button
                         onClick={() => setIsCreating(true)}
-                        className="flex items-center gap-2 px-4 py-2.5 bg-primary-500 text-white rounded-lg font-medium hover:bg-primary-600 transition-colors"
+                        className="btn-primary min-h-11"
                     >
                         <Plus className="w-5 h-5" />
-                        Add Category
+                        New category
                     </button>
                 )}
             </div>
 
             {/* Create Form */}
             {isCreating && (
-                <div className="bg-white dark:bg-surface-900 rounded-xl shadow-sm border border-gray-100 dark:border-surface-700 p-6">
-                    <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">New Category</h3>
+                <div className="card p-6">
+                    <h3 className="text-lg font-semibold text-pb-text mb-4">New category</h3>
                     <div className="space-y-4">
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Name</label>
+                            <label className="block text-sm font-medium text-pb-text mb-1">Name</label>
                             <input
+ aria-label="Name"
                                 type="text"
                                 value={newCategory.name}
                                 onChange={(e) => setNewCategory({ ...newCategory, name: e.target.value })}
                                 placeholder="Category name"
-                                className="w-full px-4 py-2 border border-gray-200 dark:border-surface-700 rounded-lg bg-white dark:bg-surface-800 text-gray-900 dark:text-gray-100 placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                                className="input"
                             />
                         </div>
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Color</label>
-                            <div className="flex gap-2">
+                            <label className="block text-sm font-medium text-pb-text mb-2">Color</label>
+                            <div className="flex flex-wrap gap-2">
                                 {PRESET_COLORS.map((color) => (
                                     <button
                                         key={color}
+                                        type="button"
+                                        aria-label={`Color ${color}`}
+                                        aria-pressed={newCategory.color === color}
                                         onClick={() => setNewCategory({ ...newCategory, color })}
-                                        className={`w-8 h-8 rounded-full border-2 transition-all ${newCategory.color === color ? 'border-gray-900 dark:border-gray-100 scale-110' : 'border-transparent'
+                                        className={`w-8 h-8 rounded-full border-2 transition-all ${newCategory.color === color ? 'border-pb-text' : 'border-transparent'
                                             }`}
                                         style={{ backgroundColor: color }}
                                     />
                                 ))}
                                 <input
                                     type="color"
+                                    aria-label="Another color"
                                     value={newCategory.color}
                                     onChange={(e) => setNewCategory({ ...newCategory, color: e.target.value })}
                                     className="w-8 h-8 rounded cursor-pointer"
@@ -177,30 +182,31 @@ export default function AdminCategories() {
                             </div>
                         </div>
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Icon (optional)</label>
+                            <label className="block text-sm font-medium text-pb-text mb-1">Icon (optional)</label>
                             <input
+ aria-label="Icon (optional)"
                                 type="text"
                                 value={newCategory.icon}
                                 onChange={(e) => setNewCategory({ ...newCategory, icon: e.target.value })}
-                                placeholder="e.g., 📚 or icon name"
-                                className="w-full px-4 py-2 border border-gray-200 dark:border-surface-700 rounded-lg bg-white dark:bg-surface-800 text-gray-900 dark:text-gray-100 placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                                placeholder="An emoji"
+                                className="input"
                             />
                         </div>
                         <div className="flex gap-3">
                             <button
                                 onClick={handleCreate}
                                 disabled={saving || !newCategory.name.trim()}
-                                className="flex items-center gap-2 px-4 py-2 bg-primary-500 text-white rounded-lg font-medium hover:bg-primary-600 transition-colors disabled:opacity-50"
+                                className="btn-primary min-h-11"
                             >
                                 <Check className="w-4 h-4" />
-                                {saving ? 'Creating...' : 'Create'}
+                                {saving ? 'Saving…' : 'Create'}
                             </button>
                             <button
                                 onClick={() => {
                                     setIsCreating(false);
                                     setNewCategory({ name: '', color: '#3B82F6', icon: '' });
                                 }}
-                                className="flex items-center gap-2 px-4 py-2 bg-gray-100 dark:bg-surface-800 text-gray-700 dark:text-gray-300 rounded-lg font-medium hover:bg-gray-200 dark:hover:bg-surface-700 transition-colors"
+                                className="btn-secondary min-h-11"
                             >
                                 <X className="w-4 h-4" />
                                 Cancel
@@ -211,30 +217,31 @@ export default function AdminCategories() {
             )}
 
             {/* Categories List */}
-            <div className="bg-white dark:bg-surface-900 rounded-xl shadow-sm border border-gray-100 dark:border-surface-700 overflow-hidden">
+            <div className="card overflow-hidden">
                 {loading ? (
-                    <div className="p-8 text-center text-gray-500 dark:text-gray-400">Loading...</div>
+                    <div className="p-8 text-center text-pb-muted">Loading…</div>
                 ) : categories.length === 0 ? (
-                    <div className="p-8 text-center text-gray-500 dark:text-gray-400">
-                        <Tag className="w-12 h-12 mx-auto text-gray-300 dark:text-gray-600 mb-3" />
-                        <p>No categories yet</p>
-                        <p className="text-sm mt-1">Create your first category to organize posts</p>
+                    <div className="p-8 text-center text-pb-muted">
+                        <Tag className="mx-auto mb-3 h-8 w-8" aria-hidden="true" />
+                        <p>No categories yet.</p>
                     </div>
                 ) : (
-                    <ul className="divide-y divide-gray-100 dark:divide-surface-700">
+                    <ul className="divide-y divide-pb-border">
                         {categories.map((category) => (
-                            <li key={category.id} className="p-4 hover:bg-gray-50 dark:hover:bg-surface-800">
+                            <li key={category.id} className="p-4 hover:bg-pb-raised/50">
                                 {editingId === category.id ? (
                                     <div className="space-y-3">
                                         <div className="flex gap-4">
                                             <input
                                                 type="text"
+                                                aria-label="Name"
                                                 value={editForm.name}
                                                 onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
-                                                className="flex-1 px-3 py-2 border border-gray-200 dark:border-surface-700 rounded-lg bg-white dark:bg-surface-800 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-primary-500"
+                                                className="flex-1 px-3 py-2 border border-pb-border rounded-lg bg-pb-surface text-pb-text focus:ring-2 focus:ring-pb-accent"
                                             />
                                             <input
                                                 type="color"
+                                                aria-label="Color"
                                                 value={editForm.color}
                                                 onChange={(e) => setEditForm({ ...editForm, color: e.target.value })}
                                                 className="w-10 h-10 rounded cursor-pointer"
@@ -244,13 +251,13 @@ export default function AdminCategories() {
                                             <button
                                                 onClick={() => handleSaveEdit(category.id)}
                                                 disabled={saving}
-                                                className="px-3 py-1.5 bg-primary-500 text-white text-sm rounded-lg hover:bg-primary-600"
+                                                className="btn-primary min-h-11"
                                             >
                                                 Save
                                             </button>
                                             <button
                                                 onClick={() => setEditingId(null)}
-                                                className="px-3 py-1.5 bg-gray-100 dark:bg-surface-800 text-gray-700 dark:text-gray-300 text-sm rounded-lg hover:bg-gray-200 dark:hover:bg-surface-700"
+                                                className="btn-secondary min-h-11"
                                             >
                                                 Cancel
                                             </button>
@@ -258,32 +265,31 @@ export default function AdminCategories() {
                                     </div>
                                 ) : (
                                     <div className="flex items-center gap-4">
-                                        <GripVertical className="w-5 h-5 text-gray-300 dark:text-gray-600 cursor-move" />
                                         <div
-                                            className="w-4 h-4 rounded-full"
+                                            className="w-4 h-4 shrink-0 rounded-full"
                                             style={{ backgroundColor: category.color || '#666' }}
                                         />
-                                        <div className="flex-1">
-                                            <p className="font-medium text-gray-900 dark:text-gray-100">
+                                        <div className="min-w-0 flex-1 break-words">
+                                            <p className="font-medium text-pb-text">
                                                 {category.icon && <span className="mr-2">{category.icon}</span>}
                                                 {category.name}
                                             </p>
-                                            <p className="text-sm text-gray-500 dark:text-gray-400">/{category.slug}</p>
+                                            <p className="text-sm text-pb-muted">/{category.slug}</p>
                                         </div>
                                         <div className="flex items-center gap-2">
                                             <button
                                                 onClick={() => handleEdit(category)}
-                                                className="p-2 hover:bg-gray-100 dark:hover:bg-surface-700 rounded-lg transition-colors"
-                                                title="Edit"
+                                                className="btn-ghost min-h-11 min-w-11 p-2"
+                                                aria-label={`Edit ${category.name}`}
                                             >
-                                                <Edit2 className="w-4 h-4 text-gray-500 dark:text-gray-400" />
+                                                <Edit2 className="w-4 h-4 text-pb-muted" />
                                             </button>
                                             <button
                                                 onClick={() => handleDelete(category.id)}
-                                                className="p-2 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
-                                                title="Delete"
+                                                className="btn-ghost min-h-11 min-w-11 p-2"
+                                                aria-label={`Delete ${category.name}`}
                                             >
-                                                <Trash2 className="w-4 h-4 text-red-500 dark:text-red-400" />
+                                                <Trash2 className="w-4 h-4 text-danger" />
                                             </button>
                                         </div>
                                     </div>

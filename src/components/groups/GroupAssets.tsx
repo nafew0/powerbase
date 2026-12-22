@@ -1,3 +1,4 @@
+import { askFirst, tell } from '@/ui';
 import { useState, useEffect, useCallback } from 'react';
 import { Upload, Download, Trash2, FileText, File, Image, Video, Loader2, Eye } from 'lucide-react';
 import { getGroupAssets, deleteGroupAsset } from '@/services/group';
@@ -26,7 +27,7 @@ export default function GroupAssets({ groupId, userRole }: GroupAssetsProps) {
             if (preview) setPreviewFile({ url: resolved, name });
             else window.open(resolved, '_blank', 'noopener,noreferrer');
         } catch {
-            window.alert('This file is unavailable or you no longer have access.');
+            tell('This file is not available, or you no longer have access.', { bad: true });
         }
     };
 
@@ -48,7 +49,7 @@ export default function GroupAssets({ groupId, userRole }: GroupAssetsProps) {
     }, [loadAssets]);
 
     const handleDelete = async (assetId: string) => {
-        if (!confirm('Are you sure you want to delete this asset?')) return;
+        if (!await askFirst({ title: 'Delete this file?', text: 'Members can no longer open it. This cannot be undone.', action: 'Delete', danger: true })) return;
 
         try {
             setDeletingId(assetId);
@@ -56,7 +57,7 @@ export default function GroupAssets({ groupId, userRole }: GroupAssetsProps) {
             setAssets((prev) => prev.filter((a) => a.id !== assetId));
         } catch (error) {
             console.error('Error deleting asset:', error);
-            alert('Failed to delete asset');
+            tell('The file was not deleted.', { bad: true });
         } finally {
             setDeletingId(null);
         }
@@ -65,13 +66,13 @@ export default function GroupAssets({ groupId, userRole }: GroupAssetsProps) {
     const getFileIcon = (assetType: string) => {
         switch (assetType) {
             case 'image':
-                return <Image className="w-5 h-5 text-blue-500" />;
+                return <Image className="w-5 h-5 text-pb-accent-text" />;
             case 'video':
-                return <Video className="w-5 h-5 text-purple-500" />;
+                return <Video className="w-5 h-5 text-pb-accent-text" />;
             case 'document':
-                return <FileText className="w-5 h-5 text-red-500" />;
+                return <FileText className="w-5 h-5 text-danger" />;
             default:
-                return <File className="w-5 h-5 text-surface-500" />;
+                return <File className="w-5 h-5 text-pb-muted" />;
         }
     };
 
@@ -101,7 +102,7 @@ export default function GroupAssets({ groupId, userRole }: GroupAssetsProps) {
     if (isLoading) {
         return (
             <div className="flex items-center justify-center py-12">
-                <Loader2 className="w-8 h-8 animate-spin text-primary-600" />
+                <Loader2 className="w-8 h-8 animate-spin text-pb-accent-text" />
             </div>
         );
     }
@@ -111,15 +112,15 @@ export default function GroupAssets({ groupId, userRole }: GroupAssetsProps) {
             {/* Header */}
             <div className="flex items-center justify-between">
                 <div>
-                    <h2 className="text-2xl font-bold text-surface-900 dark:text-surface-50">Course Materials</h2>
-                    <p className="text-sm text-surface-500 dark:text-surface-400 mt-1">
+                    <h2 className="text-2xl font-bold text-pb-text">Course Materials</h2>
+                    <p className="text-sm text-pb-muted mt-1">
                         {assets.length} {assets.length === 1 ? 'file' : 'files'} uploaded
                     </p>
                 </div>
                 {canUpload && (
                     <button
                         onClick={() => setShowUploadModal(true)}
-                        className="flex items-center gap-2 px-4 py-2.5 bg-primary-600 text-white rounded-lg font-medium hover:bg-primary-700 transition-colors"
+                        className="btn-primary min-h-11"
                     >
                         <Upload className="w-4 h-4" />
                         Upload Files
@@ -129,10 +130,10 @@ export default function GroupAssets({ groupId, userRole }: GroupAssetsProps) {
 
             {/* Assets Table */}
             {assets.length === 0 ? (
-                <div className="text-center py-12 bg-surface-50 dark:bg-surface-900 rounded-lg border-2 border-dashed border-surface-200 dark:border-surface-700">
-                    <FileText className="w-12 h-12 mx-auto text-surface-400 dark:text-surface-500 mb-3" />
-                    <h3 className="text-lg font-medium text-surface-900 dark:text-surface-50 mb-1">No materials yet</h3>
-                    <p className="text-sm text-surface-500 dark:text-surface-400 mb-4">
+                <div className="text-center py-12 bg-pb-raised/50 rounded-lg border-2 border-dashed border-pb-border">
+                    <FileText className="w-12 h-12 mx-auto text-pb-muted mb-3" />
+                    <h3 className="text-lg font-medium text-pb-text mb-1">No materials yet</h3>
+                    <p className="text-sm text-pb-muted mb-4">
                         {canUpload
                             ? 'Upload course materials, PDFs, documents, and resources for students.'
                             : 'Course materials will appear here when uploaded by instructors.'}
@@ -140,7 +141,7 @@ export default function GroupAssets({ groupId, userRole }: GroupAssetsProps) {
                     {canUpload && (
                         <button
                             onClick={() => setShowUploadModal(true)}
-                            className="inline-flex items-center gap-2 px-4 py-2 bg-white dark:bg-surface-800 border border-surface-300 dark:border-surface-600 rounded-lg text-surface-700 dark:text-surface-300 font-medium hover:bg-surface-50 dark:hover:bg-surface-700 transition-colors"
+                            className="inline-flex items-center gap-2 px-4 py-2 bg-pb-surface border border-pb-border rounded-lg text-pb-text font-medium hover:bg-pb-raised/50 transition-colors"
                         >
                             <Upload className="w-4 h-4" />
                             Upload Your First File
@@ -148,48 +149,48 @@ export default function GroupAssets({ groupId, userRole }: GroupAssetsProps) {
                     )}
                 </div>
             ) : (
-                <div className="bg-white dark:bg-surface-900 rounded-lg border border-surface-200 dark:border-surface-700 overflow-hidden">
+                <div className="card overflow-hidden">
                     <div className="overflow-x-auto">
                         <table className="w-full">
-                            <thead className="bg-surface-50 dark:bg-surface-800 border-b border-surface-200 dark:border-surface-700">
+                            <thead className="bg-pb-raised/50 border-b border-pb-border">
                                 <tr>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-surface-500 dark:text-surface-400 uppercase tracking-wider">
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-pb-muted uppercase tracking-wider">
                                         Name
                                     </th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-surface-500 dark:text-surface-400 uppercase tracking-wider">
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-pb-muted uppercase tracking-wider">
                                         Type
                                     </th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-surface-500 dark:text-surface-400 uppercase tracking-wider">
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-pb-muted uppercase tracking-wider">
                                         Size
                                     </th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-surface-500 dark:text-surface-400 uppercase tracking-wider">
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-pb-muted uppercase tracking-wider">
                                         Date
                                     </th>
-                                    <th className="px-6 py-3 text-right text-xs font-medium text-surface-500 dark:text-surface-400 uppercase tracking-wider">
+                                    <th className="px-6 py-3 text-right text-xs font-medium text-pb-muted uppercase tracking-wider">
                                         Actions
                                     </th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-surface-200 dark:divide-surface-700">
+                            <tbody className="divide-y divide-pb-border">
                                 {assets.map((item) => (
-                                    <tr key={item.id} className="hover:bg-surface-50 dark:hover:bg-surface-800 transition-colors">
+                                    <tr key={item.id} className="hover:bg-pb-raised/50 transition-colors">
                                         <td className="px-2 py-4">
                                             <div className="flex items-center gap-3 max-w-64">
                                                 {getFileIcon(item.asset.asset_type)}
-                                                <span className="text-xs font-medium text-surface-900 dark:text-surface-100">
+                                                <span className="text-xs font-medium text-pb-text">
                                                     {item.asset.filename}
                                                 </span>
                                             </div>
                                         </td>
                                         <td className="px-2 py-4">
-                                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-surface-100 dark:bg-surface-800 text-surface-700 dark:text-surface-300 capitalize">
+                                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-pb-raised text-pb-text capitalize">
                                                 {item.asset.asset_type}
                                             </span>
                                         </td>
-                                        <td className="px-2 py-4 text-xs text-surface-600 dark:text-surface-400">
+                                        <td className="px-2 py-4 text-xs text-pb-muted">
                                             {formatFileSize(item.asset.file_size)}
                                         </td>
-                                        <td className="px-2 py-4 text-xs text-surface-600 dark:text-surface-400">
+                                        <td className="px-2 py-4 text-xs text-pb-muted">
                                             {formatDate(item.created_at)}
                                         </td>
                                         <td className="px-2 py-4 text-right">
@@ -197,7 +198,7 @@ export default function GroupAssets({ groupId, userRole }: GroupAssetsProps) {
                                                 {isMarkdownFile(item.asset.mime_type, item.asset.filename) && (
                                                     <button
                                                         onClick={() => openAsset(item.asset.file_url, item.asset.filename, true)}
-                                                        className="p-2 text-surface-500 dark:text-surface-400 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/20 rounded-lg transition-colors"
+                                                        className="p-2 text-pb-muted hover:text-pb-accent-text hover:bg-pb-accent/15 rounded-lg transition-colors"
                                                         title="Preview"
                                                     >
                                                         <Eye className="w-4 h-4" />
@@ -205,7 +206,7 @@ export default function GroupAssets({ groupId, userRole }: GroupAssetsProps) {
                                                 )}
                                                 <button
                                                     onClick={() => openAsset(item.asset.file_url, item.asset.filename, false)}
-                                                    className="p-2 text-surface-500 dark:text-surface-400 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/20 rounded-lg transition-colors"
+                                                    className="p-2 text-pb-muted hover:text-pb-accent-text hover:bg-pb-accent/15 rounded-lg transition-colors"
                                                     title="Download"
                                                 >
                                                     <Download className="w-4 h-4" />
@@ -214,7 +215,7 @@ export default function GroupAssets({ groupId, userRole }: GroupAssetsProps) {
                                                     <button
                                                         onClick={() => handleDelete(item.id)}
                                                         disabled={deletingId === item.id}
-                                                        className="p-2 text-surface-500 dark:text-surface-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors disabled:opacity-50"
+                                                        className="p-2 text-pb-muted hover:text-danger hover:bg-danger/15 rounded-lg transition-colors disabled:opacity-50"
                                                         title="Delete"
                                                     >
                                                         {deletingId === item.id ? (

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Button, Card, Chip, Countdown, EmptyState } from '@/ui';
+import { Button, Card, Chip, Countdown, EmptyState, askFirst } from '@/ui';
 import { AdminPage } from '../join/shared';
 import { MemberPicker, PersonLink, type Person } from '../profile-business/AdminBadgesPage';
 import { searchDirectory, useLookups } from '../profile-business/business';
@@ -46,7 +46,7 @@ function Requests() {
         .map(row => ({ id: row.user_id, username: row.username, display_name: row.display_name, avatar_url: row.avatar_url })), [picking]);
 
     async function takeBack(request: AdminRequest) {
-        if (!window.confirm(`Take back the recommendation of ${request.recommendation?.display_name}?`)) return;
+        if (!await askFirst({ title: `Take back ${request.recommendation?.display_name}?`, text: 'The buyer no longer sees this recommendation.', action: 'Take back' })) return;
         try { await recommendMember(request.id, null); await load(); } catch (e) { setError((e as Error).message); }
     }
     return (

@@ -34,7 +34,7 @@ export default function Home() {
                 {isLive && liveSession && (
                     <Link
                         to="/live"
-                        className="block mx-4 sm:mx-6 lg:mx-8 mt-4 p-4 rounded-xl bg-gradient-to-r from-red-600 to-red-500 text-white hover:from-red-700 hover:to-red-600 transition-all shadow-lg shadow-red-500/20"
+                        className="block mx-4 sm:mx-6 lg:mx-8 mt-4 p-4 rounded-xl bg-gradient-to-r from-red-600 to-red-500 text-white hover:from-red-700 hover:to-red-600 transition-all shadow-red-500/20"
                     >
                         <div className="flex items-center gap-3">
                             <div className="flex-shrink-0 p-2 bg-white/20 rounded-lg">
@@ -43,8 +43,8 @@ export default function Home() {
                             <div className="flex-1 min-w-0">
                                 <div className="flex items-center gap-2">
                                     <span className="relative flex h-2 w-2">
-                                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
-                                        <span className="relative inline-flex rounded-full h-2 w-2 bg-white"></span>
+                                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-pb-surface opacity-75"></span>
+                                        <span className="relative inline-flex rounded-full h-2 w-2 bg-pb-surface"></span>
                                     </span>
                                     <span className="text-sm font-bold uppercase tracking-wide">Live Now</span>
                                 </div>
@@ -52,7 +52,7 @@ export default function Home() {
                                     {liveSession.title}
                                 </p>
                             </div>
-                            <span className="flex-shrink-0 px-3 py-1.5 bg-white text-red-600 text-sm font-semibold rounded-lg">
+                            <span className="flex-shrink-0 px-3 py-1.5 bg-pb-surface text-danger text-sm font-semibold rounded-lg">
                                 Join
                             </span>
                         </div>

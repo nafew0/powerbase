@@ -7,7 +7,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { getGroupBySlug, joinGroup, leaveGroup } from '@/services/group';
 import type { GroupWithDetails } from '@/services/group';
 import { DefaultGroupLayout, SidebarGroupLayout, LearnGroupLayout } from '@/components/groups';
-import { groupKind, groupPath, kindWords, type GroupKind } from '@/lib/groupKind';
+import { groupKind, groupPath, kindWords, type GroupKind, leaveQuestion } from '@/lib/groupKind';
+import { askFirst, tell } from '@/ui';
 import type { TabValue } from '@/components/groups/GroupTabs';
 
 export default function GroupDetail({ kind }: { kind: GroupKind }) {
@@ -62,7 +63,7 @@ export default function GroupDetail({ kind }: { kind: GroupKind }) {
             } : null);
         } catch (err) {
             console.error('Error joining group:', err);
-            alert(`Failed to join ${words.one}`);
+            tell('You did not join. Please try again.', { bad: true });
         } finally {
             setIsJoining(false);
         }
@@ -71,7 +72,7 @@ export default function GroupDetail({ kind }: { kind: GroupKind }) {
     const handleLeave = async () => {
         if (!user || !group) return;
 
-        if (!confirm(`Are you sure you want to leave this ${words.one}?`)) return;
+        if (!await askFirst(leaveQuestion(kind, group.name))) return;
 
         try {
             setIsLeaving(true);
@@ -85,7 +86,7 @@ export default function GroupDetail({ kind }: { kind: GroupKind }) {
             } : null);
         } catch (err) {
             console.error('Error leaving group:', err);
-            alert(err instanceof Error ? err.message : `Failed to leave ${words.one}`);
+            tell(err instanceof Error ? err.message : 'You did not leave. Please try again.', { bad: true });
         } finally {
             setIsLeaving(false);
         }
@@ -94,7 +95,7 @@ export default function GroupDetail({ kind }: { kind: GroupKind }) {
     if (isLoading) {
         return (
             <div className="flex items-center justify-center min-h-[60vh]">
-                <Loader2 className="w-8 h-8 text-primary-600 animate-spin" />
+                <Loader2 className="w-8 h-8 text-pb-accent-text animate-spin" />
             </div>
         );
     }
@@ -103,15 +104,15 @@ export default function GroupDetail({ kind }: { kind: GroupKind }) {
         return (
             <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
                 <div className="text-center py-12">
-                    <h2 className="text-xl font-semibold text-surface-900 dark:text-surface-50 mb-2">
+                    <h2 className="text-xl font-semibold text-pb-text mb-2">
                         {error || `${words.One} not found`}
                     </h2>
-                    <p className="text-surface-500 dark:text-surface-400 mb-4">
+                    <p className="text-pb-muted mb-4">
                         The {words.one} you're looking for doesn't exist or you don't have access.
                     </p>
                     <button
                         onClick={() => navigate(words.base)}
-                        className="px-4 py-2 text-primary-600 dark:text-primary-400 font-medium hover:bg-primary-50 dark:hover:bg-primary-900/20 rounded-lg transition-colors"
+                        className="px-4 py-2 text-pb-accent-text font-medium hover:bg-pb-accent/15 rounded-lg transition-colors"
                     >
                         Browse {words.Many}
                     </button>
@@ -135,19 +136,19 @@ export default function GroupDetail({ kind }: { kind: GroupKind }) {
                     <div className="w-20 h-20 bg-gradient-to-br from-amber-400 to-orange-500 rounded-full flex items-center justify-center mx-auto mb-6">
                         <Crown className="w-10 h-10 text-white" />
                     </div>
-                    <h1 className="text-2xl font-bold text-surface-900 dark:text-surface-100 mb-2">
+                    <h1 className="text-2xl text-pb-text mb-2">
                         Premium {words.One}
                     </h1>
-                    <p className="text-surface-500 dark:text-surface-400 mb-2">
-                        <span className="font-semibold text-surface-700 dark:text-surface-300">{group.name}</span> is a premium-only {words.one}.
+                    <p className="text-pb-muted mb-2">
+                        <span className="font-semibold text-pb-text">{group.name}</span> is a premium-only {words.one}.
                     </p>
-                    <p className="text-surface-500 dark:text-surface-400 mb-6">
+                    <p className="text-pb-muted mb-6">
                         Upgrade to premium to access this {words.one} and all its content.
                     </p>
 
                     {group.description && (
-                        <div className="bg-surface-50 dark:bg-surface-800 rounded-lg p-4 mb-6 text-left">
-                            <p className="text-sm text-surface-600 dark:text-surface-400">
+                        <div className="bg-pb-raised/50 rounded-lg p-4 mb-6 text-left">
+                            <p className="text-sm text-pb-muted">
                                 {group.description}
                             </p>
                         </div>
@@ -163,7 +164,7 @@ export default function GroupDetail({ kind }: { kind: GroupKind }) {
                         </Link>
                         <button
                             onClick={() => navigate(words.base)}
-                            className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-surface-100 dark:bg-surface-800 text-surface-700 dark:text-surface-300 font-medium rounded-lg hover:bg-surface-200 dark:hover:bg-surface-700 transition-colors"
+                            className="btn-secondary min-h-11"
                         >
                             <ArrowLeft className="w-5 h-5" />
                             <span>Back to {words.Many}</span>

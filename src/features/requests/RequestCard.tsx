@@ -20,7 +20,7 @@ export function RequestFacts({ request }: { request: RequestBase }) {
 function CardFrame({ request, eyebrow, children }: { request: RequestBase; eyebrow?: ReactNode; children: ReactNode }) {
     return (
         // The title's link covers the card, so screen readers hear one short link.
-        <Card interactive className={`relative space-y-3 ${request.status === 'closed' ? 'opacity-75' : ''}`}>
+        <Card interactive className={`relative space-y-3 ${request.status === 'closed' ? 'bg-transparent' : ''}`}>
             {eyebrow}
             <h2 className="font-sans text-lg font-semibold text-pb-text">
                 <Link to={`/requests/${request.id}`} className="after:absolute after:inset-0 after:rounded-2xl">{request.trade}</Link>

@@ -25,7 +25,7 @@
 .pb-calendar :is(.rbc-header, .rbc-day-bg, .rbc-month-row, .rbc-time-header-content, .rbc-time-content, .rbc-time-content > * + * > *, .rbc-timeslot-group, .rbc-day-slot .rbc-time-slot, .rbc-time-header.rbc-overflowing) { border-color: rgb(var(--pb-border)); }
 .pb-calendar .rbc-header { padding: 6px 3px; color: rgb(var(--pb-muted)); font-size: 0.75rem; font-weight: 600; }
 .pb-calendar .rbc-off-range-bg { background: rgb(var(--pb-raised) / 0.45); }
-.pb-calendar .rbc-off-range { color: rgb(var(--pb-muted) / 0.6); }
+.pb-calendar .rbc-off-range { color: rgb(var(--pb-muted)); }
 .pb-calendar .rbc-today { background: rgb(var(--pb-accent) / 0.12); }
 .pb-calendar .rbc-date-cell { padding: 4px 6px; font-size: 0.75rem; }
 .pb-calendar .rbc-date-cell.rbc-now { color: rgb(var(--pb-accent-text)); }
