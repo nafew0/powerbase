@@ -1,6 +1,7 @@
 import { PB_FEATURES } from '@/config/features';
 import { useState, useEffect, useCallback } from 'react';
 import { Navigate, useParams, useNavigate } from 'react-router-dom';
+import { AnnouncementBanner } from '@/components/admin';
 import { Loader2, Crown, ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
@@ -191,16 +192,8 @@ export default function GroupDetail({ kind }: { kind: GroupKind }) {
         onMemberChange: () => { void fetchGroup(true); },
     };
 
-    if (kind === 'classroom') return <LearnGroupLayout {...layoutProps} />;
-
-    // Render layout based on group preference
-    if (group.layout_mode === 'default') {
-        return <DefaultGroupLayout {...layoutProps} />;
-    }
-
-    if (group.layout_mode === 'learn') {
-        return <LearnGroupLayout {...layoutProps} />;
-    }
-
-    return <SidebarGroupLayout {...layoutProps} />;
+    const Layout = kind === 'classroom' || group.layout_mode === 'learn' ? LearnGroupLayout
+        : group.layout_mode === 'default' ? DefaultGroupLayout : SidebarGroupLayout;
+    // Announcements for this group only (P8): an alert about one opens this page.
+    return <><AnnouncementBanner groupId={group.id} /><Layout {...layoutProps} /></>;
 }

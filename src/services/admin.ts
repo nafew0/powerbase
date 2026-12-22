@@ -4,6 +4,7 @@
  * category management, announcements, and analytics
  */
 
+import { FORMER_MEMBER } from '@/features/moderation/people';
 import { supabase } from './supabase';
 import { getGlobalLeaderboard } from './leaderboard';
 import type { LeaderboardRank } from '../types';
@@ -95,7 +96,9 @@ export async function getUsers(options: {
 
     let query = supabase
         .from('profiles')
-        .select('*', { count: 'exact' });
+        .select('*', { count: 'exact' })
+        // Holds the posts of deleted accounts (P8); not a member to manage.
+        .neq('username', FORMER_MEMBER);
 
     // Search filter
     if (search.trim()) {
@@ -462,7 +465,7 @@ export async function getAnnouncements(options?: {
     const { data, error } = await query;
 
     if (error) throw error;
-    return (data || []) as Announcement[];
+    return (data || []) as unknown as Announcement[];
 }
 
 /**

@@ -1,3 +1,4 @@
+import { FORMER_MEMBER } from '@/features/moderation/people';
 import { supabase } from './supabase';
 import type { Profile } from '@/types/database';
 
@@ -100,7 +101,8 @@ export async function getOnlineUsersCount(): Promise<number> {
 export async function getMembersCount(): Promise<number> {
     const { count, error } = await supabase
         .from('profiles')
-        .select('*', { count: 'exact', head: true });
+        .select('*', { count: 'exact', head: true })
+        .neq('username', FORMER_MEMBER);
 
     if (error) throw error;
     return count || 0;
@@ -124,7 +126,8 @@ export async function searchMembers({
 }): Promise<Profile[]> {
     let dbQuery = supabase
         .from('profiles')
-        .select('*');
+        .select('*')
+        .neq('username', FORMER_MEMBER);
 
     // Apply text search
     if (query) {

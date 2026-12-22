@@ -8,18 +8,12 @@ interface AnnouncementBannerProps {
     groupId?: string | null;
 }
 
-const typeStyles: Record<AnnouncementType, { bg: string; border: string; icon: typeof Info }> = {
-    info: { bg: 'bg-pb-accent/15', border: 'border-pb-accent/40', icon: Info },
-    warning: { bg: 'bg-warning/15', border: 'border-warning/40', icon: AlertTriangle },
-    success: { bg: 'bg-success/15', border: 'border-success/40', icon: CheckCircle },
-    error: { bg: 'bg-danger/15', border: 'border-danger/40', icon: AlertCircle },
-};
-
-const typeIconColors: Record<AnnouncementType, string> = {
-    info: 'text-pb-accent-text',
-    warning: 'text-warning',
-    success: 'text-success',
-    error: 'text-danger',
+// The icon says what kind of news it is; the card itself stays calm (docs/DESIGN.md §4).
+const TYPES: Record<AnnouncementType, { icon: typeof Info; color: string }> = {
+    info: { icon: Info, color: 'text-pb-accent-text' },
+    warning: { icon: AlertTriangle, color: 'text-warning' },
+    success: { icon: CheckCircle, color: 'text-success' },
+    error: { icon: AlertCircle, color: 'text-danger' },
 };
 
 export default function AnnouncementBanner({ groupId }: AnnouncementBannerProps) {
@@ -37,7 +31,8 @@ export default function AnnouncementBanner({ groupId }: AnnouncementBannerProps)
                     getActiveAnnouncements(groupId || null),
                     getDismissedAnnouncementIds(user.id),
                 ]);
-                setAnnouncements(activeAnnouncements);
+                // A group's page shows its own; the community's are on Home.
+                setAnnouncements(groupId ? activeAnnouncements.filter(item => item.scope === 'group') : activeAnnouncements);
                 setDismissedIds(new Set(dismissed));
             } catch (err) {
                 console.error('Failed to load announcements:', err);
@@ -69,35 +64,23 @@ export default function AnnouncementBanner({ groupId }: AnnouncementBannerProps)
     if (visibleAnnouncements.length === 0) return null;
 
     return (
-        <div className="px-4 sm:px-6 lg:px-8 mt-4 space-y-2">
+        <div className={`mt-4 space-y-2 px-4 sm:px-6 lg:px-8 ${groupId ? 'mb-4' : ''}`}>
             {visibleAnnouncements.map((announcement) => {
-                const style = typeStyles[announcement.type];
-                const Icon = style.icon;
-
+                const { icon: Icon, color } = TYPES[announcement.type];
                 return (
-                    <div
-                        key={announcement.id}
-                        className={`${style.bg} ${style.border} border rounded-2xl px-4 py-3 flex items-start gap-3`}
-                    >
-                        <Icon className={`w-5 h-5 mt-0.5 flex-shrink-0 ${typeIconColors[announcement.type]}`} />
-                        <div className="flex-1 min-w-0">
-                            <h2 className={'font-sans text-sm font-semibold text-pb-text'}>
-                                {announcement.title}
-                            </h2>
-                            <p className={'mt-0.5 break-words text-sm text-pb-muted'}>
-                                {announcement.content}
-                            </p>
+                    <section key={announcement.id} aria-label="Announcement" className="flex items-start gap-3 rounded-2xl border border-pb-accent/40 bg-pb-surface px-4 py-3">
+                        <Icon className={`mt-0.5 h-5 w-5 flex-shrink-0 ${color}`} aria-hidden="true" />
+                        <div className="min-w-0 flex-1">
+                            <h2 className="break-words font-sans text-base font-semibold text-pb-text">{announcement.title}</h2>
+                            <p className="mt-0.5 whitespace-pre-line break-words text-sm text-pb-muted">{announcement.content}</p>
                         </div>
                         {announcement.is_dismissible && (
-                            <button
-                                onClick={() => handleDismiss(announcement.id)}
-                                className="btn-ghost -my-1.5 min-h-11 min-w-11 p-2"
-                                aria-label={`Close: ${announcement.title}`}
-                            >
-                                <X className="w-4 h-4" />
+                            <button type="button" onClick={() => handleDismiss(announcement.id)} aria-label="Close this announcement"
+                                className="-mr-2 -mt-1.5 flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl text-pb-muted hover:bg-pb-raised hover:text-pb-text">
+                                <X className="h-4 w-4" />
                             </button>
                         )}
-                    </div>
+                    </section>
                 );
             })}
         </div>

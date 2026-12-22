@@ -7,6 +7,7 @@ import NewMessageModal from '../components/messages/NewMessageModal';
 import type { Conversation } from '../services/message';
 import type { Profile } from '../types/database';
 import { supabase } from '../services/supabase';
+import { onPeopleChanged } from '@/features/moderation/api';
 
 export default function Messages() {
   const { userId } = useParams<{ userId?: string }>();
@@ -74,6 +75,10 @@ export default function Messages() {
 
     loadUserConversation();
   }, [userId]);
+
+  // The open chat belongs to someone who was just blocked.
+  const openId = selectedConversation?.otherUser.id;
+  useEffect(() => onPeopleChanged(memberId => { if (memberId === openId) setSelectedConversation(null); }), [openId]);
 
   const handleConversationSelect = (conversation: Conversation) => {
     setSelectedConversation(conversation);

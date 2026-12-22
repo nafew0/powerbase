@@ -415,3 +415,74 @@ INSERT INTO admin_minutes (user_id, day, minutes, last_at)
 SELECT p.id, d.day, d.minutes, now() - interval '1 day' FROM profiles p, (VALUES
     (et_day(now()) - 13, 34), (et_day(now()) - 11, 21), (et_day(now()) - 9, 48), (et_day(now()) - 6, 17), (et_day(now()) - 4, 26), (et_day(now()) - 2, 12)
 ) AS d(day, minutes) WHERE p.username = 'sara';
+
+-- P8 (astra). Reports in every state, a hidden comment, a warning, an
+-- announcement and an alert of each kind for Maya. Comments here are shorter than
+-- 20 characters, so nobody's points or streak changes. Blocked words come with
+-- the migration.
+DO $$
+DECLARE ids jsonb; made uuid; said uuid; room uuid; day interval := interval '1 day';
+BEGIN
+    SELECT jsonb_object_agg(username, id) INTO ids FROM profiles;
+    -- Act as one member at a time, as the app does.
+    CREATE FUNCTION pg_temp.act(who jsonb) RETURNS void LANGUAGE sql AS $f$ SELECT set_config('request.jwt.claim.sub', coalesce(who #>> '{}', ''), true) $f$;
+
+    -- 1. Omar advertised under Ben's post. Ben reported it, Sara hid it and warned him.
+    SELECT id INTO made FROM posts WHERE title = 'Hello from Lansing';
+    INSERT INTO comments (post_id, author_id, content) VALUES (made, (ids ->> 'omar')::uuid, 'Cheap work, call me') RETURNING id INTO said;
+    PERFORM pg_temp.act(ids -> 'ben');
+    PERFORM report_item('comment', said, 'spam', 'He writes this under every post.');
+    PERFORM pg_temp.act(ids -> 'sara');
+    PERFORM moderate_item('comment', said, 'hide', 'An advertisement under someone else''s post');
+    PERFORM moderate_item('comment', said, 'warn', 'Please answer the post first. Advertising in comments is not allowed.');
+
+    -- 2. Open: a post with two reports, and a chat message.
+    SELECT id INTO made FROM posts WHERE title = 'Permit times right now';
+    PERFORM pg_temp.act(ids -> 'ella');
+    PERFORM report_item('post', made, 'other', 'Fort Worth changed this in November. Five weeks is not right any more.');
+    PERFORM pg_temp.act(ids -> 'ben');
+    PERFORM report_item('post', made, 'spam');
+    PERFORM pg_temp.act(NULL);
+    INSERT INTO messages (sender_id, recipient_id, content, is_read, created_at) VALUES
+        ((ids ->> 'omar')::uuid, (ids ->> 'ben')::uuid, 'I can start on Monday.', true, now() - interval '55 minutes'),
+        ((ids ->> 'ben')::uuid, (ids ->> 'omar')::uuid, 'Can you send me a contract first?', true, now() - interval '50 minutes');
+    INSERT INTO messages (sender_id, recipient_id, content, is_read, created_at) VALUES
+        ((ids ->> 'omar')::uuid, (ids ->> 'ben')::uuid, 'Pay half today in cash and we can skip the contract.', true, now() - interval '45 minutes') RETURNING id INTO said;
+    PERFORM pg_temp.act(ids -> 'ben');
+    PERFORM report_item('message', said, 'scam', 'This does not feel right.');
+
+    -- 3. Dismissed: a report that was not about a rule.
+    PERFORM pg_temp.act(ids -> 'rosa');
+    PERFORM report_item('member', (ids ->> 'arif')::uuid, 'other', 'He films in the same area as I do.');
+    PERFORM pg_temp.act(ids -> 'sara');
+    PERFORM moderate_item('member', (ids ->> 'arif')::uuid, 'dismiss', 'Two members may offer the same service');
+    PERFORM pg_temp.act(NULL);
+
+    -- 4. An announcement for everyone.
+    INSERT INTO announcements (title, content, type, scope, created_by, created_at)
+    VALUES ('Holiday hours', 'New members may wait a day longer for approval until January 2.', 'info', 'global', (ids ->> 'sara')::uuid, now() - interval '4 hours');
+
+    -- 5. Maya's alerts. The ones other members cause are written by the real triggers.
+    SELECT id INTO made FROM posts WHERE title = 'One week of numbers';
+    INSERT INTO comments (post_id, author_id, content) VALUES (made, (ids ->> 'rosa')::uuid, 'Lovely numbers!') RETURNING id INTO said;
+    INSERT INTO comments (post_id, author_id, content) VALUES (made, (ids ->> 'maya')::uuid, 'Thank you!') RETURNING id INTO said;
+    INSERT INTO comments (post_id, author_id, content, parent_comment_id) VALUES (made, (ids ->> 'ella')::uuid, 'Well deserved.', said);
+    SELECT id INTO room FROM posts WHERE title = 'A morning in Miami';
+    INSERT INTO comments (post_id, author_id, content) VALUES (room, (ids ->> 'rosa')::uuid, '@maya see this');
+    INSERT INTO reactions (user_id, reactable_type, reactable_id, reaction_type) VALUES ((ids ->> 'noah')::uuid, 'post', made, 'clap');
+    INSERT INTO follows (follower_id, following_id) VALUES ((ids ->> 'rosa')::uuid, (ids ->> 'maya')::uuid) ON CONFLICT DO NOTHING;
+    SELECT id INTO made FROM service_requests WHERE buyer_id = (ids ->> 'maya')::uuid ORDER BY created_at DESC LIMIT 1;
+    INSERT INTO notifications (user_id, type, title, message, link, is_read, created_at) SELECT (ids ->> 'maya')::uuid, x.* FROM (VALUES
+        ('event_reminder'::notification_type, 'Starting soon: Welcome call', 'Yesterday at 6:00 PM ET. Online', '/calendar', true, now() - day),
+        ('streak_reminder', 'Your 8-day streak ends tonight', 'Post before midnight Eastern to keep it.', '/?compose=1', true, now() - 2 * day),
+        ('points_report', 'An answer about your points', 'Your Saturday comment was under your own post, so it earned nothing.', '/me', true, now() - 3 * day),
+        ('request_interest', 'Arif Khan is interested', 'Videographer in Miami. Read the note and choose who to contact.', '/requests/' || made, true, now() - 4 * day),
+        ('request_recommendation', 'Sara Ali recommends Arif Khan', 'Videographer in Miami. Open it to see how to reach them.', '/requests/' || made, true, now() - 4 * day),
+        ('request_follow_up', 'Have you talked to anyone?', 'Videographer in Miami. One tap to answer.', '/requests/' || made, true, now() - 5 * day),
+        ('application_decision', 'Welcome to PowerBase', NULL, '/', true, now() - 14 * day)
+    ) AS x(type, title, message, link, is_read, created_at);
+    UPDATE notifications SET actor_id = (ids ->> 'arif')::uuid WHERE user_id = (ids ->> 'maya')::uuid AND type IN ('request_interest', 'request_recommendation') AND actor_id IS NULL;
+
+    -- Demo alerts are not emailed when the server starts.
+    UPDATE notifications SET email_pending = false WHERE email_pending;
+END $$;

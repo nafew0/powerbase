@@ -21,6 +21,9 @@ import { ReactionType } from '@/types';
 import type { ReactionCounts } from '@/services/reaction';
 import type { VoteType, VoteCounts } from '@/services/commentVote';
 import { useAuth } from '@/contexts/AuthContext';
+import { HiddenNote, useSafety } from '@/features/moderation/useSafety';
+import MemberLink from '@/features/moderation/MemberLink';
+import MoreMenu from '@/features/moderation/MoreMenu';
 import { toggleReaction } from '@/services/reaction';
 import { toggleCommentVote } from '@/services/commentVote';
 import CommentForm from './CommentForm';
@@ -86,6 +89,9 @@ function CommentItem({
     const [isVoting, setIsVoting] = useState(false);
 
     const isAuthor = !APP_CONFIG.demo.enabled && user?.id === comment.author_id;
+    const [hidden, setHidden] = useState(!!comment.hidden_at);
+    useEffect(() => setHidden(!!comment.hidden_at), [comment.hidden_at]);
+    const safety = useSafety({ kind: 'comment', id: comment.id, author: comment.author, hidden, onDecided: action => setHidden(action === 'hide') });
     const hasReplies = comment.replies && comment.replies.length > 0;
     const canReply = depth < MAX_DEPTH;
 
@@ -259,10 +265,7 @@ function CommentItem({
             <div className="py-3">
                 {/* Comment Header */}
                 <div className="flex items-start justify-between">
-                    <Link
-                        to={`/profile/${comment.author.username}`}
-                        className="flex items-center gap-2 group"
-                    >
+                    <MemberLink person={comment.author} className="flex items-center gap-2 group">
                         {comment.author.avatar_url ? (
                             <img
                                 src={comment.author.avatar_url}
@@ -289,13 +292,16 @@ function CommentItem({
                                 {comment.is_edited && <span className="ml-1">(edited)</span>}
                             </span>
                         </div>
-                    </Link>
+                    </MemberLink>
 
                     {/* Menu */}
+                    {!isAuthor && <MoreMenu small items={safety.items} label={`Comment by ${comment.author.display_name}: menu`} />}
                     {isAuthor && (
                         <div className="relative">
                             <button
                                 onClick={() => setShowMenu(!showMenu)}
+                                aria-label="Your comment: menu"
+                                aria-expanded={showMenu}
                                 className="p-1.5 hover:bg-surface-100 dark:hover:bg-surface-800 rounded-full transition-colors"
                             >
                                 <MoreHorizontal className="w-4 h-4 text-surface-400" />
@@ -303,7 +309,7 @@ function CommentItem({
 
                             {showMenu && (
                                 <div className="absolute right-0 top-full mt-1 w-32 bg-white dark:bg-surface-800 rounded-lg shadow-lg border border-surface-200 dark:border-surface-700 py-1 z-10">
-                                    <button
+                                    {!hidden && <button
                                         onClick={() => {
                                             setIsEditing(true);
                                             setShowMenu(false);
@@ -312,7 +318,7 @@ function CommentItem({
                                     >
                                         <Edit2 className="w-3.5 h-3.5" />
                                         Edit
-                                    </button>
+                                    </button>}
                                     <button
                                         onClick={() => {
                                             handleDelete();
@@ -328,6 +334,9 @@ function CommentItem({
                         </div>
                     )}
                 </div>
+
+                {safety.dialogs}
+                {hidden && <div className="mt-2"><HiddenNote kind="comment" mine={isAuthor} /></div>}
 
                 {/* Comment Content */}
                 {isEditing ? (
@@ -550,6 +559,7 @@ export default memo(CommentItem, (prev, next) => {
         prev.comment.id === next.comment.id &&
         prev.comment.content === next.comment.content &&
         prev.comment.is_edited === next.comment.is_edited &&
+        prev.comment.hidden_at === next.comment.hidden_at &&
         prev.comment.reaction_counts?.total === next.comment.reaction_counts?.total &&
         prev.comment.vote_counts?.score === next.comment.vote_counts?.score &&
         prev.comment.replies?.length === next.comment.replies?.length &&

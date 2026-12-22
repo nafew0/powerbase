@@ -84,6 +84,7 @@ const AdminPointsPage = lazy(() => import('./features/points/AdminPointsPage'));
 const AdminWeekOnePage = lazy(() => import('./features/points/AdminWeekOnePage'));
 const AdminRequestsPage = lazy(() => import('./features/requests/AdminRequestsPage'));
 const AdminReportsPage = lazy(() => import('./features/moderation/AdminReportsPage'));
+const DeleteAccountPage = lazy(() => import('./features/moderation/DeleteAccountPage'));
 const AdminLibraryPage = lazy(() => import('./features/library/AdminLibraryPage'));
 const AdminMetricsPage = lazy(() => import('./features/admin-powerbase/AdminMetricsPage'));
 
@@ -116,6 +117,9 @@ function App() {
 
                 {/* Email confirmation pending route */}
                 <Route path="/confirm-email" element={<ConfirmEmail />} />
+
+                {/* Public: what deleting an account means, and how to do it (P8, linked from the app stores) */}
+                <Route path="/delete-account" element={<DeleteAccountPage />} />
 
                 {/* Banned user route - accessible when authenticated but banned */}
                 <Route path="/banned" element={<Banned />} />

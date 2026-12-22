@@ -8,6 +8,9 @@ import MessageBubble from './MessageBubble';
 import MessageInput from './MessageInput';
 import OnlineIndicator from '../common/OnlineIndicator';
 import { ProBadge } from '../common/ProBadge';
+import { errorText } from '@/lib/errors';
+import MoreMenu from '@/features/moderation/MoreMenu';
+import { useSafety } from '@/features/moderation/useSafety';
 
 interface ChatViewProps {
   conversation: Conversation | null;
@@ -15,6 +18,11 @@ interface ChatViewProps {
 }
 
 const MESSAGES_PER_PAGE = 50;
+
+function ChatMenu({ member }: { member: Conversation['otherUser'] }) {
+  const { items, dialogs } = useSafety({ kind: 'member', id: member.id, author: member });
+  return <><MoreMenu items={items} label={`${member.display_name}: menu`} />{dialogs}</>;
+}
 
 export default function ChatView({ conversation, onBack }: ChatViewProps) {
   const { user } = useAuth();
@@ -169,6 +177,7 @@ export default function ChatView({ conversation, onBack }: ChatViewProps) {
 
   const handleSendMessage = async (content: string, files?: File[]) => {
     if (!user || !conversation) return;
+    setError(null);
 
     // Optimistic update
     const optimisticMessage: MessageWithSender = {
@@ -200,7 +209,8 @@ export default function ChatView({ conversation, onBack }: ChatViewProps) {
       console.error('Error sending message:', err);
       // Remove optimistic message on error
       setMessages(prev => prev.filter(m => m.id !== optimisticMessage.id));
-      setError('Failed to send message. Please try again.');
+      setError(errorText(err, 'Your message was not sent. This member may no longer be available.'));
+      throw err;
     }
   };
 
@@ -253,6 +263,7 @@ export default function ChatView({ conversation, onBack }: ChatViewProps) {
             @{conversation.otherUser.username}
           </p>
         </div>
+        <ChatMenu member={conversation.otherUser} />
       </div>
 
       {/* Error message */}

@@ -13,6 +13,7 @@ import {
 import { ReactionType } from '@/types';
 import type { VoteType } from '@/services/commentVote';
 import { useAuth } from '@/contexts/AuthContext';
+import { onPeopleChanged } from '@/features/moderation/api';
 import CommentForm from './CommentForm';
 import CommentItem from './CommentItem';
 
@@ -71,6 +72,9 @@ export default function CommentSection({
         }
     }, [isOpen, loadComments]);
 
+    // A member was blocked or unblocked: their comments go or come back.
+    useEffect(() => onPeopleChanged(() => { void loadComments(false); }), [loadComments]);
+
     // Debounced real-time subscription for comments
     const realtimeDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -124,6 +128,7 @@ export default function CommentSection({
             is_edited: false,
             created_at: new Date().toISOString(),
             updated_at: new Date().toISOString(),
+            hidden_at: null,
             author: {
                 id: user.id,
                 username: profile.username || '',

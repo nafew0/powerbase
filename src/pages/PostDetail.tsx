@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Calendar, MessageCircle, Users } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { getPostById, PostWithDetails, getUserReactionsForItems } from '@/services';
@@ -7,6 +7,10 @@ import { useAuth } from '@/contexts/AuthContext';
 import PostCard from '@/components/feed/PostCard';
 import TopFiveCard from '@/features/leaderboard/TopFiveCard';
 import { CommunityMembersWidget } from '@/components/members/CommunityMembersWidget';
+import { cacheInvalidate } from '@/lib/cache';
+import { deletePost } from '@/services/post';
+import { isFormerMember, onPeopleChanged } from '@/features/moderation/api';
+import MemberLink from '@/features/moderation/MemberLink';
 import { ReactionType } from '@/types';
 
 export default function PostDetail() {
@@ -51,6 +55,15 @@ export default function PostDetail() {
     useEffect(() => {
         fetchPost();
     }, [fetchPost]);
+
+    // The author was blocked: this page is out of sight now.
+    const authorId = post?.author_id;
+    useEffect(() => onPeopleChanged(memberId => { if (memberId === authorId) navigate('/', { replace: true }); }), [authorId, navigate]);
+
+    const handleDelete = async (id: string) => {
+        if (!window.confirm('Delete this post and its comments?')) return;
+        try { await deletePost(id); navigate('/', { replace: true }); } catch { setError('The post was not deleted. Please try again.'); }
+    };
 
     const handleReactionChange = () => {
         // Refetch post to get updated reaction counts
@@ -118,10 +131,7 @@ export default function PostDetail() {
                 {/* Author card */}
                 <div className="card p-6 shadow-none">
                     <h3 className="font-semibold text-surface-900 dark:text-surface-100 mb-4">Posted by</h3>
-                    <Link
-                        to={`/profile/${post.author.username}`}
-                        className="flex items-center gap-3 group"
-                    >
+                    <MemberLink person={post.author} className="flex items-center gap-3 group">
                         {post.author.avatar_url ? (
                             <img
                                 src={post.author.avatar_url}
@@ -137,17 +147,17 @@ export default function PostDetail() {
                             <p className="font-medium text-surface-900 dark:text-surface-50 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
                                 {post.author.display_name}
                             </p>
-                            <p className="text-sm text-surface-500 dark:text-surface-400">
+                            {!isFormerMember(post.author) && <p className="text-sm text-surface-500 dark:text-surface-400">
                                 @{post.author.username}
-                            </p>
+                            </p>}
                         </div>
-                    </Link>
-                    <Link
-                        to={`/profile/${post.author.username}`}
+                    </MemberLink>
+                    {!isFormerMember(post.author) && <MemberLink
+                        person={post.author}
                         className="mt-4 block w-full text-center px-4 py-2 bg-surface-100 dark:bg-surface-800 text-surface-700 dark:text-surface-300 rounded-lg hover:bg-surface-200 dark:hover:bg-surface-700 transition-colors text-sm font-medium"
                     >
                         View Profile
-                    </Link>
+                    </MemberLink>}
                 </div>
 
                 {/* Post info card */}
@@ -205,6 +215,8 @@ export default function PostDetail() {
                         post={post}
                         userReaction={userReaction}
                         onReactionChange={handleReactionChange}
+                        onDelete={id => void handleDelete(id)}
+                        onModerated={id => { cacheInvalidate(`post:${id}`); void fetchPost(); }}
                     />
                 </div>
             </div>

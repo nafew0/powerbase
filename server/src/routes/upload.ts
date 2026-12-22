@@ -1,25 +1,12 @@
 import { Router, type Request, type Response } from 'express';
-import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3';
 import multer from 'multer';
 import crypto from 'crypto';
 import { z } from 'zod';
-import { supabaseAdmin } from '../lib/supabase.js';
+import { bucketName, s3Client } from '../lib/storage.js';
+import { createUserScopedClient, supabaseAdmin } from '../lib/supabase.js';
 
 export const uploadRouter = Router();
-
-const region = process.env.AWS_REGION || 'us-east-1';
-const bucketName = process.env.AWS_S3_BUCKET || '';
-const s3Endpoint = process.env.S3_ENDPOINT?.trim().replace(/\/+$/, '') || undefined;
-const accessKeyId = process.env.AWS_ACCESS_KEY_ID;
-const secretAccessKey = process.env.AWS_SECRET_ACCESS_KEY;
-if (!bucketName) throw new Error('AWS_S3_BUCKET is required');
-if (Boolean(accessKeyId) !== Boolean(secretAccessKey)) throw new Error('Both AWS access-key variables must be configured together');
-if (s3Endpoint && (!accessKeyId || !secretAccessKey)) throw new Error('S3-compatible storage requires explicit access credentials');
-const s3Client = new S3Client({
-  region,
-  ...(accessKeyId && secretAccessKey ? { credentials: { accessKeyId, secretAccessKey } } : {}),
-  ...(s3Endpoint ? { endpoint: s3Endpoint, forcePathStyle: true } : {}),
-});
 
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
 const ALLOWED_TYPES = new Set([
@@ -47,6 +34,8 @@ async function authenticateUser(req: Request) {
   const { data, error } = await supabaseAdmin.auth.getUser(header.slice(7));
   return error ? null : data.user;
 }
+
+const bearer = (req: Request) => (req.headers.authorization ?? '').slice(7);
 
 function cleanKeyPart(value: string) {
   return value.replace(/[^a-zA-Z0-9._-]/g, '_').slice(-180);
@@ -125,7 +114,7 @@ uploadRouter.get('/public/:encodedKey', async (req, res) => {
   }
 });
 
-async function canReadPrivateKey(userId: string, key: string): Promise<boolean> {
+async function canReadPrivateKey(userId: string, key: string, token: string): Promise<boolean> {
   // Same gate for everyone, admins included: the photo is on an open profile, or it is your own.
   if (BUSINESS_PHOTO_KEY.test(key)) {
     const { data } = await supabaseAdmin.rpc('can_view_business_photo', { p_viewer: userId, p_key: key });
@@ -134,28 +123,10 @@ async function canReadPrivateKey(userId: string, key: string): Promise<boolean> 
   const { data: profile } = await supabaseAdmin.from('profiles').select('role, membership_type').eq('id', userId).single();
   if (profile?.role === 'admin' || profile?.role === 'superadmin') return true;
 
-  const { data: asset } = await supabaseAdmin
-    .from('assets')
-    .select('uploaded_by, message_id, post_id, group_assets(group_id), messages!assets_message_id_fkey(sender_id, recipient_id), posts!assets_post_id_fkey(group_id)')
-    .eq('storage_key', key)
-    .maybeSingle();
-  if (asset) {
-    if (asset.uploaded_by === userId) return true;
-    const message = Array.isArray(asset.messages) ? asset.messages[0] : asset.messages;
-    if (message && (message.sender_id === userId || message.recipient_id === userId)) return true;
-    const groupIds = new Set<string>();
-    const post = Array.isArray(asset.posts) ? asset.posts[0] : asset.posts;
-    if (post?.group_id) groupIds.add(post.group_id);
-    for (const link of asset.group_assets || []) if (link.group_id) groupIds.add(link.group_id);
-    for (const groupId of groupIds) {
-      const [{ data: membership }, { data: group }] = await Promise.all([
-        supabaseAdmin.from('group_members').select('id').eq('group_id', groupId).eq('user_id', userId).maybeSingle(),
-        supabaseAdmin.from('groups').select('is_premium, is_private').eq('id', groupId).single(),
-      ]);
-      // Same rule as can_access_group: public groups are open to every member.
-      if ((membership || group?.is_private === false) && (process.env.FEATURE_PAYMENTS?.toLowerCase() !== 'true' || !group?.is_premium || profile?.membership_type === 'premium' || profile?.role === 'moderator')) return true;
-    }
-  }
+  // Photos and files follow the post, chat or library entry they belong to. The
+  // member's own rights decide, so blocks and hidden posts count here too (P8).
+  const { data: asset } = await createUserScopedClient(token).from('assets').select('id').eq('storage_key', key).maybeSingle();
+  if (asset) return true;
 
   const marker = `private:${key}`;
   const lesson = LESSON_VIDEO_KEY.exec(key);
@@ -185,7 +156,7 @@ uploadRouter.get('/content/:encodedKey', async (req, res) => {
   if (!user) return res.status(401).json({ error: 'Authentication required' });
   try {
     const key = decodeKey(req.params.encodedKey);
-    if (!key.startsWith('users/') || key.includes('..') || !(await canReadPrivateKey(user.id, key))) return res.status(403).json({ error: 'File access denied' });
+    if (!key.startsWith('users/') || key.includes('..') || !(await canReadPrivateKey(user.id, key, bearer(req)))) return res.status(403).json({ error: 'File access denied' });
     res.setHeader('Cache-Control', 'private,no-store');
     return await streamObject(key, res);
   } catch (error) {
@@ -206,7 +177,7 @@ uploadRouter.get('/ticket/:encodedKey', async (req, res) => {
   const user = await authenticateUser(req);
   if (!user) return res.status(401).json({ error: 'Authentication required' });
   const key = decodeKey(req.params.encodedKey);
-  if (!LESSON_VIDEO_KEY.test(key) || !(await canReadPrivateKey(user.id, key))) return res.status(403).json({ error: 'Video access denied' });
+  if (!LESSON_VIDEO_KEY.test(key) || !(await canReadPrivateKey(user.id, key, bearer(req)))) return res.status(403).json({ error: 'Video access denied' });
   const encodedKey = encodeKey(key);
   const expires = String(Date.now() + STREAM_TTL_MS);
   const origin = process.env.PUBLIC_API_URL?.replace(/\/+$/, '') || `${req.protocol}://${req.get('host')}`;

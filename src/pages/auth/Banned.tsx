@@ -112,6 +112,8 @@ export default function Banned() {
                             Is this a mistake? Write to the person who invited you or to an admin.
                         </p>
 
+                        <p className="text-sm text-center"><a href="/delete-account" className="text-pb-accent-text underline">Delete my account</a></p>
+
                         {/* Sign out button */}
                         <button
                             onClick={handleSignOut}

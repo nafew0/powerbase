@@ -7,7 +7,7 @@ import { useSiteSettings } from '@/contexts/SiteSettingsContext';
 import { Search, Bell, MessageSquare, Sun, Moon, Settings, LogOut, Shield, User, HelpCircle, Volume2, VolumeX } from 'lucide-react';
 import { supabase } from '@/services/supabase';
 import { getUnreadMessageCount } from '@/services/message';
-import { getUnreadNotificationCount } from '@/services/notification';
+import { getUnreadAlertCount } from '@/features/alerts/useAlerts';
 import { PB_FEATURES } from '@/config/features';
 import NotificationCenter from '@/components/notifications/NotificationCenter';
 import NotificationBadge from '@/components/notifications/NotificationBadge';
@@ -65,7 +65,7 @@ function TopNav() {
         try {
             const [messageCount, notificationCount] = await Promise.all([
                 PB_FEATURES.messages ? getUnreadMessageCount(user.id) : Promise.resolve(0),
-                getUnreadNotificationCount(user.id),
+                getUnreadAlertCount(user.id),
             ]);
             setUnreadMessages(messageCount);
             setUnreadNotifications(notificationCount);

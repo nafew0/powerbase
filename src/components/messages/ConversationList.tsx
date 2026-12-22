@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Plus, Loader2, MessageSquareOff } from 'lucide-react';
 import { getConversations } from '../../services/message';
+import { onPeopleChanged } from '@/features/moderation/api';
 import { supabase } from '../../services/supabase';
 import type { Conversation } from '../../services/message';
 import { useAuth } from '../../contexts/AuthContext';
@@ -47,6 +48,8 @@ export default function ConversationList({
   useEffect(() => {
     loadConversations();
   }, [loadConversations]);
+
+  useEffect(() => onPeopleChanged(() => { void loadConversations(false); }), [loadConversations]);
 
   // Real-time subscription for new/updated messages
   useEffect(() => {

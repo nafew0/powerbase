@@ -320,6 +320,15 @@ export async function getEventsInRange(startDate: Date, endDate: Date, groupId?:
 }
 
 /**
+ * One event with answers, for a link from an alert. Null when it is gone or not for this member.
+ */
+export async function getLinkedEvent(id: string, userId?: string): Promise<EventWithDetails | null> {
+    const { data, error } = await supabase.from('events').select(EVENT_DETAILS).eq('id', id).maybeSingle();
+    if (error) throw error;
+    return data ? toDetails([data], userId)[0] : null;
+}
+
+/**
  * Get events that have not ended yet, including one happening now
  */
 export async function getUpcomingEvents(groupId?: string, limit: number = 10, userId?: string): Promise<EventWithDetails[]> {
