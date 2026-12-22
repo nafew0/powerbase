@@ -45,8 +45,8 @@ export default function Welcome() {
                 <Animated.View entering={enter(650)}><Txt v="lead" style={styles.line}>Find people you can trust with the work, and be found for yours.</Txt></Animated.View>
             </View>
             <Animated.View entering={enter(850)} style={[styles.actions, { paddingBottom: bottom + 20 }]}>
-                <Button title="Join PowerBase" onPress={() => router.replace('/')} />
-                <Button title="I'm already a member" kind="secondary" onPress={() => router.replace('/')} />
+                <Button title="Join PowerBase" onPress={() => router.push('/join')} />
+                <Button title="I'm already a member" kind="secondary" onPress={() => router.push('/sign-in')} />
                 <Txt v="small" style={styles.note}>A private community. Dylan or Lexi approves every member.</Txt>
             </Animated.View>
         </View>

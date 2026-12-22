@@ -1,5 +1,6 @@
 import { usePathname } from 'expo-router';
 import { TabList, Tabs, TabSlot, TabTrigger } from 'expo-router/ui';
+import { JoinedSheet } from '@/features/join/JoinedSheet';
 import { HorizonTabBar, TABS } from '@/ui/HorizonTabBar';
 
 export default function TabsLayout() {
@@ -13,6 +14,7 @@ export default function TabsLayout() {
                 {TABS.map(tab => <TabTrigger key={tab.name} name={tab.name} href={tab.href} />)}
             </TabList>
             <HorizonTabBar active={active} />
+            <JoinedSheet />
         </Tabs>
     );
 }

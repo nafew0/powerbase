@@ -23,7 +23,7 @@ const contrast = (a: string, b: string) => {
 
 for (const [name, c] of Object.entries(ROLES)) {
     test(`${name}: text is readable (4.5:1)`, () => {
-        for (const ink of ['text', 'muted', 'faint', 'accentText'] as const) {
+        for (const ink of ['text', 'muted', 'faint', 'accentText', 'error', 'good'] as const) {
             for (const ground of ['bg', 'surface', 'well'] as const) {
                 assert.ok(contrast(c[ink], c[ground]) >= 4.5, `${ink} on ${ground}: ${contrast(c[ink], c[ground]).toFixed(2)}`);
             }

@@ -6,13 +6,15 @@ import { HONEST } from '@/theme/tokens';
 import { PLANETS, planetIndex } from './planets';
 import { useSvgId } from './useSvgId';
 
-const RING = { gold: HONEST.gold, silver: HONEST.silver, bronze: HONEST.goldFrontier } as const;
+export const RING = { gold: HONEST.gold, silver: HONEST.silver, bronze: HONEST.goldFrontier } as const;
+
+export type Ring = keyof typeof RING;
 
 interface PlanetProps {
     name: string;
     size?: number;
     /** The member's best badge this week. */
-    ring?: keyof typeof RING;
+    ring?: Ring;
 }
 
 /** A member without a photo. The colour comes from the name, so it never changes. */

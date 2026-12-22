@@ -46,6 +46,10 @@ export interface Roles {
     onAccent: string;
     accentText: string;
     spark: string;
+    /** Error text: the brand's danger red, shifted until it is readable. */
+    error: string;
+    /** Success text. */
+    good: string;
 }
 
 /** Theme roles (docs/DESIGN.md §2.2). Night is the default. */
@@ -63,6 +67,8 @@ export const ROLES: Record<'night' | 'day', Roles> = {
         onAccent: HONEST.void,
         accentText: HONEST.goldLight,
         spark: HONEST.goldPale,
+        error: '#eb8f84',
+        good: HONEST.success,
     },
     day: {
         bg: HONEST.starlight,
@@ -77,6 +83,8 @@ export const ROLES: Record<'night' | 'day', Roles> = {
         onAccent: '#fbfaf7',
         accentText: HONEST.goldMetal1,
         spark: HONEST.goldDeep,
+        error: '#a8362b',
+        good: '#3f6b46',
     },
 };
 

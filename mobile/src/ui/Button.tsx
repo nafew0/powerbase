@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View, type PressableProps } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View, type PressableProps } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { FONT } from '@/theme/fonts';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -10,9 +10,11 @@ interface ButtonProps extends Omit<PressableProps, 'children' | 'style'> {
     title: string;
     kind?: 'primary' | 'secondary' | 'ghost';
     icon?: ReactNode;
+    /** Shows a spinner and ignores taps. */
+    busy?: boolean;
 }
 
-export function Button({ title, kind = 'primary', icon, onPress, disabled, ...props }: ButtonProps) {
+export function Button({ title, kind = 'primary', icon, busy = false, onPress, disabled, ...props }: ButtonProps) {
     const { colors, mode } = useTheme();
     const primary = kind === 'primary';
     const ink = primary ? colors.onAccent : kind === 'ghost' ? colors.muted : colors.accentText;
@@ -20,18 +22,19 @@ export function Button({ title, kind = 'primary', icon, onPress, disabled, ...pr
         <Pressable
             accessibilityRole="button"
             {...props}
-            disabled={disabled}
+            disabled={disabled || busy}
+            accessibilityState={{ disabled: Boolean(disabled), busy }}
             onPress={event => { tap(); onPress?.(event); }}
             style={({ pressed }) => [
                 styles.box,
                 primary && { backgroundColor: colors.accent },
                 kind === 'secondary' && { borderWidth: 1, borderColor: `${HONEST.gold}73` },
-                { opacity: disabled ? 0.5 : 1, transform: [{ scale: pressed ? 0.97 : 1 }] },
+                { opacity: disabled ? 0.45 : 1, transform: [{ scale: pressed ? 0.97 : 1 }] },
             ]}
         >
             {primary && mode === 'night' && <LinearGradient colors={[HONEST.gold, HONEST.goldLight, HONEST.gold]} locations={[0, 0.55, 1]} start={{ x: 0, y: 0.4 }} end={{ x: 1, y: 0.6 }} style={StyleSheet.absoluteFill} />}
             <View style={styles.row}>
-                {icon}
+                {busy ? <ActivityIndicator color={ink} /> : icon}
                 <Text maxFontSizeMultiplier={1.4} style={[styles.label, { color: ink }]}>{title}</Text>
             </View>
         </Pressable>
