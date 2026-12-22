@@ -7,6 +7,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { CalendarView } from '@/components/calendar';
 import { EventCard, EventDetails, EventForm, type EventFormData } from '@/components/events';
 import { createEvent, deleteEvent, getEventsInRange, getUpcomingEvents, rsvpToEvent, updateEvent } from '@/services';
+import { getLinkedEvent } from '@/services/event';
 import { getGroups, type GroupWithDetails } from '@/services/group';
 import { groupKind } from '@/lib/groupKind';
 import type { EventWithDetails } from '@/types';
@@ -30,6 +31,9 @@ export default function Calendar() {
     const [failed, setFailed] = useState(false);
     const [groups, setGroups] = useState<GroupWithDetails[]>([]);
     const [selectedId, setSelectedId] = useState<string>();
+    // An alert opens one event: /calendar?event=<id>, also outside this month.
+    const linkedId = params.get('event') ?? undefined;
+    const [linked, setLinked] = useState<EventWithDetails | null>();
     const [form, setForm] = useState<{ event?: EventWithDetails; defaults?: { start: Date; end: Date; groupId?: string } }>();
     const request = useRef(0);
     const [range, setRange] = useState(() => {
@@ -76,8 +80,18 @@ export default function Calendar() {
     useEffect(() => { void loadEvents(); }, [loadEvents]);
     useEffect(() => { void loadUpcoming(); }, [loadUpcoming]);
 
-    const refresh = () => Promise.all([loadEvents(), loadUpcoming()]);
-    const selected = [...events, ...(upcoming ?? [])].find(event => event.id === selectedId) ?? null;
+    const loadLinked = useCallback(async () => {
+        if (!linkedId || !userId) return setLinked(undefined);
+        try { setLinked(await getLinkedEvent(linkedId, userId)); setSelectedId(linkedId); } catch { setLinked(null); }
+    }, [linkedId, userId]);
+    useEffect(() => { void loadLinked(); }, [loadLinked]);
+    const closeEvent = () => {
+        setSelectedId(undefined);
+        if (linkedId) setParams(groupId ? { group: groupId } : {}, { replace: true });
+    };
+
+    const refresh = () => Promise.all([loadEvents(), loadUpcoming(), loadLinked()]);
+    const selected = [...events, ...(upcoming ?? []), ...(linked ? [linked] : [])].find(event => event.id === selectedId) ?? null;
 
     async function save(data: EventFormData) {
         if (!userId) return;
@@ -127,6 +141,7 @@ export default function Calendar() {
                 </div>
             </div>
 
+            {linked === null && <p role="status" className="mb-4 text-sm text-pb-muted">This event is no longer in the calendar.</p>}
             {failed && (
                 <p role="alert" className="mb-4 flex flex-wrap items-center gap-3 text-sm text-danger">
                     Events could not be loaded. <Button size="sm" variant="secondary" onClick={() => void refresh()}>Try again</Button>
@@ -154,7 +169,7 @@ export default function Calendar() {
             <EventDetails
                 event={form ? null : selected}
                 canManage={Boolean(selected && canManage(selected))}
-                onClose={() => setSelectedId(undefined)}
+                onClose={closeEvent}
                 onRSVP={answer}
                 onEdit={() => { if (selected) setForm({ event: selected }); }}
                 onDelete={remove}

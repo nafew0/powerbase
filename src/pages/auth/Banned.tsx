@@ -112,6 +112,8 @@ export default function Banned() {
                             If you believe this was a mistake, please contact support for assistance.
                         </p>
 
+                        <p className="text-sm text-center"><a href="/delete-account" className="text-pb-accent-text underline">Delete my account</a></p>
+
                         {/* Sign out button */}
                         <button
                             onClick={handleSignOut}

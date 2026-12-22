@@ -1,4 +1,5 @@
 import { PB_FEATURES } from '@/config/features';
+import { FORMER_MEMBER } from '@/features/moderation/people';
 import { supabase } from './supabase';
 import type { Profile, Post, Group, Category } from '@/types';
 
@@ -68,6 +69,7 @@ export async function searchUsers(
     const { data, error } = await supabase
         .from('profiles')
         .select('id, username, display_name, avatar_url, is_online')
+        .neq('username', FORMER_MEMBER)
         .or(`display_name.ilike.%${query}%,username.ilike.%${query}%`)
         .limit(limit);
 

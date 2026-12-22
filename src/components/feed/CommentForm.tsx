@@ -4,6 +4,7 @@ import { useState, useRef, useCallback } from 'react';
 import { Send, Loader2, Smile } from 'lucide-react';
 import type { EmojiClickData } from 'emoji-picker-react';
 import EmojiPopover from '@/components/common/EmojiPopover';
+import { errorText } from '@/lib/errors';
 import MentionDropdown from './MentionDropdown';
 import type { SearchResultUser } from '@/services/search';
 
@@ -29,6 +30,7 @@ export default function CommentForm({
     const { rememberOrigin } = useRewardContext();
     const [content, setContent] = useState(initialValue);
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [error, setError] = useState('');
     const [mentionQuery, setMentionQuery] = useState<string | null>(null);
     const [showEmojiPicker, setShowEmojiPicker] = useState(false);
     const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -81,12 +83,13 @@ export default function CommentForm({
         if (!content.trim() || isSubmitting) return;
 
         setIsSubmitting(true);
+        setError('');
         try {
             await onSubmit(content.trim());
             setContent('');
             setMentionQuery(null);
         } catch (error) {
-            console.error('Error submitting comment:', error);
+            setError(errorText(error, 'This was not saved. Please try again.'));
         } finally {
             setIsSubmitting(false);
         }
@@ -176,6 +179,7 @@ export default function CommentForm({
                             />
                         )}
                     </div>
+                    {error && <p role="alert" className="mt-2 text-sm text-danger">{error}</p>}
                     <div className="flex items-center justify-between mt-2">
                         <span className="text-xs text-surface-400 dark:text-surface-500">
                             Press Ctrl+Enter to submit | Type @ to mention

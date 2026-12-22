@@ -1,16 +1,14 @@
 import { PB_FEATURES } from '@/config/features';
 import { APP_CONFIG } from '@/config/app';
 import { useState, useEffect, useCallback } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { updateProfile, isUsernameAvailable, isValidUsername } from '@/services/profile';
 import { uploadImage } from '@/services/s3';
 import { supabase } from '@/services/supabase';
-import {
-    getNotificationPreferences,
-    updateNotificationPreferences,
-    type NotificationPreferences,
-} from '@/services/notification';
+import AlertSettings from '@/features/alerts/AlertSettings';
+import BlockedMembers from '@/features/moderation/BlockedMembers';
+import { DeleteAccountDialog } from '@/features/moderation/DeleteAccount';
 import AvatarUpload from '@/components/profile/AvatarUpload';
 import SubscriptionBadge from '@/components/common/SubscriptionBadge';
 import { subscriptionService } from '@/services/subscription';
@@ -27,6 +25,7 @@ import {
     Settings as SettingsIcon,
     CreditCard,
     Shield,
+    Ban,
     Bell,
     ShieldCheck,
     ShieldOff,
@@ -34,31 +33,29 @@ import {
     Trash2,
 } from 'lucide-react';
 
-type SettingsTab = 'profile' | 'account' | 'subscription' | 'notifications';
+type SettingsTab = 'profile' | 'account' | 'privacy' | 'subscription' | 'notifications';
 
 const TABS: { id: SettingsTab; label: string; icon: typeof User }[] = [
     { id: 'profile', label: 'Profile', icon: User },
     { id: 'account', label: 'Account', icon: Shield },
     { id: 'subscription', label: 'Subscription', icon: CreditCard },
     { id: 'notifications', label: 'Notifications', icon: Bell },
+    { id: 'privacy', label: 'Privacy', icon: Ban },
 ];
 
 export default function Settings() {
     const { user, profile, refreshProfile, signOut } = useAuth();
-    const [activeTab, setActiveTab] = useState<SettingsTab>('profile');
+    // Emails and other pages link to one tab: /settings?tab=notifications
+    const [params, setParams] = useSearchParams();
+    const activeTab: SettingsTab = TABS.find(tab => tab.id === params.get('tab') && (PB_FEATURES.payments || tab.id !== 'subscription'))?.id ?? 'profile';
+    const setActiveTab = (tab: SettingsTab) => setParams({ tab }, { replace: true });
     const [isChangePasswordModalOpen, setIsChangePasswordModalOpen] = useState(false);
     const [is2FASetupModalOpen, setIs2FASetupModalOpen] = useState(false);
     const [is2FADisableModalOpen, setIs2FADisableModalOpen] = useState(false);
     const [is2FAEnabled, setIs2FAEnabled] = useState(false);
     const [is2FALoading, setIs2FALoading] = useState(true);
     const [isDeletingAccount, setIsDeletingAccount] = useState(false);
-
-    // Notification preferences state
-    const [notificationPrefs, setNotificationPrefs] = useState<NotificationPreferences | null>(null);
-    const [isPrefsLoading, setIsPrefsLoading] = useState(true);
-    const [isPrefsSaving, setIsPrefsSaving] = useState(false);
-    const [prefsSaved, setPrefsSaved] = useState(false);
-    const [prefsError, setPrefsError] = useState<string | null>(null);
+    const closeDelete = useCallback(() => setIsDeletingAccount(false), []);
 
     // Form state
     const [formData, setFormData] = useState({
@@ -102,37 +99,6 @@ export default function Settings() {
         }
     }, [user]);
 
-    const handleDeleteAccount = async () => {
-        const confirmation = window.prompt('This permanently deletes your account and content. Type DELETE to continue.');
-        if (confirmation !== 'DELETE') return;
-
-        setIsDeletingAccount(true);
-        setError(null);
-        try {
-            const { data: { session } } = await supabase.auth.getSession();
-            if (!session) throw new Error('You must be signed in to delete your account.');
-            const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000';
-            const response = await fetch(`${apiUrl}/api/auth/account`, {
-                method: 'DELETE',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${session.access_token}`,
-                },
-                body: JSON.stringify({ confirmation }),
-            });
-            if (!response.ok) {
-                const body = await response.json().catch(() => ({}));
-                throw new Error(body.error || 'Account deletion failed.');
-            }
-            await signOut();
-            window.location.assign('/login');
-        } catch (err) {
-            setError(err instanceof Error ? err.message : 'Account deletion failed.');
-        } finally {
-            setIsDeletingAccount(false);
-        }
-    };
-
     // Initialize form with profile data
     useEffect(() => {
         if (profile) {
@@ -149,51 +115,6 @@ export default function Settings() {
     useEffect(() => {
         fetch2FAStatus();
     }, [fetch2FAStatus]);
-
-    // Fetch notification preferences on mount
-    useEffect(() => {
-        async function loadNotificationPreferences() {
-            if (!user) return;
-            try {
-                setIsPrefsLoading(true);
-                const prefs = await getNotificationPreferences(user.id);
-                setNotificationPrefs(prefs);
-            } catch (err) {
-                console.error('Failed to load notification preferences:', err);
-                setPrefsError('Failed to load notification preferences');
-            } finally {
-                setIsPrefsLoading(false);
-            }
-        }
-        loadNotificationPreferences();
-    }, [user]);
-
-    // Handle notification preference change
-    const handlePrefChange = (key: keyof NotificationPreferences, value: boolean) => {
-        if (!notificationPrefs) return;
-        setNotificationPrefs({ ...notificationPrefs, [key]: value });
-        setPrefsSaved(false);
-        setPrefsError(null);
-    };
-
-    // Save notification preferences
-    const handleSavePreferences = async () => {
-        if (!user || !notificationPrefs) return;
-
-        setIsPrefsSaving(true);
-        setPrefsError(null);
-
-        try {
-            await updateNotificationPreferences(user.id, notificationPrefs);
-            setPrefsSaved(true);
-            setTimeout(() => setPrefsSaved(false), 3000);
-        } catch (err) {
-            console.error('Failed to save notification preferences:', err);
-            setPrefsError('Failed to save preferences. Please try again.');
-        } finally {
-            setIsPrefsSaving(false);
-        }
-    };
 
     // Check username availability with debounce
     useEffect(() => {
@@ -649,18 +570,15 @@ export default function Settings() {
 
                             {/* Danger Zone */}
                             <div className="card shadow-none p-6 sm:p-8 border-red-200 dark:border-red-900">
-                                <h2 className="text-lg font-semibold text-red-600 dark:text-red-400 mb-4">
-                                    Danger Zone
-                                </h2>
+                                <h2 className="text-lg font-semibold text-pb-text mb-4">Delete your account</h2>
                                 <p className="text-sm text-surface-500 dark:text-surface-400 mb-4">
-                                    Once you delete your account, there is no going back. Please be certain.
+                                    Your profile, points, requests and chats go for good. Your posts and comments stay as “Former member”.
                                 </p>
                                 <button
-                                    onClick={handleDeleteAccount}
-                                    disabled={isDeletingAccount}
-                                    className="px-4 py-2 bg-red-600 text-white rounded-lg text-sm font-medium hover:bg-red-700 transition-colors disabled:opacity-50"
+                                    onClick={() => setIsDeletingAccount(true)}
+                                    className="btn-danger"
                                 >
-                                    {isDeletingAccount ? 'Deleting…' : 'Delete Account'}
+                                    Delete account
                                 </button>
                             </div>
                         </div>
@@ -718,142 +636,13 @@ export default function Settings() {
                         </div>
                     )}
 
-                    {/* Notifications Tab */}
-                    {activeTab === 'notifications' && (
-                        <div className="space-y-6">
-                            {/* Email Notifications */}
-                            <div className="card shadow-none p-6 sm:p-8">
-                                <h2 className="text-lg font-semibold text-surface-900 dark:text-surface-100 mb-2">
-                                    Email Notifications
-                                </h2>
-                                <p className="text-sm text-surface-500 dark:text-surface-400 mb-6">
-                                    Choose which notifications you want to receive via email.
-                                </p>
+                    {activeTab === 'privacy' && <BlockedMembers />}
 
-                                {isPrefsLoading ? (
-                                    <div className="flex items-center justify-center py-8">
-                                        <Loader2 className="w-6 h-6 animate-spin text-primary-600" />
-                                    </div>
-                                ) : (
-                                    <>
-                                        {/* Error message */}
-                                        {prefsError && (
-                                            <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 rounded-lg text-sm flex items-center gap-2">
-                                                <AlertCircle className="w-4 h-4 flex-shrink-0" />
-                                                <span>{prefsError}</span>
-                                            </div>
-                                        )}
-
-                                        {/* Success message */}
-                                        {prefsSaved && (
-                                            <div className="mb-4 p-3 bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-800 text-green-700 dark:text-green-400 rounded-lg text-sm flex items-center gap-2">
-                                                <Check className="w-4 h-4" />
-                                                <span>Notification preferences saved successfully!</span>
-                                            </div>
-                                        )}
-
-                                        <div className="space-y-1">
-                                            {[
-                                                { id: 'email_comments' as const, label: 'Comments on your posts', description: 'Get an email when someone comments on your posts' },
-                                                { id: 'email_replies' as const, label: 'Replies to your comments', description: 'Get an email when someone replies to your comments' },
-                                                { id: 'email_mentions' as const, label: 'Mentions', description: 'Get an email when someone @mentions you in a comment' },
-                                                { id: 'email_messages' as const, label: 'Direct messages', description: 'Get an email when you receive a new direct message' },
-                                                { id: 'email_announcements' as const, label: 'Community announcements', description: 'Receive important updates about the community' },
-                                            ].map((item) => (
-                                                <div key={item.id} className="flex items-center justify-between py-4 border-b border-surface-100 dark:border-surface-800 last:border-0">
-                                                    <div>
-                                                        <h3 className="font-medium text-surface-900 dark:text-surface-100">
-                                                            {item.label}
-                                                        </h3>
-                                                        <p className="text-sm text-surface-500 dark:text-surface-400">
-                                                            {item.description}
-                                                        </p>
-                                                    </div>
-                                                    <label className="relative inline-flex items-center cursor-pointer">
-                                                        <input
-                                                            type="checkbox"
-                                                            checked={notificationPrefs?.[item.id] ?? true}
-                                                            onChange={(e) => handlePrefChange(item.id, e.target.checked)}
-                                                            className="sr-only peer"
-                                                        />
-                                                        <div className="w-11 h-6 bg-surface-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary-300 dark:peer-focus:ring-primary-800 rounded-full peer dark:bg-surface-700 peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-surface-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-surface-600 peer-checked:bg-primary-600"></div>
-                                                    </label>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </>
-                                )}
-                            </div>
-
-                            {/* In-App Notifications */}
-                            <div className="card shadow-none p-6 sm:p-8">
-                                <h2 className="text-lg font-semibold text-surface-900 dark:text-surface-100 mb-2">
-                                    In-App Notifications
-                                </h2>
-                                <p className="text-sm text-surface-500 dark:text-surface-400 mb-6">
-                                    Choose which notifications appear in your notification center.
-                                </p>
-
-                                {isPrefsLoading ? (
-                                    <div className="flex items-center justify-center py-8">
-                                        <Loader2 className="w-6 h-6 animate-spin text-primary-600" />
-                                    </div>
-                                ) : (
-                                    <div className="space-y-1">
-                                        {[
-                                            { id: 'notify_comments' as const, label: 'Comments', description: 'When someone comments on your posts' },
-                                            { id: 'notify_replies' as const, label: 'Replies', description: 'When someone replies to your comments' },
-                                            { id: 'notify_mentions' as const, label: 'Mentions', description: 'When someone @mentions you' },
-                                            { id: 'notify_messages' as const, label: 'Messages', description: 'When you receive a direct message' },
-                                            { id: 'notify_reactions' as const, label: 'Reactions', description: 'When someone reacts to your content' },
-                                        ].map((item) => (
-                                            <div key={item.id} className="flex items-center justify-between py-4 border-b border-surface-100 dark:border-surface-800 last:border-0">
-                                                <div>
-                                                    <h3 className="font-medium text-surface-900 dark:text-surface-100">
-                                                        {item.label}
-                                                    </h3>
-                                                    <p className="text-sm text-surface-500 dark:text-surface-400">
-                                                        {item.description}
-                                                    </p>
-                                                </div>
-                                                <label className="relative inline-flex items-center cursor-pointer">
-                                                    <input
-                                                        type="checkbox"
-                                                        checked={notificationPrefs?.[item.id] ?? true}
-                                                        onChange={(e) => handlePrefChange(item.id, e.target.checked)}
-                                                        className="sr-only peer"
-                                                    />
-                                                    <div className="w-11 h-6 bg-surface-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary-300 dark:peer-focus:ring-primary-800 rounded-full peer dark:bg-surface-700 peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-surface-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-surface-600 peer-checked:bg-primary-600"></div>
-                                                </label>
-                                            </div>
-                                        ))}
-                                    </div>
-                                )}
-                            </div>
-
-                            {/* Save Button */}
-                            {!isPrefsLoading && (
-                                <div className="flex justify-end">
-                                    <button
-                                        onClick={handleSavePreferences}
-                                        disabled={isPrefsSaving}
-                                        className="btn-primary px-8 py-2.5"
-                                    >
-                                        {isPrefsSaving ? (
-                                            <>
-                                                <Loader2 className="w-4 h-4 animate-spin" />
-                                                <span>Saving...</span>
-                                            </>
-                                        ) : (
-                                            <span>Save Preferences</span>
-                                        )}
-                                    </button>
-                                </div>
-                            )}
-                        </div>
-                    )}
+                    {activeTab === 'notifications' && <AlertSettings />}
                 </fieldset>
             </div>
+
+            <DeleteAccountDialog open={isDeletingAccount} onClose={closeDelete} onDeleted={() => { void signOut().catch(() => undefined).finally(() => window.location.assign('/login')); }} />
 
             {/* Change Password Modal */}
             <ChangePasswordModal

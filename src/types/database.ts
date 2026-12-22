@@ -3168,6 +3168,9 @@ isOneToOne: false
 "set_welcome_post":
 { Args: { "p_on": boolean,"p_post": string }; Returns: undefined
                            },
+"setup_first_admin":
+{ Args: { "admin_email": string }; Returns: string
+                           },
 "streak_gap_covered":
 { Args: { "p_from": string,"p_to": string,"p_user": string }; Returns: boolean
                            },

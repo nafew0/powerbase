@@ -30,11 +30,19 @@ import {
 import { ProBadge, RoleBadge } from '@/components/common/ProBadge';
 import BusinessSections, { useBusinessProfile } from '@/features/profile-business/BusinessSections';
 import { MarkIcons, MessageButton, SaveStar } from '@/features/profile-business/marks';
+import { isFormerMember, onPeopleChanged } from '@/features/moderation/api';
+import MoreMenu from '@/features/moderation/MoreMenu';
+import { useSafety } from '@/features/moderation/useSafety';
 
 const POSTS_PER_PAGE = 5;
 const FOLLOW_LIST_PAGE_SIZE = 20;
 
 type ProfileTab = 'posts' | 'activity' | 'followers' | 'following';
+
+function ProfileMenu({ member }: { member: Profile }) {
+    const { items, dialogs } = useSafety({ kind: 'member', id: member.id, author: member });
+    return <><MoreMenu items={items} label={`${member.display_name}: menu`} />{dialogs}</>;
+}
 
 export default function ProfilePage() {
     const { username } = useParams<{ username: string }>();
@@ -96,8 +104,8 @@ export default function ProfilePage() {
             if (username) {
                 try {
                     const data = await getProfileByUsername(username);
-                    if (!data) {
-                        setError('User not found');
+                    if (!data || isFormerMember(data)) {
+                        setError('This profile is not available');
                     } else {
                         setProfile(data);
                     }
@@ -112,6 +120,11 @@ export default function ProfilePage() {
 
         loadProfile();
     }, [username, isOwnProfile]);
+
+    // Blocked from the menu here: the profile is out of sight at once.
+    useEffect(() => onPeopleChanged(memberId => {
+        if (memberId === profile?.id) { setProfile(null); setError('This profile is not available'); }
+    }), [profile?.id]);
 
     // Reset tab when navigating to a different profile
     useEffect(() => {
@@ -459,10 +472,10 @@ export default function ProfilePage() {
         return (
             <div className="max-w-2xl mx-auto px-4 py-12 text-center">
                 <h1 className="text-2xl font-bold text-surface-900 dark:text-surface-100 mb-2">
-                    {error || 'User not found'}
+                    {error || 'This profile is not available'}
                 </h1>
                 <p className="text-surface-500 dark:text-surface-400 mb-6">
-                    The profile you're looking for doesn't exist or has been removed.
+                    The member may have left PowerBase.
                 </p>
                 <Link to="/" className="btn-primary">
                     Go Home
@@ -609,6 +622,7 @@ export default function ProfilePage() {
                                             )}
                                             <span>{isFollowedByMe ? 'Following' : 'Follow'}</span>
                                         </button>
+                                        <ProfileMenu member={displayProfile} />
                                     </div>
                                 )}
                             </div>

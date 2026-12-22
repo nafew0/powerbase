@@ -170,8 +170,10 @@ const authLimiterMiddleware = USE_REDIS_RATE_LIMIT
 
 // Routes
 app.use('/api/health', healthRouter);
+// First, so the strict limit against password guessing does not stop a signed-in
+// member who opened Settings a few times from deleting their account.
+app.use('/api/auth', accountRouter);
 app.use('/api/auth', authLimiterMiddleware, passwordResetRouter);
-app.use('/api/auth', authLimiterMiddleware, accountRouter);
 app.use('/api/notifications', notificationsRouter);
 app.use('/api/email-preview', emailPreviewRouter); // Dev only - disabled in production
 app.use('/api/backup', backupRouter);

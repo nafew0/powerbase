@@ -254,7 +254,7 @@ Starts on mock data from the contract while P5 is in progress; finishes after P5
 
 **Done when:** the Maya-and-Arif story works end to end, including the 24-hour hand-off, on a phone.
 
-### P8 Moderation and notifications (Astra, M)
+### P8 Moderation and notifications (Astra, M) — done 23 December 2026, see `docs/handoff/P8-astra.md`
 
 1. Report a post, comment, chat message or member; block a member (blocked members cannot message each other or see each other's posts, comments and profiles); admin reports queue; hide content; warnings and removals log with reasons.
 2. Notification types: new chat message (Roost's, kept), application decision, invite, request routed, interest received, recommendation, follow-up, week-one messages, announcement; email for the important ones; preferences, including the 8 pm ET streak reminder (opt-out).

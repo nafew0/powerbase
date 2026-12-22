@@ -8,6 +8,7 @@ import { useDropzone } from 'react-dropzone';
 import { Category } from '@/types';
 import { createPost, updatePost, getCategories, uploadFile, createAsset, linkAssetsToPost, getPostAssets, deleteAssetRecord, deleteFile } from '@/services';
 import { useAuth } from '@/contexts/AuthContext';
+import { errorText } from '@/lib/errors';
 
 const RichTextEditor = lazy(() => import('./RichTextEditor'));
 import { PostWithDetails } from '@/services/post';
@@ -219,7 +220,7 @@ export default function CreatePostModal({
             onSuccess();
             onClose();
         } catch (err) {
-            setError(err instanceof Error ? err.message : 'Failed to save post');
+            setError(errorText(err, 'Your post was not saved. Please try again.'));
         } finally {
             setIsSubmitting(false);
         }

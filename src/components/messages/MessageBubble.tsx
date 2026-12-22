@@ -3,6 +3,8 @@ import type { MessageWithSender } from '../../services/message';
 import { Image as ImageIcon, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useAssetUrl } from '@/hooks/useAssetUrl';
+import MoreMenu from '@/features/moderation/MoreMenu';
+import { useSafety } from '@/features/moderation/useSafety';
 import type { Asset } from '@/types/database';
 
 function MessageAttachment({ asset, isSent, onOpen }: { asset: Asset; isSent: boolean; onOpen: (url: string) => void }) {
@@ -22,6 +24,12 @@ function MessageAttachment({ asset, isSent, onOpen }: { asset: Asset; isSent: bo
       <span className="text-xs truncate">{asset.filename ?? 'File'}</span>
     </a>
   );
+}
+
+/** Report one message. Blocking the member is in the menu at the top of the chat. */
+function MessageMenu({ message }: { message: MessageWithSender }) {
+  const { items, dialogs } = useSafety({ kind: 'message', id: message.id, author: message.sender });
+  return <><MoreMenu small items={items.filter(item => item.label === 'Report message')} label="Message menu" className="ml-1 self-center" />{dialogs}</>;
 }
 
 interface MessageBubbleProps {
@@ -83,6 +91,8 @@ export default function MessageBubble({ message, isSent, showTimestamp = true }:
           </span>
         )}
       </div>
+
+      {!isSent && message.sender && <MessageMenu message={message} />}
 
       {/* Lightbox for images */}
       {selectedImage && (

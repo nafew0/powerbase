@@ -1,6 +1,5 @@
 import { APP_CONFIG } from '@/config/app';
 import { useState, useRef, useEffect, useMemo, memo } from 'react';
-import { Link } from 'react-router-dom';
 import {
     MessageCircle,
     MoreHorizontal,
@@ -28,6 +27,10 @@ import ReactorListModal from './ReactorListModal';
 import { ProBadge, RoleBadge } from '@/components/common/ProBadge';
 import { getRtlClass } from '@/lib/rtl';
 import { setWelcomePost } from '@/features/points/api';
+import { isFormerMember, type Decision } from '@/features/moderation/api';
+import { HiddenNote, useSafety } from '@/features/moderation/useSafety';
+import MemberLink from '@/features/moderation/MemberLink';
+import { MenuButton } from '@/features/moderation/MoreMenu';
 
 // Configure DOMPurify for safe HTML rendering
 const ALLOWED_TAGS = [
@@ -50,6 +53,8 @@ interface PostCardProps {
     onClick?: () => void;
     isFollowingAuthor?: boolean;
     onFollowToggle?: (authorId: string) => void;
+    /** An admin hid the post or showed it again. */
+    onModerated?: (postId: string, action: Decision) => void;
 }
 
 const reactionIcons: Record<ReactionType, { icon: typeof Heart; label: string; color: string; bgColor: string }> = {
@@ -71,8 +76,9 @@ function PostCard({
     onClick,
     isFollowingAuthor,
     onFollowToggle,
+    onModerated,
 }: PostCardProps) {
-    const { user, profile } = useAuth();
+    const { user, profile, isPlatformAdmin } = useAuth();
     const [showMenu, setShowMenu] = useState(false);
     const [showReactions, setShowReactions] = useState(false);
     const [currentReaction, setCurrentReaction] = useState<ReactionType | null>(userReaction || null);
@@ -90,7 +96,13 @@ function PostCard({
     const [showReactorList, setShowReactorList] = useState(false);
 
     const isAuthor = user?.id === post.author_id;
-    const isAdmin = !!profile?.role && ['admin', 'superadmin', 'moderator'].includes(profile.role);
+    const former = isFormerMember(post.author);
+    const [hidden, setHidden] = useState(!!post.hidden_at);
+    useEffect(() => setHidden(!!post.hidden_at), [post.hidden_at]);
+    const safety = useSafety({
+        kind: 'post', id: post.id, author: post.author, hidden,
+        onDecided: action => { setHidden(action === 'hide'); if (action === 'hide') setIsPinned(false); onModerated?.(post.id, action); },
+    });
     // The welcome post of a league: commenting on it ticks a checklist step (P5).
     const canSetWelcome = (profile?.role === 'admin' || profile?.role === 'superadmin') && post.league?.kind === 'league';
     const [isWelcome, setIsWelcome] = useState(post.is_welcome);
@@ -261,10 +273,7 @@ function PostCard({
 
             {/* Header: Author info */}
             <div className="flex items-start justify-between gap-2 mb-4">
-                <Link
-                    to={`/profile/${post.author.username}`}
-                    className="flex items-start gap-2 sm:gap-3 group min-w-0 flex-1"
-                >
+                <MemberLink person={post.author} className="flex items-start gap-2 sm:gap-3 group min-w-0 flex-1">
                     {post.author.avatar_url ? (
                         <img
                             src={post.author.avatar_url}
@@ -292,7 +301,7 @@ function PostCard({
                                 ? <RoleBadge role={post.author.role} size="xs" />
                                 : post.author.membership_type === 'premium' && <ProBadge size="xs" />
                             }
-                            {!isAuthor && onFollowToggle && (
+                            {!isAuthor && !former && onFollowToggle && (
                                 <button
                                     disabled={APP_CONFIG.demo.enabled}
                                     onClick={(e) => {
@@ -311,7 +320,7 @@ function PostCard({
                             )}
                         </div>
                         <div className="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-1 text-xs text-surface-500 dark:text-surface-400">
-                            <span className="truncate">{post.league && <strong className="text-pb-accent-text" title={post.league.description ?? undefined}>{post.league.name} · </strong>}@{post.author.username}</span>
+                            <span className="truncate">{post.league && <strong className="text-pb-accent-text" title={post.league.description ?? undefined}>{post.league.name}{!former && ' · '}</strong>}{!former && `@${post.author.username}`}</span>
                             <span className="hidden sm:inline">•</span>
                             <span className="whitespace-nowrap">
                                 {formatDistanceToNow(new Date(post.created_at || Date.now()), { addSuffix: true })}
@@ -319,7 +328,7 @@ function PostCard({
                             </span>
                         </div>
                     </div>
-                </Link>
+                </MemberLink>
 
                 {/* Actions: View details and Menu */}
                 <div className="absolute top-2 right-2 md:relative flex items-center gap-1 flex-shrink-0">
@@ -335,10 +344,13 @@ function PostCard({
                     )}
 
                     {/* Menu */}
-                    {(isAuthor || isAdmin) && (
+                    {(isAuthor || isPlatformAdmin || safety.items.length > 0) && (
                         <div className="relative">
                             <button
                                 onClick={() => setShowMenu(!showMenu)}
+                                aria-label="Post menu"
+                                aria-haspopup="menu"
+                                aria-expanded={showMenu}
                                 className="p-2 hover:bg-surface-100 dark:hover:bg-surface-800 rounded-full transition-colors"
                             >
                                 <MoreHorizontal className="w-5 h-5 text-surface-400" />
@@ -346,7 +358,7 @@ function PostCard({
 
                             {showMenu && (
                                 <div className="absolute right-0 top-full mt-1 w-52 bg-white dark:bg-surface-800 rounded-lg shadow-lg border border-surface-200 dark:border-surface-700 py-1 z-10">
-                                    {isAdmin && (
+                                    {isPlatformAdmin && !hidden && (
                                         <button
                                             onClick={() => {
                                                 onPin?.(post.id);
@@ -358,7 +370,7 @@ function PostCard({
                                             {isPinned ? 'Unpin' : 'Pin'}
                                         </button>
                                     )}
-                                    {canSetWelcome && (
+                                    {canSetWelcome && !hidden && (
                                         <button
                                             onClick={() => void handleToggleWelcome()}
                                             className="w-full flex items-center gap-2 px-4 py-2 text-left text-sm text-surface-700 dark:text-surface-200 hover:bg-surface-50 dark:hover:bg-surface-700"
@@ -367,9 +379,10 @@ function PostCard({
                                             {isWelcome ? 'Not the welcome post' : 'Make welcome post'}
                                         </button>
                                     )}
+                                    {safety.items.map(item => <MenuButton key={item.label} item={item} onDone={() => setShowMenu(false)} />)}
                                     {isAuthor && (
                                         <>
-                                            <button
+                                            {!hidden && <button
                                                 onClick={() => {
                                                     onEdit?.(post);
                                                     setShowMenu(false);
@@ -378,7 +391,7 @@ function PostCard({
                                             >
                                                 <Edit2 className="w-4 h-4" />
                                                 Edit
-                                            </button>
+                                            </button>}
                                             <button
                                                 onClick={() => {
                                                     onDelete?.(post.id);
@@ -397,6 +410,9 @@ function PostCard({
                     )}
                 </div>
             </div>
+
+            {safety.dialogs}
+            {hidden && <HiddenNote kind="post" mine={isAuthor} />}
 
             {/* Category badge */}
             {post.category && (
@@ -581,6 +597,7 @@ export default memo(PostCard, (prev, next) => {
         prev.post.updated_at === next.post.updated_at &&
         prev.post.is_pinned === next.post.is_pinned &&
         prev.post.is_welcome === next.post.is_welcome &&
+        prev.post.hidden_at === next.post.hidden_at &&
         prev.post.comment_count === next.post.comment_count &&
         prev.post.reaction_counts.total === next.post.reaction_counts.total &&
         prev.userReaction === next.userReaction &&

@@ -2,6 +2,7 @@ import { PB_FEATURES } from '@/config/features';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { useInView } from 'react-intersection-observer';
+import { onPeopleChanged } from '@/features/moderation/api';
 import { PostWithDetails, getPosts, getCategories, getUserReactionsForItems, deletePost as deletePostService, togglePinPost, getPostById, supabase } from '@/services';
 import { toggleFollow, getFollowedUserIds, getFollowStatusForUsers } from '@/services/follow';
 import { cacheInvalidate } from '@/lib/cache';
@@ -306,6 +307,13 @@ export default function PostFeed({
         };
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [groupId, feedMode, user?.id]);
+
+    // A member was blocked or unblocked: their posts go at once, or come back.
+    useEffect(() => onPeopleChanged(memberId => {
+        setPosts(prev => prev.filter(post => post.author_id !== memberId));
+        setPendingPosts(prev => prev.filter(post => post.author_id !== memberId));
+        void loadPosts(true);
+    }), [loadPosts]);
 
     // Infinite scroll observer
     useEffect(() => {
