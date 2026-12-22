@@ -74,12 +74,12 @@ export default function LessonPlayer({
             {recording.content && <LessonNotes html={recording.content} />}
 
             {/* Navigation & Complete */}
-            <div className="flex items-center gap-3 py-4 border-t border-b border-surface-200 dark:border-surface-700">
+            <div className="flex items-center gap-3 py-4 border-t border-b border-pb-border">
                 {/* Previous */}
                 <button
                     onClick={() => prevRecording && onNavigate(prevRecording.id)}
                     disabled={!prevRecording}
-                    className="flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-lg border border-surface-200 dark:border-surface-700 text-surface-600 dark:text-surface-400 hover:bg-surface-50 dark:hover:bg-surface-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors min-w-0"
+                    className="flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-lg border border-pb-border text-pb-muted hover:bg-pb-raised/50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors min-w-0"
                 >
                     <ChevronLeft className="w-4 h-4 flex-shrink-0" />
                     <span className="truncate hidden sm:inline">
@@ -95,8 +95,8 @@ export default function LessonPlayer({
                     title={APP_CONFIG.demo.enabled ? 'Progress changes are disabled in the shared demo' : undefined}
                     className={`flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg transition-colors flex-shrink-0 ${
                         isCompleted
-                            ? 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-800 hover:bg-green-100 dark:hover:bg-green-900/30'
-                            : 'bg-primary-600 text-white hover:bg-primary-700'
+                            ? 'bg-success/15 text-success border border-success/40 hover:bg-success/15'
+                            : 'bg-pb-accent text-pb-on-accent hover:brightness-110'
                     }`}
                 >
                     {isToggling ? (
@@ -113,7 +113,7 @@ export default function LessonPlayer({
                 <button
                     onClick={() => nextRecording && onNavigate(nextRecording.id)}
                     disabled={!nextRecording}
-                    className="flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-lg border border-surface-200 dark:border-surface-700 text-surface-600 dark:text-surface-400 hover:bg-surface-50 dark:hover:bg-surface-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors ml-auto min-w-0"
+                    className="flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-lg border border-pb-border text-pb-muted hover:bg-pb-raised/50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors ml-auto min-w-0"
                 >
                     <span className="truncate hidden sm:inline">
                         {nextRecording ? nextRecording.title : 'Next'}
@@ -126,7 +126,7 @@ export default function LessonPlayer({
             {/* Comments Section */}
             {commentSection && (
                 <div>
-                    <h3 className="text-lg font-semibold text-surface-900 dark:text-surface-50 mb-4">
+                    <h3 className="text-lg font-semibold text-pb-text mb-4">
                         Discussion
                     </h3>
                     {commentSection}

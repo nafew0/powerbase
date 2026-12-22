@@ -23,7 +23,7 @@ export default function ModuleGrid({
     if (isLoading) {
         return (
             <div className="flex items-center justify-center py-12">
-                <Loader2 className="w-8 h-8 animate-spin text-primary-600" />
+                <Loader2 className="w-8 h-8 animate-spin text-pb-accent-text" />
             </div>
         );
     }
@@ -33,15 +33,15 @@ export default function ModuleGrid({
             {/* Header */}
             <div className="flex items-center justify-between">
                 <div>
-                    <h2 className="text-xl font-bold text-surface-900 dark:text-surface-50">Modules</h2>
-                    <p className="text-sm text-surface-500 dark:text-surface-400 mt-0.5">
+                    <h2 className="text-xl font-bold text-pb-text">Modules</h2>
+                    <p className="text-sm text-pb-muted mt-0.5">
                         {modules.length} {modules.length === 1 ? 'module' : 'modules'} available
                     </p>
                 </div>
                 {canManage && (
                     <button
                         onClick={onAddModule}
-                        className="flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-lg font-medium hover:bg-primary-700 transition-colors"
+                        className="btn-primary min-h-11"
                     >
                         <Plus className="w-4 h-4" />
                         Add Module
@@ -51,12 +51,12 @@ export default function ModuleGrid({
 
             {/* Grid */}
             {modules.length === 0 ? (
-                <div className="text-center py-12 bg-surface-50 dark:bg-surface-900 rounded-lg border-2 border-dashed border-surface-200 dark:border-surface-700">
-                    <BookOpen className="w-12 h-12 mx-auto text-surface-400 dark:text-surface-500 mb-3" />
-                    <h3 className="text-lg font-medium text-surface-900 dark:text-surface-50 mb-1">
+                <div className="text-center py-12 bg-pb-raised/50 rounded-lg border-2 border-dashed border-pb-border">
+                    <BookOpen className="w-12 h-12 mx-auto text-pb-muted mb-3" />
+                    <h3 className="text-lg font-medium text-pb-text mb-1">
                         No modules yet
                     </h3>
-                    <p className="text-sm text-surface-500 dark:text-surface-400 mb-4">
+                    <p className="text-sm text-pb-muted mb-4">
                         {canManage
                             ? 'A module is a chapter. Add one, then put lessons, pictures and files in it.'
                             : 'Lessons will appear here once the teacher adds them.'}
@@ -64,7 +64,7 @@ export default function ModuleGrid({
                     {canManage && (
                         <button
                             onClick={onAddModule}
-                            className="inline-flex items-center gap-2 px-4 py-2 bg-white dark:bg-surface-800 border border-surface-300 dark:border-surface-600 rounded-lg text-surface-700 dark:text-surface-300 font-medium hover:bg-surface-50 dark:hover:bg-surface-700 transition-colors"
+                            className="inline-flex items-center gap-2 px-4 py-2 bg-pb-surface border border-pb-border rounded-lg text-pb-text font-medium hover:bg-pb-raised/50 transition-colors"
                         >
                             <Plus className="w-4 h-4" />
                             Create Your First Module

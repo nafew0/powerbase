@@ -10,7 +10,7 @@ export default function ProgressBar({ value, size = 'sm', showLabel = false }: P
 
     return (
         <div className="flex items-center gap-2">
-            <div className={`flex-1 ${height} bg-surface-200 dark:bg-surface-700 rounded-full overflow-hidden`}>
+            <div className={`flex-1 ${height} bg-pb-raised rounded-full overflow-hidden`}>
                 <div
                     className={`${height} rounded-full transition-all duration-300 ${
                         clampedValue === 100
@@ -21,7 +21,7 @@ export default function ProgressBar({ value, size = 'sm', showLabel = false }: P
                 />
             </div>
             {showLabel && (
-                <span className="text-xs font-medium text-surface-500 dark:text-surface-400 tabular-nums">
+                <span className="text-xs font-medium text-pb-muted tabular-nums">
                     {clampedValue}%
                 </span>
             )}

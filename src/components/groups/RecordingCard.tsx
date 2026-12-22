@@ -1,3 +1,4 @@
+import { askFirst, tell } from '@/ui';
 import { useState } from 'react';
 import { Play, Trash2, Edit2, Loader2 } from 'lucide-react';
 import { deleteRecording } from '@/services/group';
@@ -25,7 +26,7 @@ export default function RecordingCard({ recording, canEdit, onDeleted, onEdit }:
     };
 
     const handleDelete = async () => {
-        if (!confirm('Are you sure you want to delete this recording?')) return;
+        if (!await askFirst({ title: `Delete “${recording.title}”?`, text: 'This cannot be undone.', action: 'Delete', danger: true })) return;
 
         try {
             setIsDeleting(true);
@@ -33,7 +34,7 @@ export default function RecordingCard({ recording, canEdit, onDeleted, onEdit }:
             onDeleted(recording.id);
         } catch (error) {
             console.error('Error deleting recording:', error);
-            alert('Failed to delete recording');
+            tell('The video was not deleted.', { bad: true });
         } finally {
             setIsDeleting(false);
         }
@@ -51,11 +52,11 @@ export default function RecordingCard({ recording, canEdit, onDeleted, onEdit }:
 
     return (
         <>
-            <div className="flex items-center gap-3 py-2 px-3 hover:bg-surface-50 dark:hover:bg-surface-800/50 rounded-lg transition-colors group">
+            <div className="flex items-center gap-3 py-2 px-3 hover:bg-pb-raised/50 rounded-lg transition-colors group">
                 {/* Thumbnail */}
                 <button
                     onClick={() => setShowModal(true)}
-                    className="relative flex-shrink-0 w-28 h-16 rounded overflow-hidden bg-surface-900 dark:bg-surface-800"
+                    className="relative flex-shrink-0 w-28 h-16 rounded overflow-hidden bg-surface-900"
                 >
                     {thumbnailUrl && (
                         <img
@@ -78,19 +79,19 @@ export default function RecordingCard({ recording, canEdit, onDeleted, onEdit }:
                         onClick={() => setShowModal(true)}
                         className="text-left w-full"
                     >
-                        <h3 className="text-sm font-medium text-surface-900 dark:text-surface-50 hover:text-primary-600 dark:hover:text-primary-400 transition-colors line-clamp-1">
+                        <h3 className="text-sm font-medium text-pb-text hover:text-pb-accent-text transition-colors line-clamp-1">
                             {recording.title}
                         </h3>
                     </button>
                     {recording.description && (
-                        <p className="text-xs text-surface-500 dark:text-surface-400 line-clamp-1 mt-0.5">
+                        <p className="text-xs text-pb-muted line-clamp-1 mt-0.5">
                             {recording.description}
                         </p>
                     )}
                 </div>
 
                 {/* Date */}
-                <div className="flex-shrink-0 text-xs text-surface-500 dark:text-surface-400 w-24 text-right">
+                <div className="flex-shrink-0 text-xs text-pb-muted w-24 text-right">
                     {formatDate(recording.created_at)}
                 </div>
 
@@ -99,7 +100,7 @@ export default function RecordingCard({ recording, canEdit, onDeleted, onEdit }:
                     <div className="flex-shrink-0 flex items-center gap-1">
                         <button
                             onClick={() => onEdit?.(recording)}
-                            className="p-1.5 text-surface-400 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/20 rounded transition-colors"
+                            className="p-1.5 text-pb-muted hover:text-pb-accent-text hover:bg-pb-accent/15 rounded transition-colors"
                             title="Edit recording"
                         >
                             <Edit2 className="w-4 h-4" />
@@ -107,7 +108,7 @@ export default function RecordingCard({ recording, canEdit, onDeleted, onEdit }:
                         <button
                             onClick={handleDelete}
                             disabled={isDeleting}
-                            className="p-1.5 text-surface-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded transition-colors disabled:opacity-50"
+                            className="p-1.5 text-pb-muted hover:text-danger hover:bg-danger/15 rounded transition-colors disabled:opacity-50"
                             title="Delete recording"
                         >
                             {isDeleting ? (

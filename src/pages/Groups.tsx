@@ -3,7 +3,8 @@ import { Plus, Search, Loader2 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { getGroups, getUserGroups, joinGroup, leaveGroup } from '@/services/group';
 import type { GroupWithDetails } from '@/services/group';
-import { groupKind } from '@/lib/groupKind';
+import { groupKind, leaveQuestion } from '@/lib/groupKind';
+import { Button, EmptyState, Skeleton, Tabs, askFirst, tell } from '@/ui';
 import { GroupCard, CreateGroupModal } from '@/components/groups';
 
 const GROUPS_PER_PAGE = 12;
@@ -111,21 +112,21 @@ export default function Groups() {
             void fetchGroups();
         } catch (error) {
             console.error('Error joining group:', error);
-            alert('Failed to join league');
+            tell('You did not join. Please try again.', { bad: true });
         }
     };
 
     const handleLeave = async (groupId: string) => {
         if (!user) return;
 
-        if (!confirm('Are you sure you want to leave this league?')) return;
+        if (!await askFirst(leaveQuestion('league', allGroups.concat(myGroups).find(group => group.id === groupId)?.name ?? 'this league'))) return;
 
         try {
             await leaveGroup(groupId, user.id);
             void fetchGroups();
         } catch (error) {
             console.error('Error leaving group:', error);
-            alert(error instanceof Error ? error.message : 'Failed to leave league');
+            tell(error instanceof Error ? error.message : 'You did not leave. Please try again.', { bad: true });
         }
     };
 
@@ -134,20 +135,20 @@ export default function Groups() {
     return (
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
             {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
                 <div>
-                    <h1 className="text-2xl font-bold text-surface-900 dark:text-surface-50">Leagues</h1>
-                    <p className="text-surface-500 dark:text-surface-400 mt-1">
-                        Join a league to share posts with the community.
+                    <h1 className="text-2xl text-pb-text">Leagues</h1>
+                    <p className="mt-1 text-sm text-pb-muted">
+                        Join a league to post in it. You can be in more than one.
                     </p>
                 </div>
                 {isPlatformAdmin && (
                     <button
                         onClick={() => setShowCreateModal(true)}
-                        className="flex items-center gap-2 px-4 py-2.5 bg-primary-600 text-white rounded-lg font-medium hover:bg-primary-700 transition-colors"
+                        className="btn-primary min-h-11"
                     >
                         <Plus className="w-5 h-5" />
-                        Create League
+                        New league
                     </button>
                 )}
             </div>
@@ -156,71 +157,31 @@ export default function Groups() {
             <div className="flex flex-col sm:flex-row gap-4 mb-6">
                 {/* Search */}
                 <div className="relative flex-1 max-w-md">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-surface-400 dark:text-surface-500" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-pb-muted" aria-hidden="true" />
                     <input
                         type="text"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        placeholder="Search leagues..."
-                        className="w-full pl-10 pr-4 py-2.5 border border-surface-200 dark:border-surface-700 bg-white dark:bg-surface-800 text-surface-900 dark:text-surface-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                        aria-label="Search leagues"
+                        placeholder="Search leagues"
+                        className="input min-h-11 pl-10"
                     />
                 </div>
 
-                {/* Tabs */}
-                <div className="flex bg-surface-100 dark:bg-surface-800 rounded-lg p-1">
-                    <button
-                        onClick={() => setActiveTab('discover')}
-                        className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${activeTab === 'discover'
-                            ? 'bg-white dark:bg-surface-700 text-surface-900 dark:text-surface-100 shadow-sm'
-                            : 'text-surface-600 dark:text-surface-400 hover:text-surface-900 dark:hover:text-surface-100'
-                            }`}
-                    >
-                        Discover
-                    </button>
-                    <button
-                        onClick={() => setActiveTab('my-groups')}
-                        className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${activeTab === 'my-groups'
-                            ? 'bg-white dark:bg-surface-700 text-surface-900 dark:text-surface-100 shadow-sm'
-                            : 'text-surface-600 dark:text-surface-400 hover:text-surface-900 dark:hover:text-surface-100'
-                            }`}
-                    >
-                        My Leagues ({myGroups.length})
-                    </button>
-                </div>
+                <div><Tabs value={activeTab} onChange={setActiveTab} tabs={[{ value: 'discover', label: 'All leagues' }, { value: 'my-groups', label: 'Mine', count: myGroups.length }]} /></div>
             </div>
 
             {/* Groups grid */}
             {isLoading ? (
-                <div className="flex items-center justify-center py-12">
-                    <Loader2 className="w-8 h-8 text-primary-600 animate-spin" />
-                </div>
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3" role="status" aria-label="Loading leagues">{[0, 1, 2].map(n => <Skeleton key={n} className="h-56 w-full" rounded="rounded-2xl" />)}</div>
             ) : displayedGroups.length === 0 ? (
-                <div className="text-center py-12">
-                    <div className="w-16 h-16 mx-auto mb-4 bg-surface-100 dark:bg-surface-800 rounded-full flex items-center justify-center">
-                        <Search className="w-8 h-8 text-surface-400 dark:text-surface-500" />
-                    </div>
-                    <h3 className="text-lg font-medium text-surface-900 dark:text-surface-100 mb-1">
-                        {activeTab === 'my-groups' ? 'No leagues yet' : 'No leagues found'}
-                    </h3>
-                    <p className="text-surface-500 dark:text-surface-400">
-                        {activeTab === 'my-groups'
-                            ? "You haven't joined any leagues yet. Discover leagues to get started!"
-                            : searchQuery
-                                ? 'Try adjusting your search query'
-                                : 'No leagues are available yet.'}
-                    </p>
-                    {activeTab === 'my-groups' && (
-                        <button
-                            onClick={() => setActiveTab('discover')}
-                            className="mt-4 px-4 py-2 text-primary-600 dark:text-primary-400 font-medium hover:bg-primary-50 dark:hover:bg-primary-900/30 rounded-lg transition-colors"
-                        >
-                            Discover Leagues
-                        </button>
-                    )}
-                </div>
+                <EmptyState
+                    title={activeTab === 'my-groups' ? 'You are not in a league yet.' : searchQuery ? 'No league matches.' : 'No leagues yet.'}
+                    action={activeTab === 'my-groups' && <Button className="min-h-11" onClick={() => setActiveTab('discover')}>See all leagues</Button>}
+                />
             ) : (
                 <>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                         {displayedGroups.map((group) => (
                             <GroupCard
                                 key={group.id}
@@ -236,15 +197,11 @@ export default function Groups() {
                     {activeTab === 'discover' && hasMore && (
                         <div ref={observerTarget} className="py-8 text-center">
                             {loadingMore ? (
-                                <div className="flex items-center justify-center gap-2 text-surface-500 dark:text-surface-400">
+                                <div className="flex items-center justify-center gap-2 text-pb-muted">
                                     <Loader2 className="w-5 h-5 animate-spin" />
-                                    <span className="text-sm">Loading more leagues...</span>
+                                    <span className="text-sm">Loading more…</span>
                                 </div>
-                            ) : (
-                                <span className="text-sm text-surface-400 dark:text-surface-500">
-                                    Scroll for more
-                                </span>
-                            )}
+                            ) : null}
                         </div>
                     )}
                 </>

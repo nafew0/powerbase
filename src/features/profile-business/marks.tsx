@@ -2,7 +2,7 @@ import { useState, type MouseEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { MessageSquare, Star } from 'lucide-react';
 import { PB_FEATURES } from '@/config/features';
-import { Badge } from '@/ui';
+import { Badge, askFirst } from '@/ui';
 import { removeContact, saveContact, type Listing } from './business';
 
 type Marked = Pick<Listing, 'badges' | 'verified' | 'invited' | 'invited_by'>;
@@ -28,7 +28,7 @@ export function SaveStar({ userId, name, saved, onChange, withLabel = false }: {
     const [error, setError] = useState('');
     async function toggle(event: MouseEvent) {
         event.preventDefault();
-        if (saved && !window.confirm(`Remove ${name} from your saved contacts? Your note about them is deleted too.`)) return;
+        if (saved && !await askFirst({ title: `Remove ${name} from your contacts?`, text: 'Your note about them is deleted too.', action: 'Remove', danger: true })) return;
         setBusy(true); setError('');
         try {
             await (saved ? removeContact(userId) : saveContact(userId));

@@ -49,7 +49,8 @@ const Banned = lazy(() => import('./pages/auth/Banned'));
 const SubscriptionRequired = lazy(() => import('./pages/auth/SubscriptionRequired'));
 
 // Lazy-loaded Admin Pages (kept from Roost)
-const AdminDashboard = lazy(() => import('./pages/admin/Dashboard'));
+// Roost's own dashboard stays in src/pages/admin/Dashboard.tsx; P9 replaced it.
+const AdminDashboard = lazy(() => import('./features/admin-powerbase/AdminDashboardPage'));
 const AdminUsers = lazy(() => import('./pages/admin/Users'));
 const AdminContent = lazy(() => import('./pages/admin/Content'));
 const AdminCategories = lazy(() => import('./pages/admin/Categories'));
@@ -83,17 +84,20 @@ const AdminPointsPage = lazy(() => import('./features/points/AdminPointsPage'));
 const AdminWeekOnePage = lazy(() => import('./features/points/AdminWeekOnePage'));
 const AdminRequestsPage = lazy(() => import('./features/requests/AdminRequestsPage'));
 const AdminReportsPage = lazy(() => import('./features/moderation/AdminReportsPage'));
+const AdminLibraryPage = lazy(() => import('./features/library/AdminLibraryPage'));
 const AdminMetricsPage = lazy(() => import('./features/admin-powerbase/AdminMetricsPage'));
 
 // Layouts - not lazy loaded for better UX
 import MainLayout from './layouts/MainLayout';
 import AuthLayout from './layouts/AuthLayout';
-import AdminLayout from './layouts/AdminLayout';
+// Only admins need this one, so it stays out of everyone's first load.
+const AdminLayout = lazy(() => import('./layouts/AdminLayout'));
 
 // Components
 import ProtectedRoute from './components/auth/ProtectedRoute';
 import AdminRoute from './components/auth/AdminRoute';
 import FeatureRoute from './components/auth/FeatureRoute';
+import { DialogHost } from './ui/DialogHost';
 
 function App() {
     return (
@@ -146,6 +150,7 @@ function App() {
                     {PB_FEATURES.adminRequests && <Route path="requests/*" element={<AdminRequestsPage />} />}
                     {PB_FEATURES.adminReports && <Route path="reports/*" element={<AdminReportsPage />} />}
                     {PB_FEATURES.adminMetrics && <Route path="metrics/*" element={<AdminMetricsPage />} />}
+                    {PB_FEATURES.library && <Route path="library/*" element={<AdminLibraryPage />} />}
                     {PB_FEATURES.payments && <Route path="subscriptions" element={<AdminSubscriptions />} />}
                     {PB_FEATURES.showcase && <Route path="showcases" element={<AdminShowcases />} />}
                     {PB_FEATURES.activations && <Route path="activations" element={<AdminActivations />} />}
@@ -176,7 +181,8 @@ function App() {
                         <Route path="/profile" element={<Profile />} />
                         <Route path="/profile/:username" element={<Profile />} />
                         <Route path="/settings" element={<Settings />} />
-                        <Route path="/guide" element={<Guide />} />
+                        {/* Roost's guide shows Roost's screens; it stays for when the explainer is off */}
+                        <Route path="/guide" element={PB_FEATURES.howItWorks ? <Navigate to="/how-it-works" replace /> : <Guide />} />
                         <Route path="/post/:postId" element={<PostDetail />} />
 
                         {/* PowerBase member features */}
@@ -217,6 +223,7 @@ function App() {
                 </Route>
                 <Route path="*" element={<NotFound />} />
             </Routes>
+            <DialogHost />
         </Suspense>
     );
 }

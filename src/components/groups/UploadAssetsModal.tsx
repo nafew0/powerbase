@@ -124,25 +124,25 @@ export default function UploadAssetsModal({
     if (!isOpen) return null;
 
     return createPortal(
-        <div className="fixed inset-0 bg-black/50 dark:bg-black/70 flex items-center justify-center z-50 p-4">
-            <div role="dialog" aria-modal="true" aria-label="Upload Course Materials" className="bg-white dark:bg-surface-900 rounded-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+            <div role="dialog" aria-modal="true" aria-label="Upload Course Materials" className="bg-pb-surface rounded-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
                 {/* Header */}
-                <div className="flex items-center justify-between p-6 border-b border-surface-100 dark:border-surface-700">
-                    <h2 className="text-xl font-semibold text-surface-900 dark:text-surface-50">Upload Course Materials</h2>
+                <div className="flex items-center justify-between p-6 border-b border-pb-border">
+                    <h2 className="text-xl font-semibold text-pb-text">Upload Course Materials</h2>
                     <button
                         onClick={onClose}
                         aria-label="Close course materials dialog"
                         disabled={isUploading}
-                        className="p-2 hover:bg-surface-100 dark:hover:bg-surface-800 rounded-lg transition-colors disabled:opacity-50"
+                        className="p-2 hover:bg-pb-raised rounded-lg transition-colors disabled:opacity-50"
                     >
-                        <X className="w-5 h-5 text-surface-500 dark:text-surface-400" />
+                        <X className="w-5 h-5 text-pb-muted" />
                     </button>
                 </div>
 
                 {/* Content */}
                 <div className="p-6 space-y-6">
                     {error && (
-                        <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg text-red-700 dark:text-red-400 text-sm">
+                        <div className="p-4 bg-danger/15 border border-danger/40 rounded-lg text-danger text-sm">
                             {error}
                         </div>
                     )}
@@ -153,20 +153,20 @@ export default function UploadAssetsModal({
                         className={`
                             border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors
                             ${isDragActive
-                                ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20'
-                                : 'border-surface-300 dark:border-surface-600 hover:border-primary-400 dark:hover:border-primary-500 hover:bg-surface-50 dark:hover:bg-surface-800'
+                                ? 'border-pb-accent bg-pb-accent/15'
+                                : 'border-pb-border hover:border-pb-accent hover:bg-pb-raised/50'
                             }
                         `}
                     >
                         <input {...getInputProps()} disabled={isUploading} />
-                        <Upload className="w-12 h-12 mx-auto text-surface-400 dark:text-surface-500 mb-3" />
-                        <p className="text-base font-medium text-surface-900 dark:text-surface-50 mb-1">
+                        <Upload className="w-12 h-12 mx-auto text-pb-muted mb-3" />
+                        <p className="text-base font-medium text-pb-text mb-1">
                             {isDragActive ? 'Drop files here' : 'Drag & drop files here'}
                         </p>
-                        <p className="text-sm text-surface-500 dark:text-surface-400 mb-4">
+                        <p className="text-sm text-pb-muted mb-4">
                             or click to browse your computer
                         </p>
-                        <p className="text-xs text-surface-400 dark:text-surface-500">
+                        <p className="text-xs text-pb-muted">
                             PDF, DOC, DOCX, MD, ZIP, RAR and videos up to 100MB, images up to 10MB
                         </p>
                     </div>
@@ -174,22 +174,22 @@ export default function UploadAssetsModal({
                     {/* File List */}
                     {files.length > 0 && (
                         <div className="space-y-2">
-                            <h3 className="text-sm font-medium text-surface-700 dark:text-surface-300">
+                            <h3 className="text-sm font-medium text-pb-text">
                                 Files to upload ({files.length})
                             </h3>
                             <div className="space-y-2 max-h-64 overflow-y-auto">
                                 {files.map((fileItem, index) => (
                                     <div
                                         key={index}
-                                        className="flex items-center justify-between p-3 bg-surface-50 dark:bg-surface-800 rounded-lg border border-surface-200 dark:border-surface-700"
+                                        className="flex items-center justify-between p-3 bg-pb-raised/50 rounded-lg border border-pb-border"
                                     >
                                         <div className="flex items-center gap-3 flex-1 min-w-0">
-                                            <File className="w-5 h-5 text-surface-500 dark:text-surface-400 flex-shrink-0" />
+                                            <File className="w-5 h-5 text-pb-muted flex-shrink-0" />
                                             <div className="flex-1 min-w-0">
-                                                <p className="text-sm font-medium text-surface-900 dark:text-surface-100 truncate">
+                                                <p className="text-sm font-medium text-pb-text truncate">
                                                     {fileItem.name}
                                                 </p>
-                                                <p className="text-xs text-surface-500 dark:text-surface-400">
+                                                <p className="text-xs text-pb-muted">
                                                     {formatFileSize(fileItem.size)}
                                                 </p>
                                             </div>
@@ -197,7 +197,7 @@ export default function UploadAssetsModal({
                                         {!isUploading && (
                                             <button
                                                 onClick={() => removeFile(index)}
-                                                className="p-1.5 text-surface-500 dark:text-surface-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded transition-colors flex-shrink-0"
+                                                className="p-1.5 text-pb-muted hover:text-danger hover:bg-danger/15 rounded transition-colors flex-shrink-0"
                                             >
                                                 <Trash2 className="w-4 h-4" />
                                             </button>
@@ -212,12 +212,12 @@ export default function UploadAssetsModal({
                     {isUploading && (
                         <div className="space-y-2">
                             <div className="flex items-center justify-between text-sm">
-                                <span className="text-surface-700 dark:text-surface-300">Uploading files...</span>
-                                <span className="font-medium text-primary-600 dark:text-primary-400">{uploadProgress}%</span>
+                                <span className="text-pb-text">Uploading files...</span>
+                                <span className="font-medium text-pb-accent-text">{uploadProgress}%</span>
                             </div>
-                            <div className="w-full bg-surface-200 dark:bg-surface-700 rounded-full h-2">
+                            <div className="w-full bg-pb-raised rounded-full h-2">
                                 <div
-                                    className="bg-primary-600 dark:bg-primary-500 h-2 rounded-full transition-all duration-300"
+                                    className="bg-pb-accent h-2 rounded-full transition-all duration-300"
                                     style={{ width: `${uploadProgress}%` }}
                                 />
                             </div>
@@ -226,19 +226,19 @@ export default function UploadAssetsModal({
                 </div>
 
                 {/* Footer */}
-                <div className="flex gap-3 p-6 border-t border-surface-100 dark:border-surface-700">
+                <div className="flex gap-3 p-6 border-t border-pb-border">
                     <button
                         type="button"
                         onClick={onClose}
                         disabled={isUploading}
-                        className="flex-1 px-4 py-2.5 border border-surface-200 dark:border-surface-600 rounded-lg text-surface-700 dark:text-surface-300 font-medium hover:bg-surface-50 dark:hover:bg-surface-800 transition-colors disabled:opacity-50"
+                        className="flex-1 px-4 py-2.5 border border-pb-border rounded-lg text-pb-text font-medium hover:bg-pb-raised/50 transition-colors disabled:opacity-50"
                     >
                         Cancel
                     </button>
                     <button
                         onClick={handleUpload}
                         disabled={isUploading || files.length === 0}
-                        className="flex-1 px-4 py-2.5 bg-primary-600 dark:bg-primary-600 text-white rounded-lg font-medium hover:bg-primary-700 dark:hover:bg-primary-500 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                        className="btn-primary min-h-11 flex-1"
                     >
                         {isUploading && <Loader2 className="w-4 h-4 animate-spin" />}
                         {isUploading ? 'Uploading...' : `Upload ${files.length} ${files.length === 1 ? 'File' : 'Files'}`}

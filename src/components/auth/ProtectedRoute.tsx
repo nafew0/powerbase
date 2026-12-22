@@ -47,8 +47,8 @@ export default function ProtectedRoute({
 
     if (!isPlatformModerator && (!profile || profile.member_status !== 'approved' ||
         (profile.invited_at && !profile.welcome_completed_at))) {
-        const destination = pathname === '/library' ? '/join/library'
-            : pathname === '/how-it-works' ? '/join/rules' : '/join';
+        // Applicants have these pages under /join (src/features/library).
+        const destination = /^\/(library(\/|$)|how-it-works$)/.test(pathname) ? `/join${pathname}` : '/join';
         return <Navigate to={destination} replace />;
     }
 

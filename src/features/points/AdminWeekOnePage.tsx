@@ -6,7 +6,7 @@ import { decideWeekOne, getWeekOne, type WeekOneAction, type WeekOneCheck, type 
 import { easternDate, plural } from './format';
 
 export default function AdminWeekOnePage() {
-    return <AdminPage title="Week-one review"><WeekOne /></AdminPage>;
+    return <AdminPage title="First weeks"><WeekOne /></AdminPage>;
 }
 
 type View = 'review' | 'warned' | 'all';

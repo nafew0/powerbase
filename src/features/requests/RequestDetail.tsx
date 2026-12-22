@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { ArrowLeft, ClipboardList } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
-import { Avatar, Button, Card, Countdown, EmptyState, Modal, Skeleton } from '@/ui';
+import { Avatar, Button, Card, Countdown, EmptyState, Modal, Skeleton, askFirst } from '@/ui';
 import ListingCard from '../directory/ListingCard';
 import { ContactButtons } from '../profile-business/BusinessSections';
 import { RequestFacts } from './RequestCard';
@@ -223,7 +223,7 @@ function ProviderView({ request, reload }: { request: ProviderRequest; reload: (
                                     <p className="text-sm text-pb-muted">{name} sees your card and contact buttons, and chooses who to contact. Now it is their turn.</p>
                                     <div className="flex flex-wrap gap-2">
                                         {request.can_answer && <Button variant="secondary" className="min-h-11" disabled={busy} onClick={() => { setNote(mine.note); setEditing(true); }}>Change note</Button>}
-                                        <Button variant="ghost" className="min-h-11" disabled={busy} onClick={() => { if (window.confirm('Withdraw? Your note and card disappear from this request.')) void run(() => withdrawInterest(request.id)); }}>Withdraw</Button>
+                                        <Button variant="ghost" className="min-h-11" disabled={busy} onClick={async () => { if (await askFirst({ title: 'Withdraw your answer?', text: 'Your note and card disappear from this request.', action: 'Withdraw' })) void run(() => withdrawInterest(request.id)); }}>Withdraw</Button>
                                     </div>
                                 </>
                             )}

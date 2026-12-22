@@ -49,15 +49,15 @@ function PasswordForm() {
         return (
             <div className='max-w-md w-full mx-auto'>
                 <div className="card p-8 animate-fade-in text-center">
-                <div className="w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <Check className="w-8 h-8 text-green-600 dark:text-green-400" />
+                <div className="w-16 h-16 bg-success/15 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <Check className="w-8 h-8 text-success" />
                 </div>
-                <h1 className="text-2xl font-bold text-surface-900 dark:text-surface-100 mb-2">Check your email</h1>
-                <p className="text-surface-500 dark:text-surface-400 mb-6">
+                <h1 className="text-2xl text-pb-text mb-2">Check your email</h1>
+                <p className="text-pb-muted mb-6">
                     If an account exists with <strong>{email}</strong>, we've sent a password reset link.
                     The link will expire in 1 hour.
                 </p>
-                <p className="text-surface-400 dark:text-surface-500 text-sm mb-6">
+                <p className="text-pb-muted text-sm mb-6">
                     Don't see the email? Check your spam folder.
                 </p>
                 <Link to="/login" className="btn-primary w-full py-2.5">
@@ -73,7 +73,7 @@ function PasswordForm() {
             {/* Back link */}
             <Link
                 to="/login"
-                className="inline-flex items-center gap-1 text-sm text-surface-500 dark:text-surface-400 hover:text-surface-700 dark:hover:text-surface-300 mb-6"
+                className="inline-flex items-center gap-1 text-sm text-pb-muted hover:text-pb-text mb-6"
             >
                 <ArrowLeft className="w-4 h-4" />
                 <span>Back to login</span>
@@ -81,15 +81,15 @@ function PasswordForm() {
 
             {/* Header */}
             <div className="text-center mb-8">
-                <h1 className="text-2xl font-bold text-surface-900 dark:text-surface-100">Forgot password?</h1>
-                <p className="text-surface-500 dark:text-surface-400 mt-2">
+                <h1 className="text-2xl text-pb-text">Forgot password?</h1>
+                <p className="text-pb-muted mt-2">
                     No worries, we'll send you reset instructions
                 </p>
             </div>
 
             {/* Error message */}
             {error && (
-                <div className="mb-6 p-3 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 rounded-lg text-sm">
+                <div className="mb-6 p-3 bg-danger/15 border border-danger/40 text-danger rounded-lg text-sm">
                     {error}
                 </div>
             )}
@@ -102,7 +102,7 @@ function PasswordForm() {
                         Email address
                     </label>
                     <div className="relative">
-                        <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-surface-400" />
+                        <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-pb-muted" />
                         <input
                             id="email"
                             type="email"

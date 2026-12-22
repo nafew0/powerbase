@@ -159,6 +159,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"admin_minutes": {
+                  Row: {
+                    "day": string,"last_at": string,"minutes": number,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "day": string,"last_at"?: string,"minutes"?: number,"user_id": string
+                  }
+                  Update: {
+                    "day"?: string,"last_at"?: string,"minutes"?: number,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "admin_minutes_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "admin_minutes_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"announcement_dismissals": {
                   Row: {
                     "announcement_id": string,"dismissed_at": string | null,"id": string,"user_id": string
@@ -983,6 +1009,52 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"library_guide_versions": {
+                  Row: {
+                    "body": string,"guide_id": string,"saved_at": string,"saved_by": string | null,"summary": string,"title": string,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"guide_id": string,"saved_at"?: string,"saved_by"?: string | null,"summary": string,"title": string,"version": number
+                  }
+                  Update: {
+                    "body"?: string,"guide_id"?: string,"saved_at"?: string,"saved_by"?: string | null,"summary"?: string,"title"?: string,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "library_guide_versions_guide_id_fkey"
+      columns: ["guide_id"]
+isOneToOne: false
+      referencedRelation: "library_guides"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "library_guide_versions_saved_by_fkey"
+      columns: ["saved_by"]
+isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "library_guide_versions_saved_by_fkey"
+      columns: ["saved_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"library_guides": {
+                  Row: {
+                    "body": string,"id": string,"minutes": number,"position": number,"published_at": string | null,"slug": string,"summary": string,"title": string,"updated_at": string,"version": number,"while_waiting": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body"?: string,"id"?: string,"minutes"?: never,"position": number,"published_at"?: string | null,"slug": string,"summary"?: string,"title": string,"updated_at"?: string,"version"?: number,"while_waiting"?: boolean
+                  }
+                  Update: {
+                    "body"?: string,"id"?: string,"minutes"?: never,"position"?: number,"published_at"?: string | null,"slug"?: string,"summary"?: string,"title"?: string,"updated_at"?: string,"version"?: number,"while_waiting"?: boolean
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"live_session_messages": {
                   Row: {
                     "content": string,"created_at": string | null,"id": string,"session_id": string,"user_id": string
@@ -1164,6 +1236,32 @@ isOneToOne: false
     },{
       foreignKeyName: "member_verifications_verified_by_fkey"
       columns: ["verified_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"member_visits": {
+                  Row: {
+                    "day": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "day": string,"user_id": string
+                  }
+                  Update: {
+                    "day"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "member_visits_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "member_listings"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "member_visits_user_id_fkey"
+      columns: ["user_id"]
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
@@ -2439,11 +2537,20 @@ isOneToOne: false
               "current_streak": number,"last_post_day": string,"longest_streak": number,"this_week": number,"total": number
             }[]
                            },
+"admin_metrics":
+{ Args: { "p_now"?: string,"p_weeks"?: number }; Returns: Json
+                           },
 "admin_requests":
 { Args: { "p_league"?: string,"p_limit"?: number,"p_offset"?: number,"p_status"?: string,"p_trade"?: string }; Returns: Json
                            },
 "admin_restore_streak":
 { Args: { "p_reason": string,"p_user": string }; Returns: number
+                           },
+"admin_sources":
+{ Args: { "p_now"?: string }; Returns: Json
+                           },
+"admin_waiting":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "admin_week_one_action":
 { Args: { "p_action": string,"p_note": string,"p_user": string }; Returns: undefined
@@ -2547,6 +2654,9 @@ isOneToOne: false
 { Args: { "p_limit"?: number }; Returns: {
               "last_at": string,"last_message": string,"last_mine": boolean,"last_photo": boolean,"other": Json,"unread": number
             }[]
+                           },
+"create_guide":
+{ Args: { "p_title": string }; Returns: string
                            },
 "create_post":
 { Args: { "p_content": string,"p_group": string,"p_photos"?: Json,"p_title": string }; Returns: string
@@ -2672,6 +2782,12 @@ isOneToOne: false
 "get_user_role":
 { Args: { "user_uuid": string }; Returns: string
                            },
+"guide_body_ok":
+{ Args: { "p_body": string }; Returns: boolean
+                           },
+"guide_word_count":
+{ Args: { "p_body": string }; Returns: number
+                           },
 "has_active_request":
 { Args: { "p_product_id": string,"p_user_id": string }; Returns: boolean
                            },
@@ -2686,6 +2802,9 @@ isOneToOne: false
                            },
 "holds_badge":
 { Args: { "p_league": string,"p_member": string,"p_trade": string }; Returns: boolean
+                           },
+"is_applicant":
+{ Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "is_feature_available":
 { Args: { "p_key": string }; Returns: boolean
@@ -2730,6 +2849,9 @@ isOneToOne: false
                            },
 "lock_member_points":
 { Args: { "p_user": string }; Returns: undefined
+                           },
+"log_admin_minute":
+{ Args: Record<PropertyKey, never>; Returns: undefined
                            },
 "mark_all_notifications_read":
 { Args: Record<PropertyKey, never>; Returns: undefined
@@ -2777,6 +2899,9 @@ isOneToOne: false
 "open_follow_up":
 { Args: { "p_request": string }; Returns: number
                            },
+"order_guides":
+{ Args: { "p_guides": (string)[] }; Returns: undefined
+                           },
 "prefill_listing":
 { Args: { "p_user": string }; Returns: undefined
                            },
@@ -2785,6 +2910,9 @@ isOneToOne: false
                            },
 "process_activation_request":
 { Args: { "p_admin_notes"?: string,"p_processor_id": string,"p_request_id": string,"p_status": Database["public"]['Enums']["activation_request_status"] }; Returns: boolean
+                           },
+"publish_guide":
+{ Args: { "p_guide": string,"p_on": boolean }; Returns: undefined
                            },
 "queue_milestone":
 { Args: { "p_detail"?: string,"p_title": string,"p_user": string }; Returns: undefined
@@ -2837,6 +2965,9 @@ isOneToOne: false
 "requests_for_me":
 { Args: Record<PropertyKey, never>; Returns: Json[]
                            },
+"require_admin":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
 "require_points_admin":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
@@ -2848,6 +2979,9 @@ isOneToOne: false
                            },
 "review_application":
 { Args: { "p_actor": string,"p_approve": boolean,"p_reason": string,"p_user": string }; Returns: string
+                           },
+"rules_read_at":
+{ Args: Record<PropertyKey, never>; Returns: string
                            },
 "run_request_jobs":
 { Args: { "p_now"?: string }; Returns: number
@@ -2866,6 +3000,9 @@ isOneToOne: false
                            },
 "save_full_profile":
 { Args: { "p_areas": (string)[],"p_bio": string,"p_photos": (string)[],"p_social_links": Json,"p_website": string }; Returns: undefined
+                           },
+"save_guide":
+{ Args: { "p_body": string,"p_guide": string,"p_summary": string,"p_title": string,"p_version": number }; Returns: number
                            },
 "search_directory":
 { Args: { "p_area"?: string,"p_league"?: string,"p_limit"?: number,"p_offset"?: number,"p_query"?: string,"p_trade"?: string }; Returns: {

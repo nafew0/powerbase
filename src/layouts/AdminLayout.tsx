@@ -19,6 +19,7 @@ import {
     ClipboardList,
     Flag,
     BarChart3,
+    BookOpen,
     CreditCard,
     Key,
     Rocket,
@@ -27,6 +28,7 @@ import {
 import { PB_FEATURES, type PbFeature } from '../config/features';
 import { useEffect, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
+import { useAdminTime } from '../features/admin-powerbase/useAdminTime';
 
 type NavItem = {
     path: string;
@@ -38,23 +40,24 @@ type NavItem = {
 };
 
 const allNavItems: NavItem[] = [
-    { path: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
+    { path: '/admin', label: 'Today', icon: LayoutDashboard, end: true },
     { path: '/admin/metrics', label: 'Weekly metrics', icon: BarChart3, pbFeature: 'adminMetrics' },
     { path: '/admin/applications', label: 'Applications', icon: UserCheck, pbFeature: 'adminApplications' },
     { path: '/admin/invites', label: 'Invites', icon: MailPlus, pbFeature: 'adminInvites' },
     { path: '/admin/qr', label: 'QR codes', icon: QrCode, pbFeature: 'adminQr' },
-    { path: '/admin/users', label: 'Users', icon: Users },
+    { path: '/admin/users', label: 'Members', icon: Users },
     { path: '/admin/leagues', label: 'Leagues & areas', icon: Map, pbFeature: 'adminLeagues' },
     { path: '/admin/badges', label: 'Badges', icon: BadgeCheck, pbFeature: 'adminBadges' },
     { path: '/admin/points', label: 'Points', icon: Coins, pbFeature: 'adminPoints' },
-    { path: '/admin/week-one', label: 'Week-one review', icon: CalendarCheck, pbFeature: 'adminWeekOne' },
+    { path: '/admin/week-one', label: 'First weeks', icon: CalendarCheck, pbFeature: 'adminWeekOne' },
     { path: '/admin/requests', label: 'Requests', icon: ClipboardList, pbFeature: 'adminRequests' },
     { path: '/admin/reports', label: 'Reports', icon: Flag, pbFeature: 'adminReports', moderatorAccess: true },
     { path: '/admin/content', label: 'Content', icon: FileText, moderatorAccess: true },
     { path: '/admin/categories', label: 'Categories', icon: Tag },
+    { path: '/admin/library', label: 'Library', icon: BookOpen, pbFeature: 'library' },
     { path: '/admin/announcements', label: 'Announcements', icon: Megaphone },
     { path: '/admin/backups', label: 'Backups', icon: Database },
-    { path: '/admin/site-settings', label: 'Site Settings', icon: Settings },
+    { path: '/admin/site-settings', label: 'Site settings', icon: Settings },
     // Roost admin pages hidden for v1 (flags off, code kept)
     { path: '/admin/subscriptions', label: 'Subscriptions', icon: CreditCard, pbFeature: 'payments' },
     { path: '/admin/activations', label: 'Activations', icon: Key, pbFeature: 'activations', moderatorAccess: true },
@@ -85,6 +88,7 @@ export default function AdminLayout() {
     }, []);
     const { isPlatformAdmin, profile } = useAuth();
     const isModerator = profile?.role === 'moderator';
+    useAdminTime(isPlatformAdmin || isModerator);
 
     // Filter nav items based on role
     const visibleNavItems = isModerator
@@ -118,13 +122,15 @@ export default function AdminLayout() {
                     {!collapsed && (
                         <div className="flex items-center gap-2">
                             <Shield className="w-6 h-6 text-primary-400" />
-                            <span className="font-semibold">{isPlatformAdmin ? 'Admin Panel' : 'Mod Panel'}</span>
+                            <span className="font-semibold">{isPlatformAdmin ? 'Admin' : 'Moderation'}</span>
                         </div>
                     )}
                     <button
                         onClick={() => setCollapsed(!collapsed)}
                         className="p-2 hover:bg-gray-700 rounded-lg transition-colors"
-                        title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                        title={collapsed ? 'Open the menu' : 'Close the menu'}
+                        aria-label={collapsed ? 'Open the menu' : 'Close the menu'}
+                        aria-expanded={!collapsed}
                     >
                         <ChevronLeft
                             className={`w-5 h-5 transition-transform ${collapsed ? 'rotate-180' : ''}`}
@@ -133,7 +139,7 @@ export default function AdminLayout() {
                 </div>
 
                 {/* Navigation - Scrollable if needed */}
-                <nav className="flex-1 py-4 overflow-y-auto">
+                <nav aria-label="Admin" className="flex-1 py-4 overflow-y-auto">
                     <ul className="space-y-1 px-2">
                         {visibleNavItems.map(({ path, label, icon: Icon, end }) => (
                             <li key={path}>
@@ -142,11 +148,12 @@ export default function AdminLayout() {
                                     end={end}
                                     className={({ isActive }) =>
                                         `flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors ${isActive
-                                            ? 'bg-primary-500 text-white'
+                                            ? 'bg-pb-accent text-pb-on-accent'
                                             : 'text-gray-300 hover:bg-gray-700 hover:text-white'
                                         }`
                                     }
                                     title={collapsed ? label : undefined}
+                                    aria-label={collapsed ? label : undefined}
                                 >
                                     <Icon className="w-5 h-5 flex-shrink-0" />
                                     {!collapsed && <span>{label}</span>}
@@ -161,10 +168,10 @@ export default function AdminLayout() {
                     <NavLink
                         to="/"
                         className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-300 hover:bg-gray-700 hover:text-white transition-colors"
-                        title={collapsed ? 'Back to Site' : undefined}
+                        title={collapsed ? 'Back to PowerBase' : undefined}
                     >
                         <ChevronLeft className="w-5 h-5" />
-                        {!collapsed && <span>Back to Site</span>}
+                        {!collapsed && <span>Back to PowerBase</span>}
                     </NavLink>
                 </div>
             </aside>

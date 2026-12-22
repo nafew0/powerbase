@@ -69,6 +69,18 @@ describe('Post Service', () => {
   });
 
   describe('updatePost', () => {
+    it('touches a post without calling it edited when nothing changes (photos after a new post)', async () => {
+      const mockChain = {
+        update: vi.fn().mockReturnThis(),
+        eq: vi.fn().mockReturnThis(),
+        select: vi.fn().mockReturnThis(),
+        single: vi.fn().mockResolvedValue({ data: {}, error: null }),
+      };
+      vi.mocked(supabase.from).mockReturnValue(mockChain as any);
+      await updatePost('post-1', {});
+      expect(mockChain.update).toHaveBeenCalledWith({ updated_at: expect.any(String) });
+    });
+
     it('should update a post with is_edited flag and timestamp', async () => {
       const mockUpdatedPost = {
         id: 'post-1',

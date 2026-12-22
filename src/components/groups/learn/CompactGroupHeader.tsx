@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Calendar, Lock, Settings, UserPlus, Users } from 'lucide-react';
+import { ArrowLeft, Calendar, Lock, Settings, Trophy, UserPlus, Users } from 'lucide-react';
 import type { GroupWithDetails } from '@/services/group';
 import { hasPermission } from '@/services/group';
 import { groupKind, groupPath, kindWords } from '@/lib/groupKind';
@@ -44,6 +44,11 @@ export default function CompactGroupHeader({ group, canEditSettings = false, onJ
                     {group.is_member
                         ? group.user_role !== 'admin' && <Button variant="ghost" size="sm" className="min-h-11" disabled={isLeaving} onClick={onLeave}>Leave</Button>
                         : !group.is_private && <Button disabled={isJoining} onClick={onJoin}><UserPlus className="h-4 w-4" />{isJoining ? 'Joining…' : 'Join'}</Button>}
+                    {groupKind(group) === 'league' && (
+                        <Link to={groupPath(group, '/leaderboard')} className="btn-ghost min-h-11 min-w-11 p-2" title="Leaderboard" aria-label={`Leaderboard of ${group.name}`}>
+                            <Trophy className="h-5 w-5" />
+                        </Link>
+                    )}
                     {PB_FEATURES.calendar && (
                         <Link to={`/calendar?group=${group.id}`} className="btn-ghost min-h-11 min-w-11 p-2" title="Events" aria-label={`Events of this ${words.one}`}>
                             <Calendar className="h-5 w-5" />

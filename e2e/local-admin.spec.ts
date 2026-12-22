@@ -22,7 +22,7 @@ test.describe('Isolated local administration', () => {
     await expect(page.locator('[title$="new members"]').last()).toHaveAttribute('title', /6 new members/);
   });
   test('management routes load and member search filters the actual records', async ({ page }) => {
-    for (const [route, heading] of [['users', 'User Management'], ['content', 'Content Moderation'], ['categories', 'Category Management'], ['announcements', 'Announcements'], ['showcases', 'Showcase Moderation'], ['activations', 'Product Activations'], ['live-room', 'Live Room'], ['backups', 'Database Backups'], ['site-settings', 'Site Settings']]) {
+    for (const [route, heading] of [['users', 'Members'], ['content', 'Posts and comments'], ['categories', 'Categories'], ['announcements', 'Announcements'], ['showcases', 'Showcase Moderation'], ['activations', 'Product Activations'], ['live-room', 'Live Room'], ['backups', 'Backups'], ['site-settings', 'Site settings']]) {
       await page.goto(`/admin/${route}`);
       await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible();
       await expect(page.getByText('Error loading', { exact: false })).toHaveCount(0);

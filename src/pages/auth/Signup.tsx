@@ -25,11 +25,11 @@ function calculatePasswordStrength(password: string): PasswordStrength {
     score = Math.min(score, 4);
 
     const strengths: PasswordStrength[] = [
-        { score: 0, label: 'Too weak', color: 'text-red-500', bgColor: 'bg-red-500' },
-        { score: 1, label: 'Weak', color: 'text-orange-500', bgColor: 'bg-orange-500' },
-        { score: 2, label: 'Fair', color: 'text-yellow-500', bgColor: 'bg-yellow-500' },
-        { score: 3, label: 'Good', color: 'text-lime-500', bgColor: 'bg-lime-500' },
-        { score: 4, label: 'Strong', color: 'text-green-500', bgColor: 'bg-green-500' },
+        { score: 0, label: 'Too weak', color: 'text-danger', bgColor: 'bg-danger' },
+        { score: 1, label: 'Weak', color: 'text-warning', bgColor: 'bg-warning' },
+        { score: 2, label: 'Fair', color: 'text-warning', bgColor: 'bg-warning' },
+        { score: 3, label: 'Good', color: 'text-success', bgColor: 'bg-success' },
+        { score: 4, label: 'Strong', color: 'text-success', bgColor: 'bg-success' },
     ];
 
     return strengths[score];
@@ -173,7 +173,7 @@ export default function Signup() {
 
         if (usernameStatus === 'checking') {
             return (
-                <div className="flex items-center gap-1 mt-1 text-surface-500 text-xs">
+                <div className="flex items-center gap-1 mt-1 text-pb-muted text-xs">
                     <Loader2 className="w-3 h-3 animate-spin" />
                     <span>Checking...</span>
                 </div>
@@ -182,7 +182,7 @@ export default function Signup() {
 
         if (usernameStatus === 'available') {
             return (
-                <div className="flex items-center gap-1 mt-1 text-green-600 dark:text-green-400 text-xs">
+                <div className="flex items-center gap-1 mt-1 text-success text-xs">
                     <CheckCircle className="w-3 h-3" />
                     <span>Available</span>
                 </div>
@@ -191,7 +191,7 @@ export default function Signup() {
 
         if (usernameStatus === 'taken' || usernameStatus === 'invalid') {
             return (
-                <div className="flex items-center gap-1 mt-1 text-red-600 dark:text-red-400 text-xs">
+                <div className="flex items-center gap-1 mt-1 text-danger text-xs">
                     <XCircle className="w-3 h-3" />
                     <span>{usernameError}</span>
                 </div>
@@ -215,7 +215,7 @@ export default function Signup() {
                             className={`h-1 flex-1 rounded-full transition-colors ${
                                 index < passwordStrength.score
                                     ? passwordStrength.bgColor
-                                    : 'bg-surface-200 dark:bg-surface-700'
+                                    : 'bg-pb-raised'
                             }`}
                         />
                     ))}
@@ -235,13 +235,13 @@ export default function Signup() {
 
     // Tab toggle component
     const TabToggle = ({ active }: { active: 'login' | 'signup' }) => (
-        <div className="flex bg-surface-100 dark:bg-surface-800 rounded-xl p-1 mb-8">
+        <div className="flex bg-pb-raised rounded-xl p-1 mb-8">
             <Link
                 to="/login"
                 className={`flex-1 py-2.5 text-center text-sm font-medium rounded-lg transition-all duration-200 ${
                     active === 'login'
-                        ? 'bg-white dark:bg-surface-700 text-surface-900 dark:text-surface-100 shadow-sm'
-                        : 'text-surface-500 dark:text-surface-400 hover:text-surface-700 dark:hover:text-surface-300'
+                        ? 'bg-pb-surface text-pb-text'
+                        : 'text-pb-muted hover:text-pb-text'
                 }`}
             >
                 Login
@@ -250,8 +250,8 @@ export default function Signup() {
                 to="/signup"
                 className={`flex-1 py-2.5 text-center text-sm font-medium rounded-lg transition-all duration-200 ${
                     active === 'signup'
-                        ? 'bg-white dark:bg-surface-700 text-surface-900 dark:text-surface-100 shadow-sm'
-                        : 'text-surface-500 dark:text-surface-400 hover:text-surface-700 dark:hover:text-surface-300'
+                        ? 'bg-pb-surface text-pb-text'
+                        : 'text-pb-muted hover:text-pb-text'
                 }`}
             >
                 Sign Up
@@ -264,19 +264,19 @@ export default function Signup() {
         return (
             <div className="animate-fade-in">
                 <div className="text-center">
-                    <div className="w-14 h-14 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
-                        <Mail className="w-7 h-7 text-green-600 dark:text-green-400" />
+                    <div className="w-14 h-14 bg-success/15 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <Mail className="w-7 h-7 text-success" />
                     </div>
-                    <h1 className="text-xl font-bold text-surface-900 dark:text-surface-100 mb-2">
+                    <h1 className="text-xl font-bold text-pb-text mb-2">
                         Check your email
                     </h1>
-                    <p className="text-surface-600 dark:text-surface-400 text-sm mb-4">
+                    <p className="text-pb-muted text-sm mb-4">
                         We sent a confirmation code to
                     </p>
-                    <p className="font-medium text-surface-900 dark:text-surface-100 mb-6 break-all">
+                    <p className="font-medium text-pb-text mb-6 break-all">
                         {confirmationEmail}
                     </p>
-                    <div className="bg-surface-50 dark:bg-surface-800 rounded-lg p-4 text-left text-sm text-surface-600 dark:text-surface-400 mb-6">
+                    <div className="bg-pb-raised/50 rounded-lg p-4 text-left text-sm text-pb-muted mb-6">
                         <p className="mb-2">
                             <strong>Next steps:</strong>
                         </p>
@@ -287,18 +287,18 @@ export default function Signup() {
                         </ol>
                     </div>
                     <Link className="btn-primary mb-4" to="/join">Enter code</Link>
-                    <p className="text-xs text-surface-500 dark:text-surface-400 mb-4">
+                    <p className="text-xs text-pb-muted mb-4">
                         Didn't receive the email? Check your spam folder or{' '}
                         <button
                             onClick={() => setEmailConfirmationSent(false)}
-                            className="text-primary-600 hover:text-primary-700 dark:text-primary-400 font-medium"
+                            className="text-pb-accent-text hover:text-pb-accent-text font-medium"
                         >
                             try again
                         </button>
                     </p>
                     <Link
                         to="/login"
-                        className="text-sm text-primary-600 hover:text-primary-700 dark:text-primary-400 font-medium"
+                        className="text-sm text-pb-accent-text hover:text-pb-accent-text font-medium"
                     >
                         Back to login
                     </Link>
@@ -314,14 +314,14 @@ export default function Signup() {
 
             {/* Header */}
             <div className="text-center mb-6">
-                <h1 className="text-2xl font-bold text-surface-900 dark:text-surface-100">Create an account</h1>
-                <p className="text-surface-500 dark:text-surface-400 mt-1 text-sm">
+                <h1 className="text-2xl text-pb-text">Create an account</h1>
+                <p className="text-pb-muted mt-1 text-sm">
                     Join the community and start vibing
                 </p>
             </div>
 
             {error && (
-                <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg text-red-600 dark:text-red-400 text-sm">
+                <div className="mb-4 p-3 bg-danger/15 border border-danger/40 rounded-lg text-danger text-sm">
                     {error}
                 </div>
             )}
@@ -329,7 +329,7 @@ export default function Signup() {
             <form onSubmit={handleSubmit} className="space-y-4">
                 {/* Display Name */}
                 <div>
-                    <label htmlFor="displayName" className="block text-sm font-medium text-surface-900 dark:text-surface-200 mb-1.5">
+                    <label htmlFor="displayName" className="block text-sm font-medium text-pb-text mb-1.5">
                         Full Name
                     </label>
                     <input
@@ -347,7 +347,7 @@ export default function Signup() {
 
                 {/* Username */}
                 <div>
-                    <label htmlFor="username" className="block text-sm font-medium text-surface-900 dark:text-surface-200 mb-1.5">
+                    <label htmlFor="username" className="block text-sm font-medium text-pb-text mb-1.5">
                         Username
                     </label>
                     <input
@@ -358,9 +358,9 @@ export default function Signup() {
                         onChange={handleChange}
                         className={`input w-full ${
                             usernameStatus === 'available'
-                                ? 'border-green-500 focus:ring-green-500'
+                                ? 'border-success focus:ring-success'
                                 : usernameStatus === 'taken' || usernameStatus === 'invalid'
-                                ? 'border-red-500 focus:ring-red-500'
+                                ? 'border-danger focus:ring-danger'
                                 : ''
                         }`}
                         placeholder="johndoe"
@@ -372,7 +372,7 @@ export default function Signup() {
 
                 {/* Email */}
                 <div>
-                    <label htmlFor="email" className="block text-sm font-medium text-surface-900 dark:text-surface-200 mb-1.5">
+                    <label htmlFor="email" className="block text-sm font-medium text-pb-text mb-1.5">
                         Email
                     </label>
                     <input
@@ -390,7 +390,7 @@ export default function Signup() {
 
                 {/* Password */}
                 <div>
-                    <label htmlFor="password" className="block text-sm font-medium text-surface-900 dark:text-surface-200 mb-1.5">
+                    <label htmlFor="password" className="block text-sm font-medium text-pb-text mb-1.5">
                         Password
                     </label>
                     <div className="relative">
@@ -408,7 +408,7 @@ export default function Signup() {
                         <button
                             type="button"
                             onClick={() => setShowPassword(!showPassword)}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-surface-400 hover:text-surface-600 dark:hover:text-surface-300 transition-colors"
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-pb-muted hover:text-pb-muted transition-colors"
                         >
                             {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                         </button>
@@ -418,7 +418,7 @@ export default function Signup() {
 
                 {/* Confirm Password */}
                 <div>
-                    <label htmlFor="confirmPassword" className="block text-sm font-medium text-surface-900 dark:text-surface-200 mb-1.5">
+                    <label htmlFor="confirmPassword" className="block text-sm font-medium text-pb-text mb-1.5">
                         Confirm Password
                     </label>
                     <div className="relative">
@@ -430,9 +430,9 @@ export default function Signup() {
                             onChange={handleChange}
                             className={`input w-full pr-10 ${
                                 formData.confirmPassword && formData.password !== formData.confirmPassword
-                                    ? 'border-red-500 focus:ring-red-500'
+                                    ? 'border-danger focus:ring-danger'
                                     : formData.confirmPassword && formData.password === formData.confirmPassword
-                                    ? 'border-green-500 focus:ring-green-500'
+                                    ? 'border-success focus:ring-success'
                                     : ''
                             }`}
                             placeholder="Confirm your password"
@@ -442,13 +442,13 @@ export default function Signup() {
                         <button
                             type="button"
                             onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-surface-400 hover:text-surface-600 dark:hover:text-surface-300 transition-colors"
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-pb-muted hover:text-pb-muted transition-colors"
                         >
                             {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                         </button>
                     </div>
                     {formData.confirmPassword && formData.password !== formData.confirmPassword && (
-                        <div className="flex items-center gap-1 mt-1 text-red-600 dark:text-red-400 text-xs">
+                        <div className="flex items-center gap-1 mt-1 text-danger text-xs">
                             <XCircle className="w-3 h-3" />
                             <span>Passwords do not match</span>
                         </div>

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '@/services/supabase';
-import { Avatar, Button, Card, Modal } from '@/ui';
+import { Avatar, Button, Card, Modal, askFirst } from '@/ui';
 import { AdminPage } from '../join/shared';
 import { sayError, searchDirectory, useLookups } from './business';
 
@@ -100,7 +100,7 @@ function Badges() {
     const inLeague = rows?.filter(r => r.group_id === league?.id) ?? [];
 
     async function remove(row: BadgeRow) {
-        if (!window.confirm(`Remove the ${tradeName(row.trade_id)} badge from ${row.holder.display_name}?`)) return;
+        if (!await askFirst({ title: `Remove the badge from ${row.holder.display_name}?`, text: `Nobody holds the ${tradeName(row.trade_id)} badge then. New requests open to everyone with that trade at once.`, action: 'Remove', danger: true })) return;
         setError('');
         const { error } = await supabase.rpc('remove_trade_badge', { p_badge: row.id });
         if (error) setError(sayError(error, 'The badge could not be removed. Please try again.'));
@@ -200,7 +200,7 @@ function Verified() {
                         <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                             <span className="min-w-0"><PersonLink person={r.member} /><span className="mt-0.5 block text-xs text-pb-muted">Since {day(r.verified_at)}, by {by(r.verifier)}</span></span>
                             <Button size="sm" variant="ghost" className="min-h-11" aria-label={`Remove verification from ${r.member.display_name}`} onClick={async () => {
-                                if (!window.confirm(`Remove the verified mark from ${r.member.display_name}?`)) return;
+                                if (!await askFirst({ title: `Remove the verified mark from ${r.member.display_name}?`, text: 'You can give it back at any time.', action: 'Remove', danger: true })) return;
                                 setError(await change(r.member, false) ?? '');
                             }}>Remove</Button>
                         </li>

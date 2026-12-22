@@ -119,18 +119,18 @@ export default function ManageModuleModal({
                 role="dialog"
                 aria-modal="true"
                 aria-label={isEditing ? 'Edit Module' : 'Create Module'}
-                className="bg-white dark:bg-surface-900 rounded-xl w-full max-w-lg max-h-[90vh] overflow-y-auto"
+                className="bg-pb-surface rounded-xl w-full max-w-lg max-h-[90vh] overflow-y-auto"
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Header */}
-                <div className="flex items-center justify-between px-6 py-4 border-b border-surface-200 dark:border-surface-700">
-                    <h2 className="text-lg font-semibold text-surface-900 dark:text-surface-50">
+                <div className="flex items-center justify-between px-6 py-4 border-b border-pb-border">
+                    <h2 className="text-lg font-semibold text-pb-text">
                         {isEditing ? 'Edit Module' : 'Create Module'}
                     </h2>
                     <button
                         onClick={onClose}
                         aria-label="Close module dialog"
-                        className="p-1.5 text-surface-400 hover:text-surface-600 dark:hover:text-surface-300 hover:bg-surface-100 dark:hover:bg-surface-800 rounded-lg transition-colors"
+                        className="p-1.5 text-pb-muted hover:text-pb-muted hover:bg-pb-raised rounded-lg transition-colors"
                     >
                         <X className="w-5 h-5" />
                     </button>
@@ -140,11 +140,11 @@ export default function ManageModuleModal({
                 <form onSubmit={handleSubmit} className="p-6 space-y-5">
                     {/* Thumbnail */}
                     <div>
-                        <label className="block text-sm font-medium text-surface-700 dark:text-surface-300 mb-2">
+                        <label className="block text-sm font-medium text-pb-text mb-2">
                             Thumbnail
                         </label>
                         {thumbnailUrl ? (
-                            <div className="relative w-full h-40 rounded-lg overflow-hidden border border-surface-200 dark:border-surface-700">
+                            <div className="relative w-full h-40 rounded-lg overflow-hidden border border-pb-border">
                                 <img
                                     src={thumbnailUrl}
                                     alt="Module thumbnail"
@@ -163,14 +163,14 @@ export default function ManageModuleModal({
                                 type="button"
                                 onClick={() => fileInputRef.current?.click()}
                                 disabled={isUploading}
-                                className="w-full h-40 rounded-lg border-2 border-dashed border-surface-300 dark:border-surface-600 hover:border-primary-400 dark:hover:border-primary-600 flex flex-col items-center justify-center gap-2 transition-colors"
+                                className="w-full h-40 rounded-lg border-2 border-dashed border-pb-border hover:border-pb-accent flex flex-col items-center justify-center gap-2 transition-colors"
                             >
                                 {isUploading ? (
-                                    <Loader2 className="w-6 h-6 text-primary-600 animate-spin" />
+                                    <Loader2 className="w-6 h-6 text-pb-accent-text animate-spin" />
                                 ) : (
                                     <>
-                                        <ImageIcon className="w-8 h-8 text-surface-400" />
-                                        <span className="text-sm text-surface-500 dark:text-surface-400">
+                                        <ImageIcon className="w-8 h-8 text-pb-muted" />
+                                        <span className="text-sm text-pb-muted">
                                             Click to upload thumbnail
                                         </span>
                                     </>
@@ -188,36 +188,37 @@ export default function ManageModuleModal({
 
                     {/* Title */}
                     <div>
-                        <label className="block text-sm font-medium text-surface-700 dark:text-surface-300 mb-1.5">
-                            Title <span className="text-red-500">*</span>
+                        <label className="block text-sm font-medium text-pb-text mb-1.5">
+                            Title <span className="text-danger">*</span>
                         </label>
                         <input
                             type="text"
                             value={title}
                             onChange={(e) => setTitle(e.target.value)}
                             placeholder="e.g. Getting Started"
-                            className="w-full px-3 py-2.5 border border-surface-200 dark:border-surface-700 bg-white dark:bg-surface-800 text-surface-900 dark:text-surface-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                            className="input"
                             required
                         />
                     </div>
 
                     {/* Description */}
                     <div>
-                        <label className="block text-sm font-medium text-surface-700 dark:text-surface-300 mb-1.5">
+                        <label className="block text-sm font-medium text-pb-text mb-1.5">
                             Description
                         </label>
                         <textarea
+ aria-label="Description"
                             value={description}
                             onChange={(e) => setDescription(e.target.value)}
                             placeholder="What will students learn in this module?"
                             rows={3}
-                            className="w-full px-3 py-2.5 border border-surface-200 dark:border-surface-700 bg-white dark:bg-surface-800 text-surface-900 dark:text-surface-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent resize-none"
+                            className="input resize-none"
                         />
                     </div>
 
                     {/* Error */}
                     {error && (
-                        <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
+                        <p className="text-sm text-danger">{error}</p>
                     )}
 
                     {/* Actions */}
@@ -225,14 +226,14 @@ export default function ManageModuleModal({
                         <button
                             type="button"
                             onClick={onClose}
-                            className="px-4 py-2 text-sm font-medium text-surface-700 dark:text-surface-300 hover:bg-surface-100 dark:hover:bg-surface-800 rounded-lg transition-colors"
+                            className="px-4 py-2 text-sm font-medium text-pb-text hover:bg-pb-raised rounded-lg transition-colors"
                         >
                             Cancel
                         </button>
                         <button
                             type="submit"
                             disabled={isSubmitting || !title.trim()}
-                            className="px-4 py-2 text-sm font-medium bg-primary-600 text-white rounded-lg hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
+                            className="btn-primary min-h-11"
                         >
                             {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
                             {isEditing ? 'Save Changes' : 'Create Module'}

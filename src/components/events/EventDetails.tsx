@@ -4,7 +4,7 @@ import { Calendar, CalendarPlus, Edit2, MapPin, Trash2, Video } from 'lucide-rea
 import type { EventWithDetails } from '../../types';
 import type { RSVPStatus } from '../../types/database';
 import { groupPath } from '@/lib/groupKind';
-import { Avatar, Button, Modal } from '@/ui';
+import { Avatar, Button, Modal, askFirst } from '@/ui';
 import RSVPButton from './RSVPButton';
 import AttendeeList from './AttendeeList';
 import { downloadCalendarFile, eventState, eventTimes, safeMeetingUrl } from './eventTime';
@@ -29,7 +29,7 @@ export default function EventDetails({ event, canManage, onClose, onRSVP, onEdit
     const counts = event.attendeeCount;
 
     const remove = async () => {
-        if (!window.confirm(`Delete "${event.title}"? Everyone's answers go too.`)) return;
+        if (!await askFirst({ title: `Delete “${event.title}”?`, text: 'Everyone’s answers go too.', action: 'Delete', danger: true })) return;
         setDeleting(true);
         setError('');
         try {
