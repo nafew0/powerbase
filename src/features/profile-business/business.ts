@@ -3,7 +3,7 @@ import { supabase } from '@/services/supabase';
 import type { Tables } from '@/types';
 
 // Business profiles are written and read only through the database functions of
-// P4 (supabase/migrations/20261224090000_astra_directory.sql). They leave out
+// P4 (supabase/migrations/20261224100000_astra_directory.sql). They leave out
 // whatever the viewer may not see, so these types say "null" where it matters.
 
 export type Intent = 'find' | 'offer' | 'both';
