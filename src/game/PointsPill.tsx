@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef } from 'react';
-import { animate } from 'motion/react';
 import { Link } from 'react-router-dom';
 import { Coin } from '@/ui/Coin';
 import { StatCounter } from '@/ui/StatCounter';
@@ -25,7 +24,7 @@ export function PointsPill({ compact = false }: { compact?: boolean }) {
     useEffect(() => {
         if (pointsBump === lastBump.current) return;
         lastBump.current = pointsBump;
-        if (pill.current && !isMotionReduced()) void animate(pill.current, { scale: [1, 1.28, 1] }, { duration: 0.5, ease: 'easeOut' });
+        if (!isMotionReduced()) pill.current?.animate?.({ transform: ['scale(1)', 'scale(1.28)', 'scale(1)'] }, { duration: 500, easing: 'ease-out' });
     }, [pointsBump]);
 
     const streak = game?.streak.current ?? 0;

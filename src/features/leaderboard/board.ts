@@ -25,14 +25,13 @@ function onBoardChange(listener: () => void): () => void {
     clearTimeout(closing);
     if (!channel) {
         const tell = () => listeners.forEach(call => call());
-        let joined = false;
         channel = supabase.channel(BOARD_TOPIC, { config: { private: true } }).on('broadcast', { event: 'changed' }, tell);
         const opened = channel;
         void supabase.realtime.setAuth().then(() => {
             if (channel !== opened) return;
             opened.subscribe(status => {
-                // After a reconnect, read what was missed.
-                if (status === 'SUBSCRIBED') { if (joined) tell(); joined = true; }
+                // Read once more for what changed before the line was open, or while it was down.
+                if (status === 'SUBSCRIBED') tell();
             });
         });
     }

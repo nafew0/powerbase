@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import ChecklistCard from '@/features/checklist/ChecklistCard';
-import { doneCount } from '@/features/checklist/steps';
+import { useChecklistOpen } from '@/features/checklist/useChecklistOpen';
 import TopFiveCard from '@/features/leaderboard/TopFiveCard';
 import { useGame } from '@/game/RewardProvider';
 import { getMembersCount, getOnlineUsersCount } from '@/services/profile';
@@ -11,11 +11,12 @@ import StreakCard from './StreakCard';
 /** Home's right rail on desktop: this week's top five, your streak, your checklist (docs/DESIGN.md §8). */
 export function GameRail() {
     const { game } = useGame();
+    const checklistOpen = useChecklistOpen(game);
     return (
         <>
             <TopFiveCard />
             {game ? <StreakCard game={game} /> : <Skeleton className="h-32 w-full" rounded="rounded-2xl" />}
-            {game?.competes && doneCount(game) < 6 && <ChecklistCard game={game} short />}
+            {game && checklistOpen && <ChecklistCard game={game} short />}
             <CommunityLine />
         </>
     );

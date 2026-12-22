@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { PB_FEATURES } from '@/config/features';
 import ChecklistCard from '@/features/checklist/ChecklistCard';
-import { doneCount } from '@/features/checklist/steps';
+import { useChecklistOpen } from '@/features/checklist/useChecklistOpen';
 import { timeLeft } from '@/features/leaderboard/board';
 import PointsReportDialog from '@/features/points/PointsReportDialog';
 import { getUnlockProgress, progressText, progressValue, type UnlockProgress } from '@/features/profile-business/business';
@@ -27,7 +27,7 @@ export default function MePage() {
     const { game } = useGame();
     const [reporting, setReporting] = useState(false);
     const closeReport = useCallback(() => setReporting(false), []);
-    const checklistOpen = Boolean(game?.competes && doneCount(game) < 6);
+    const checklistOpen = useChecklistOpen(game);
 
     return (
         <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
@@ -132,7 +132,7 @@ function WeekOneTile({ weekOne }: { weekOne: NonNullable<GameState['week_one']> 
                 <p className="mt-2 text-sm text-honest-starlight">
                     {left ? `${left} points to the week-one badge.` : 'Target reached. The badge is yours.'}
                 </p>
-                <p className="mt-1 text-xs text-honest-silver">{left ? `A post a day and two comments a day get you there.` : 'Everything from here is extra.'}</p>
+                <p className="mt-1 text-xs text-honest-silver">{left ? 'A post earns 5, a comment 3.' : 'Everything from here is extra.'}</p>
             </div>
         </div>
     );
@@ -149,13 +149,13 @@ function FullProfileCard({ version }: { version: unknown }) {
     return (
         <Card>
             <Link to="/profile" className="block space-y-3">
-                <span className="flex items-center gap-3">
+                <div className="flex items-center gap-3">
                     <Badge kind="star" size={36} locked={!progress?.unlocked} title="Full profile" />
-                    <span>
+                    <div>
                         <h2 className="text-lg text-pb-text">Full profile</h2>
-                        <span className="block text-sm text-pb-muted">{!progress ? 'Your progress could not load.' : progress.unlocked ? 'Open: photos, more areas and social links' : `Opens at 7 days and 75 points: ${progressText(progress)}`}</span>
-                    </span>
-                </span>
+                        <p className="text-sm text-pb-muted">{!progress ? 'Your progress could not load.' : progress.unlocked ? 'Open: photos, more areas and social links' : `Opens at 7 days and 75 points: ${progressText(progress)}`}</p>
+                    </div>
+                </div>
                 {progress && !progress.unlocked && <ProgressBar value={progressValue(progress)} label="Full profile progress" />}
             </Link>
         </Card>

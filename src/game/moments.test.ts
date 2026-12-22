@@ -46,6 +46,12 @@ describe('one claim is one moment', () => {
         expect(event).toMatchObject({ tier: 4, badge: 'silver', detail: 'You finished #2 with 36 points, Dec 14 – 20.' });
     });
 
+    it('counts a badge that came more than once', () => {
+        const silver = (week: string) => reward('achievement', 'weekly_silver', { details: { rank: 3, points: 40, week }, age: 90_000 });
+        const [event] = toEvents([silver('2026-11-30'), reward('achievement', 'weekly_gold'), silver('2026-12-07')], 0);
+        expect(event).toMatchObject({ badge: 'gold', also: [{ badge: 'silver', title: 'Silver badge ×2' }] });
+    });
+
     it('marks a moment as missed only when all of it is old', () => {
         expect(toEvents([reward('achievement', 'full_profile_unlocked', { age: 4000 })], 0)[0]).toMatchObject({ away: true });
         expect(toEvents([reward('achievement', 'full_profile_unlocked', { age: 4000 }), reward('step', 'read_rules')], 1)[0]).toMatchObject({ away: false });

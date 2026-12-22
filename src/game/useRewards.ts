@@ -90,10 +90,12 @@ export function useRewards(userId: string | undefined): void {
             // Not rewards, but they change the numbers: deletions, adjustments, a lost streak.
             .on('postgres_changes', { ...mine, event: 'INSERT', table: 'point_activities' }, changed)
             .on('postgres_changes', { ...mine, event: '*', table: 'member_streaks' }, changed)
-            .subscribe(status => {
-                // After a reconnect: whatever happened in between made no sound here.
-                if (status === 'SUBSCRIBED' && readAt) soon();
-            });
+            // "Subscribed" comes seconds before the database really listens for us. This
+            // message says it does, also after a reconnect: look once for what was missed.
+            .on('system', {}, (message?: { extension?: string; status?: string }) => {
+                if (message?.extension === 'postgres_changes' && message.status === 'ok') soon();
+            })
+            .subscribe();
 
         const onVisible = () => {
             if (document.visibilityState === 'visible' && (missed || Date.now() - readAt > STALE_MS)) soon();

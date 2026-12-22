@@ -68,7 +68,13 @@ export function toEvents(rewards: WaitingReward[], stepsDone: number): RewardEve
             || (b.details.week ?? '').localeCompare(a.details.week ?? ''));
     if (badges[0]) {
         const lead = ACHIEVEMENT_COPY[badges[0].key as AchievementKey];
-        const also = badges.slice(1).map(({ key }) => ({ badge: ACHIEVEMENT_COPY[key as AchievementKey].badge, title: ACHIEVEMENT_COPY[key as AchievementKey].title }));
+        // Weeks away can bring the same badge more than once: "Silver badge ×2".
+        const others = badges.slice(1).map(({ key }) => key as AchievementKey);
+        const also = [...new Set(others)].map(key => {
+            const count = others.filter(other => other === key).length;
+            const { badge, title } = ACHIEVEMENT_COPY[key];
+            return { badge, title: count > 1 ? `${title} ×${count}` : title };
+        });
         events.push({ tier: 4, badge: lead.badge, title: lead.title, detail: badgeDetail(badges[0]), also: also.length ? also : undefined, away });
     }
     return events;

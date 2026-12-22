@@ -59,7 +59,7 @@ export function CelebrationOverlay({ event, onClose }: { event: AchievementEvent
             onClick={() => { if (Date.now() - openedAt.current > TAP_GUARD_MS) onClose(); }}
             data-reward="achievement"
         >
-            <div className="absolute inset-0 bg-honest-void-deep/90 backdrop-blur-md" />
+            <div className="absolute inset-0 bg-honest-void-deep/95 backdrop-blur-md" />
             <div className="pb-stars absolute inset-0 opacity-100" />
             <div className="pb-celebration-glow absolute inset-0" />
 
@@ -94,7 +94,7 @@ export function CelebrationOverlay({ event, onClose }: { event: AchievementEvent
                 <motion.p className="eyebrow mt-8 text-honest-gold" {...rise(0.45)}>
                     {event.away ? 'While you were away' : 'Achievement unlocked'}
                 </motion.p>
-                <motion.h2 id="pb-celebration-title" className="mt-2 text-balance text-4xl font-semibold sm:text-5xl" {...rise(0.55)}>
+                <motion.h2 id="pb-celebration-title" className="mt-2 text-balance text-4xl font-semibold num sm:text-5xl" {...rise(0.55)}>
                     {/* A gradient per line, also when the title wraps */}
                     <span className="text-gold-metal [-webkit-box-decoration-break:clone] [box-decoration-break:clone]">{event.title}</span>
                 </motion.h2>

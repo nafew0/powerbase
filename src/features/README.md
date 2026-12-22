@@ -12,12 +12,12 @@ Flags are in `src/config/features.ts` (`VITE_FEATURE_<NAME>`). Unset flags are o
 | `profile-business/` | Astra | P4 | `/admin/badges/*`; business fields extend `/profile/:username` | `adminBadges` |
 | `contacts/` | Astra | P4 | `/contacts/*` | `contacts` |
 | `points/` | Opus | P5, done | `/admin/points/*`, `/admin/week-one/*`; `PointsReportDialog` for the Me page (P6) | `adminPoints`, `adminWeekOne` |
-| `checklist/` | Astra (data, P5), Opus (screens, P6) | P5, P6 | shown inside Me and Home | — |
+| `checklist/` | Opus | P5, P6, done | shown inside Me and Home | — |
 | `requests/` | Astra | P7 | `/requests/*`, `/admin/requests/*` | `requests`, `adminRequests` |
 | `moderation/` | Astra | P8 | `/admin/reports/*` | `adminReports` |
 | `alerts/` | Astra | P8 | `/alerts/*` | `alerts` |
-| `me/` | Opus | P6 | `/me/*` | `me` |
-| `leaderboard/` | Opus | P6 | `/leaderboard` (Roost page until P6) | — |
+| `me/` | Opus | P6, done | `/me/*`; `GameRail` and `GameStrip` for Home | `me` |
+| `leaderboard/` | Opus | P6, done | `/leaderboard`, `/leagues/:slug/leaderboard`; `TopFiveCard` for right rails. Roost's page stays in `src/pages/` | — |
 | `classrooms/` | Opus | done | `/classrooms`; `/classrooms/:slug` and its settings use the shared group pages with `kind="classroom"` | `classrooms` |
 | `library/` | Opus | P9 | `/library/*`, `/how-it-works` | `library`, `howItWorks` |
 | `admin-powerbase/` | Opus | P9 | `/admin/metrics/*` | `adminMetrics` |

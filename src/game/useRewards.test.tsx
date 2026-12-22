@@ -3,13 +3,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { rpc, listeners, playRewards, setGame, sync } = vi.hoisted(() => ({
     rpc: vi.fn(),
-    listeners: [] as Array<() => void>,
+    listeners: [] as Array<(message?: unknown) => void>,
     playRewards: vi.fn(),
     setGame: vi.fn(),
     sync: { current: null as (() => void) | null },
 }));
 vi.mock('@/services/supabase', () => {
-    const channel = { on: (_type: string, _filter: unknown, call: () => void) => { listeners.push(call); return channel; }, subscribe: () => channel };
+    const channel = { on: (_type: string, _filter: unknown, call: (message?: unknown) => void) => { listeners.push(call); return channel; }, subscribe: () => channel };
     return { supabase: { rpc, channel: () => channel, removeChannel: vi.fn() } };
 });
 vi.mock('./RewardProvider', () => {
@@ -75,6 +75,18 @@ describe('useRewards', () => {
         await later(1000);
         expect(calls('claim_rewards')).toBe(2);
         expect(played()).toEqual([{ tier: 1, points: 8, counted: true }]);
+    });
+
+    it('looks again when Realtime starts to listen, for what happened just before', async () => {
+        render(<Screen />);
+        await later(1500);
+        inbox = [points(3)];
+        act(() => listeners.forEach(call => call({ extension: 'system', status: 'ok' })));
+        await later(1000);
+        inbox.push(points(5));
+        act(() => listeners[listeners.length - 1]({ extension: 'postgres_changes', status: 'ok' }));
+        await later(1000);
+        expect(played()).toEqual([{ tier: 1, points: 3, counted: true }, { tier: 1, points: 5, counted: true }]);
     });
 
     it('takes nothing while the tab is hidden, and plays it when the member comes back', async () => {
