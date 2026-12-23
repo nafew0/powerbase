@@ -29,9 +29,8 @@ export default defineConfig({
         baseURL: process.env.E2E_WEB_URL,
         locale: 'en-US',
         timezoneId: 'America/New_York',
-        trace: 'retain-on-failure',
-        // The trace has a picture of every step. Extra screenshots made each failure wait for its time limit.
-        screenshot: 'off',
+        // e2e/support/test.ts records every browser and keeps the recordings of failed tests.
+        trace: 'off',
         actionTimeout: 30_000,
         launchOptions,
     },
@@ -52,7 +51,7 @@ export default defineConfig({
             // The same build with VITE_FEATURE_PASSWORD_AUTH on.
             name: 'password',
             testMatch: ['password.spec.ts', 'auth.spec.ts', 'branding.spec.ts', 'local-admin.spec.ts'],
-            use: { ...devices['Desktop Chrome'], baseURL: process.env.E2E_PASSWORD_WEB_URL, launchOptions },
+            use: { ...devices['Desktop Chrome'], baseURL: process.env.E2E_PASSWORD_WEB_URL, screenshot: 'only-on-failure', launchOptions },
         },
     ],
 });

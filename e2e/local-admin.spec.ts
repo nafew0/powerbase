@@ -46,9 +46,9 @@ test.describe('Isolated local administration', () => {
       if (route !== 'backups') await expect(page.getByText('did not load', { exact: false }).filter({ visible: true })).toHaveCount(0);
     }
     await page.goto('/admin/users');
-    await page.getByPlaceholder('Name or username').fill('Maya');
-    await expect(page.getByRole('cell', { name: /@maya/ })).toBeVisible();
-    await expect(page.getByRole('cell', { name: /@noah/ })).toHaveCount(0);
+    await page.getByPlaceholder('Name or username').fill('Maya Reyes');
+    await expect(page.getByRole('cell', { name: /@maya$/ })).toBeVisible();
+    await expect(page.getByRole('cell', { name: /@noah$/ })).toHaveCount(0);
   });
 
   test('site settings persist', async ({ page }) => {

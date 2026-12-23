@@ -1,4 +1,4 @@
-import { choose, expect, points, post, q, rows, skipCelebrations, sql, test, unique, writeComment, writePost } from '../support/test';
+import { choose, commentSaved, expect, points, post, q, rows, skipCelebrations, sql, test, unique, writeComment, writePost } from '../support/test';
 
 test('a post earns points and a streak, celebrates, and gives the points back when it is deleted @phone', async ({ member, open }) => {
     const maya = await member({ name: 'Maya' });
@@ -33,7 +33,7 @@ test('a comment earns 3 points, and 5 more the first time', async ({ member, ope
     // Too short to count
     await page.getByLabel('Write a comment').fill('Thanks!');
     await page.getByRole('button', { name: 'Post', exact: true }).click();
-    await expect(page.getByRole('paragraph').filter({ hasText: 'Thanks!' })).toBeVisible();
+    await commentSaved(page, 'Thanks!');
     await page.goto('/me');
     await expect(page.getByRole('heading', { name: 'Your points' })).toBeVisible();
     await expect(points(page)).toHaveAccessibleName(/^11 points/);

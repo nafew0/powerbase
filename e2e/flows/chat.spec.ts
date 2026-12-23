@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { choose, done, expect, post, test, unique, writePost, type Member } from '../support/test';
+import { choose, done, expect, post, seePost, test, unique, writePost, type Member } from '../support/test';
 import { picture } from '../support/files';
 
 const send = async (page: Page, text: string) => {
@@ -97,7 +97,7 @@ test('a block hides two members from each other everywhere, until it is taken ba
     const arifs = await open(arif);
     for (const [page, own, other, person] of [[arifs, theirs, mine, maya], [mayas, mine, theirs, arif]] as const) {
         await page.goto('/');
-        await expect(post(page, own)).toBeVisible();
+        await seePost(page, own);
         await expect(post(page, other)).toHaveCount(0);
         await page.goto(`/profile/${person.username}`);
         await expect(page.getByRole('heading', { name: 'This profile is not available', exact: true })).toBeVisible();
@@ -113,5 +113,5 @@ test('a block hides two members from each other everywhere, until it is taken ba
     await mayas.goto(`/messages/${arif.id}`);
     await expect(mayas.getByRole('log').getByText(`Hello ${word}`)).toBeVisible();
     await arifs.goto('/');
-    await expect(post(arifs, mine)).toBeVisible();
+    await seePost(arifs, mine);
 });

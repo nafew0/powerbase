@@ -30,6 +30,7 @@ export const test = base.extend<Tools>({
     member: async ({}, give) => { await give(createMember); },
     open: async ({ browser, baseURL }, give, info) => {
         const contexts: BrowserContext[] = [];
+        const names: string[] = [];
         const problems: string[] = [];
         const checks: Promise<void>[] = [];
         await give(async (member, path = '/', { theme = 'dark', timezone, motion = false } = {}) => {
@@ -44,6 +45,8 @@ export const test = base.extend<Tools>({
             });
             const who = member?.first ?? 'signed out';
             contexts.push(context);
+            names.push(who.replace(' ', '-'));
+            await context.tracing.start({ screenshots: true, snapshots: true, sources: true });
             const page = await context.newPage();
             page.on('pageerror', error => problems.push(`${who}, ${page.url()}: ${error.message}`));
             page.on('response', response => checks.push((async () => {
@@ -60,7 +63,15 @@ export const test = base.extend<Tools>({
             return page;
         });
         await Promise.all(checks);
-        await Promise.all(contexts.map(context => context.close()));
+        // One recording for each browser of a failed test. Playwright's own `trace` option puts them
+        // together in one file, and with many pages that ran into the time limit after every failure.
+        const failed = info.status !== info.expectedStatus;
+        await Promise.all(contexts.map(async (context, index) => {
+            const path = failed ? info.outputPath(`trace-${index + 1}-${names[index]}.zip`) : undefined;
+            await context.tracing.stop({ path });
+            if (path) await info.attach('trace', { path, contentType: 'application/zip' });
+            await context.close();
+        }));
         // A flow can look right while something behind it broke.
         expect(problems, 'errors in the page or from the server').toEqual([]);
     },
@@ -68,6 +79,20 @@ export const test = base.extend<Tools>({
 
 /** The post with this title in a feed or on its page. */
 export const post = (page: Page, title: string) => page.getByRole('article').filter({ hasText: title });
+
+/** A comment by this member is on the page and stored. It shows before it is stored, so a page left too early loses it. */
+export async function commentSaved(page: Page, text: string) {
+    await expect(page.getByRole('paragraph').filter({ hasText: text }).first()).toBeVisible();
+    await expect(page.getByText('Posting…')).toHaveCount(0);
+}
+
+/** Finds a post in a feed, further down too: other tests write posts at the same time, and a feed draws only what is near the screen. */
+export async function seePost(page: Page, title: string) {
+    await expect(async () => {
+        if (!await post(page, title).isVisible()) await page.evaluate(() => window.scrollBy(0, window.innerHeight));
+        await expect(post(page, title)).toBeVisible({ timeout: 2000 });
+    }).toPass();
+}
 
 /** The number in the top bar. */
 export const points = (page: Page) => page.getByRole('link', { name: /points, \d+ day streak/ }).first();

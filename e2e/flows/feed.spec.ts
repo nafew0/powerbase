@@ -1,4 +1,4 @@
-import { choose, expect, leagueId, post, skipCelebrations, test, unique, writeComment, writePost } from '../support/test';
+import { choose, done, expect, post, q, seePost, skipCelebrations, sql, test, unique, writeComment, writePost } from '../support/test';
 import { picture } from '../support/files';
 
 test('write a post with photos, change it and delete it @phone', async ({ member, open }) => {
@@ -83,15 +83,16 @@ test('the league filter shows one league, and only members can post there', asyn
     await writePost(maya, miami);
     await writePost(sara, crm, { league: 'esmg' });
     const page = await open(maya);
-    await expect(post(page, miami)).toBeVisible();
-    await expect(post(page, crm)).toBeVisible();
+    await seePost(page, crm);
+    await seePost(page, miami);
+    await page.evaluate(() => window.scrollTo(0, 0));
     const filter = page.getByRole('group', { name: 'Filter by league' });
     await filter.getByRole('button', { name: 'ESMG' }).click();
-    await expect(post(page, crm)).toBeVisible();
+    await seePost(page, crm);
     await expect(post(page, miami)).toHaveCount(0);
     await expect(page.getByRole('link', { name: 'Join this league to post' })).toBeVisible();
     await filter.getByRole('button', { name: 'SFLBL' }).click();
-    await expect(post(page, miami)).toBeVisible();
+    await seePost(page, miami);
     await expect(post(page, crm)).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Write something...' })).toBeVisible();
 });
@@ -102,8 +103,11 @@ test('a new post by someone else waits behind a button', async ({ member, open }
     await expect(page.getByRole('heading', { name: 'Posts' })).toBeVisible();
     const title = `Fresh ${unique()}`;
     await writePost(noah, title);
-    await page.getByRole('button', { name: /\d+ new posts?/ }).click();
-    await expect(post(page, title)).toBeVisible();
+    await expect(async () => {
+        // The first one may be a post of another test.
+        if (!await post(page, title).isVisible()) await page.getByRole('button', { name: /\d+ new posts?/ }).click({ timeout: 5000 });
+        await expect(post(page, title)).toBeVisible({ timeout: 3000 });
+    }).toPass();
 });
 
 test('a link to one comment opens it, also far down', async ({ member, open }) => {
@@ -117,14 +121,20 @@ test('a link to one comment opens it, also far down', async ({ member, open }) =
     await expect(page.getByText('The comment from your link is not here any more.')).toBeVisible();
 });
 
-test('a league page has its own feed and members', async ({ member, open }) => {
-    const maya = await member({ name: 'Maya' });
+test('a league page has its own feed, and a deleted post leaves it at once', async ({ member, open }) => {
+    const [maya, noah] = await Promise.all([member({ name: 'Maya' }), member({ name: 'Noah' })]);
     const title = `Only here ${unique()}`;
-    await writePost(maya, title);
-    expect(await leagueId('sflbl')).toBeTruthy();
-    const page = await open(maya, '/leagues/sflbl');
+    const { id } = await writePost(maya, title);
+    const page = await open(noah, '/leagues/sflbl');
     await expect(page.getByRole('heading', { name: 'SFLBL', level: 1 })).toBeVisible();
     await expect(post(page, title)).toBeVisible();
+    await expect(async () => {
+        // The page listens a moment after it shows the posts.
+        await sql(`UPDATE posts SET title = ${q(`${title}, changed`)} WHERE id = ${q(id)}`);
+        await expect(post(page, `${title}, changed`)).toBeVisible({ timeout: 2000 });
+    }).toPass();
+    await done(maya.api.from('posts').delete().eq('id', id).select('id'));
+    await expect(post(page, title)).toHaveCount(0);
     await page.goto('/leagues/sales-basics');
     await expect(page).toHaveURL(/\/classrooms\/sales-basics$/);
 });

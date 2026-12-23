@@ -71,7 +71,7 @@ test('a member finds a post by its title @phone', async ({ member, open }) => {
 ```
 
 - **Make your own people and things.** `member()` makes a new approved member; `member({ role: 'admin' })` an admin; `status: 'applicant'` someone who waits. `newTrade()` makes a trade and an area nobody else uses. Put `unique()` in every title. Tests run at the same time and in any order.
-- **Never count everything.** Other tests add posts, applications and reports meanwhile. Look for yours.
+- **Never count everything.** Other tests add posts, applications and reports meanwhile. Look for yours. In a feed, `seePost()` scrolls to it.
 - **Keep away from things that reach everyone**, such as an announcement or event for the whole community. Use a private classroom (see `calendar.spec.ts`).
 - **Arrange with the database, act through the screen.** `maya.api` is the app's own connection, signed in as Maya. `sql()` may do anything, for example move a request back by a day. `job('run_request_jobs()')` runs a scheduled job now.
 - **Find things by role and label**, as a member with a screen reader does. If something has no name, give it one in the app instead of a test id.
@@ -85,7 +85,7 @@ While writing, skip the slow part: `npm run test:e2e:local -- --keep-data --keep
 ### Read a failure
 
 1. The list ends with the failed tests, each with the line and what it waited for.
-2. Open the report: `npx playwright show-report .e2e/report`. Each failure has a trace of every browser it used: every step with a picture before and after it, the requests and the console.
+2. Open the report: `npx playwright show-report .e2e/report`. Each failure has one recording (trace) for every browser it used, with the member's name: every step with a picture before and after it, the requests and the console.
 3. `errors in the page or from the server` means the steps passed but something behind them broke. The message says who, where and what.
 4. `not ready to test`, or the script stops early: look in `.e2e/logs/` (`reset.log`, `build-web.log`, `api.log`).
 

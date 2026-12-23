@@ -1,4 +1,4 @@
-import { expect, newTrade, post, skipCelebrations, sql, q, test, unique, writePost } from '../support/test';
+import { expect, newTrade, post, seePost, skipCelebrations, sql, q, test, unique, writePost } from '../support/test';
 
 // A new member does the six steps the way the checklist sends them, one link after the other.
 test('the six steps, each from its link on Me @phone', async ({ member, open }) => {
@@ -55,11 +55,13 @@ test('the six steps, each from its link on Me @phone', async ({ member, open }) 
     await test.step('comment on posts by three members', async () => {
         await step(/Comment on posts by three members/);
         for (const writer of [noah, ella, sara]) {
+            await seePost(page, `${writer.first} asks ${word}`);
             const card = post(page, `${writer.first} asks ${word}`);
             await card.getByRole('button', { name: 'Comment', exact: true }).click();
             await card.getByLabel('Write a comment').fill('I would start with the oven and the lease.');
             await card.getByRole('button', { name: 'Post', exact: true }).click();
             await expect(card.getByRole('paragraph').filter({ hasText: 'I would start with the oven and the lease.' })).toBeVisible();
+            await expect(card.getByText('Posting…')).toHaveCount(0);
         }
         await count(4);
     });

@@ -1,5 +1,5 @@
 import { LESSON_VIDEO } from '../support/files';
-import { expect, q, skipCelebrations, sql, test, unique } from '../support/test';
+import { commentSaved, expect, q, skipCelebrations, sql, test, unique } from '../support/test';
 
 test('a classroom from nothing to a finished lesson with a video @phone', async ({ member, open }) => {
     test.slow();
@@ -46,7 +46,7 @@ test('a classroom from nothing to a finished lesson with a video @phone', async 
     await expect(page.locator('[data-reward=milestone]')).toContainText('Module complete');
     await page.getByLabel('Write a comment').fill('My three questions: budget, date, who decides.');
     await page.getByRole('button', { name: 'Post', exact: true }).click();
-    await expect(page.getByRole('paragraph').filter({ hasText: 'My three questions: budget, date, who decides.' })).toBeVisible();
+    await commentSaved(page, 'My three questions: budget, date, who decides.');
     await page.reload();
     await expect(page.getByRole('button', { name: 'Completed', exact: true })).toBeVisible();
     await page.goto('/classrooms');

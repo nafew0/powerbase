@@ -14,7 +14,8 @@ async function decide(page: Page, text: string, button: string, reason: string, 
 test('report, hide with the points back, show again, warn @phone', async ({ member, open }) => {
     test.slow();
     const [noah, ella, dylan] = await Promise.all([member({ name: 'Noah' }), member({ name: 'Ella' }), member({ name: 'Dylan', role: 'admin' })]);
-    const title = `Cheap permits ${unique()}`;
+    const word = unique(), title = `Cheap permits ${word}`;
+    const reasons = [`An advertisement ${word}`, `It was about his own work ${word}`, `Please write about your work ${word}`];
     const { id } = await writePost(noah, title);
 
     const ellas = await open(ella, `/post/${id}`);
@@ -30,7 +31,7 @@ test('report, hide with the points back, show again, warn @phone', async ({ memb
 
     const admin = await open(dylan, '/admin/reports');
     await expect(item(admin, title).getByText('He writes this every day.')).toBeVisible();
-    await decide(admin, title, 'Hide post', 'An advertisement', 'Hide');
+    await decide(admin, title, 'Hide post', reasons[0], 'Hide');
     await expect(admin.getByText('Hidden, and the points are taken back.')).toBeVisible();
     await expect(points(noahs)).toHaveAccessibleName(/^0 points/);
     await ellas.reload();
@@ -39,17 +40,18 @@ test('report, hide with the points back, show again, warn @phone', async ({ memb
     await expect(noahs.getByText('An admin hid this post.', { exact: false })).toBeVisible();
 
     await admin.getByRole('tab', { name: 'Handled' }).click();
-    await decide(admin, title, 'Show again', 'It was about his own work after all');
+    await decide(admin, title, 'Show again', reasons[1]);
     await expect(points(noahs)).toHaveAccessibleName(/^5 points/);
     await ellas.reload();
     await expect(ellas.getByRole('heading', { name: title })).toBeVisible();
 
-    await decide(admin, title, 'Warn', `Please write about your work, ${noah.first}.`, 'Send warning');
+    await decide(admin, title, 'Warn', reasons[2], 'Send warning');
     await noahs.goto('/alerts');
-    await expect(noahs.getByText(`Please write about your work, ${noah.first}.`)).toBeVisible();
+    await expect(noahs.getByText(reasons[2])).toBeVisible();
     // Everything is written down.
     await item(admin, title).getByRole('link', { name: 'See their record' }).click();
-    for (const line of ['An advertisement', 'It was about his own work after all', `Please write about your work, ${noah.first}.`]) await expect(admin.getByText(line)).toBeVisible();
+    await expect(admin.getByRole('button', { name: 'Show everyone' })).toBeVisible();
+    for (const reason of reasons) await expect(admin.getByText(reason)).toBeVisible();
 });
 
 test('a removed member reads why, and is out at once @phone', async ({ member, open }) => {
