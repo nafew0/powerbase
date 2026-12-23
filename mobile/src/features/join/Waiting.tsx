@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AppState, StyleSheet, View } from 'react-native';
+import { AppState, Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { useStill } from '@/game/settings';
@@ -56,7 +56,7 @@ export function Waiting({ declined }: { declined: boolean }) {
     return (
         <Page seed={21} footer={<>
             {!declined && <Button title="Check now" busy={checking} onPress={async () => { setChecking(true); await refresh(); setChecking(false); }} />}
-            <Button title="Read the community rules" kind="secondary" onPress={() => router.push('/rules')} />
+            <Button title={declined ? 'Read the community rules' : 'Read while you wait'} kind="secondary" onPress={() => router.push('/library')} />
             <Button title="Sign out" kind="ghost" onPress={() => void signOut()} />
         </>}>
             <Orbit name={name} url={me?.avatar_url ?? null} />
@@ -64,6 +64,7 @@ export function Waiting({ declined }: { declined: boolean }) {
             <Txt v="lead" color="muted" style={styles.center}>
                 {declined ? application?.reason || "We can't approve your application at this time." : "They read every one. This screen opens PowerBase by itself when you're approved, and you'll get an email either way."}
             </Txt>
+            <Pressable accessibilityRole="button" onPress={() => router.push('/delete-account')} style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'center' }}><Txt v="small" color="faint">Delete my account</Txt></Pressable>
             {!declined && <PushPrompt text="Want to know the moment they answer?" action="Tell me when I'm approved" />}
         </Page>
     );

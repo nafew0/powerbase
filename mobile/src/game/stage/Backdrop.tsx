@@ -3,6 +3,7 @@ import { BackHandler, Pressable, StyleSheet, useWindowDimensions, View } from 'r
 import { StatusBar } from 'expo-status-bar';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
+import { NightTheme } from '@/theme/ThemeProvider';
 import { HONEST } from '@/theme/tokens';
 import { Sky } from '@/ui/Sky';
 import { useSvgId } from '@/ui/useSvgId';
@@ -23,7 +24,7 @@ export function Backdrop({ onTap, glow, children }: { onTap: () => void; glow: '
         return () => back.remove();
     }, []);
     return (
-        <Animated.View accessibilityViewIsModal entering={still ? undefined : FadeIn.duration(420)} exiting={still ? undefined : FadeOut.duration(300)} style={[StyleSheet.absoluteFill, { zIndex: 80, backgroundColor: HONEST.voidDeep }]}>
+        <NightTheme><Animated.View accessibilityViewIsModal entering={still ? undefined : FadeIn.duration(420)} exiting={still ? undefined : FadeOut.duration(300)} style={[StyleSheet.absoluteFill, { zIndex: 80, backgroundColor: HONEST.voidDeep }]}>
             <StatusBar style="light" />
             <Svg width={width} height={height} style={StyleSheet.absoluteFill}>
                 <Defs>
@@ -37,6 +38,6 @@ export function Backdrop({ onTap, glow, children }: { onTap: () => void; glow: '
             </Svg>
             <View style={StyleSheet.absoluteFill}><Sky strength={0.7} seed={161} /></View>
             <Pressable accessible={false} onPress={() => { if (Date.now() - opened.current > TAP_GUARD_MS) onTap(); }} style={{ flex: 1 }}>{children}</Pressable>
-        </Animated.View>
+        </Animated.View></NightTheme>
     );
 }

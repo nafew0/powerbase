@@ -1,5 +1,6 @@
-import { useEffect, type ReactNode } from 'react';
-import { Keyboard, Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { useEffect, useRef, type ComponentRef, type ReactNode } from 'react';
+import { Keyboard, Modal, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useIsFocused } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { tap } from '@/game/haptics';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -11,14 +12,22 @@ import { useKeyboardHeight } from './useKeyboardHeight';
 /** Choices that slide up from the bottom. Tap outside to close. */
 export function Sheet({ open, onClose, children, above }: { open: boolean; onClose: () => void; children: ReactNode; /** Drawn over everything, such as confetti. */ above?: ReactNode }) {
     const { colors } = useTheme();
-    const { bottom } = useSafeAreaInsets();
+    const { top, bottom } = useSafeAreaInsets();
+    const { height } = useWindowDimensions();
+    const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
     const keyboard = useKeyboardHeight();
+    // A tapped notification can open another page: the sheet stays with its own.
+    const inFront = useIsFocused();
     // An open keyboard behind a sheet swallows the first tap on it.
     useEffect(() => { if (open) Keyboard.dismiss(); }, [open]);
+    const under = (Platform.OS === 'ios' && keyboard ? keyboard : bottom) + 14;
     return (
-        <Modal visible={open} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
+        <Modal visible={open && inFront} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
             <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} style={styles.shade} />
-            <View accessibilityViewIsModal style={[styles.sheet, { backgroundColor: colors.surface, paddingBottom: (Platform.OS === 'ios' && keyboard ? keyboard : bottom) + 14 }]}>{children}</View>
+            <View accessibilityViewIsModal style={[styles.sheet, { backgroundColor: colors.surface, paddingBottom: under }]}>
+                {/* Tall sheets scroll: large text, small phones, an open keyboard. Text fields sit at the end. */}
+                <ScrollView ref={scroll} bounces={false} nestedScrollEnabled keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} style={{ flexGrow: 0, maxHeight: height - top - under - 40 }} contentContainerStyle={{ flexGrow: 0 }} onLayout={() => { if (keyboard) scroll.current?.scrollToEnd({ animated: false }); }}>{children}</ScrollView>
+            </View>
             {above}
         </Modal>
     );

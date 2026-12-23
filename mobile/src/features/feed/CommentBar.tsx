@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { sayError } from '@/api/errors';
 import { addComment, type Comment } from '@/api/feed';
 import { queryClient } from '@/api/query';
 import { useGameActions } from '@/game/GameProvider';
@@ -43,7 +44,7 @@ export function CommentBar({ target, replyTo, onCancelReply, onSent }: { target:
             onCancelReply();
             onSent?.();
             void queryClient.invalidateQueries({ queryKey: commentsKey(target) });
-        } catch { setError('Your comment was not sent. Check your connection and try again.'); } finally { setBusy(false); }
+        } catch (e) { setError(sayError(e, 'Your comment was not sent. Check your connection and try again.')); } finally { setBusy(false); }
     }
 
     return (

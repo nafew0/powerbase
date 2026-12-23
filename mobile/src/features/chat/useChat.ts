@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AppState } from 'react-native';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { CHAT_PAGE, chatPage, markChatRead, PHOTO_ONLY, sendMessage, type Message } from '@/api/chat';
+import { sayError } from '@/api/errors';
 import { queryClient } from '@/api/query';
 import { uploadPhoto } from '@/api/upload';
 import { setOpenChat } from '@/features/inbox/InboxProvider';
@@ -42,7 +43,7 @@ export function useChat(me: string, other: string) {
             void queryClient.invalidateQueries({ queryKey: ['conversations'] });
         } catch (error) {
             if (__DEV__) console.warn('Message', error);
-            patch(item.id, { failed: true, progress: null });
+            patch(item.id, { failed: true, progress: null, reason: sayError(error, '') });
         }
     }, [key, other, patch]);
 
@@ -51,7 +52,7 @@ export function useChat(me: string, other: string) {
         setOutbox(old => [item, ...old]);
         void deliver(item);
     }, [deliver]);
-    const retry = useCallback((item: Outgoing) => { patch(item.id, { failed: false }); void deliver({ ...item, failed: false }); }, [deliver, patch]);
+    const retry = useCallback((item: Outgoing) => { patch(item.id, { failed: false, reason: '' }); void deliver({ ...item, failed: false }); }, [deliver, patch]);
 
     // Read means seen: the chat is open and the app is in front.
     const newest = messages.find(message => message.sender_id === other && !message.is_read)?.id;

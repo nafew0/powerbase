@@ -13,6 +13,7 @@ import { waysToReach } from '@/features/profile/contact';
 import { LockedProfile } from '@/features/profile/LockedProfile';
 import { invitedText } from '@/features/profile/Marks';
 import { SOCIAL_LABEL, SOCIAL_SITES } from '@/features/profile/links';
+import { SafetySheet } from '@/features/safety/SafetySheet';
 import { Confetti } from '@/game/Confetti';
 import { tap } from '@/game/haptics';
 import { useSession } from '@/session/SessionProvider';
@@ -22,11 +23,12 @@ import { HONEST, LEAGUES } from '@/theme/tokens';
 import { Avatar } from '@/ui/Avatar';
 import { Badge } from '@/ui/Badge';
 import { Button } from '@/ui/Button';
-import { ChevronRight, Globe, Star, type LucideIcon } from '@/ui/icons';
+import { ChevronRight, Ellipsis, Globe, Star, type LucideIcon } from '@/ui/icons';
+import { IconButton } from '@/ui/IconButton';
 import { Photo } from '@/ui/Photo';
 import { PhotoViewer } from '@/ui/PhotoViewer';
 import { Sky } from '@/ui/Sky';
-import { TopBar } from '@/ui/TopBar';
+import { goBack, TopBar } from '@/ui/TopBar';
 import { Txt } from '@/ui/Txt';
 
 const openLink = (href: string) => void Linking.openURL(href).catch(() => undefined);
@@ -136,6 +138,7 @@ export default function MemberScreen() {
     const { id: asked } = useLocalSearchParams<{ id: string }>();
     const { userId } = useSession();
     const { colors, mode } = useTheme();
+    const [menu, setMenu] = useState(false);
     const { data: member, isPending, isError, refetch } = useQuery({ queryKey: ['member', asked], queryFn: () => memberPage(asked) });
     const id = member?.id ?? '';
     const { data: business } = useQuery({ queryKey: ['business', id], queryFn: () => businessProfile(id), enabled: Boolean(id) });
@@ -143,7 +146,8 @@ export default function MemberScreen() {
         <View style={{ flex: 1, backgroundColor: colors.bg }}>
             <LinearGradient colors={[HONEST.nebulaDeep, `${HONEST.nebulaDeep}00`]} style={[StyleSheet.absoluteFill, { height: 460, opacity: mode === 'night' ? 0.9 : 0.12 }]} />
             <Sky strength={0.45} seed={44} />
-            <TopBar />
+            <TopBar right={member && member.id !== userId && <IconButton icon={Ellipsis} size={22} label={`More about ${member.name}`} color={colors.faint} onPress={() => setMenu(true)} />} />
+            <SafetySheet subject={member ? { kind: 'member', id: member.id, author: member } : null} open={menu} onClose={() => setMenu(false)} onBlocked={goBack} />
             {!member ? (
                 <View style={{ padding: 32, gap: 16 }}>{isPending ? <ActivityIndicator color={colors.accent} /> : <><Txt color="muted" style={{ textAlign: 'center' }}>{isError ? 'This profile could not be loaded. Check your connection.' : 'This member is no longer here.'}</Txt>{isError && <Button title="Try again" kind="secondary" onPress={() => void refetch()} />}</>}</View>
             ) : <Feed author={id} empty={`${member.name} has not posted yet.`} header={<Profile member={member} business={business ?? null} own={id === userId} />} />}

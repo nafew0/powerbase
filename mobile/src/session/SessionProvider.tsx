@@ -20,6 +20,7 @@ interface Session extends Membership {
 }
 
 const SessionContext = createContext<Session | null>(null);
+const FIRST_ANSWER_MS = 10_000;
 const EMPTY: Membership = { access: 'loading', me: null, application: null };
 
 export function SessionProvider({ children }: { children: ReactNode }) {
@@ -28,6 +29,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     const [justJoined, setJustJoined] = useState(false);
     const current = useRef<string | null>(null);
     const access = useRef(EMPTY.access);
+    const known = useRef(false);
 
     const apply = useCallback((next: Membership) => {
         if (next.access === 'member' && ['waiting', 'welcome', 'form'].includes(access.current)) setJustJoined(true);
@@ -38,10 +40,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     const load = useCallback(async (id: string | null) => {
         current.current = id;
         setUserId(id);
-        if (await mustUpdate().catch(() => false)) return apply({ ...EMPTY, access: 'update' });
-        if (!id) return apply({ ...EMPTY, access: 'signedOut' });
+        // Both at once, and an answer about the version that takes long does not hold up the start.
+        const old = Promise.race([mustUpdate().catch(() => false), new Promise<false>(resolve => setTimeout(() => resolve(false), 4000))]);
+        const membership = id ? loadMembership(id) : null;
+        membership?.catch(() => undefined);
+        if (await old) return apply({ ...EMPTY, access: 'update' });
+        if (!membership) return apply({ ...EMPTY, access: 'signedOut' });
         try {
-            const next = await loadMembership(id);
+            const next = await membership;
             if (current.current === id) apply(next);
         } catch {
             // Keep what is on screen when a refresh fails; only a first load needs the message.
@@ -52,14 +58,18 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     useEffect(() => {
         const { data } = supabase.auth.onAuthStateChange((event, session) => {
             const id = session?.user.id ?? null;
+            known.current = true;
             if (event === 'TOKEN_REFRESHED' || (event !== 'INITIAL_SESSION' && event !== 'MFA_CHALLENGE_VERIFIED' && id === current.current)) return;
             // Supabase holds a lock during this callback, so its own calls must wait a tick.
             setTimeout(() => void load(id), 0);
         });
-        return () => data.subscription.unsubscribe();
-    }, [load]);
+        // Say so when nothing answers. The start goes on behind that page and replaces it.
+        const slow = setTimeout(() => { if (access.current === 'loading') apply({ ...EMPTY, access: 'offline' }); }, FIRST_ANSWER_MS);
+        return () => { clearTimeout(slow); data.subscription.unsubscribe(); };
+    }, [apply, load]);
 
-    const refresh = useCallback(() => load(current.current), [load]);
+    // Before the phone knows who is signed in there is nothing to load again: the first try still runs.
+    const refresh = useCallback(() => (known.current ? load(current.current) : new Promise<void>(resolve => setTimeout(resolve, 2000))), [load]);
 
     // An approval, a ban or a new minimum version shows as soon as the app is opened again.
     useEffect(() => {

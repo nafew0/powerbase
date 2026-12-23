@@ -1,7 +1,7 @@
 import type { AudioPlayer } from 'expo-audio';
 import { requireOptionalNativeModule } from 'expo';
 import { Platform } from 'react-native';
-import { soundOn } from './settings';
+import { choice } from './settings';
 
 // The web's own sounds, recorded by scripts/build-sounds.mjs.
 const FILES = {
@@ -30,11 +30,11 @@ function load() {
 }
 
 /** Reads the sounds ahead of time, so the first coin is not late. */
-export const prepareSounds = () => { if (soundOn()) void load(); };
+export const prepareSounds = () => { if (choice('sound')) void load(); };
 
 /** Plays a sound; the function it returns stops it early (a skipped drum roll). */
 export function playSound(name: SoundName): () => void {
-    if (!soundOn()) return () => undefined;
+    if (!choice('sound')) return () => undefined;
     let stopped = false;
     void load().then(async audio => {
         if (!audio || stopped) return;

@@ -10,10 +10,14 @@ import { FONT_FILES } from '@/theme/fonts';
 import { queryClient } from '@/api/query';
 import { InboxProvider } from '@/features/inbox/InboxProvider';
 import { GameProvider } from '@/game/GameProvider';
+import { Crash } from '@/ui/Crash';
 import { LogoMark } from '@/ui/Logo';
 import { HONEST } from '@/theme/tokens';
 import { SessionProvider, useSession } from '@/session/SessionProvider';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
+
+/** Expo Router shows this when a screen breaks. */
+export const ErrorBoundary = Crash;
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
@@ -57,6 +61,8 @@ function Routes() {
                     <Stack.Screen name="points" />
                     <Stack.Screen name="new-request" />
                     <Stack.Screen name="request/[id]" />
+                    <Stack.Screen name="settings" />
+                    <Stack.Screen name="blocked" />
                 </Stack.Protected>
                 <Stack.Protected guard={signedOut} redirectTo={start}>
                     <Stack.Screen name="welcome" />
@@ -67,6 +73,10 @@ function Routes() {
                 </Stack.Protected>
                 <Stack.Protected guard={!member && !signedOut && !joining} redirectTo={start}>
                     <Stack.Screen name="gate" options={{ animation: 'fade' }} />
+                </Stack.Protected>
+                <Stack.Protected guard={!signedOut} redirectTo={start}>
+                    <Stack.Screen name="library" />
+                    <Stack.Screen name="delete-account" />
                 </Stack.Protected>
                 <Stack.Screen name="rules" />
                 <Stack.Screen name="design-kit" />
