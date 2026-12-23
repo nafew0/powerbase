@@ -120,6 +120,13 @@ export default function LearnGroupLayout({
         }
     }, [canViewContent, loadModules]);
 
+    // Alerts and reports link to a lesson without its module: add the module, keep the rest of the address.
+    useEffect(() => {
+        if (!activeRecordingId || activeModuleId || isLoading) return;
+        const home = Object.keys(moduleRecordings).find(id => moduleRecordings[id].some(lesson => lesson.id === activeRecordingId));
+        setSearchParams(params => { if (home) params.set('module', home); else params.delete('lesson'); return params; }, { replace: true });
+    }, [activeRecordingId, activeModuleId, isLoading, moduleRecordings, setSearchParams]);
+
     // Load active module detail when URL changes
     useEffect(() => {
         if (activeModuleId && modules.length > 0) {
