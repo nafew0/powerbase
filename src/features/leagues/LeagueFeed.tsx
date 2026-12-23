@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { PostFeed } from '@/components/feed';
+import PostFeed from '@/components/feed/PostFeed';
 import { PB_FEATURES } from '@/config/features';
 import { useAuth } from '@/contexts/AuthContext';
 import { getGroups, type GroupWithDetails } from '@/services/group';

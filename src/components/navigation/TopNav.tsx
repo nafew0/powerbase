@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, memo } from 'react';
+import { useState, useEffect, useCallback, lazy, memo, Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useSidebar } from '@/contexts/SidebarContext';
@@ -6,10 +6,9 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { useSiteSettings } from '@/contexts/SiteSettingsContext';
 import { Search, Bell, MessageSquare, Sun, Moon, Settings, LogOut, Shield, User, HelpCircle, Volume2, VolumeX } from 'lucide-react';
 import { supabase } from '@/services/supabase';
-import { getUnreadMessageCount } from '@/services/message';
+import { getUnreadMessageCount } from '@/services/unread';
 import { getUnreadAlertCount } from '@/features/alerts/useAlerts';
 import { PB_FEATURES } from '@/config/features';
-import NotificationCenter from '@/components/notifications/NotificationCenter';
 import NotificationBadge from '@/components/notifications/NotificationBadge';
 import GlobalSearch from '@/components/search/GlobalSearch';
 import { Avatar } from '@/ui/Avatar';
@@ -17,6 +16,9 @@ import { LogoTile } from '@/ui/Logo';
 import { PointsPill } from '@/game/PointsPill';
 import { useRewardContext } from '@/game/RewardProvider';
 import { getNavigationItems } from './items';
+
+// Loads when the bell is pressed
+const NotificationCenter = lazy(() => import('@/components/notifications/NotificationCenter'));
 
 const iconButton = 'relative rounded-xl p-2 text-pb-muted transition-colors hover:bg-pb-raised hover:text-pb-text';
 
@@ -120,7 +122,7 @@ function TopNav() {
                         </button>
 
                         {PB_FEATURES.messages && (
-                            <Link to="/messages" className={iconButton} title="Messages" aria-label={unreadMessages ? `Messages, ${unreadMessages} unread` : 'Messages'}>
+                            <Link to="/messages" className={iconButton} title="Messages" aria-label={unreadMessages ? `Messages, ${unreadMessages > 9 ? '9+' : unreadMessages} unread` : 'Messages'}>
                                 <MessageSquare className="h-5 w-5" />
                                 <NotificationBadge count={unreadMessages} />
                             </Link>
@@ -128,7 +130,7 @@ function TopNav() {
 
                         <div className="relative hidden lg:block">
                             <button
-                                aria-label={unreadNotifications ? `Alerts, ${unreadNotifications} unread` : 'Alerts'}
+                                aria-label={unreadNotifications ? `Alerts, ${unreadNotifications > 9 ? '9+' : unreadNotifications} unread` : 'Alerts'}
                                 aria-expanded={isNotificationCenterOpen}
                                 onClick={() => setIsNotificationCenterOpen(!isNotificationCenterOpen)}
                                 className={iconButton}
@@ -136,12 +138,12 @@ function TopNav() {
                                 <Bell className="h-5 w-5" />
                                 <NotificationBadge count={unreadNotifications} />
                             </button>
-                            <NotificationCenter
-                                isOpen={isNotificationCenterOpen}
+                            {isNotificationCenterOpen && <Suspense fallback={null}><NotificationCenter
+                                isOpen
                                 onClose={() => setIsNotificationCenterOpen(false)}
                                 onNavigate={() => setIsNotificationCenterOpen(false)}
                                 onUnreadCountChange={setUnreadNotifications}
-                            />
+                            /></Suspense>}
                         </div>
 
                         <button

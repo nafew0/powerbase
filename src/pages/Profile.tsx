@@ -1,41 +1,30 @@
-import { APP_CONFIG } from '@/config/app';
-import { useEffect, useState, useRef, useCallback } from 'react';
-import { useParams, Link } from 'react-router-dom';
-import { useAuth } from '@/contexts/AuthContext';
-import { getProfileByUsername, getUserStats } from '@/services/profile';
-import { getUserRank } from '@/services/leaderboard';
-import { deletePost, getPosts, type PostWithDetails } from '@/services/post';
-import {
-    toggleFollow,
-    isFollowing as checkIsFollowing,
-    getFollowerCount,
-    getFollowingCount,
-    getFollowers,
-    getFollowing,
-    getFollowStatusForUsers,
-} from '@/services/follow';
-import type { Profile } from '@/types/database';
-import type { UserRankInfo } from '@/types';
-import { PointActivityFeed, UserRankBadge } from '@/components/leaderboard';
-import PostCard from '@/components/feed/PostCard';
-import {
-    Calendar,
-    Settings,
-    Loader2,
-    FileText,
-    UserPlus,
-    UserCheck,
-    Users,
-} from 'lucide-react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { Settings, UserCheck, UserPlus } from 'lucide-react';
 import { ProBadge, RoleBadge } from '@/components/common/ProBadge';
-import BusinessSections, { useBusinessProfile } from '@/features/profile-business/BusinessSections';
-import { MarkIcons, MessageButton, SaveStar } from '@/features/profile-business/marks';
+import PostCard from '@/components/feed/PostCard';
+import PostSkeleton from '@/components/feed/PostSkeleton';
+import FollowList from '@/components/profile/FollowList';
+import { APP_CONFIG } from '@/config/app';
+import { useAuth } from '@/contexts/AuthContext';
+import PointHistory from '@/features/me/PointHistory';
 import { isFormerMember, onPeopleChanged } from '@/features/moderation/api';
 import MoreMenu from '@/features/moderation/MoreMenu';
 import { useSafety } from '@/features/moderation/useSafety';
+import BusinessSections, { useBusinessProfile } from '@/features/profile-business/BusinessSections';
+import { MarkIcons, MessageButton, SaveStar } from '@/features/profile-business/marks';
+import { cacheInvalidate } from '@/lib/cache';
+import { getUserReactionsForItems } from '@/services';
+import { getFollowerCount, getFollowingCount, isFollowing as checkIsFollowing, toggleFollow } from '@/services/follow';
+import { getUserRank } from '@/services/leaderboard';
+import { deletePost, getPosts, type PostWithDetails } from '@/services/post';
+import { getProfileByUsername, getUserStats } from '@/services/profile';
+import type { ReactionType, UserRankInfo } from '@/types';
+import type { Profile } from '@/types/database';
+import { askFirst, Avatar, Button, Card, EmptyState, Skeleton, tell } from '@/ui';
 
+const CreatePostModal = lazy(() => import('@/components/feed/CreatePostModal'));
 const POSTS_PER_PAGE = 5;
-const FOLLOW_LIST_PAGE_SIZE = 20;
 
 type ProfileTab = 'posts' | 'activity' | 'followers' | 'following';
 
@@ -46,802 +35,177 @@ function ProfileMenu({ member }: { member: Profile }) {
 
 export default function ProfilePage() {
     const { username } = useParams<{ username: string }>();
-    const { profile: authProfile } = useAuth();
+    const { profile: me } = useAuth();
+    const own = !username || me?.username === username;
+    const [other, setOther] = useState<Profile | null>();
+    const [failed, setFailed] = useState(false);
 
-    const [profile, setProfile] = useState<Profile | null>(null);
-    const [isLoading, setIsLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
-    const [userRank, setUserRank] = useState<UserRankInfo | null>(null);
-    const [userStats, setUserStats] = useState<{ postsCount: number; commentsCount: number }>({ postsCount: 0, commentsCount: 0 });
-
-    // Tab state
-    const [activeTab, setActiveTab] = useState<ProfileTab>('posts');
-
-    // Follow state
-    const [isFollowedByMe, setIsFollowedByMe] = useState(false);
-    const [isFollowLoading, setIsFollowLoading] = useState(false);
-    const [followerCount, setFollowerCount] = useState(0);
-    const [followingCount, setFollowingCount] = useState(0);
-
-    // Posts pagination state
-    const [posts, setPosts] = useState<PostWithDetails[]>([]);
-    const [postsLoading, setPostsLoading] = useState(false);
-    const [postsLoadingMore, setPostsLoadingMore] = useState(false);
-    const [postsHasMore, setPostsHasMore] = useState(true);
-    const [postsOffset, setPostsOffset] = useState(0);
-    const postsObserverTarget = useRef<HTMLDivElement>(null);
-
-    // Followers list state
-    const [followersList, setFollowersList] = useState<Profile[]>([]);
-    const [followersLoading, setFollowersLoading] = useState(false);
-    const [followersLoadingMore, setFollowersLoadingMore] = useState(false);
-    const [followersHasMore, setFollowersHasMore] = useState(true);
-    const [followersOffset, setFollowersOffset] = useState(0);
-    const [followersFollowStatus, setFollowersFollowStatus] = useState<Set<string>>(new Set());
-    const followersObserverTarget = useRef<HTMLDivElement>(null);
-
-    // Following list state
-    const [followingList, setFollowingList] = useState<Profile[]>([]);
-    const [followingLoading, setFollowingLoading] = useState(false);
-    const [followingLoadingMore, setFollowingLoadingMore] = useState(false);
-    const [followingHasMore, setFollowingHasMore] = useState(true);
-    const [followingOffset, setFollowingOffset] = useState(0);
-    const [followingFollowStatus, setFollowingFollowStatus] = useState<Set<string>>(new Set());
-    const followingObserverTarget = useRef<HTMLDivElement>(null);
-
-    // Determine if viewing own profile
-    const isOwnProfile = !username || (authProfile && authProfile.username === username);
-    const displayProfile = isOwnProfile ? authProfile : profile;
-    const { business, failed: businessFailed, reload: reloadBusiness, setBusiness } = useBusinessProfile(displayProfile?.id);
-
-    useEffect(() => {
-        const loadProfile = async () => {
-            if (isOwnProfile) {
-                setIsLoading(false);
-                return;
-            }
-
-            if (username) {
-                try {
-                    const data = await getProfileByUsername(username);
-                    if (!data || isFormerMember(data)) {
-                        setError('This profile is not available');
-                    } else {
-                        setProfile(data);
-                    }
-                } catch (err) {
-                    setError('Failed to load profile');
-                    console.error(err);
-                } finally {
-                    setIsLoading(false);
-                }
-            }
-        };
-
-        loadProfile();
-    }, [username, isOwnProfile]);
-
+    const load = useCallback(async () => {
+        if (own || !username) return;
+        setFailed(false);
+        try {
+            const found = await getProfileByUsername(username);
+            setOther(found && !isFormerMember(found) ? found : null);
+        } catch { setFailed(true); }
+    }, [username, own]);
+    useEffect(() => { setOther(undefined); void load(); }, [load]);
     // Blocked from the menu here: the profile is out of sight at once.
-    useEffect(() => onPeopleChanged(memberId => {
-        if (memberId === profile?.id) { setProfile(null); setError('This profile is not available'); }
-    }), [profile?.id]);
+    const otherId = other?.id;
+    useEffect(() => onPeopleChanged(memberId => { if (memberId === otherId) setOther(null); }), [otherId]);
 
-    // Reset tab when navigating to a different profile
+    const member = own ? me : other;
+    return (
+        <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+            {failed ? <Card><EmptyState title="This profile did not load. Check your connection." action={<Button className="min-h-11" onClick={() => void load()}>Try again</Button>} /></Card>
+                : member === undefined ? <div role="status" aria-label="Loading the profile" className="space-y-6"><Skeleton className="h-96 w-full" rounded="rounded-2xl" /><Skeleton className="h-48 w-full" rounded="rounded-2xl" /></div>
+                    : !member ? <Card><h1 className="sr-only">This profile is not available</h1><EmptyState title="This profile is not available. The member may have left PowerBase." action={<Link to="/" className="btn-primary min-h-11">Open the feed</Link>} /></Card>
+                        : <MemberPage key={member.id} member={member} own={own} />}
+        </div>
+    );
+}
+
+function MemberPage({ member, own }: { member: Profile; own: boolean }) {
+    const { profile: me, isPlatformAdmin } = useAuth();
+    const myId = me?.id;
+    const id = member.id;
+    const { business, failed, reload, setBusiness } = useBusinessProfile(id);
+    const [tab, setTab] = useState<ProfileTab>('posts');
+    const tabs = useRef<HTMLDivElement>(null);
+    const [rank, setRank] = useState<UserRankInfo | null>(null);
+    const [counts, setCounts] = useState<{ posts: number; comments: number; followers: number; following: number }>();
+    const [isFollowed, setIsFollowed] = useState(false);
+    const [isBusy, setIsBusy] = useState(false);
+
     useEffect(() => {
-        setActiveTab('posts');
-        setFollowersList([]);
-        setFollowingList([]);
-        setFollowersOffset(0);
-        setFollowingOffset(0);
-        setFollowersHasMore(true);
-        setFollowingHasMore(true);
-    }, [username]);
+        let active = true;
+        void Promise.all([getUserStats(id), getFollowerCount(id), getFollowingCount(id)]).then(([stats, followers, following]) => {
+            if (active) setCounts({ posts: stats.postsCount, comments: stats.commentsCount, followers, following });
+        }).catch(() => undefined);
+        void getUserRank(id).then(found => { if (active) setRank(found); }).catch(() => undefined);
+        if (myId && !own) void checkIsFollowing(myId, id).then(yes => { if (active) setIsFollowed(yes); }).catch(() => undefined);
+        return () => { active = false; };
+    }, [id, myId, own]);
 
-    // Load user rank and stats
-    useEffect(() => {
-        const loadRankAndStats = async () => {
-            if (!displayProfile) return;
-            try {
-                const [rank, stats] = await Promise.all([
-                    getUserRank(displayProfile.id, undefined, 30),
-                    getUserStats(displayProfile.id),
-                ]);
-                setUserRank(rank);
-                setUserStats(stats);
-            } catch (err) {
-                console.error('Error loading user rank/stats:', err);
-            }
-        };
-
-        loadRankAndStats();
-    }, [displayProfile]);
-
-    // Load follow data
-    useEffect(() => {
-        const loadFollowData = async () => {
-            if (!displayProfile) return;
-            try {
-                const [followers, following] = await Promise.all([
-                    getFollowerCount(displayProfile.id),
-                    getFollowingCount(displayProfile.id),
-                ]);
-                setFollowerCount(followers);
-                setFollowingCount(following);
-
-                if (authProfile && !isOwnProfile) {
-                    const isFollowed = await checkIsFollowing(authProfile.id, displayProfile.id);
-                    setIsFollowedByMe(isFollowed);
-                }
-            } catch (err) {
-                console.error('Error loading follow data:', err);
-            }
-        };
-
-        loadFollowData();
-    }, [displayProfile, authProfile, isOwnProfile]);
-
-    const handleFollowToggle = async () => {
-        if (!authProfile || !displayProfile || isFollowLoading) return;
-        setIsFollowLoading(true);
-
-        const wasFollowing = isFollowedByMe;
-        setIsFollowedByMe(!wasFollowing);
-        setFollowerCount(prev => wasFollowing ? prev - 1 : prev + 1);
-
-        try {
-            await toggleFollow(authProfile.id, displayProfile.id);
-        } catch (err) {
-            console.error('Error toggling follow:', err);
-            setIsFollowedByMe(wasFollowing);
-            setFollowerCount(prev => wasFollowing ? prev + 1 : prev - 1);
-        } finally {
-            setIsFollowLoading(false);
-        }
+    const follow = async () => {
+        if (!myId || isBusy) return;
+        const flip = (on: boolean) => { setIsFollowed(on); setCounts(now => now && { ...now, followers: now.followers + (on ? 1 : -1) }); };
+        setIsBusy(true);
+        flip(!isFollowed);
+        try { await toggleFollow(myId, id); cacheInvalidate(`follows:${myId}`); } catch { flip(isFollowed); tell('That was not saved. Please try again.', { bad: true }); } finally { setIsBusy(false); }
     };
 
-    // Toggle follow for a user in the followers/following list
-    const handleListFollowToggle = async (targetUserId: string, listType: 'followers' | 'following') => {
-        if (!authProfile) return;
-
-        const statusSet = listType === 'followers' ? followersFollowStatus : followingFollowStatus;
-        const setStatusSet = listType === 'followers' ? setFollowersFollowStatus : setFollowingFollowStatus;
-        const wasFollowing = statusSet.has(targetUserId);
-
-        // Optimistic update
-        const newSet = new Set(statusSet);
-        if (wasFollowing) {
-            newSet.delete(targetUserId);
-        } else {
-            newSet.add(targetUserId);
-        }
-        setStatusSet(newSet);
-
-        try {
-            await toggleFollow(authProfile.id, targetUserId);
-        } catch (err) {
-            console.error('Error toggling follow:', err);
-            // Revert
-            const revertSet = new Set(statusSet);
-            if (wasFollowing) {
-                revertSet.add(targetUserId);
-            } else {
-                revertSet.delete(targetUserId);
-            }
-            setStatusSet(revertSet);
-        }
-    };
-
-    // Load user posts
-    const loadPosts = useCallback(async (reset = false, currentOffset = 0) => {
-        if (!displayProfile) return;
-
-        try {
-            if (reset) {
-                setPostsLoading(true);
-                setPostsOffset(0);
-                setPosts([]);
-            }
-
-            const { posts: newPosts, hasMore } = await getPosts(undefined, {
-                authorId: displayProfile.id,
-                limit: POSTS_PER_PAGE,
-                offset: currentOffset,
-                pinnedFirst: false,
-            });
-
-            if (reset) {
-                setPosts(newPosts);
-            } else {
-                setPosts(prev => [...prev, ...newPosts]);
-            }
-            setPostsHasMore(hasMore);
-        } catch (err) {
-            console.error('Error loading user posts:', err);
-        } finally {
-            setPostsLoading(false);
-            setPostsLoadingMore(false);
-        }
-    }, [displayProfile]);
-
-    const loadMorePosts = useCallback(async () => {
-        if (!postsHasMore || postsLoadingMore || !displayProfile) return;
-
-        setPostsLoadingMore(true);
-        const newOffset = postsOffset + POSTS_PER_PAGE;
-        setPostsOffset(newOffset);
-
-        try {
-            const { posts: newPosts, hasMore } = await getPosts(undefined, {
-                authorId: displayProfile.id,
-                limit: POSTS_PER_PAGE,
-                offset: newOffset,
-                pinnedFirst: false,
-            });
-
-            setPosts(prev => [...prev, ...newPosts]);
-            setPostsHasMore(hasMore);
-        } catch (err) {
-            console.error('Error loading more posts:', err);
-        } finally {
-            setPostsLoadingMore(false);
-        }
-    }, [displayProfile, postsHasMore, postsLoadingMore, postsOffset]);
-
-    // Initial posts load
-    useEffect(() => {
-        if (displayProfile) {
-            void loadPosts(true);
-        }
-    }, [displayProfile, loadPosts]);
-
-    // Posts infinite scroll observer
-    useEffect(() => {
-        if (activeTab !== 'posts') return;
-
-        const observer = new IntersectionObserver(
-            (entries) => {
-                if (entries[0].isIntersecting && postsHasMore && !postsLoadingMore && !postsLoading) {
-                    void loadMorePosts();
-                }
-            },
-            { threshold: 0.1 }
-        );
-
-        if (postsObserverTarget.current) {
-            observer.observe(postsObserverTarget.current);
-        }
-
-        return () => observer.disconnect();
-    }, [postsHasMore, postsLoadingMore, postsLoading, activeTab, loadMorePosts]);
-
-    const handlePostDeleted = async (postId: string) => {
-        if (!window.confirm('Delete this post permanently?')) return;
-        try {
-            await deletePost(postId);
-            setPosts(prev => prev.filter(p => p.id !== postId));
-            setUserStats(prev => ({ ...prev, postsCount: Math.max(0, prev.postsCount - 1) }));
-        } catch (err) {
-            console.error('Failed to delete post:', err);
-            window.alert('The post could not be deleted.');
-        }
-    };
-
-    // Load followers list
-    const loadFollowersList = useCallback(async (reset = false, currentOffset = 0) => {
-        if (!displayProfile) return;
-
-        try {
-            if (reset) {
-                setFollowersLoading(true);
-                setFollowersOffset(0);
-                setFollowersList([]);
-            }
-
-            const { profiles, hasMore } = await getFollowers(displayProfile.id, FOLLOW_LIST_PAGE_SIZE, currentOffset);
-
-            if (reset) {
-                setFollowersList(profiles);
-            } else {
-                setFollowersList(prev => [...prev, ...profiles]);
-            }
-            setFollowersHasMore(hasMore);
-
-            // Get follow status for these users
-            if (authProfile && profiles.length > 0) {
-                const ids = profiles.map(p => p.id);
-                const status = await getFollowStatusForUsers(authProfile.id, ids);
-                setFollowersFollowStatus(prev => {
-                    const merged = new Set(prev);
-                    status.forEach(id => merged.add(id));
-                    return merged;
-                });
-            }
-        } catch (err) {
-            console.error('Error loading followers:', err);
-        } finally {
-            setFollowersLoading(false);
-            setFollowersLoadingMore(false);
-        }
-    }, [displayProfile, authProfile]);
-
-    // Load following list
-    const loadFollowingList = useCallback(async (reset = false, currentOffset = 0) => {
-        if (!displayProfile) return;
-
-        try {
-            if (reset) {
-                setFollowingLoading(true);
-                setFollowingOffset(0);
-                setFollowingList([]);
-            }
-
-            const { profiles, hasMore } = await getFollowing(displayProfile.id, FOLLOW_LIST_PAGE_SIZE, currentOffset);
-
-            if (reset) {
-                setFollowingList(profiles);
-            } else {
-                setFollowingList(prev => [...prev, ...profiles]);
-            }
-            setFollowingHasMore(hasMore);
-
-            // Get follow status for these users
-            if (authProfile && profiles.length > 0) {
-                const ids = profiles.map(p => p.id);
-                const status = await getFollowStatusForUsers(authProfile.id, ids);
-                setFollowingFollowStatus(prev => {
-                    const merged = new Set(prev);
-                    status.forEach(id => merged.add(id));
-                    return merged;
-                });
-            }
-        } catch (err) {
-            console.error('Error loading following:', err);
-        } finally {
-            setFollowingLoading(false);
-            setFollowingLoadingMore(false);
-        }
-    }, [displayProfile, authProfile]);
-
-    // Load followers/following when tab changes
-    useEffect(() => {
-        if (activeTab === 'followers' && followersList.length === 0 && displayProfile) {
-            void loadFollowersList(true);
-        }
-        if (activeTab === 'following' && followingList.length === 0 && displayProfile) {
-            void loadFollowingList(true);
-        }
-    }, [activeTab, displayProfile, followersList.length, followingList.length, loadFollowersList, loadFollowingList]);
-
-    // Followers infinite scroll
-    useEffect(() => {
-        if (activeTab !== 'followers') return;
-
-        const observer = new IntersectionObserver(
-            (entries) => {
-                if (entries[0].isIntersecting && followersHasMore && !followersLoadingMore && !followersLoading) {
-                    setFollowersLoadingMore(true);
-                    const newOffset = followersOffset + FOLLOW_LIST_PAGE_SIZE;
-                    setFollowersOffset(newOffset);
-                    void loadFollowersList(false, newOffset);
-                }
-            },
-            { threshold: 0.1 }
-        );
-
-        if (followersObserverTarget.current) {
-            observer.observe(followersObserverTarget.current);
-        }
-
-        return () => observer.disconnect();
-    }, [followersHasMore, followersLoadingMore, followersLoading, activeTab, followersOffset, loadFollowersList]);
-
-    // Following infinite scroll
-    useEffect(() => {
-        if (activeTab !== 'following') return;
-
-        const observer = new IntersectionObserver(
-            (entries) => {
-                if (entries[0].isIntersecting && followingHasMore && !followingLoadingMore && !followingLoading) {
-                    setFollowingLoadingMore(true);
-                    const newOffset = followingOffset + FOLLOW_LIST_PAGE_SIZE;
-                    setFollowingOffset(newOffset);
-                    void loadFollowingList(false, newOffset);
-                }
-            },
-            { threshold: 0.1 }
-        );
-
-        if (followingObserverTarget.current) {
-            observer.observe(followingObserverTarget.current);
-        }
-
-        return () => observer.disconnect();
-    }, [followingHasMore, followingLoadingMore, followingLoading, activeTab, followingOffset, loadFollowingList]);
-
-    // Loading state
-    if (isLoading) {
-        return (
-            <div className="min-h-[60vh] flex items-center justify-center">
-                <Loader2 className="w-8 h-8 animate-spin text-primary-600" />
-            </div>
-        );
-    }
-
-    // Error state
-    if (error || !displayProfile) {
-        return (
-            <div className="max-w-2xl mx-auto px-4 py-12 text-center">
-                <h1 className="text-2xl font-bold text-surface-900 dark:text-surface-100 mb-2">
-                    {error || 'This profile is not available'}
-                </h1>
-                <p className="text-surface-500 dark:text-surface-400 mb-6">
-                    The member may have left PowerBase.
-                </p>
-                <Link to="/" className="btn-primary">
-                    Go Home
-                </Link>
-            </div>
-        );
-    }
-
-    // Format join date
-    const joinDate = new Date(displayProfile.created_at || Date.now()).toLocaleDateString('en-US', {
-        month: 'long',
-        year: 'numeric',
-    });
-
-    const isPremium = displayProfile.membership_type === 'premium';
-
+    const joined = new Date(member.approved_at ?? member.created_at ?? Date.now()).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+    const isStaff = member.role === 'admin' || member.role === 'superadmin' || member.role === 'moderator';
+    // Point rows are private: only the member and the admins can read them.
     const TABS: { id: ProfileTab; label: string; count?: number }[] = [
-        { id: 'posts', label: 'Posts', count: userStats.postsCount },
-        { id: 'activity', label: 'Point Activity' },
-        { id: 'followers', label: 'Followers', count: followerCount },
-        { id: 'following', label: 'Following', count: followingCount },
+        { id: 'posts', label: 'Posts', count: counts?.posts },
+        ...(own || isPlatformAdmin ? [{ id: 'activity' as const, label: 'Points' }] : []),
+        { id: 'followers', label: 'Followers', count: counts?.followers },
+        { id: 'following', label: 'Following', count: counts?.following },
     ];
+    const show = (next: ProfileTab) => { setTab(next); tabs.current?.scrollIntoView({ block: 'start' }); };
+    const number = (value?: number) => <span className="block text-lg font-semibold text-pb-text num sm:text-xl">{value?.toLocaleString('en-US') ?? '–'}</span>;
+    const label = 'block whitespace-nowrap text-xs tracking-tight text-pb-muted sm:text-sm sm:tracking-normal';
 
-    const renderUserRow = (user: Profile, followStatus: Set<string>, listType: 'followers' | 'following') => {
-        const isSelf = authProfile?.id === user.id;
-        const isFollowed = followStatus.has(user.id);
-
-        return (
-            <div key={user.id} className="flex items-center gap-3 p-3 rounded-lg hover:bg-surface-50 dark:hover:bg-surface-800/50 transition-colors">
-                <Link to={`/profile/${user.username}`} className="flex-shrink-0">
-                    <div className="w-10 h-10 rounded-full overflow-hidden bg-primary-100 dark:bg-primary-900 text-primary-600 dark:text-primary-400 font-bold text-sm flex items-center justify-center">
-                        {user.avatar_url ? (
-                            <img src={user.avatar_url} alt={user.display_name} className="w-full h-full object-cover" />
-                        ) : (
-                            <span>{user.display_name.charAt(0).toUpperCase()}</span>
+    return <>
+        <div className="card overflow-hidden">
+            {/* The night sky stands in for a cover photo, in both themes */}
+            <div className={member.cover_url ? 'h-40 md:h-72' : 'dark pb-sky relative h-28 md:h-36'}>
+                {member.cover_url ? <img src={member.cover_url} alt="" className="h-full w-full object-cover" /> : <span className="pb-stars absolute inset-0" aria-hidden="true" />}
+            </div>
+            <div className="px-4 pb-5 sm:px-6 sm:pb-6">
+                <div className="flex flex-col items-center gap-x-5 gap-y-3 sm:flex-row sm:items-start">
+                    <Avatar name={member.display_name} src={member.avatar_url} size={112} className="relative -mt-14 rounded-full ring-4 ring-pb-surface" />
+                    <div className="flex min-w-0 flex-1 flex-col items-center gap-4 sm:flex-row sm:items-start sm:justify-between sm:pt-4">
+                        <div className="min-w-0 text-center sm:text-left">
+                            <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+                                <h1 className="break-words text-2xl text-pb-text">{member.display_name}</h1>
+                                {isStaff ? <RoleBadge role={member.role} size="sm" /> : member.membership_type === 'premium' && <ProBadge size="sm" />}
+                                {business && <MarkIcons member={business} size={24} />}
+                            </div>
+                            <p className="mt-0.5 text-sm text-pb-muted">@{member.username} · Joined {joined}</p>
+                        </div>
+                        {own ? <Link to="/settings" className="btn-secondary min-h-11 shrink-0"><Settings className="h-4 w-4" aria-hidden="true" />Name and photo</Link> : (
+                            <div className="flex flex-wrap items-center justify-center gap-2 sm:shrink-0 sm:justify-end">
+                                <MessageButton userId={id} name={member.display_name} />
+                                {business && <SaveStar withLabel userId={id} name={member.display_name} saved={business.saved} onChange={saved => setBusiness({ ...business, saved })} />}
+                                <Button variant="secondary" className="min-h-11" aria-pressed={isFollowed} disabled={isBusy || APP_CONFIG.demo.enabled} onClick={() => void follow()}>
+                                    {isFollowed ? <UserCheck className="h-4 w-4" aria-hidden="true" /> : <UserPlus className="h-4 w-4" aria-hidden="true" />}{isFollowed ? 'Following' : 'Follow'}
+                                </Button>
+                                <ProfileMenu member={member} />
+                            </div>
                         )}
                     </div>
-                </Link>
-                <div className="flex-1 min-w-0">
-                    <Link to={`/profile/${user.username}`} className="block">
-                        <p className="text-sm font-medium text-surface-900 dark:text-surface-100 truncate">
-                            {user.display_name}
-                        </p>
-                        <p className="text-xs text-surface-500 dark:text-surface-400 truncate">
-                            @{user.username}
-                        </p>
-                    </Link>
                 </div>
-                {authProfile && !isSelf && (
-                    <button
-                        disabled={APP_CONFIG.demo.enabled}
-                        onClick={() => handleListFollowToggle(user.id, listType)}
-                        className={`flex-shrink-0 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
-                            isFollowed
-                                ? 'bg-surface-100 dark:bg-surface-800 text-surface-600 dark:text-surface-400 hover:bg-surface-200 dark:hover:bg-surface-700'
-                                : 'bg-primary-600 text-white hover:bg-primary-700'
-                        }`}
-                    >
-                        {isFollowed ? 'Following' : 'Follow'}
-                    </button>
-                )}
+                <div className="mt-5 grid grid-cols-5 items-start border-t sm:gap-1 border-pb-border pt-3 text-center">
+                    <div className="py-1"><span className="block text-lg font-semibold text-pb-accent-text num sm:text-xl">{rank ? Number(rank.points).toLocaleString('en-US') : 0}</span><span className={label}>Points{rank && <span className="hidden sm:inline">, #{rank.rank}</span>}</span></div>
+                    <div className="py-1">{number(counts?.posts)}<span className={label}>Posts</span></div>
+                    <div className="py-1">{number(counts?.comments)}<span className={label}>Comments</span></div>
+                    <button type="button" className="rounded-xl py-1 hover:bg-pb-raised/60" onClick={() => show('followers')}>{number(counts?.followers)}<span className={label}>Followers</span></button>
+                    <button type="button" className="rounded-xl py-1 hover:bg-pb-raised/60" onClick={() => show('following')}>{number(counts?.following)}<span className={label}>Following</span></button>
+                </div>
             </div>
-        );
+        </div>
+
+        <BusinessSections name={member.display_name} own={own} business={business} failed={failed} reload={reload} />
+
+        <div ref={tabs} role="tablist" aria-label="More about this member" className="mt-6 flex scroll-mt-20 gap-1 overflow-x-auto border-b border-pb-border scrollbar-hide">
+            {TABS.map(item => (
+                <button key={item.id} type="button" role="tab" aria-selected={tab === item.id} onClick={() => setTab(item.id)}
+                    className={`min-h-11 whitespace-nowrap border-b-2 px-3 text-sm font-medium transition-colors focus-visible:ring-inset focus-visible:ring-offset-0 sm:px-4 ${tab === item.id ? 'border-pb-accent text-pb-accent-text' : 'border-transparent text-pb-muted hover:text-pb-text'}`}>
+                    {item.label}{item.count !== undefined && <span className="ml-1.5 text-xs text-pb-muted num">{item.count}</span>}
+                </button>
+            ))}
+        </div>
+        <div className="mx-auto mt-4 max-w-2xl">
+            {tab === 'posts' && <MemberPosts member={member} own={own} onDeleted={() => setCounts(now => now && { ...now, posts: Math.max(0, now.posts - 1) })} />}
+            {tab === 'activity' && <PointHistory userId={id} version={0} />}
+            {(tab === 'followers' || tab === 'following') && <FollowList key={tab} kind={tab} userId={id} own={own} name={member.display_name} />}
+        </div>
+    </>;
+}
+
+function MemberPosts({ member, own, onDeleted }: { member: Profile; own: boolean; onDeleted: () => void }) {
+    const myId = useAuth().user?.id;
+    const id = member.id;
+    const [posts, setPosts] = useState<PostWithDetails[]>();
+    const [mine, setMine] = useState<Map<string, ReactionType>>(new Map());
+    const [more, setMore] = useState(false);
+    const [failed, setFailed] = useState(false);
+    const [editing, setEditing] = useState<PostWithDetails | null>(null);
+    const shown = useRef(0);
+    shown.current = posts?.length ?? 0;
+
+    /** From the start, or the next page. `limit` reads again what is on the screen. */
+    const load = useCallback(async (offset = 0, limit = POSTS_PER_PAGE) => {
+        setFailed(false);
+        try {
+            const page = await getPosts(undefined, { authorId: id, limit, offset, pinnedFirst: false });
+            const reactions = myId ? await getUserReactionsForItems(myId, 'post', page.posts.map(post => post.id)) : new Map<string, ReactionType>();
+            setMine(before => new Map([...before, ...reactions]));
+            setPosts(before => offset ? [...(before ?? []), ...page.posts.filter(post => !before?.some(old => old.id === post.id))] : page.posts);
+            setMore(page.hasMore);
+        } catch { setFailed(true); }
+    }, [id, myId]);
+    useEffect(() => { void load(); }, [load]);
+
+    const remove = async (postId: string) => {
+        if (!await askFirst({ title: 'Delete this post?', text: 'Its photos and comments are deleted too, and its points go back. This cannot be undone.', action: 'Delete', danger: true })) return;
+        try { await deletePost(postId); setPosts(before => before?.filter(post => post.id !== postId)); onDeleted(); } catch { tell('The post was not deleted. Please try again.', { bad: true }); }
     };
 
     return (
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-            {/* Profile Header Card */}
-            <div className="card overflow-hidden">
-                {/* Cover Photo */}
-                <div className={`relative bg-gradient-to-br from-honest-nebula-deep via-honest-nebula-haze to-honest-nebula-glow ${displayProfile.cover_url ? 'h-48 md:h-[400px]' : 'h-28 md:h-36'}`}>
-                    {displayProfile.cover_url && (
-                        <img
-                            src={displayProfile.cover_url}
-                            alt=""
-                            className="w-full h-full object-cover"
-                        />
-                    )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
-                </div>
-
-                <div className="px-6 sm:px-8 pb-6 sm:pb-8">
-                    {/* Avatar + Info */}
-                    <div className="flex flex-col sm:flex-row gap-4 mt-2 relative z-10 items-center">
-                        {/* Avatar */}
-                        <div className="flex-shrink-0 mx-auto sm:mx-0">
-                            <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full overflow-hidden bg-primary-100 dark:bg-primary-900 text-primary-600 dark:text-primary-400 font-bold text-4xl flex items-center justify-center border-4 border-white dark:border-surface-900">
-                                {displayProfile.avatar_url ? (
-                                    <img
-                                        src={displayProfile.avatar_url}
-                                        alt={displayProfile.display_name}
-                                        className="w-full h-full object-cover"
-                                    />
-                                ) : (
-                                    <span>{displayProfile.display_name.charAt(0).toUpperCase()}</span>
-                                )}
-                            </div>
-                        </div>
-
-                        {/* Profile Info */}
-                        <div className="flex-1 text-center sm:text-left pt-0 sm:pt-2">
-                            <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-                                <div>
-                                    <div className="flex items-center justify-center sm:justify-start gap-2 flex-wrap">
-                                        <h1 className="text-2xl font-bold text-surface-900 dark:text-surface-100">
-                                            {displayProfile.display_name}
-                                        </h1>
-                                        {(displayProfile.role === 'admin' || displayProfile.role === 'superadmin' || displayProfile.role === 'moderator')
-                                            ? <RoleBadge role={displayProfile.role} size="sm" />
-                                            : isPremium && <ProBadge size="sm" />
-                                        }
-                                        {business && <MarkIcons member={business} size={24} />}
-                                    </div>
-                                    <p className="text-surface-500 dark:text-surface-400">@{displayProfile.username}</p>
-                                </div>
-
-                                {/* Actions */}
-                                {isOwnProfile ? (
-                                    <Link to="/settings" className="btn-secondary">
-                                        <Settings className="w-4 h-4" />
-                                        <span>Name and photo</span>
-                                    </Link>
-                                ) : (
-                                    <div className="flex flex-wrap items-center justify-center sm:justify-end gap-2">
-                                        <MessageButton userId={displayProfile.id} name={displayProfile.display_name} />
-                                        {business && (
-                                            <SaveStar
-                                                withLabel
-                                                userId={displayProfile.id}
-                                                name={displayProfile.display_name}
-                                                saved={business.saved}
-                                                onChange={saved => setBusiness({ ...business, saved })}
-                                            />
-                                        )}
-                                        <button
-                                            onClick={handleFollowToggle}
-                                            disabled={isFollowLoading || APP_CONFIG.demo.enabled}
-                                            className="btn-secondary min-h-11"
-                                        >
-                                            {isFollowedByMe ? (
-                                                <UserCheck className="w-4 h-4" />
-                                            ) : (
-                                                <UserPlus className="w-4 h-4" />
-                                            )}
-                                            <span>{isFollowedByMe ? 'Following' : 'Follow'}</span>
-                                        </button>
-                                        <ProfileMenu member={displayProfile} />
-                                    </div>
-                                )}
-                            </div>
-
-                            {/* Meta info */}
-                            <div className="mt-3 flex flex-wrap justify-center sm:justify-start gap-4 text-sm text-surface-500 dark:text-surface-400">
-                                <div className="flex items-center gap-1">
-                                    <Calendar className="w-4 h-4" />
-                                    <span>Joined {joinDate}</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Stats */}
-                    <div className="mt-6 pt-6 border-t border-surface-200 dark:border-surface-700">
-                        <div className="grid grid-cols-3 sm:grid-cols-5 gap-4 text-center items-center">
-                            <button onClick={() => setActiveTab('followers')} className="group">
-                                <div className="text-2xl font-bold text-surface-900 dark:text-surface-100 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
-                                    {followerCount}
-                                </div>
-                                <div className="text-sm text-surface-500 dark:text-surface-400">Followers</div>
-                            </button>
-                            <button onClick={() => setActiveTab('following')} className="group">
-                                <div className="text-2xl font-bold text-surface-900 dark:text-surface-100 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
-                                    {followingCount}
-                                </div>
-                                <div className="text-sm text-surface-500 dark:text-surface-400">Following</div>
-                            </button>
-                            <div>
-                                <div className="text-2xl font-bold text-surface-900 dark:text-surface-100">
-                                    {userStats.postsCount}
-                                </div>
-                                <div className="text-sm text-surface-500 dark:text-surface-400">Posts</div>
-                            </div>
-                            <div>
-                                <div className="text-2xl font-bold text-surface-900 dark:text-surface-100">
-                                    {userStats.commentsCount}
-                                </div>
-                                <div className="text-sm text-surface-500 dark:text-surface-400">Comments</div>
-                            </div>
-                            <div>
-                                <div className="flex items-center justify-center gap-2 mb-2">
-                                    {userRank && <UserRankBadge rank={userRank.rank} size="sm" />}
-                                </div>
-                                <div className="text-2xl font-bold text-pb-accent-text num">
-                                    {userRank ? userRank.points.toLocaleString() : '0'}
-                                </div>
-                                <div className="text-sm text-surface-500 dark:text-surface-400">Points</div>
-                                {userRank && (
-                                    <div className="text-xs text-surface-500 dark:text-surface-400 mt-1">
-                                        Rank #{userRank.rank}
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <BusinessSections
-                key={displayProfile.id}
-                name={displayProfile.display_name}
-                own={Boolean(isOwnProfile)}
-                business={business}
-                failed={businessFailed}
-                reload={reloadBusiness}
-            />
-
-            {/* Tab Bar */}
-            <div className="mt-6 border-b border-surface-200 dark:border-surface-700">
-                <div className="flex gap-0 -mb-px overflow-x-auto">
-                    {TABS.map((tab) => (
-                        <button
-                            key={tab.id}
-                            onClick={() => setActiveTab(tab.id)}
-                            className={`px-4 py-3 text-sm font-medium whitespace-nowrap border-b-2 transition-colors ${
-                                activeTab === tab.id
-                                    ? 'border-primary-600 text-primary-600 dark:border-primary-400 dark:text-primary-400'
-                                    : 'border-transparent text-surface-500 dark:text-surface-400 hover:text-surface-700 dark:hover:text-surface-300 hover:border-surface-300 dark:hover:border-surface-600'
-                            }`}
-                        >
-                            {tab.label}
-                            {tab.count !== undefined && (
-                                <span className="ml-1.5 text-xs text-surface-500 dark:text-surface-400">
-                                    {tab.count}
-                                </span>
-                            )}
-                        </button>
-                    ))}
-                </div>
-            </div>
-
-            {/* Tab Content */}
-            <div className="mt-6">
-                {/* Posts Tab */}
-                {activeTab === 'posts' && (
-                    <div>
-                        {postsLoading ? (
-                            <div className="flex items-center justify-center py-12">
-                                <Loader2 className="w-8 h-8 text-primary-600 animate-spin" />
-                            </div>
-                        ) : posts.length === 0 ? (
-                            <div className="card p-8 text-center">
-                                <FileText className="w-12 h-12 mx-auto mb-3 text-surface-300 dark:text-surface-600" />
-                                <p className="text-surface-500 dark:text-surface-400">
-                                    {isOwnProfile ? "You haven't created any posts yet." : "This user hasn't created any posts yet."}
-                                </p>
-                            </div>
-                        ) : (
-                            <div className="space-y-4">
-                                {posts.map((post) => (
-                                    <PostCard
-                                        key={post.id}
-                                        post={post}
-                                        onDelete={handlePostDeleted}
-                                    />
-                                ))}
-
-                                {postsHasMore && (
-                                    <div ref={postsObserverTarget} className="py-4 text-center">
-                                        {postsLoadingMore ? (
-                                            <div className="flex items-center justify-center gap-2 text-surface-500 dark:text-surface-400">
-                                                <Loader2 className="w-5 h-5 animate-spin" />
-                                                <span className="text-sm">Loading more posts...</span>
-                                            </div>
-                                        ) : (
-                                            <span className="text-sm text-surface-500 dark:text-surface-400">
-                                                Scroll for more
-                                            </span>
-                                        )}
-                                    </div>
-                                )}
-                            </div>
-                        )}
-                    </div>
-                )}
-
-                {/* Point Activity Tab */}
-                {activeTab === 'activity' && (
-                    <div className="card p-6">
-                        <PointActivityFeed userId={displayProfile.id} />
-                    </div>
-                )}
-
-                {/* Followers Tab */}
-                {activeTab === 'followers' && (
-                    <div>
-                        {followersLoading ? (
-                            <div className="flex items-center justify-center py-12">
-                                <Loader2 className="w-8 h-8 text-primary-600 animate-spin" />
-                            </div>
-                        ) : followersList.length === 0 ? (
-                            <div className="card p-8 text-center">
-                                <Users className="w-12 h-12 mx-auto mb-3 text-surface-300 dark:text-surface-600" />
-                                <p className="text-surface-500 dark:text-surface-400">
-                                    {isOwnProfile ? "You don't have any followers yet." : "This user doesn't have any followers yet."}
-                                </p>
-                            </div>
-                        ) : (
-                            <div className="card divide-y divide-surface-100 dark:divide-surface-800">
-                                {followersList.map((user) => renderUserRow(user, followersFollowStatus, 'followers'))}
-
-                                {followersHasMore && (
-                                    <div ref={followersObserverTarget} className="py-4 text-center">
-                                        {followersLoadingMore ? (
-                                            <div className="flex items-center justify-center gap-2 text-surface-500 dark:text-surface-400">
-                                                <Loader2 className="w-5 h-5 animate-spin" />
-                                                <span className="text-sm">Loading more...</span>
-                                            </div>
-                                        ) : (
-                                            <span className="text-sm text-surface-500 dark:text-surface-400">
-                                                Scroll for more
-                                            </span>
-                                        )}
-                                    </div>
-                                )}
-                            </div>
-                        )}
-                    </div>
-                )}
-
-                {/* Following Tab */}
-                {activeTab === 'following' && (
-                    <div>
-                        {followingLoading ? (
-                            <div className="flex items-center justify-center py-12">
-                                <Loader2 className="w-8 h-8 text-primary-600 animate-spin" />
-                            </div>
-                        ) : followingList.length === 0 ? (
-                            <div className="card p-8 text-center">
-                                <Users className="w-12 h-12 mx-auto mb-3 text-surface-300 dark:text-surface-600" />
-                                <p className="text-surface-500 dark:text-surface-400">
-                                    {isOwnProfile ? "You aren't following anyone yet." : "This user isn't following anyone yet."}
-                                </p>
-                            </div>
-                        ) : (
-                            <div className="card divide-y divide-surface-100 dark:divide-surface-800">
-                                {followingList.map((user) => renderUserRow(user, followingFollowStatus, 'following'))}
-
-                                {followingHasMore && (
-                                    <div ref={followingObserverTarget} className="py-4 text-center">
-                                        {followingLoadingMore ? (
-                                            <div className="flex items-center justify-center gap-2 text-surface-500 dark:text-surface-400">
-                                                <Loader2 className="w-5 h-5 animate-spin" />
-                                                <span className="text-sm">Loading more...</span>
-                                            </div>
-                                        ) : (
-                                            <span className="text-sm text-surface-500 dark:text-surface-400">
-                                                Scroll for more
-                                            </span>
-                                        )}
-                                    </div>
-                                )}
-                            </div>
-                        )}
-                    </div>
-                )}
-            </div>
+        <div className="space-y-4">
+            {!posts && !failed && <div role="status" aria-label="Loading posts" className="space-y-4"><PostSkeleton /><PostSkeleton /></div>}
+            {posts?.length === 0 && <Card><EmptyState title={own ? 'You have not written a post yet. The first one earns 5 points.' : `${member.display_name} has not written a post yet.`} action={own && <Link to="/?compose=1" className="btn-primary min-h-11">Write a post</Link>} /></Card>}
+            {posts?.map(post => <PostCard key={post.id} post={post} userReaction={mine.get(post.id)} onEdit={setEditing} onDelete={postId => void remove(postId)} />)}
+            {failed && <Card className="flex flex-wrap items-center justify-between gap-3 text-sm text-pb-text"><p role="alert">The posts did not load.</p><Button variant="secondary" size="sm" className="min-h-11" onClick={() => void load(shown.current)}>Try again</Button></Card>}
+            {more && !failed && <Button variant="secondary" block className="min-h-11" onClick={() => void load(shown.current)}>Show older posts</Button>}
+            {editing && (
+                <Suspense fallback={null}>
+                    <CreatePostModal isOpen editingPost={editing} onClose={() => setEditing(null)} onSuccess={() => void load(0, Math.max(POSTS_PER_PAGE, shown.current))} />
+                </Suspense>
+            )}
         </div>
     );
 }

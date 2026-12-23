@@ -1,150 +1,67 @@
-import { useState, useEffect, useMemo } from 'react';
-import { Search, Loader2, X } from 'lucide-react';
-import { searchUsers } from '../../services/message';
-import type { Profile } from '../../types/database';
+import { useEffect, useMemo, useState } from 'react';
 import debounce from 'lodash/debounce';
-import OnlineIndicator from '../common/OnlineIndicator';
+import { Search } from 'lucide-react';
+import { useAuth } from '@/contexts/AuthContext';
+import { searchUsers } from '@/services/message';
+import type { Profile } from '@/types/database';
+import { Avatar, Skeleton } from '@/ui';
+
+export type FoundMember = Pick<Profile, 'id' | 'username' | 'display_name' | 'avatar_url'>;
 
 interface UserSearchInputProps {
-  id?: string;
-  onUserSelect: (user: Pick<Profile, 'id' | 'username' | 'display_name' | 'avatar_url' | 'is_online' | 'membership_type'>) => void;
-  placeholder?: string;
+    onUserSelect: (user: FoundMember) => void;
+    /** Shown until something is typed. */
+    suggestions?: { title: string; members: FoundMember[] };
 }
 
-export default function UserSearchInput({ id, onUserSelect, placeholder = 'Search users...' }: UserSearchInputProps) {
-  const [query, setQuery] = useState('');
-  const [results, setResults] = useState<Pick<Profile, 'id' | 'username' | 'display_name' | 'avatar_url' | 'is_online' | 'membership_type'>[]>([]);
-  const [isSearching, setIsSearching] = useState(false);
-  const [showResults, setShowResults] = useState(false);
+/** Finds a member by name. The answers stand under the field. */
+export default function UserSearchInput({ onUserSelect, suggestions }: UserSearchInputProps) {
+    const me = useAuth().user?.id;
+    const [query, setQuery] = useState('');
+    const [results, setResults] = useState<FoundMember[]>();
+    const wanted = query.trim();
 
-  const debouncedSearch = useMemo(
-    () =>
-      debounce(async (searchQuery: string) => {
-        if (searchQuery.trim().length < 2) {
-          setResults([]);
-          setIsSearching(false);
-          return;
-        }
+    const search = useMemo(() => {
+        let turn = 0;
+        return debounce(async (text: string) => {
+            const mine = ++turn;
+            const found = await searchUsers(text);
+            if (mine === turn) setResults(found);
+        }, 300);
+    }, []);
+    useEffect(() => {
+        setResults(undefined);
+        if (wanted.length >= 2) void search(wanted);
+        return () => search.cancel();
+    }, [wanted, search]);
 
-        setIsSearching(true);
-        try {
-          const users = await searchUsers(searchQuery);
-          setResults(users);
-        } catch (error) {
-          console.error('Error searching users:', error);
-          setResults([]);
-        } finally {
-          setIsSearching(false);
-        }
-      }, 300),
-    []
-  );
-
-  useEffect(() => {
-    if (query) {
-      debouncedSearch(query);
-    } else {
-      setResults([]);
-      setIsSearching(false);
-    }
-
-    return () => {
-      debouncedSearch.cancel();
-    };
-  }, [query, debouncedSearch]);
-
-  const handleUserSelect = (user: Pick<Profile, 'id' | 'username' | 'display_name' | 'avatar_url' | 'is_online' | 'membership_type'>) => {
-    onUserSelect(user);
-    setQuery('');
-    setResults([]);
-    setShowResults(false);
-  };
-
-  return (
-    <div className="relative">
-      <div className="relative z-20">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-surface-500 dark:text-surface-400" />
-        <input
-          id={id}
-          type="text"
-          value={query}
-          onChange={(e) => {
-            setQuery(e.target.value);
-            setShowResults(true);
-          }}
-          onFocus={() => setShowResults(true)}
-          placeholder={placeholder}
-          className="w-full pl-10 pr-10 py-2.5 bg-surface-50 dark:bg-surface-800 border border-surface-200 dark:border-surface-700 rounded-lg text-sm text-surface-900 dark:text-surface-100 placeholder-surface-500 dark:placeholder-surface-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:focus:border-transparent"
-        />
-        {query && (
-          <button
-            aria-label="Clear user search"
-            onClick={() => {
-              setQuery('');
-              setResults([]);
-              setShowResults(false);
-            }}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-surface-500 dark:text-surface-400 hover:text-surface-700 dark:hover:text-surface-200"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        )}
-      </div>
-
-      {/* Search results dropdown */}
-      {showResults && (query.length >= 2 || isSearching) && (
-        <>
-          {/* Backdrop to close dropdown */}
-          <div className="fixed inset-0 z-10" onClick={() => setShowResults(false)} />
-
-          <div className="absolute top-full left-0 right-0 mt-1 bg-white dark:bg-surface-900 border border-surface-200 dark:border-surface-700 rounded-lg shadow-elevated z-20 max-h-80 overflow-y-auto">
-            {isSearching ? (
-              <div className="flex items-center justify-center p-8">
-                <Loader2 aria-label="Searching users" className="w-6 h-6 text-primary-600 dark:text-primary-400 animate-spin" />
-              </div>
-            ) : results.length === 0 ? (
-              <div className="p-8 text-center text-sm text-surface-500 dark:text-surface-400">
-                {query.length < 2 ? 'Type at least 2 characters to search' : 'No users found'}
-              </div>
-            ) : (
-              <div className="py-1">
-                {results.map((user) => (
-                  <button
-                    key={user.id}
-                    onClick={() => handleUserSelect(user)}
-                    className="w-full flex items-center gap-3 p-3 hover:bg-surface-50 dark:hover:bg-surface-800 transition-colors text-left"
-                  >
-                    <div className="relative flex-shrink-0">
-                      {user.avatar_url ? (
-                        <img
-                          src={user.avatar_url}
-                          alt={user.display_name}
-                          className="w-10 h-10 rounded-full object-cover"
-                        />
-                      ) : (
-                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary-500 to-secondary-500 flex items-center justify-center text-white font-semibold">
-                          {user.display_name.charAt(0).toUpperCase()}
-                        </div>
-                      )}
-                      <div className="absolute bottom-0 right-0">
-                        <OnlineIndicator isOnline={user.is_online ?? false} size="sm" />
-                      </div>
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="font-medium text-surface-900 dark:text-surface-100 truncate">
-                        {user.display_name}
-                      </p>
-                      <p className="text-sm text-surface-500 dark:text-surface-400 truncate">
-                        @{user.username}
-                      </p>
-                    </div>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        </>
-      )}
-    </div>
-  );
+    const searching = wanted.length >= 2;
+    const members = (searching ? results : suggestions?.members)?.filter(member => member.id !== me);
+    return (
+        <div>
+            <label className="relative block">
+                <span className="sr-only">Search for a member</span>
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-pb-muted" aria-hidden="true" />
+                <input type="search" autoFocus autoComplete="off" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search by name" className="input min-h-11 pl-10 text-base sm:text-sm" />
+            </label>
+            <div className="mt-3 min-h-40" aria-live="polite">
+                {!searching && !members?.length && <p className="text-sm text-pb-muted">Type at least two letters of a name.</p>}
+                {!searching && !!members?.length && <h3 className="eyebrow mb-1">{suggestions?.title}</h3>}
+                {searching && !results && <div className="space-y-1" role="status" aria-label="Searching">{[1, 2].map(n => <Skeleton key={n} className="h-14 w-full" rounded="rounded-xl" />)}</div>}
+                {searching && results && !members?.length && <p className="text-sm text-pb-muted">No member with this name.</p>}
+                {!!members?.length && (
+                    <ul className="-mx-2">
+                        {members.map(member => (
+                            <li key={member.id}>
+                                <button type="button" onClick={() => onUserSelect(member)} className="flex min-h-14 w-full items-center gap-3 rounded-xl px-2 text-left transition-colors hover:bg-pb-raised">
+                                    <Avatar name={member.display_name} src={member.avatar_url} size={40} />
+                                    <span className="min-w-0"><span className="block truncate text-sm font-semibold text-pb-text">{member.display_name}</span><span className="block truncate text-xs text-pb-muted">@{member.username}</span></span>
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                )}
+            </div>
+        </div>
+    );
 }

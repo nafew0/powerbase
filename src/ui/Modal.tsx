@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { X } from 'lucide-react';
 import { EASE } from './tokens';
@@ -13,6 +14,10 @@ interface ModalProps {
     size?: 'md' | 'lg';
 }
 
+// Dialogs on screen, the newest last. Only that one listens to the keyboard, so
+// Escape on a question does not also close the form behind it.
+const stack: symbol[] = [];
+
 /** Dialog: a bottom sheet on phones, a centred card on wider screens (docs/DESIGN.md §6). */
 export function Modal({ open, onClose, title, children, footer, size = 'md' }: ModalProps) {
     const panelRef = useRef<HTMLDivElement>(null);
@@ -20,11 +25,19 @@ export function Modal({ open, onClose, title, children, footer, size = 'md' }: M
     const close = useRef(onClose);
     close.current = onClose;
 
+    // Who had the focus before a field in here took it with autoFocus.
+    const previous = useRef<HTMLElement | null>(null);
+    const wasOpen = useRef(false);
+    if (open && !wasOpen.current) previous.current = document.activeElement as HTMLElement | null;
+    wasOpen.current = open;
+
     useEffect(() => {
         if (!open) return;
-        const previous = document.activeElement as HTMLElement | null;
-        panelRef.current?.focus();
+        const id = Symbol();
+        stack.push(id);
+        if (!panelRef.current?.contains(document.activeElement)) panelRef.current?.focus();
         const onKey = (e: KeyboardEvent) => {
+            if (stack[stack.length - 1] !== id) return;
             if (e.key === 'Escape') close.current();
             // Tab stays inside the dialog while it is open.
             if (e.key !== 'Tab' || !panelRef.current) return;
@@ -41,11 +54,13 @@ export function Modal({ open, onClose, title, children, footer, size = 'md' }: M
         document.addEventListener('keydown', onKey);
         return () => {
             document.removeEventListener('keydown', onKey);
-            previous?.focus?.();
+            stack.splice(stack.indexOf(id), 1);
+            previous.current?.focus?.();
         };
     }, [open]);
 
-    return (
+    // In <body>, because `fixed` inside a card that moves is no longer the whole screen.
+    return createPortal(
         <AnimatePresence>
             {open && (
                 <div className="fixed inset-0 z-[100] flex items-end justify-center sm:items-center sm:p-6">
@@ -69,18 +84,19 @@ export function Modal({ open, onClose, title, children, footer, size = 'md' }: M
                         exit={{ y: 40, opacity: 0 }}
                         transition={{ duration: 0.42, ease: EASE.out }}
                     >
-                        <div className="flex items-center justify-between border-b border-pb-border px-5 py-4">
-                            <h2 className="text-xl font-semibold text-pb-text">{title}</h2>
-                            <button type="button" onClick={onClose} className="btn-ghost p-2" aria-label="Close">
+                        <div className="flex items-center justify-between border-b border-pb-border px-5 py-2.5">
+                            <h2 className="min-w-0 break-words text-xl font-semibold text-pb-text">{title}</h2>
+                            <button type="button" onClick={onClose} className="btn-ghost -mr-2 h-11 w-11 shrink-0 p-0" aria-label="Close">
                                 <X className="h-5 w-5" />
                             </button>
                         </div>
-                        <div className="overflow-y-auto px-5 py-4">{children}</div>
+                        <div className="overflow-y-auto overscroll-contain px-5 py-4">{children}</div>
                         {footer && <div className="flex justify-end gap-2 border-t border-pb-border px-5 py-4">{footer}</div>}
                     </motion.div>
                 </div>
             )}
-        </AnimatePresence>
+        </AnimatePresence>,
+        document.body,
     );
 }
 

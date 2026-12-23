@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Lock, Loader2 } from 'lucide-react';
-import { PostFeed } from '@/components/feed';
+import PostFeed from '@/components/feed/PostFeed';
 import { useRewardContext } from '@/game';
 import { groupKind, kindWords } from '@/lib/groupKind';
 import { Button, Tabs, askFirst, tell } from '@/ui';
@@ -119,6 +119,13 @@ export default function LearnGroupLayout({
             loadModules();
         }
     }, [canViewContent, loadModules]);
+
+    // Alerts and reports link to a lesson without its module: add the module, keep the rest of the address.
+    useEffect(() => {
+        if (!activeRecordingId || activeModuleId || isLoading) return;
+        const home = Object.keys(moduleRecordings).find(id => moduleRecordings[id].some(lesson => lesson.id === activeRecordingId));
+        setSearchParams(params => { if (home) params.set('module', home); else params.delete('lesson'); return params; }, { replace: true });
+    }, [activeRecordingId, activeModuleId, isLoading, moduleRecordings, setSearchParams]);
 
     // Load active module detail when URL changes
     useEffect(() => {
@@ -365,11 +372,7 @@ export default function LearnGroupLayout({
                             onCompletionChange={handleCompletionChange}
                             onEdit={canManage ? () => { setEditingRecording(activeRecording); setShowRecordingModal(true); } : undefined}
                             commentSection={
-                                <CommentSection
-                                    recordingId={activeRecording.id}
-                                    commentCount={0}
-                                    isExpanded={true}
-                                />
+                                <CommentSection recordingId={activeRecording.id} title="Comments" />
                             }
                         />
                     )}

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import DOMPurify from 'dompurify';
+import { commentLink } from '@/lib/commentLink';
 import { format } from 'date-fns';
 import { X } from 'lucide-react';
 import { useAssetUrl } from '@/hooks/useAssetUrl';
@@ -104,7 +105,7 @@ function Item({ item, onDone }: { item: ReportedItem; onDone: (notice: string) =
                         : <p className="whitespace-pre-line">{snapshot.content || (item.kind === 'member' ? 'The whole profile was reported.' : 'The text is no longer stored.')}</p>}
                 </>}
                 {!!snapshot.photos?.length && <div className="flex flex-wrap gap-2">{snapshot.photos.map(photo => <Photo key={photo} stored={photo} />)}</div>}
-                {item.link && item.state !== 'deleted' && <Link className="inline-block text-pb-accent-text underline" to={item.link}>Open it</Link>}
+                {item.link && item.state !== 'deleted' && <Link className="inline-block text-pb-accent-text underline" to={item.kind === 'comment' ? commentLink(item.link, item.target_id) : item.link}>Open it</Link>}
             </div>
 
             <ul className="space-y-2">

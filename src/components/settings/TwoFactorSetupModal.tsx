@@ -1,6 +1,8 @@
-import { useState, useEffect } from 'react';
-import { X, Loader2, Check, AlertCircle, Shield, CheckCircle } from 'lucide-react';
+import { useEffect, useId, useState } from 'react';
+import { ShieldCheck } from 'lucide-react';
+import { APP_CONFIG } from '@/config/app';
 import { supabase } from '@/services/supabase';
+import { Button, Modal } from '@/ui';
 
 interface TwoFactorSetupModalProps {
     isOpen: boolean;
@@ -11,6 +13,7 @@ interface TwoFactorSetupModalProps {
 type SetupStep = 'intro' | 'scan' | 'verify' | 'complete';
 
 export default function TwoFactorSetupModal({ isOpen, onClose, onSuccess }: TwoFactorSetupModalProps) {
+    const form = useId();
     const [step, setStep] = useState<SetupStep>('intro');
     const [secret, setSecret] = useState('');
     const [qrCode, setQrCode] = useState('');
@@ -47,7 +50,7 @@ export default function TwoFactorSetupModal({ isOpen, onClose, onSuccess }: TwoF
         try {
             const { data, error: enrollError } = await supabase.auth.mfa.enroll({
                 factorType: 'totp',
-                friendlyName: 'Roost authenticator',
+                friendlyName: `${APP_CONFIG.name} authenticator`,
             });
             if (enrollError) throw enrollError;
             setFactorId(data.id);
@@ -55,7 +58,8 @@ export default function TwoFactorSetupModal({ isOpen, onClose, onSuccess }: TwoF
             setQrCode(data.totp.qr_code);
             setStep('scan');
         } catch (err) {
-            setError(err instanceof Error ? err.message : 'Failed to setup 2FA');
+            console.error('Second step not started:', err);
+            setError('This did not start. Please try again later, or write to an admin.');
         } finally {
             setIsLoading(false);
         }
@@ -63,7 +67,7 @@ export default function TwoFactorSetupModal({ isOpen, onClose, onSuccess }: TwoF
 
     const verifyCode = async () => {
         if (verificationCode.length !== 6) {
-            setError('Please enter a 6-digit code');
+            setError('Enter the six digits from your app.');
             return;
         }
 
@@ -71,7 +75,7 @@ export default function TwoFactorSetupModal({ isOpen, onClose, onSuccess }: TwoF
         setError(null);
 
         try {
-            if (!factorId) throw new Error('The enrollment session expired. Start again.');
+            if (!factorId) throw new Error('This took too long. Close this and start again.');
             const { error: verifyError } = await supabase.auth.mfa.challengeAndVerify({
                 factorId,
                 code: verificationCode,
@@ -84,11 +88,11 @@ export default function TwoFactorSetupModal({ isOpen, onClose, onSuccess }: TwoF
                 const statusResponse = await fetch(`${apiUrl}/api/auth/mfa/status`, {
                     headers: { Authorization: `Bearer ${session.access_token}` },
                 });
-                if (!statusResponse.ok) throw new Error('2FA was enrolled but the account status could not be synchronized.');
+                if (!statusResponse.ok) throw new Error('It is on, but your account page could not be updated. Reload the page.');
             }
             setStep('complete');
         } catch (err) {
-            setError(err instanceof Error ? err.message : 'Failed to verify code');
+            setError(err instanceof Error ? err.message : 'This code did not work. Please try again.');
         } finally {
             setIsLoading(false);
         }
@@ -99,227 +103,39 @@ export default function TwoFactorSetupModal({ isOpen, onClose, onSuccess }: TwoF
         onClose();
     };
 
-    if (!isOpen) return null;
-
+    const footer = {
+        intro: <><Button variant="secondary" className="min-h-11" disabled={isLoading} onClick={handleClose}>Not now</Button><Button className="min-h-11" disabled={isLoading} onClick={() => void startSetup()}>{isLoading ? 'One moment…' : 'Start'}</Button></>,
+        scan: <Button className="min-h-11" onClick={() => { setError(null); setStep('verify'); }}>Continue</Button>,
+        verify: <><Button variant="secondary" className="min-h-11" disabled={isLoading} onClick={() => setStep('scan')}>Back</Button><Button type="submit" form={form} className="min-h-11" disabled={isLoading || verificationCode.length !== 6}>{isLoading ? 'Checking…' : 'Turn on'}</Button></>,
+        complete: <Button className="min-h-11" onClick={completeSetup}>Done</Button>,
+    }[step];
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center">
-            {/* Backdrop */}
-            <div
-                className="absolute inset-0 bg-black/50 dark:bg-black/70"
-                onClick={handleClose}
-            />
-
-            {/* Modal */}
-            <div
-                className="relative w-full max-w-lg mx-4 bg-white dark:bg-surface-900 rounded-xl shadow-xl max-h-[90vh] overflow-y-auto"
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="two-factor-setup-title"
-            >
-                {/* Header */}
-                <div className="flex items-center justify-between p-6 border-b border-surface-200 dark:border-surface-700">
-                    <div className="flex items-center gap-3">
-                        <div className="p-2 bg-green-100 dark:bg-green-900/30 rounded-lg">
-                            <Shield className="w-5 h-5 text-green-600 dark:text-green-400" />
-                        </div>
-                        <h2 id="two-factor-setup-title" className="text-lg font-semibold text-surface-900 dark:text-surface-100">
-                            Setup Two-Factor Authentication
-                        </h2>
+        <Modal open={isOpen} onClose={step === 'complete' ? completeSetup : handleClose} title="Second step at sign-in" footer={footer}>
+            <div className="space-y-4 text-sm text-pb-text">
+                {step === 'intro' && <>
+                    <p>After your password, PowerBase asks for a code from an app on your phone. Someone who knows your password still cannot get in.</p>
+                    <p className="text-pb-muted">You need an authenticator app, such as Google Authenticator, Authy or your password manager.</p>
+                </>}
+                {step === 'scan' && <>
+                    <p>Open your authenticator app and scan this code.</p>
+                    {/* A QR code needs a light background in both themes */}
+                    <div className="mx-auto w-fit rounded-xl bg-honest-starlight p-4"><img src={qrCode} alt="QR code for your authenticator app" className="h-48 w-48" /></div>
+                    <div>
+                        <p className="mb-1 text-pb-muted">You cannot scan? Type this key into the app:</p>
+                        <code className="block select-all break-all rounded-xl border border-pb-border bg-pb-raised/50 px-3 py-2">{secret}</code>
                     </div>
-                    {step !== 'complete' && (
-                        <button
-                            onClick={handleClose}
-                            disabled={isLoading}
-                            aria-label="Close two-factor authentication setup"
-                            className="p-2 text-surface-500 hover:text-surface-700 dark:text-surface-400 dark:hover:text-surface-200 hover:bg-surface-100 dark:hover:bg-surface-800 rounded-lg transition-colors"
-                        >
-                            <X className="w-5 h-5" />
-                        </button>
-                    )}
-                </div>
-
-                {/* Content */}
-                <div className="p-6">
-                    {/* Error message */}
-                    {error && (
-                        <div className="mb-6 p-4 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 rounded-lg flex items-center gap-3">
-                            <AlertCircle className="w-5 h-5 flex-shrink-0" />
-                            <span>{error}</span>
-                        </div>
-                    )}
-
-                    {/* Step: Intro */}
-                    {step === 'intro' && (
-                        <div className="space-y-6">
-                            <div className="text-center">
-                                <div className="w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
-                                    <Shield className="w-8 h-8 text-green-600 dark:text-green-400" />
-                                </div>
-                                <h3 className="text-lg font-medium text-surface-900 dark:text-surface-100 mb-2">
-                                    Add an Extra Layer of Security
-                                </h3>
-                                <p className="text-surface-500 dark:text-surface-400">
-                                    Two-factor authentication adds an additional layer of security to your account
-                                    by requiring a code from your authenticator app when you sign in.
-                                </p>
-                            </div>
-
-                            <div className="bg-surface-50 dark:bg-surface-800 rounded-lg p-4">
-                                <h4 className="font-medium text-surface-900 dark:text-surface-100 mb-2">
-                                    You'll need:
-                                </h4>
-                                <ul className="space-y-2 text-sm text-surface-600 dark:text-surface-400">
-                                    <li className="flex items-center gap-2">
-                                        <Check className="w-4 h-4 text-green-500" />
-                                        An authenticator app (Google Authenticator, Authy, etc.)
-                                    </li>
-                                    <li className="flex items-center gap-2">
-                                        <Check className="w-4 h-4 text-green-500" />
-                                        Your phone nearby to scan a QR code
-                                    </li>
-                                </ul>
-                            </div>
-
-                            <button
-                                onClick={startSetup}
-                                disabled={isLoading}
-                                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 transition-colors disabled:opacity-50"
-                            >
-                                {isLoading ? (
-                                    <>
-                                        <Loader2 className="w-5 h-5 animate-spin" />
-                                        <span>Setting up...</span>
-                                    </>
-                                ) : (
-                                    <span>Get Started</span>
-                                )}
-                            </button>
-                        </div>
-                    )}
-
-                    {/* Step: Scan QR Code */}
-                    {step === 'scan' && (
-                        <div className="space-y-6">
-                            <div className="text-center">
-                                <h3 className="text-lg font-medium text-surface-900 dark:text-surface-100 mb-2">
-                                    Scan QR Code
-                                </h3>
-                                <p className="text-surface-500 dark:text-surface-400 text-sm">
-                                    Open your authenticator app and scan this QR code
-                                </p>
-                            </div>
-
-                            {/* QR Code */}
-                            <div className="flex justify-center">
-                                <div className="p-4 bg-white rounded-lg border border-surface-200 dark:border-surface-700">
-                                    <img
-                                        src={qrCode}
-                                        alt="QR Code"
-                                        className="w-48 h-48"
-                                    />
-                                </div>
-                            </div>
-
-                            {/* Manual entry option */}
-                            <div className="bg-surface-50 dark:bg-surface-800 rounded-lg p-4">
-                                <p className="text-xs text-surface-500 dark:text-surface-400 mb-2">
-                                    Can't scan? Enter this code manually:
-                                </p>
-                                <code className="block px-3 py-2 bg-white dark:bg-surface-900 border border-surface-200 dark:border-surface-700 rounded text-sm font-mono break-all">
-                                    {secret}
-                                </code>
-                            </div>
-
-                            <button
-                                onClick={() => setStep('verify')}
-                                className="w-full px-4 py-3 bg-primary-600 text-white rounded-lg font-medium hover:bg-primary-700 transition-colors"
-                            >
-                                Continue
-                            </button>
-                        </div>
-                    )}
-
-                    {/* Step: Verify Code */}
-                    {step === 'verify' && (
-                        <div className="space-y-6">
-                            <div className="text-center">
-                                <h3 className="text-lg font-medium text-surface-900 dark:text-surface-100 mb-2">
-                                    Enter Verification Code
-                                </h3>
-                                <p className="text-surface-500 dark:text-surface-400 text-sm">
-                                    Enter the 6-digit code from your authenticator app
-                                </p>
-                            </div>
-
-                            <div>
-                                <input
-                                    type="text"
-                                    aria-label="Six-digit authenticator code"
-                                    inputMode="numeric"
-                                    autoComplete="one-time-code"
-                                    value={verificationCode}
-                                    onChange={(e) => {
-                                        const value = e.target.value.replace(/\D/g, '').slice(0, 6);
-                                        setVerificationCode(value);
-                                    }}
-                                    placeholder="000000"
-                                    className="input text-center text-2xl tracking-widest font-mono"
-                                    maxLength={6}
-                                    autoFocus
-                                />
-                            </div>
-
-                            <div className="flex gap-3">
-                                <button
-                                    onClick={() => setStep('scan')}
-                                    className="flex-1 px-4 py-3 border border-surface-300 dark:border-surface-600 text-surface-700 dark:text-surface-300 rounded-lg font-medium hover:bg-surface-50 dark:hover:bg-surface-800 transition-colors"
-                                >
-                                    Back
-                                </button>
-                                <button
-                                    onClick={verifyCode}
-                                    disabled={isLoading || verificationCode.length !== 6}
-                                    className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-primary-600 text-white rounded-lg font-medium hover:bg-primary-700 transition-colors disabled:opacity-50"
-                                >
-                                    {isLoading ? (
-                                        <>
-                                            <Loader2 className="w-5 h-5 animate-spin" />
-                                            <span>Verifying...</span>
-                                        </>
-                                    ) : (
-                                        <span>Verify</span>
-                                    )}
-                                </button>
-                            </div>
-                        </div>
-                    )}
-
-                    {/* Step: Complete */}
-                    {step === 'complete' && (
-                        <div className="space-y-6">
-                            <div className="text-center">
-                                <div className="w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
-                                    <CheckCircle className="w-8 h-8 text-green-600 dark:text-green-400" />
-                                </div>
-                                <h3 className="text-lg font-medium text-surface-900 dark:text-surface-100 mb-2">
-                                    Two-Factor Authentication Enabled
-                                </h3>
-                                <p className="text-surface-500 dark:text-surface-400 text-sm">
-                                    Future sign-ins require a code from your authenticator app. Keep access to the app and contact an administrator if you lose your device.
-                                </p>
-                            </div>
-
-                            <button
-                                onClick={completeSetup}
-                                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 transition-colors"
-                            >
-                                <Check className="w-5 h-5" />
-                                <span>Done</span>
-                            </button>
-                        </div>
-                    )}
-                </div>
+                </>}
+                {step === 'verify' && (
+                    <form id={form} onSubmit={event => { event.preventDefault(); void verifyCode(); }}>
+                        <label className="block">Six digits from your authenticator app
+                            <input type="text" inputMode="numeric" autoComplete="one-time-code" autoFocus maxLength={6} placeholder="000000" value={verificationCode}
+                                onChange={event => setVerificationCode(event.target.value.replace(/\D/g, '').slice(0, 6))} className="input mt-2 min-h-11 text-center text-2xl tracking-widest num" />
+                        </label>
+                    </form>
+                )}
+                {step === 'complete' && <p role="status" className="flex items-start gap-3"><ShieldCheck className="h-6 w-6 shrink-0 text-success" aria-hidden="true" />It is on. From now on you need a code from your app to sign in. If you lose your phone, write to an admin.</p>}
+                {error && <p role="alert" className="text-danger">{error}</p>}
             </div>
-        </div>
+        </Modal>
     );
 }

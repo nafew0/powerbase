@@ -104,7 +104,7 @@ Load from Google Fonts in `index.html`: Bodoni Moda (500, 600), Inter (400, 500,
 | Page title (`h1`) | Bodoni Moda 500, −0.015em | `text-2xl` (24px) | One per page |
 | Section title (`h2`) | Bodoni Moda 500 | `text-lg` (18px); `text-xl` (20px) for a page's main sections | Section titles, dashboard card titles |
 | Card title (`h3`) | Inter 600 | `text-lg` (18px) or `text-base` (16px) | Card titles in lists |
-| Body | Inter 400 | `text-sm` (14px); `text-base` (16px) for long reading such as a post on its own page | Posts, descriptions |
+| Body | Inter 400 | `text-sm` (14px) for descriptions, comments and chat; `text-base` (16px) for the text of a post, as in Roost | Posts, descriptions |
 | Small | Inter 400 | `text-xs` (12px) | Times, helper text |
 | Eyebrow | Archivo Narrow 600, CAPS, +0.18em | `text-xs` (12px) | Labels above titles ("THIS WEEK") |
 | Button | Archivo Narrow 600, CAPS, +0.06em | `text-sm` (14px); `text-base` for the large size | All buttons |
@@ -150,7 +150,16 @@ Opus builds these in `src/ui/` (plain components) and `src/game/` (reward and mo
 | `Tabs`, `Sheet`, `Modal`, `Toast`, `BottomTabBar`, `TopBar`, `SideNav` | Shell pieces. |
 | `CelebrationOverlay`, `Confetti`, `CoinBurst`, `PointsToast`, `BadgeReveal`, `PodiumReveal` | The reward layer (section 7). |
 
-**Questions and messages.** Never use `window.confirm()` or `window.alert()`. `if (!await askFirst({ title, text, action, danger })) return;` asks in a dialog, and `tell('Saved.')` or `tell('That was not saved.', { bad: true })` shows a short message. Both come from `@/ui` and work anywhere; `DialogHost` in `App.tsx` draws them.
+**Posts and chat** (P9).
+
+- A post card has one row of actions: React, comments, and who reacted at the end. The time and the title lead to the post's page. There the title is the page title and the comments are open.
+- Pinned and welcome posts are one line each in a "Pinned" card above the feed, so new posts stay near the top.
+- Reactions use the palette: like gold, love `nebula-rose`, fire `amber`, clap `gold-frontier`, think `nebula-glow`, haha `success`. The word beside the icon stays `pb-text`.
+- Chat bubbles: mine `pb-accent` at 15% with a gold edge, theirs `pb-surface` with a border. Never a gold fill, because a long chat would be more than 10% gold (§2.2). One time under messages that stand together, and Sending, Sent or Read under my newest one.
+- On a phone an open chat takes the whole screen, and the field stays above the keyboard.
+- `MoreMenu` (`src/features/moderation`) is the three dots everywhere: arrow keys, Escape, and it opens upwards when there is no room. `Lightbox` (`src/components/common`) shows photos on `void-deep` in both themes.
+
+**Questions and messages.** Never use `window.confirm()` or `window.alert()`. `if (!await askFirst({ title, text, action, danger })) return;` asks in a dialog, and `tell('Saved.')` or `tell('That was not saved.', { bad: true })` shows a short message. Both come from `@/ui` and work anywhere; `DialogHost` in `App.tsx` draws them. `Modal` stands in `<body>`, so it also works inside a card that moves, and Escape closes only the newest dialog.
 
 A dev-only page at `/design-kit` shows every component and lets you fire every celebration. Check it before building a screen. Import components from `@/ui` and the reward API from `@/game`.
 

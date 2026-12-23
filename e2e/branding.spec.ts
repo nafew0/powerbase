@@ -4,7 +4,7 @@ import { createPrimaryPalette } from '../src/lib/branding';
 test('dark selected controls preserve opacity with saved brand colors', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('theme-preference', 'dark'));
     await page.goto('/login');
-    await expect(page.getByRole('heading', { name: /welcome back/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Sign in to PowerBase' })).toBeVisible();
     for (const hex of ['#0ea5e9', '#ed2345']) {
         const palette = createPrimaryPalette(hex)!;
         await page.evaluate(palette => {

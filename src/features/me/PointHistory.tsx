@@ -12,7 +12,7 @@ const ICON: Record<LineKind, LucideIcon> = {
 const PAGE = 12;
 
 /** Every point, with its reason. New rows appear by themselves when `version` changes. */
-export function PointHistory({ userId, version, onReport }: { userId: string; version: unknown; onReport: () => void }) {
+export function PointHistory({ userId, version, onReport }: { userId: string; version: unknown; /** Leave it out where the button makes no sense. */ onReport?: () => void }) {
     const [rows, setRows] = useState<Activity[] | null>(null);
     const [more, setMore] = useState(false);
     const [state, setState] = useState<'idle' | 'loading' | 'failed'>('idle');
@@ -47,7 +47,7 @@ export function PointHistory({ userId, version, onReport }: { userId: string; ve
         <Card className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-lg text-pb-text">Point history</h2>
-                <Button variant="ghost" size="sm" className="min-h-11" onClick={onReport}>Points look wrong?</Button>
+                {onReport && <Button variant="ghost" size="sm" className="min-h-11" onClick={onReport}>Points look wrong?</Button>}
             </div>
             {!rows && state !== 'failed' && <div className="space-y-3">{[1, 2, 3, 4, 5].map(n => <Skeleton key={n} className="h-10 w-full" />)}</div>}
             {rows?.length === 0 && <p className="text-sm text-pb-muted">Nothing here yet. A post earns 5 points, a comment 3.</p>}

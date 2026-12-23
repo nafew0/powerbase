@@ -1,6 +1,6 @@
 import { PB_FEATURES } from '@/config/features';
 import { APP_CONFIG } from '@/config/app';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { updateProfile, isUsernameAvailable, isValidUsername } from '@/services/profile';
@@ -15,23 +15,8 @@ import { subscriptionService } from '@/services/subscription';
 import ChangePasswordModal from '@/components/settings/ChangePasswordModal';
 import TwoFactorSetupModal from '@/components/settings/TwoFactorSetupModal';
 import TwoFactorDisableModal from '@/components/settings/TwoFactorDisableModal';
-import {
-    User,
-    AtSign,
-    Loader2,
-    Check,
-    X,
-    AlertCircle,
-    Settings as SettingsIcon,
-    CreditCard,
-    Shield,
-    Ban,
-    Bell,
-    ShieldCheck,
-    ShieldOff,
-    ImageIcon,
-    Trash2,
-} from 'lucide-react';
+import { Ban, Bell, Check, CreditCard, ImageIcon, Shield, User } from 'lucide-react';
+import { Button, Card, Skeleton, tell } from '@/ui';
 
 type SettingsTab = 'profile' | 'account' | 'privacy' | 'subscription' | 'notifications';
 
@@ -65,10 +50,10 @@ export default function Settings() {
     const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
     const [coverUrl, setCoverUrl] = useState<string | null>(null);
     const [isCoverUploading, setIsCoverUploading] = useState(false);
+    const coverInput = useRef<HTMLInputElement>(null);
 
     // UI state
     const [isLoading, setIsLoading] = useState(false);
-    const [isSaved, setIsSaved] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [usernameStatus, setUsernameStatus] = useState<'idle' | 'checking' | 'available' | 'taken' | 'invalid'>('idle');
 
@@ -154,25 +139,20 @@ export default function Settings() {
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
         setFormData((prev) => ({ ...prev, [name]: value }));
-        setIsSaved(false);
     };
 
     const handleAvatarUpload = async (url: string) => {
+        if (!user) return;
+        // Saved at once. AvatarUpload shows what went wrong.
+        await updateProfile(user.id, { avatar_url: url });
         setAvatarUrl(url);
-
-        // Update profile immediately
-        if (user) {
-            try {
-                await updateProfile(user.id, { avatar_url: url });
-                await refreshProfile();
-            } catch (err) {
-                console.error('Failed to update avatar:', err);
-            }
-        }
+        await refreshProfile();
+        tell('Your new photo is saved.');
     };
 
     const handleCoverUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
+        e.target.value = '';
         if (!file || !user) return;
 
         setIsCoverUploading(true);
@@ -183,7 +163,7 @@ export default function Settings() {
             await refreshProfile();
         } catch (err) {
             console.error('Failed to upload cover photo:', err);
-            setError(err instanceof Error ? err.message : 'Failed to upload cover photo');
+            tell(err instanceof Error ? err.message : 'The cover photo was not saved. Please try again.', { bad: true });
         } finally {
             setIsCoverUploading(false);
         }
@@ -198,6 +178,7 @@ export default function Settings() {
             await refreshProfile();
         } catch (err) {
             console.error('Failed to remove cover photo:', err);
+            tell('The cover photo was not removed. Please try again.', { bad: true });
         } finally {
             setIsCoverUploading(false);
         }
@@ -211,17 +192,17 @@ export default function Settings() {
 
         // Validate
         if (!formData.display_name.trim()) {
-            setError('Display name is required');
+            setError('Enter your name.');
             return;
         }
 
         if (!isValidUsername(formData.username)) {
-            setError('Username must be 3-30 characters, letters, numbers, underscores, or hyphens only');
+            setError('A username has 3 to 30 characters: letters, numbers, _ and -.');
             return;
         }
 
         if (usernameStatus === 'taken') {
-            setError('Username is already taken');
+            setError('This username is taken. Choose another one.');
             return;
         }
 
@@ -234,353 +215,117 @@ export default function Settings() {
             });
 
             await refreshProfile();
-            setIsSaved(true);
-
-            // Clear saved indicator after 3 seconds
-            setTimeout(() => setIsSaved(false), 3000);
+            tell('Saved.');
         } catch (err) {
-            setError(err instanceof Error ? err.message : 'Failed to update profile');
+            setError(err instanceof Error ? err.message : 'This was not saved. Please try again.');
         } finally {
             setIsLoading(false);
         }
     };
 
     if (!user || !profile) {
-        return (
-            <div className="min-h-[60vh] flex items-center justify-center">
-                <Loader2 className="w-8 h-8 animate-spin text-primary-600" />
-            </div>
-        );
+        return <div role="status" aria-label="Loading your settings" className="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8"><Skeleton className="h-8 w-40" /><Skeleton className="h-96 w-full" rounded="rounded-2xl" /></div>;
     }
 
+    const usernameHint = {
+        idle: '3 to 30 characters: letters, numbers, _ and -.',
+        checking: 'Checking…',
+        available: 'This username is free.',
+        taken: 'This username is taken.',
+        invalid: '3 to 30 characters: letters, numbers, _ and -.',
+    }[usernameStatus];
+    const usernameBad = usernameStatus === 'taken' || usernameStatus === 'invalid';
+
     return (
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-            {/* Header */}
-            <div className="mb-8">
-                <h1 className="text-2xl font-bold text-surface-900 dark:text-surface-100 flex items-center gap-3">
-                    <SettingsIcon className="w-7 h-7 text-primary-600" />
-                    Settings
-                </h1>
-                <p className="text-surface-500 dark:text-surface-400 mt-1">
-                    Manage your account settings and preferences
-                </p>
-            </div>
+        <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+            <h1 className="mb-4 text-2xl text-pb-text lg:mb-6">Settings</h1>
 
-            {APP_CONFIG.demo.enabled && <p className="mb-6 text-sm text-surface-600 dark:text-surface-300">Settings are read-only in this shared demo. Explore the tabs to preview profile, security, and notification options.</p>}
+            {APP_CONFIG.demo.enabled && <p className="mb-6 text-sm text-pb-muted">Settings are read-only in this shared demo.</p>}
 
-            {/* Main Layout */}
-            <div className="flex flex-col lg:flex-row gap-8">
-                {/* Sidebar Navigation */}
-                <div className="lg:w-56 flex-shrink-0">
-                    <nav className="lg:sticky lg:top-6 space-y-1">
-                        {TABS.filter(tab => PB_FEATURES.payments || tab.id !== 'subscription').map((tab) => {
-                            const Icon = tab.icon;
-                            const isActive = activeTab === tab.id;
-                            return (
-                                <button
-                                    key={tab.id}
-                                    onClick={() => setActiveTab(tab.id)}
-                                    className={`
-                                        w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium transition-colors
-                                        ${isActive
-                                            ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400'
-                                            : 'text-surface-600 dark:text-surface-400 hover:bg-surface-100 dark:hover:bg-surface-800'
-                                        }
-                                    `}
-                                >
-                                    <Icon className="w-5 h-5" />
-                                    {tab.label}
-                                </button>
-                            );
-                        })}
-                    </nav>
-                </div>
+            <div className="flex flex-col gap-4 lg:flex-row lg:gap-8">
+                <nav aria-label="Settings" className="flex shrink-0 gap-1 lg:w-52 lg:flex-col lg:self-start">
+                    {TABS.filter(tab => PB_FEATURES.payments || tab.id !== 'subscription').map(tab => {
+                        const Icon = tab.icon;
+                        const isActive = activeTab === tab.id;
+                        return (
+                            <button key={tab.id} type="button" aria-current={isActive ? 'page' : undefined} onClick={() => setActiveTab(tab.id)}
+                                className={`flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl border px-1 text-xs font-medium transition-colors sm:min-h-11 sm:flex-row sm:gap-2 sm:text-sm lg:w-full lg:flex-none lg:justify-start lg:gap-3 lg:px-3 ${isActive ? 'border-pb-accent/50 bg-pb-accent/10 text-pb-accent-text' : 'border-transparent text-pb-muted hover:bg-pb-raised/60 hover:text-pb-text'}`}>
+                                <Icon className="h-4 w-4 lg:h-5 lg:w-5" aria-hidden="true" />{tab.label}
+                            </button>
+                        );
+                    })}
+                </nav>
 
-                {/* Content Area */}
-                <fieldset disabled={APP_CONFIG.demo.enabled} className="flex-1 min-w-0 m-0 border-0 p-0">
-                    {/* Profile Tab */}
+                <fieldset disabled={APP_CONFIG.demo.enabled} className="m-0 min-w-0 max-w-2xl flex-1 border-0 p-0">
                     {activeTab === 'profile' && (
-                        <div className="card shadow-none p-6 sm:p-8">
-                            <h2 className="text-lg font-semibold text-surface-900 dark:text-surface-100 mb-6">
-                                Profile Information
-                            </h2>
-
-                            {/* Cover Photo */}
-                            <div className="mb-8 pb-8 border-b border-surface-200 dark:border-surface-700">
-                                <h3 className="font-medium text-surface-900 dark:text-surface-100 mb-3">
-                                    Cover Photo
-                                </h3>
-                                <div className="relative w-full h-48 rounded-xl overflow-hidden bg-gradient-to-br from-primary-400 to-primary-600">
-                                    {coverUrl && (
-                                        <img
-                                            src={coverUrl}
-                                            alt="Cover"
-                                            className="w-full h-full object-cover"
-                                        />
-                                    )}
-                                    {isCoverUploading && (
-                                        <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-                                            <Loader2 className="w-8 h-8 animate-spin text-white" />
+                        <div className="space-y-4">
+                            <Card className="space-y-6">
+                                <h2 className="text-lg text-pb-text">Photo and name</h2>
+                                <AvatarUpload currentUrl={avatarUrl} displayName={formData.display_name} userId={user.id} onUpload={handleAvatarUpload} size="xl" />
+                                <form onSubmit={handleSubmit} className="space-y-4">
+                                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                        <div>
+                                            <label htmlFor="display_name" className="label">Your name</label>
+                                            <input id="display_name" name="display_name" type="text" value={formData.display_name} onChange={handleChange} required maxLength={100} autoComplete="name" className="input min-h-11" />
                                         </div>
-                                    )}
-                                    <div className="absolute bottom-3 right-3 flex gap-2">
-                                        <label className="cursor-pointer inline-flex items-center gap-2 px-3 py-1.5 bg-white/90 dark:bg-surface-800/90 text-surface-700 dark:text-surface-200 text-sm font-medium rounded-lg hover:bg-white dark:hover:bg-surface-800 transition-colors">
-                                            <ImageIcon className="w-4 h-4" />
-                                            <span>{coverUrl ? 'Change' : 'Upload'}</span>
-                                            <input
-                                                type="file"
-                                                accept="image/jpeg,image/png,image/gif,image/webp"
-                                                className="hidden"
-                                                onChange={handleCoverUpload}
-                                                disabled={isCoverUploading}
-                                            />
-                                        </label>
-                                        {coverUrl && (
-                                            <button
-                                                onClick={handleRemoveCover}
-                                                disabled={isCoverUploading}
-                                                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-red-500/90 text-white text-sm font-medium rounded-lg hover:bg-red-600 transition-colors"
-                                            >
-                                                <Trash2 className="w-4 h-4" />
-                                                <span>Remove</span>
-                                            </button>
-                                        )}
+                                        <div>
+                                            <label htmlFor="username" className="label">Username</label>
+                                            <input id="username" name="username" type="text" value={formData.username} onChange={handleChange} required pattern="^[a-zA-Z0-9_\-]+$" maxLength={30} autoCapitalize="none" autoCorrect="off"
+                                                aria-invalid={usernameBad} aria-describedby="username-hint" className={`${usernameBad ? 'input-error' : 'input'} min-h-11`} />
+                                            <p id="username-hint" aria-live="polite" className={`mt-1 text-xs ${usernameBad ? 'text-danger' : usernameStatus === 'available' ? 'text-success' : 'text-pb-muted'}`}>{usernameHint}</p>
+                                        </div>
                                     </div>
-                                </div>
-                                <p className="text-sm text-surface-500 dark:text-surface-400 mt-2">
-                                    Recommended size: 1200x400px. JPG, PNG, GIF or WebP.
-                                </p>
-                            </div>
-
-                            {/* Avatar */}
-                            <div className="flex items-center gap-6 mb-8 pb-8 border-b border-surface-200 dark:border-surface-700">
-                                <AvatarUpload
-                                    currentUrl={avatarUrl}
-                                    displayName={formData.display_name}
-                                    userId={user.id}
-                                    onUpload={handleAvatarUpload}
-                                    size="xl"
-                                />
+                                    {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+                                    <div className="flex flex-wrap items-center justify-between gap-3">
+                                        {/* The bio, areas and links live on the business profile (P4) */}
+                                        <p className="text-sm text-pb-muted">Your trade, areas and links are on <Link to={`/profile/${profile.username}`} className="text-pb-accent-text underline underline-offset-2">your profile</Link>.</p>
+                                        <Button type="submit" className="min-h-11 px-6" disabled={isLoading || usernameBad || usernameStatus === 'checking'}>{isLoading ? 'Saving…' : 'Save'}</Button>
+                                    </div>
+                                </form>
+                            </Card>
+                            <Card className="space-y-4">
                                 <div>
-                                    <h3 className="font-medium text-surface-900 dark:text-surface-100">
-                                        Profile Photo
-                                    </h3>
-                                    <p className="text-sm text-surface-500 dark:text-surface-400 mt-1">
-                                        Click to upload a new photo. JPG, PNG or GIF, max 5MB.
-                                    </p>
+                                    <h2 className="text-lg text-pb-text">Cover photo</h2>
+                                    <p className="mt-1 text-sm text-pb-muted">It stands at the top of your profile. Wide photos fit best, about 1200 by 400.</p>
                                 </div>
-                            </div>
-
-                            {/* Form */}
-                            <form onSubmit={handleSubmit} className="space-y-6">
-                                {/* Error message */}
-                                {error && (
-                                    <div className="p-3 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 rounded-lg text-sm flex items-center gap-2">
-                                        <AlertCircle className="w-4 h-4 flex-shrink-0" />
-                                        <span>{error}</span>
-                                    </div>
-                                )}
-
-                                {/* Success message */}
-                                {isSaved && (
-                                    <div className="p-3 bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-800 text-green-700 dark:text-green-400 rounded-lg text-sm flex items-center gap-2">
-                                        <Check className="w-4 h-4" />
-                                        <span>Profile saved successfully!</span>
-                                    </div>
-                                )}
-
-                                {/* Two column layout for name fields */}
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                                    {/* Display Name */}
-                                    <div>
-                                        <label htmlFor="display_name" className="label">
-                                            Display Name
-                                        </label>
-                                        <div className="relative">
-                                            <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-surface-400" />
-                                            <input
-                                                id="display_name"
-                                                name="display_name"
-                                                type="text"
-                                                value={formData.display_name}
-                                                onChange={handleChange}
-                                                placeholder="Your name"
-                                                required
-                                                maxLength={100}
-                                                className="input pl-10"
-                                            />
-                                        </div>
-                                    </div>
-
-                                    {/* Username */}
-                                    <div>
-                                        <label htmlFor="username" className="label">
-                                            Username
-                                        </label>
-                                        <div className="relative">
-                                            <AtSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-surface-400" />
-                                            <input
-                                                id="username"
-                                                name="username"
-                                                type="text"
-                                                value={formData.username}
-                                                onChange={handleChange}
-                                                placeholder="username"
-                                                required
-                                                pattern="^[a-zA-Z0-9_\-]+$"
-                                                maxLength={30}
-                                                className="input pl-10 pr-10"
-                                            />
-                                            {/* Username status indicator */}
-                                            <div className="absolute right-3 top-1/2 -translate-y-1/2">
-                                                {usernameStatus === 'checking' && (
-                                                    <Loader2 className="w-4 h-4 animate-spin text-surface-400" />
-                                                )}
-                                                {usernameStatus === 'available' && (
-                                                    <Check className="w-4 h-4 text-green-500" />
-                                                )}
-                                                {usernameStatus === 'taken' && (
-                                                    <X className="w-4 h-4 text-red-500" />
-                                                )}
-                                                {usernameStatus === 'invalid' && (
-                                                    <AlertCircle className="w-4 h-4 text-yellow-500" />
-                                                )}
-                                            </div>
-                                        </div>
-                                        <p className="text-xs text-surface-400 dark:text-surface-500 mt-1">
-                                            3-30 characters. Letters, numbers, underscores, and hyphens only.
-                                        </p>
-                                    </div>
+                                <div className={`relative h-36 overflow-hidden rounded-xl border border-pb-border ${coverUrl ? '' : 'dark pb-sky'}`}>
+                                    {coverUrl ? <img src={coverUrl} alt="Your cover" className="h-full w-full object-cover" /> : <span className="pb-stars absolute inset-0" aria-hidden="true" />}
+                                    {isCoverUploading && <span className="absolute inset-0 flex items-center justify-center bg-honest-void-deep/60 text-sm text-honest-starlight" role="status">Saving…</span>}
                                 </div>
-
-                                {/* The bio, areas and links live on the business profile (P4) */}
-                                <p className="text-sm text-pb-muted">
-                                    Your trade, bio, areas and links are on{' '}
-                                    <Link to={`/profile/${profile.username}`} className="text-pb-accent-text underline underline-offset-2">your profile</Link>.
-                                </p>
-
-                                {/* Submit */}
-                                <div className="pt-4 flex justify-end">
-                                    <button
-                                        type="submit"
-                                        disabled={isLoading || usernameStatus === 'taken' || usernameStatus === 'checking'}
-                                        className="btn-primary px-8 py-2.5"
-                                    >
-                                        {isLoading ? (
-                                            <>
-                                                <Loader2 className="w-4 h-4 animate-spin" />
-                                                <span>Saving...</span>
-                                            </>
-                                        ) : (
-                                            <span>Save Changes</span>
-                                        )}
-                                    </button>
+                                <div className="flex flex-wrap gap-2">
+                                    <input ref={coverInput} type="file" accept="image/jpeg,image/png,image/gif,image/webp" className="hidden" aria-label="Cover photo" onChange={handleCoverUpload} />
+                                    <Button variant="secondary" className="min-h-11" disabled={isCoverUploading} onClick={() => coverInput.current?.click()}><ImageIcon className="h-4 w-4" aria-hidden="true" />{coverUrl ? 'Change cover' : 'Add a cover'}</Button>
+                                    {coverUrl && <Button variant="ghost" className="min-h-11" disabled={isCoverUploading} onClick={() => void handleRemoveCover()}>Remove</Button>}
                                 </div>
-                            </form>
+                            </Card>
                         </div>
                     )}
 
-                    {/* Account Tab */}
                     {activeTab === 'account' && (
-                        <div className="space-y-6">
-                            {/* Email Section */}
-                            <div className="card shadow-none p-6 sm:p-8">
-                                <h2 className="text-lg font-semibold text-surface-900 dark:text-surface-100 mb-6">
-                                    Email Address
-                                </h2>
-                                <div>
-                                    <label className="label">Email</label>
-                                    <input
-                                        type="email"
-                                        value={user.email || ''}
-                                        disabled
-                                        className="input bg-surface-50 dark:bg-surface-800 text-surface-500 dark:text-surface-400 cursor-not-allowed"
-                                    />
-                                    <p className="text-sm text-surface-500 dark:text-surface-400 mt-2">
-                                        Contact support to change your email address.
-                                    </p>
+                        <div className="space-y-4">
+                            <Card>
+                                <h2 className="text-lg text-pb-text">Email address</h2>
+                                <p className="mt-2 break-words text-sm font-medium text-pb-text">{user.email}</p>
+                                <p className="mt-1 text-sm text-pb-muted">Write to an admin to change it.</p>
+                            </Card>
+                            <Card className="space-y-4">
+                                <h2 className="text-lg text-pb-text">Sign-in</h2>
+                                <div className="flex flex-wrap items-center justify-between gap-3">
+                                    <div className="min-w-0"><h3 className="text-sm font-medium text-pb-text">Password</h3><p className="text-sm text-pb-muted">Use one you use nowhere else.</p></div>
+                                    <Button variant="secondary" className="min-h-11" onClick={() => setIsChangePasswordModalOpen(true)}>Change password</Button>
                                 </div>
-                            </div>
-
-                            {/* Security Section */}
-                            <div className="card shadow-none p-6 sm:p-8">
-                                <h2 className="text-lg font-semibold text-surface-900 dark:text-surface-100 mb-6">
-                                    Security
-                                </h2>
-                                <div className="space-y-4">
-                                    <div className="flex items-center justify-between p-4 bg-surface-50 dark:bg-surface-800 rounded-lg">
-                                        <div>
-                                            <h3 className="font-medium text-surface-900 dark:text-surface-100">
-                                                Password
-                                            </h3>
-                                            <p className="text-sm text-surface-500 dark:text-surface-400">
-                                                Keep your account secure with a strong password
-                                            </p>
-                                        </div>
-                                        <button
-                                            onClick={() => setIsChangePasswordModalOpen(true)}
-                                            className="btn-secondary px-4 py-2 text-sm"
-                                        >
-                                            Change Password
-                                        </button>
-                                    </div>
-                                    <div className="flex items-center justify-between p-4 bg-surface-50 dark:bg-surface-800 rounded-lg">
-                                        <div className="flex items-center gap-3">
-                                            {is2FAEnabled ? (
-                                                <div className="p-2 bg-green-100 dark:bg-green-900/30 rounded-lg">
-                                                    <ShieldCheck className="w-5 h-5 text-green-600 dark:text-green-400" />
-                                                </div>
-                                            ) : (
-                                                <div className="p-2 bg-surface-200 dark:bg-surface-700 rounded-lg">
-                                                    <ShieldOff className="w-5 h-5 text-surface-500 dark:text-surface-400" />
-                                                </div>
-                                            )}
-                                            <div>
-                                                <h3 className="font-medium text-surface-900 dark:text-surface-100">
-                                                    Two-Factor Authentication
-                                                </h3>
-                                                <p className="text-sm text-surface-500 dark:text-surface-400">
-                                                    {is2FAEnabled
-                                                        ? 'Your account is protected with 2FA'
-                                                        : 'Add an extra layer of security to your account'
-                                                    }
-                                                </p>
-                                            </div>
-                                        </div>
-                                        {is2FALoading ? (
-                                            <Loader2 className="w-5 h-5 animate-spin text-surface-400" />
-                                        ) : is2FAEnabled ? (
-                                            <button
-                                                onClick={() => setIs2FADisableModalOpen(true)}
-                                                className="px-4 py-2 text-sm font-medium text-red-600 dark:text-red-400 border border-red-300 dark:border-red-800 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
-                                            >
-                                                Disable 2FA
-                                            </button>
-                                        ) : (
-                                            <button
-                                                onClick={() => setIs2FASetupModalOpen(true)}
-                                                className="px-4 py-2 text-sm font-medium text-green-600 dark:text-green-400 border border-green-300 dark:border-green-800 rounded-lg hover:bg-green-50 dark:hover:bg-green-900/20 transition-colors"
-                                            >
-                                                Enable 2FA
-                                            </button>
-                                        )}
-                                    </div>
+                                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-pb-border pt-4">
+                                    <div className="min-w-0"><h3 className="text-sm font-medium text-pb-text">Second step</h3><p className="text-sm text-pb-muted">{is2FAEnabled ? 'On. You sign in with a code from your phone.' : 'Off. Add a code from your phone to your password.'}</p></div>
+                                    {is2FALoading ? <Skeleton className="h-11 w-28" rounded="rounded-xl" />
+                                        : is2FAEnabled ? <Button variant="ghost" className="min-h-11" onClick={() => setIs2FADisableModalOpen(true)}>Turn off</Button>
+                                            : <Button variant="secondary" className="min-h-11" onClick={() => setIs2FASetupModalOpen(true)}>Turn on</Button>}
                                 </div>
-                            </div>
-
-                            {/* Danger Zone */}
-                            <div className="card shadow-none p-6 sm:p-8 border-red-200 dark:border-red-900">
-                                <h2 className="text-lg font-semibold text-pb-text mb-4">Delete your account</h2>
-                                <p className="text-sm text-surface-500 dark:text-surface-400 mb-4">
-                                    Your profile, points, requests and chats go for good. Your posts and comments stay as “Former member”.
-                                </p>
-                                <button
-                                    onClick={() => setIsDeletingAccount(true)}
-                                    className="btn-danger"
-                                >
-                                    Delete account
-                                </button>
-                            </div>
+                            </Card>
+                            <Card className="space-y-3">
+                                <h2 className="text-lg text-pb-text">Delete your account</h2>
+                                <p className="text-sm text-pb-muted">Your profile, points, requests and chats go for good. Your posts and comments stay as “Former member”.</p>
+                                <Button variant="danger" className="min-h-11" onClick={() => setIsDeletingAccount(true)}>Delete account</Button>
+                            </Card>
                         </div>
                     )}
 

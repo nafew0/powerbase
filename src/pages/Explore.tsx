@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { getMembersCount, getOnlineUsersCount } from '@/services/profile';
 import { APP_CONFIG } from '@/config/app';
-import { PostFeed } from '@/components/feed';
+import PostFeed from '@/components/feed/PostFeed';
 import { LeaderboardCard } from '@/components/leaderboard';
 import { CommunityMembersWidget } from '@/components/members/CommunityMembersWidget';
 import { AnnouncementBanner } from '@/components/admin';
