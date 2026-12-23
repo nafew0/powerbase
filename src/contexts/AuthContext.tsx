@@ -65,6 +65,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     const [isProfileLoading, setIsProfileLoading] = useState(true);
     const [isPremiumLoading, setIsPremiumLoading] = useState(true);
     const [hasActiveSubscription, setHasActiveSubscription] = useState(false);
+    const [banReason, setBanReason] = useState<string | null>(null);
 
     // Fetch user profile
     const fetchProfile = async (userId: string) => {
@@ -309,6 +310,16 @@ export function AuthProvider({ children }: AuthProviderProps) {
     const isPlatformModerator = userRole === 'moderator' || isPlatformAdmin;
     const isSuperAdmin = userRole === 'superadmin';
 
+    // Only the member can read why they were removed, so it is not on the profile.
+    const isRemoved = profile?.is_banned ?? false;
+    useEffect(() => {
+        setBanReason(null);
+        if (!isRemoved) return;
+        let active = true;
+        void supabase.rpc('my_ban_reason').then(({ data }) => { if (active) setBanReason(data); });
+        return () => { active = false; };
+    }, [isRemoved, profile?.id]);
+
     // Memoize ban status to avoid creating new objects every render
     const banInfo = useMemo((): BanInfo | null => {
         if (!profile) return null;
@@ -327,11 +338,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
         return {
             isBanned: true,
-            reason: profile.ban_reason ?? null,
+            reason: banReason,
             expiresAt,
             isPermanent: expiresAt === null,
         };
-    }, [profile]);
+    }, [profile, banReason]);
 
     const isBanned = banInfo?.isBanned ?? false;
 

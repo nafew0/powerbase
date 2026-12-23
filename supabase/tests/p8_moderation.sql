@@ -97,7 +97,13 @@ SELECT lives_ok($$ SELECT moderate_item('message', 'c0000000-0000-4000-8000-0000
 SELECT is((SELECT count(*) FROM jsonb_array_elements(admin_reports() -> 'rows') x WHERE x ->> 'kind' = 'message'), 0::bigint, 'closes that report');
 SELECT is((SELECT x -> 'member' ->> 'warnings' FROM jsonb_array_elements(admin_reports() -> 'rows') x WHERE x ->> 'kind' = 'member'), '1', 'the next report shows the earlier warning');
 SELECT lives_ok($$ SELECT moderate_item('member', pg_temp.id('omar'), 'remove', 'Asked members for cash') $$, 'removing the member');
-SELECT is((SELECT is_banned || '|' || ban_reason FROM profiles WHERE username = 'omar'), 'true|Asked members for cash', 'uses the ban, with the reason');
+SELECT is((SELECT is_banned || '|' || coalesce(ban_reason, 'not here') FROM profiles WHERE username = 'omar'), 'true|not here', 'uses the ban, and the reason is not on the profile others can read');
+SELECT is((SELECT admin_moderation_log(pg_temp.id('omar')) -> 'rows' -> 0 ->> 'reason'), 'Asked members for cash', 'admins find it in the record');
+SELECT is(my_ban_reason(), NULL, 'and nobody gets another member''s reason');
+SELECT throws_like($$ SELECT * FROM private.ban_reasons $$, '%permission denied%', 'not from the table either');
+SELECT set_config('request.jwt.claim.sub', pg_temp.id('omar')::text, true);
+SELECT is(my_ban_reason(), 'Asked members for cash', 'the removed member reads their own reason');
+SELECT set_config('request.jwt.claim.sub', pg_temp.id('sara')::text, true);
 SELECT throws_ok($$ SELECT moderate_item('member', pg_temp.id('omar'), 'remove', 'Again') $$, 'This member is already removed', 'once');
 SELECT is((SELECT string_agg(l ->> 'action', ',') FROM jsonb_array_elements(admin_moderation_log(pg_temp.id('omar')) -> 'rows') l), 'removed,warned,restored,hidden', 'one member''s record, newest first, each once');
 SELECT throws_like($$ DELETE FROM moderation_log $$, '%permission denied%', 'nobody erases the log');
