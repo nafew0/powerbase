@@ -1,5 +1,7 @@
 const ID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
 
+const LESSON = new RegExp(`[?&]lesson=(${ID})(?:[&#]|$)`, 'i');
+
 const RULES: [RegExp, (part: string) => string][] = [
     [new RegExp(`^/messages/(${ID})$`, 'i'), id => `/messages/${id}`],
     [new RegExp(`^/posts?/(${ID})$`, 'i'), id => `/post/${id}`],
@@ -18,6 +20,9 @@ const RULES: [RegExp, (part: string) => string][] = [
 export function screenFor(link: string | null | undefined): string | null {
     if (!link) return null;
     const path = link.split(/[?#]/)[0];
+    // A lesson alert names its classroom and lesson; the app has a page per lesson.
+    const lesson = path.startsWith('/classrooms/') && LESSON.exec(link)?.[1];
+    if (lesson) return `/lesson/${lesson}`;
     for (const [rule, to] of RULES) {
         const match = rule.exec(path);
         if (match) return to(match[1] ?? '') || (path.length > 1 ? '/me' : '/');

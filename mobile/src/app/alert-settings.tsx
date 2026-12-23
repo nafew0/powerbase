@@ -12,17 +12,20 @@ import { Toggle } from '@/ui/Toggle';
 import { TopBar } from '@/ui/TopBar';
 import { Txt } from '@/ui/Txt';
 
-// The same names as push_rules.topic in the database. The streak reminder joins
-// when that feature arrives.
+// The same names as push_rules.topic in the database.
 const TOPICS = [
     { topic: 'messages', label: 'Chat messages', text: 'Shows who wrote, never what' },
     { topic: 'replies', label: 'Comments, replies and mentions', text: 'On your posts and comments' },
     { topic: 'requests', label: 'Service requests', text: 'Shows what kind, never the details' },
-    { topic: 'events', label: 'Event reminders', text: 'For events you said yes to' },
+    { topic: 'events', label: 'Events', text: 'New ones, and reminders for those you said yes to' },
+    { topic: 'announcements', label: 'Announcements', text: 'News from Dylan and Lexi' },
+    { topic: 'streak', label: 'Streak reminder', text: 'In the evening, only when your streak would break' },
 ];
+const STAFF = { topic: 'reports', label: 'Reports', text: 'When a member reports something' };
 
 export default function AlertSettings() {
-    const { userId } = useSession();
+    const { me, userId } = useSession();
+    const topics = ['admin', 'superadmin', 'moderator'].includes(me?.role ?? '') ? [...TOPICS, STAFF] : TOPICS;
     const { colors } = useTheme();
     const { state } = usePermission();
     const { data: muted, isError } = useQuery({ queryKey: ['muted'], queryFn: mutedTopics });
@@ -46,17 +49,17 @@ export default function AlertSettings() {
                 )}
                 <ErrorText>{isError ? 'Your choices could not be loaded. Check your connection.' : null}</ErrorText>
                 <View>
-                    {TOPICS.map(({ topic, label, text }) => (
+                    {topics.map(({ topic, label, text }) => (
                         <View key={topic} style={[styles.row, { borderColor: colors.border }]}>
                             <View style={{ flex: 1 }}><Txt v="strong">{label}</Txt><Txt v="small" color="muted">{text}</Txt></View>
                             <Toggle label={label} disabled={!muted} on={!muted?.includes(topic)} onChange={on => change(topic, on)} />
                         </View>
                     ))}
                 </View>
-                <Txt v="small" color="muted">You always hear about your application and your first week. Everything else stays in the Alerts tab.</Txt>
+                <Txt v="small" color="muted">You always hear about your application, your first week and decisions about your account. Reactions and new followers stay in the Alerts tab.</Txt>
             </ScrollView>
         </View>
     );
 }
 
-const styles = StyleSheet.create({ row: { flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: 72, borderBottomWidth: StyleSheet.hairlineWidth } });
+const styles = StyleSheet.create({ row: { flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: 72, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth } });

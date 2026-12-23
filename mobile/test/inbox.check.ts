@@ -15,6 +15,9 @@ test('alert links open the right screen', () => {
     assert.equal(screenFor('/profile/user_5b7f5292'), '/member/user_5b7f5292');
     assert.equal(screenFor('/'), '/');
     assert.equal(screenFor('/me'), '/me');
+    assert.equal(screenFor(`/classrooms/sales-basics?lesson=${id}&comment=${id}`), `/lesson/${id}`);
+    assert.equal(screenFor('/classrooms/sales-basics?lesson=1'), '/classrooms/sales-basics');
+    assert.equal(screenFor(`/post/${id}?lesson=${id}`), `/post/${id}`);
 });
 
 test('odd links open nothing', () => {
