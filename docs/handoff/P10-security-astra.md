@@ -104,3 +104,10 @@ Old tests changed: `p7_requests` and `p8_visibility` (closed columns), `post_pho
 ## Shared files touched
 
 `supabase/config.toml` (two lines), `nginx.conf`, `server/src/index.ts`, `server/.env.example`, `src/components/feed/PostCard.tsx` (its cleaning moved to `postHtml.ts`), `src/types/database.ts`. Restart the local stacks after merging, so that two-step sign-in is on.
+
+## Added in review
+
+Two items from the open list were plain mistakes, not product decisions, so they are fixed in `20261229110000_astra_p10_roles_and_periods.sql` (tests: `p10_fixes`, parts 9 and 10):
+
+- Only the admin of a league or classroom, or a PowerBase admin, gives roles there, and removes someone who has one.
+- Boards asked for by date count whole weeks. A member's own rank, and an admin's question, keep exact dates.

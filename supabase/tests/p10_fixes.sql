@@ -111,8 +111,16 @@ SELECT is(pg_temp.posts('https://localhost:x@evil.test'), 'Links are for badge h
 SELECT is(pg_temp.posts(repeat('a', 10001)), 'This is too long. Shorten it a little.', 'a post has 10,000 characters');
 SELECT is(pg_temp.posts('Hello', repeat('a', 201)), 'This is too long. Shorten it a little.', 'and a title 200');
 SELECT throws_ok($$ INSERT INTO messages (sender_id, recipient_id, content) VALUES (auth.uid(), pg_temp.id('arif'), repeat('a', 5001)) $$, 'P0001', 'This is too long. Shorten it a little.', 'a message 5,000');
--- Hostile text took seconds each. Generous limits, because the machine may be busy.
-CREATE FUNCTION pg_temp.seconds(p_command text) RETURNS numeric LANGUAGE plpgsql AS $$ DECLARE began timestamptz := clock_timestamp(); x text; BEGIN EXECUTE p_command INTO x; RETURN extract(epoch FROM clock_timestamp() - began); END $$;
+-- Hostile text took seconds each. Generous limits and the best of three, because the machine may be busy.
+CREATE FUNCTION pg_temp.seconds(p_command text) RETURNS numeric LANGUAGE plpgsql AS $$
+DECLARE began timestamptz; x text; best numeric;
+BEGIN
+    FOR i IN 1..3 LOOP
+        began := clock_timestamp(); EXECUTE p_command INTO x; best := least(best, extract(epoch FROM clock_timestamp() - began));
+        EXIT WHEN best < 0.5;
+    END LOOP;
+    RETURN best;
+END $$;
 SELECT ok(pg_temp.seconds(format('SELECT pg_temp.posts(repeat(%L, %s))', piece, 9900 / length(piece))) < 2, 'quickly checked: ' || piece) FROM unnest(ARRAY['<', '<a', '<!--', '<!', '<script', 'a.', 'some words ', '&#1']) piece;
 SELECT ok(pg_temp.seconds($$ SELECT pg_temp.posts(repeat('<a', 1000000)) $$) < 2, 'two megabytes are refused before they are read');
 SELECT ok(pg_temp.seconds($$ SELECT count(*)::text FROM search_posts(repeat('ab cd ', 200000)) $$) < 2, 'a long search is cut: posts');
@@ -143,6 +151,41 @@ SELECT lives_ok($$ INSERT INTO messages (sender_id, recipient_id, content) SELEC
 
 -- 8. Hidden features
 SELECT throws_ok($$ SELECT request_activation(auth.uid(), gen_random_uuid(), 'https://x.test', 'me', 'my password') $$, 'P0001', 'Activations are off', 'nobody stores a password for a feature that is off, not even an admin');
+RESET ROLE;
+
+-- 9. Roles in a league (20261229110000)
+SELECT pg_temp.become('');
+INSERT INTO group_members (group_id, user_id, role) VALUES (pg_temp.league('sflbl'), pg_temp.id('noah'), 'admin'), (pg_temp.league('sflbl'), pg_temp.id('ben'), 'moderator'), (pg_temp.league('sflbl'), pg_temp.id('imani'), 'member')
+    ON CONFLICT (group_id, user_id) DO UPDATE SET role = excluded.role;
+DELETE FROM group_members WHERE group_id = pg_temp.league('sflbl') AND user_id IN (pg_temp.id('ella'), pg_temp.id('omar'));
+CREATE FUNCTION pg_temp.role_of(p_name text) RETURNS text LANGUAGE sql STABLE SECURITY DEFINER AS $$ SELECT role::text FROM public.group_members WHERE group_id = pg_temp.league('sflbl') AND user_id = pg_temp.id(p_name) $$;
+SELECT pg_temp.become('ben'); SET LOCAL ROLE authenticated;
+SELECT throws_ok($$ UPDATE group_members SET role = 'admin' WHERE group_id = pg_temp.league('sflbl') AND user_id = auth.uid() $$, '42501', 'Only an admin of this group gives roles', 'a moderator cannot make themselves admin');
+SELECT throws_ok($$ UPDATE group_members SET role = 'member' WHERE group_id = pg_temp.league('sflbl') AND user_id = pg_temp.id('noah') $$, '42501', NULL, 'nor take the role from the admin');
+DELETE FROM group_members WHERE group_id = pg_temp.league('sflbl') AND user_id = pg_temp.id('noah');
+SELECT is(pg_temp.role_of('noah'), 'admin', 'nor remove the admin');
+SELECT throws_ok($$ INSERT INTO group_members (group_id, user_id, role) VALUES (pg_temp.league('sflbl'), pg_temp.id('ella'), 'admin') $$, '42501', NULL, 'nor add a friend as admin');
+SELECT lives_ok($$ INSERT INTO group_members (group_id, user_id, role) VALUES (pg_temp.league('sflbl'), pg_temp.id('ella'), 'member') $$, 'adding a member still works');
+DELETE FROM group_members WHERE group_id = pg_temp.league('sflbl') AND user_id = pg_temp.id('imani');
+SELECT is(pg_temp.role_of('imani'), NULL, 'and removing one');
+SELECT pg_temp.become('noah');
+SELECT lives_ok($$ UPDATE group_members SET role = 'moderator' WHERE group_id = pg_temp.league('sflbl') AND user_id = pg_temp.id('ella') $$, 'the admin of the group gives roles');
+SELECT throws_ok($$ UPDATE group_members SET user_id = pg_temp.id('omar') WHERE group_id = pg_temp.league('sflbl') AND user_id = pg_temp.id('ella') $$, 'P0001', NULL, 'and cannot hand a membership to someone else');
+SELECT pg_temp.become('ben');
+DELETE FROM group_members WHERE group_id = pg_temp.league('sflbl') AND user_id = auth.uid();
+SELECT is(pg_temp.role_of('ben'), NULL, 'a moderator can leave');
+
+-- 10. Boards count whole weeks (20261229110000)
+RESET ROLE; SELECT pg_temp.become('');
+CREATE TEMP TABLE bounds AS SELECT et_midnight(et_week(now())) AS monday, et_week(now()) AS week;
+INSERT INTO point_activities (user_id, action_type, points, description, created_at) SELECT pg_temp.id('arif'), 'manual_adjustment', 7, 'Test', monday + interval '1 minute' FROM bounds;
+GRANT SELECT ON bounds TO authenticated;
+CREATE FUNCTION pg_temp.board(p_from timestamptz) RETURNS bigint LANGUAGE sql STABLE AS $$ SELECT total_points FROM get_leaderboard_for_period(NULL, p_from) WHERE user_id = pg_temp.id('arif') $$;
+SELECT pg_temp.become('maya'); SET LOCAL ROLE authenticated;
+SELECT is((SELECT pg_temp.board(monday + interval '2 minutes') FROM bounds), (SELECT pg_temp.board(monday) FROM bounds), 'moving the start inside a week shows a member nothing new');
+SELECT is((SELECT r.points FROM bounds, get_user_rank(pg_temp.id('arif'), NULL, week, week) r), (SELECT r.points FROM bounds, get_user_rank(pg_temp.id('arif'), NULL, week, week + 6) r), 'nor does asking for one day of someone else');
+SELECT pg_temp.become('sara');
+SELECT isnt((SELECT pg_temp.board(monday + interval '2 minutes') FROM bounds), (SELECT pg_temp.board(monday) FROM bounds), 'an admin still asks for exact times');
 RESET ROLE;
 SELECT * FROM finish();
 ROLLBACK;
