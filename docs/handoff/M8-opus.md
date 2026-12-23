@@ -29,7 +29,8 @@ No migration and no web change. "How PowerBase works" uses the web's words; `mob
 | Day, then restart | Still Day |
 | Server silent while opening | "You're offline", then the feed by itself |
 | Text two steps into the accessibility sizes, ten pages | Readable; two titles fixed |
-| An account with a second step | Asked for its code. Entering one was not possible: two-step sign-in is off in `supabase/config.toml`. |
+| Two-step sign-in, after P10 | Email code, then the authenticator code. A wrong code is refused, the right one opens the app, also after a restart |
+| A reaction above the hourly limit, after P10 | "That is a lot in one hour. Take a short break and try again." The heart goes back |
 | A page opened while a sheet is open | The sheet stays with its own page |
 
 ![Settings, Library, blocking, report, offline, large text](M8/safety-settings.jpg)
@@ -45,5 +46,5 @@ No migration and no web change. "How PowerBase works" uses the web's words; `mob
 - Not tried on Android or a real phone, and not with VoiceOver or TalkBack switched on. Labels were checked through the accessibility tree only.
 - Not tried on a small phone: this Mac has no small simulator.
 - Not seen on screen: a hidden post or comment, "Former member" opened, the Library while waiting, deletion while waiting or paused, the crash page, and a post or message with a refused word.
-- P10's limits are not on this branch yet, so their messages were not seen on screen, only tested as code.
+- A photo above P10's limits was tested as code only, not on screen.
 - Email choices are on the website only. Admins hide posts on the web; the app offers them reporting and deleting.
