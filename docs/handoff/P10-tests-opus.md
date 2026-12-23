@@ -86,6 +86,7 @@ One line broken for each flow, one build, then every file put back:
 | --- | --- | --- | --- |
 | A second reaction chosen quickly after the first was lost | Slow connection: React, then Fire at once | Both are saved, in order | `feed` |
 | A deleted comment stayed on open pages; a deleted post stayed on an open league page | Two browsers on one post, delete a comment | Gone at once. Realtime sends only the id of a deleted row, and the filter dropped it | `feed` |
+| Words typed while a comment was being saved were thrown away | Slow connection: post a comment and start the next one at once | They stay in the field | `rewards` |
 | A click on a member in the directory could be lost | Type in the search box and open a result within 0.3 seconds, while the profile page still loads | The profile opens | `directory` |
 | League news stood twice on a league page, and closing one left the other | Publish an announcement for a league, open its page | Once | `admin` |
 | A finished lesson said "Mark Complete" after a reload | Complete a lesson, reload | "Completed" | `classrooms` |

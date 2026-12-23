@@ -3,13 +3,26 @@ import { done, expect, newTrade, test, writeComment, writePost, type Member, typ
 
 // axe on every main screen, Night and Day. A serious or critical finding fails:
 // too little contrast, a button without a name, a field without a label.
+// Reward cards come and go, so they are left out.
+
+/** Something that fades in is pale for a moment, and that is not a finding. */
+const settled = (page: Page) => page.evaluate(() => Promise.race([
+    Promise.all(document.getAnimations().filter(one => one.effect?.getComputedTiming().endTime !== Infinity).map(one => one.finished.catch(() => undefined))),
+    new Promise(done => setTimeout(done, 3000)),
+]).then(() => undefined));
+
+async function findings(page: Page) {
+    await settled(page);
+    const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).exclude('[data-reward]').analyze();
+    return violations.filter(({ impact }) => impact === 'serious' || impact === 'critical')
+        .flatMap(({ id, help, nodes }) => nodes.map(node => `${id} (${help}): ${node.target.join(' ')}\n      ${node.html.slice(0, 160)}`));
+}
 
 async function scan(page: Page, where: string) {
-    // Reward cards and loading blocks come and go. They are not the screen.
     await expect(page.getByRole('status', { name: /^Loading/ })).toHaveCount(0);
-    const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).exclude('[data-reward]').analyze();
-    const bad = violations.filter(({ impact }) => impact === 'serious' || impact === 'critical')
-        .flatMap(({ id, help, nodes }) => nodes.map(node => `${id} (${help}): ${node.target.join(' ')}\n      ${node.html.slice(0, 160)}`));
+    let bad = await findings(page);
+    // A second look, because data can arrive in the middle of the first one. A real finding is still there.
+    if (bad.length) bad = await findings(page);
     expect.soft(bad, `${where}\n${bad.join('\n')}`).toEqual([]);
 }
 
