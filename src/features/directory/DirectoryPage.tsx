@@ -34,7 +34,10 @@ export default function DirectoryPage() {
 
     useEffect(() => {
         if (text.trim() === query) return;
-        const timer = window.setTimeout(() => change({ q: text.trim() }), 300);
+        const timer = window.setTimeout(() => {
+            // Someone who just opened a profile has left, even while that page still loads.
+            if (window.location.pathname.startsWith('/directory')) change({ q: text.trim() });
+        }, 300);
         return () => window.clearTimeout(timer);
     }, [text, query, change]);
 

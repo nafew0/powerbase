@@ -273,7 +273,7 @@ Starts on mock data from the contract while P5 is in progress; finishes after P5
 3. Admin dashboard: the five weekly numbers and QR source counts.
 4. Polish pass over every Astra screen and the chat screens (Opus owns those files during this phase; Astra works only on tests in P10). Hidden Roost screens are not restyled.
 
-### P10 Tests and security (Astra, M)
+### P10 Tests and security (Astra, M) — browser tests done 23 December 2026 on `opus`; see `docs/handoff/P10-tests-opus.md` and `docs/TESTING.md`
 
 Playwright end-to-end tests for each main flow; pgTAP tests for every security policy on new tables; a check that a member's private data (notes, buyer contact, pending applications, other people's chats) cannot be read by anyone else. Opus reviews the security findings.
 
