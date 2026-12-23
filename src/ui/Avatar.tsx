@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Badge, type BadgeKind } from './Badge';
 import { HONEST } from './tokens';
 
@@ -23,6 +24,7 @@ interface AvatarProps {
 /** Member avatar with a badge ring, small identity marks and an online dot. */
 export function Avatar({ name, src, size = 40, tier = null, marks = [], online = false, className = '' }: AvatarProps) {
     const initials = name.split(/\s+/).filter(Boolean).map(part => part[0]).join('').slice(0, 2).toUpperCase() || '?';
+    const [failed, setFailed] = useState<string | null>(null);
     const ring = tier ? RING[tier] : undefined;
     const markSize = Math.max(14, Math.round(size * 0.36));
 
@@ -35,7 +37,9 @@ export function Avatar({ name, src, size = 40, tier = null, marks = [], online =
                     boxShadow: ring ? `0 0 0 2px ${HONEST.void}, 0 0 0 4px ${ring}` : undefined,
                 }}
             >
-                {src ? <img src={src} alt="" className="h-full w-full object-cover" /> : <span aria-hidden="true">{initials}</span>}
+                {src && src !== failed
+                    ? <img src={src} alt="" loading="lazy" decoding="async" onError={() => setFailed(src)} className="h-full w-full object-cover" />
+                    : <span aria-hidden="true">{initials}</span>}
             </span>
             {marks.length > 0 && (
                 <span className="absolute -bottom-1 -right-1 flex">
@@ -45,7 +49,7 @@ export function Avatar({ name, src, size = 40, tier = null, marks = [], online =
                 </span>
             )}
             {online && (
-                <span className="absolute right-0 top-0 h-3 w-3 animate-pulse-dot rounded-full border-2 border-pb-bg bg-success" aria-label="Online" />
+                <span className="absolute right-0 top-0 h-3 w-3 animate-pulse-dot rounded-full border-2 border-pb-bg bg-success" role="img" aria-label="Online" />
             )}
         </span>
     );

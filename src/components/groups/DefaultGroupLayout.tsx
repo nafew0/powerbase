@@ -2,7 +2,7 @@ import { Lock } from 'lucide-react';
 import { GroupHeader, GroupMembers, GroupTabs, GroupAssets, GroupRecordings } from '@/components/groups';
 import type { TabValue } from '@/components/groups/GroupTabs';
 import type { GroupWithDetails } from '@/services/group';
-import { PostFeed } from '@/components/feed';
+import PostFeed from '@/components/feed/PostFeed';
 
 interface DefaultGroupLayoutProps {
     group: GroupWithDetails;

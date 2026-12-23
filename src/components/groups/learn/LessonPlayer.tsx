@@ -125,12 +125,7 @@ export default function LessonPlayer({
 
             {/* Comments Section */}
             {commentSection && (
-                <div>
-                    <h3 className="text-lg font-semibold text-pb-text mb-4">
-                        Discussion
-                    </h3>
-                    {commentSection}
-                </div>
+                <div>{commentSection}</div>
             )}
         </div>
     );

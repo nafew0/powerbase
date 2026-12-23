@@ -2,6 +2,7 @@ import {
     AtSign, Bell, CalendarClock, CalendarPlus, CircleCheck, ClipboardList, Coins, EyeOff, Flag, Flame, Heart, Inbox, Mail, Megaphone, MessageCircle, Reply,
     Sprout, Star, UserPlus, Users, type LucideIcon,
 } from 'lucide-react';
+import { commentLink } from '@/lib/commentLink';
 import type { NotificationType } from '@/types/database';
 
 /** gold: something to do or to know today. calm: everything else. warning: about the rules. */
@@ -36,10 +37,18 @@ const OTHER: AlertKind = { icon: Bell, tone: 'calm', label: 'Alert' };
 
 export const alertKind = (type: string): AlertKind => KINDS[type as NotificationType] ?? OTHER;
 
-/** Only addresses inside PowerBase. A few old alerts have none. */
-export const alertLink = (link: string | null) => (link && /^\/(?!\/)/.test(link) ? link : null);
+/**
+ * Only addresses inside PowerBase. A few old alerts have none. An alert about a
+ * comment opens the post or lesson at that comment: its source is not the page itself.
+ */
+export function alertLink({ link, source_id }: Pick<AlertRowData, 'link' | 'source_id'>): string | null {
+    if (!link || !/^\/(?!\/)/.test(link)) return null;
+    const isPost = link.startsWith('/post/');
+    const isLesson = link.startsWith('/classrooms/') && link.includes('?lesson=');
+    return source_id && (isPost || isLesson) && !link.includes(source_id) ? commentLink(link, source_id) : link;
+}
 
-export interface AlertRowData { id: string; type: string; title: string; message: string | null; link: string | null; is_read: boolean | null; created_at: string | null }
+export interface AlertRowData { id: string; type: string; title: string; message: string | null; link: string | null; source_id: string | null; is_read: boolean | null; created_at: string | null }
 
 const dayKey = (date: Date) => `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
 

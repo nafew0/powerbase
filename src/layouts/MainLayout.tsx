@@ -1,4 +1,5 @@
-import { Outlet, useLocation } from 'react-router-dom';
+import { useLayoutEffect } from 'react';
+import { NavigationType, Outlet, useLocation, useNavigationType } from 'react-router-dom';
 import TopNav from '@/components/navigation/TopNav';
 import SideNav from '@/components/navigation/SideNav';
 import BottomTabBar from '@/components/navigation/BottomTabBar';
@@ -16,8 +17,16 @@ function LiveRewards() {
     return null;
 }
 
+/** A new page starts at its top. Going back keeps what the browser remembers. */
+function useTopOfPage() {
+    const { pathname } = useLocation();
+    const how = useNavigationType();
+    useLayoutEffect(() => { if (how !== NavigationType.Pop) window.scrollTo({ top: 0, behavior: 'instant' }); }, [pathname, how]);
+}
+
 function MainLayoutContent() {
     const { isCollapsed } = useSidebar();
+    useTopOfPage();
     const isMessages = useLocation().pathname.startsWith('/messages');
 
     return (

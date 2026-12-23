@@ -25,13 +25,14 @@ export default function VideoEmbed({ url }: VideoEmbedProps) {
     if (!embedUrl) return null;
 
     return (
-        <div className="mt-4 relative aspect-video rounded-xl overflow-hidden border border-surface-200 bg-black shadow-sm">
+        <div className="relative mt-3 aspect-video overflow-hidden rounded-xl border border-pb-border bg-honest-void-deep">
             <iframe
                 src={embedUrl}
                 className="absolute inset-0 w-full h-full"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
-                title="Video embed"
+                title="Video"
+                loading="lazy"
             />
         </div>
     );

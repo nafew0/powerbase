@@ -45,7 +45,7 @@ export function useAlerts(userId: string | undefined, active = true) {
         const mine = ++request.current;
         try {
             const [{ data, error }, count] = await Promise.all([
-                supabase.from('notifications').select('id, type, title, message, link, is_read, created_at').eq('user_id', userId).neq('type', CHAT)
+                supabase.from('notifications').select('id, type, title, message, link, source_id, is_read, created_at').eq('user_id', userId).neq('type', CHAT)
                     .order('created_at', { ascending: false }).order('id').range(0, size.current),
                 getUnreadAlertCount(userId),
             ]);

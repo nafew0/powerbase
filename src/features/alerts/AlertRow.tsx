@@ -7,7 +7,7 @@ const TONE = { gold: 'bg-pb-accent/15 text-pb-accent-text', calm: 'bg-pb-raised 
 /** One alert: icon, sentence, detail, time. The whole row opens it and marks it read. */
 export default function AlertRow({ alert, onOpen }: { alert: AlertRowData; onOpen: (alert: AlertRowData) => void }) {
     const { icon: Icon, tone, label } = alertKind(alert.type);
-    const link = alertLink(alert.link);
+    const link = alertLink(alert);
     const row = <>
         <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${TONE[tone]}`} aria-hidden="true"><Icon className="h-5 w-5" /></span>
         <span className="min-w-0 flex-1">

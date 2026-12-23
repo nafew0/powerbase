@@ -4,7 +4,7 @@ import { AnnouncementBanner } from '@/components/admin';
 import CompactGroupHeader from './learn/CompactGroupHeader';
 import type { TabValue } from '@/components/groups/GroupTabs';
 import type { GroupWithDetails } from '@/services/group';
-import { PostFeed } from '@/components/feed';
+import PostFeed from '@/components/feed/PostFeed';
 
 interface SidebarGroupLayoutProps {
     group: GroupWithDetails;

@@ -21,6 +21,15 @@ async function readProfile(userId: string): Promise<Me | null> {
     return data;
 }
 
+/**
+ * Why an account is paused. Only its owner may read it, through this function;
+ * the profile field is empty once the function exists. No answer means no reason.
+ */
+async function banReason(): Promise<string | null> {
+    const { data, error } = await supabase.rpc('my_ban_reason' as never);
+    return !error && typeof data === 'string' ? data : null;
+}
+
 /** Same order as the web's join page: two-factor, ban, invite, application. */
 export async function loadMembership(userId: string): Promise<Membership> {
     let me = await readProfile(userId);
@@ -33,6 +42,7 @@ export async function loadMembership(userId: string): Promise<Membership> {
         return { access: 'factor', me: null, application: null, factorId: factor.id };
     }
     let access = accessFor(me, false);
+    if (access === 'paused') return { access, me: { ...me, ban_reason: (await banReason()) ?? me.ban_reason }, application: null };
     if (access !== 'form' && access !== 'declined') return { access, me, application: null };
 
     // An open invitation for this email turns the applicant into a member.

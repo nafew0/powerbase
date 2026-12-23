@@ -1,12 +1,19 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
+import { openPasswordForm } from './sign-in';
 
 const email = process.env.TEST_USER_EMAIL;
 const password = process.env.TEST_USER_PASSWORD;
 
+/** A reward over the whole screen may be waiting from before, or come with a new post. */
+async function closeRewards(page: Page) {
+  await page.addLocatorHandler(page.locator('[data-reward]').first(), () => page.keyboard.press('Escape'), { noWaitAfter: true });
+}
+
 test.describe('Authenticated community', () => {
   test.skip(!email || !password, 'A staging test account is required');
   test.beforeEach(async ({ page }) => {
-    await page.goto('/login');
+    await closeRewards(page);
+    await openPasswordForm(page);
     await page.getByLabel(/^email$/i).fill(email!);
     await page.getByLabel(/^password$/i).fill(password!);
     await page.getByRole('button', { name: 'Sign In', exact: true }).click();
@@ -25,7 +32,10 @@ test.describe('Authenticated community', () => {
     const title = `Browser regression ${Date.now()}`;
     const comment = `Persisted browser comment ${Date.now()}`;
     await page.getByRole('button', { name: 'Write something...', exact: true }).click();
-    await expect(page.getByRole('heading', { name: 'Create Post', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'New post', exact: true })).toBeVisible();
+    // The member may be in one league, which is chosen already
+    await expect(page.getByLabel('League', { exact: true }).locator('option').nth(1)).toBeAttached();
+    await page.getByLabel('League', { exact: true }).selectOption({ index: 1 });
     await page.getByPlaceholder('Add a title (optional)', { exact: true }).fill(title);
     await page.getByRole('textbox', { name: 'What would you like to share with the community?', exact: true }).fill('Staging browser regression content.');
     await page.getByRole('button', { name: 'Post', exact: true }).click();
@@ -37,12 +47,12 @@ test.describe('Authenticated community', () => {
     await article.getByRole('button', { name: 'Comment', exact: true }).click();
     await article.getByPlaceholder('Write a comment...', { exact: true }).fill(comment);
     await article.getByRole('button', { name: 'Post', exact: true }).click();
-    await expect(article.getByRole('paragraph').filter({ hasText: comment })).toBeVisible();
+    await expect(article.getByRole('paragraph').filter({ hasText: comment }).first()).toBeVisible();
     await page.reload();
     await expect(article).toHaveCount(1);
     await expect(article).toBeVisible();
     await expect(article.getByRole('button', { name: '1 reaction', exact: true })).toBeVisible();
-    await article.getByRole('button', { name: '1', exact: true }).last().click();
-    await expect(article.getByRole('paragraph').filter({ hasText: comment })).toBeVisible();
+    await article.getByRole('button', { name: '1 comment', exact: true }).click();
+    await expect(article.getByRole('paragraph').filter({ hasText: comment }).first()).toBeVisible();
   });
 });
