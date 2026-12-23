@@ -1,6 +1,5 @@
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import DOMPurify from 'dompurify';
 import { Edit2, Hand, MessageCircle, Pin, Trash2 } from 'lucide-react';
 import { APP_CONFIG } from '@/config/app';
 import { ProBadge, RoleBadge } from '@/components/common/ProBadge';
@@ -18,33 +17,9 @@ import type { ReactionType } from '@/types';
 import { Avatar, tell } from '@/ui';
 import CommentSection from './CommentSection';
 import MediaGallery from './MediaGallery';
+import { cleanPostHtml } from './postHtml';
 import { ReactionButton } from './reactions';
 import VideoEmbed, { detectVideoLinks } from './VideoEmbed';
-
-// Configure DOMPurify for safe HTML rendering
-const SAFE = {
-    ALLOWED_TAGS: [
-        'p', 'br', 'b', 'i', 'em', 'strong', 'u', 's', 'strike',
-        'ul', 'ol', 'li', 'blockquote', 'pre', 'code',
-        'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
-        'a', 'span', 'div',
-    ],
-    ALLOWED_ATTR: ['href', 'target', 'rel', 'class'],
-    ALLOW_DATA_ATTR: false,
-    FORBID_TAGS: ['script', 'style', 'iframe', 'form', 'input', 'object', 'embed'],
-    FORBID_ATTR: ['onerror', 'onclick', 'onload', 'onmouseover'],
-};
-
-function cleanHtml(html: string): string {
-    return DOMPurify.sanitize(html, SAFE)
-        // Regular spaces instead of &nbsp;, so the browser can break lines
-        .replace(/&nbsp;/g, ' ')
-        // Breaks after a dash come from the editor, not from the writer
-        .replace(/([-–—])\s*<br\s*\/?>\s*/gi, '$1 ')
-        .replace(/([-–—])\s*<\/p>\s*<p[^>]*>\s*/gi, '$1 ')
-        // Word Joiner (U+2060) after dashes prevents a line break there
-        .replace(/([–—])/g, '$1\u2060');
-}
 
 interface PostCardProps {
     post: PostWithDetails;
@@ -105,7 +80,7 @@ function PostCard({ post, userReaction, onEdit, onDelete, onPin, page = false, i
         ...(isAuthor && onDelete ? [{ label: 'Delete', icon: Trash2, danger: true, onSelect: () => onDelete(post.id) }] : []),
     ];
 
-    const html = useMemo(() => cleanHtml(post.content), [post.content]);
+    const html = useMemo(() => cleanPostHtml(post.content), [post.content]);
     const videoLinks = useMemo(() => detectVideoLinks(post.content), [post.content]);
 
     // Lists bring the photos along; a post from elsewhere asks for its own.
