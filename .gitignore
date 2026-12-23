@@ -63,6 +63,8 @@ coverage/
 test-results/
 playwright-report/
 blob-report/
+# Builds, logs and the report of scripts/dev/e2e.sh
+.e2e/
 
 # =============================================================================
 # Caches

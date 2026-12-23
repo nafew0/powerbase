@@ -4,6 +4,8 @@ const externalBaseURL = process.env.PLAYWRIGHT_BASE_URL;
 
 export default defineConfig({
   testDir: './e2e',
+  // These need the prepared local stack: npm run test:e2e:local (docs/TESTING.md).
+  testIgnore: ['**/flows/**', '**/password.spec.ts'],
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,

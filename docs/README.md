@@ -6,6 +6,7 @@
 | [MOBILE_PLAN.md](MOBILE_PLAN.md) | The iOS and Android app: scope, screens, technology, phases, store release | Opus |
 | [DESIGN.md](DESIGN.md) | The design rules: HONEST colours and type, layout, components, the game layer, brand assets | Opus |
 | [REWARD_CONTRACT.md](REWARD_CONTRACT.md) | What the points engine (P5) writes and the game screens (P1, P6) read; mirrored in `src/game/contract.ts` | Opus |
+| [TESTING.md](TESTING.md) | Which tests to run when, how to add a browser test, how to read a failure | Opus |
 | [handoff/](handoff/) | One note per finished phase, plus review notes | Phase owner |
 | [product/17_PowerBase_Plan_BN.md](product/17_PowerBase_Plan_BN.md) | The v1 product decisions (Bengali) | Nafew |
 | [product/01–16](product/) | Dylan's team's full product export (vision, roles, gamification, data model, open questions…) for background | Reference only |
