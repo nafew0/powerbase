@@ -2898,6 +2898,9 @@ isOneToOne: false
 "delete_member_account":
 { Args: { "p_user": string }; Returns: undefined
                            },
+"end_sessions":
+{ Args: { "p_user": string }; Returns: undefined
+                           },
 "et_day":
 { Args: { "p_at": string }; Returns: string
                            },

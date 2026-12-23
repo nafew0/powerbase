@@ -32,11 +32,11 @@ BEGIN
     EXCEPTION WHEN insufficient_privilege THEN NULL; END;
 
     -- 4. No photos on someone else's post
-    BEGIN INSERT INTO assets (filename, file_url, storage_key, asset_type, uploaded_by, post_id) VALUES ('z', 'private:z', k || 'z.jpg', 'image', a, his); ASSERT false, 'attach to another post';
+    BEGIN INSERT INTO assets (filename, file_url, storage_key, asset_type, uploaded_by, post_id) VALUES ('z', 'private:' || k || 'z.jpg', k || 'z.jpg', 'image', a, his); ASSERT false, 'attach to another post';
     EXCEPTION WHEN insufficient_privilege THEN NULL; END;
 
     -- 5. The web's way: upload, then link once to my own post
-    INSERT INTO assets (filename, file_url, storage_key, asset_type, uploaded_by) VALUES ('w', 'private:w', k || 'w.jpg', 'image', a) RETURNING id INTO pic;
+    INSERT INTO assets (filename, file_url, storage_key, asset_type, uploaded_by) VALUES ('w', 'private:' || k || 'w.jpg', k || 'w.jpg', 'image', a) RETURNING id INTO pic;
     BEGIN UPDATE assets SET post_id = his WHERE id = pic; ASSERT false, 'link to another post';
     EXCEPTION WHEN raise_exception THEN NULL; END;
     UPDATE assets SET post_id = mine WHERE id = pic;

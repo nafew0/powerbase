@@ -115,7 +115,7 @@ END $$;
 SET LOCAL ROLE authenticated;
 SELECT pg_temp.become('maya');
 SELECT is(pg_temp.found('arif'), 'assets, comment_votes, comments, conversation_list(), event_attendees, feed_page(), follows, get_request(), group_members, list_saved_contacts(), '
-    || 'member_business_profile(), messages, my_game(), my_requests(), notifications, posts, preview_request(), profiles, reactions, saved_contacts, search_directory(), search_posts(), search_users(), service_requests, trade_badge_holder()',
+    || 'member_business_profile(), messages, my_game(), my_requests(), notifications, posts, preview_request(), profiles, reactions, saved_contacts, search_directory(), search_posts(), search_users(), trade_badge_holder()',
     'before the block, Maya meets Arif in all these places, so the sweep can find him');
 SELECT pg_temp.become('arif');
 SELECT is(pg_temp.found('maya'), 'comment_votes, comments, conversation_list(), event_attendees, feed_page(), follows, get_request(), group_members, list_saved_contacts(), '
@@ -125,7 +125,7 @@ SELECT is(pg_temp.found('maya'), 'comment_votes, comments, conversation_list(), 
 SELECT pg_temp.become('maya');
 SELECT lives_ok($$ SELECT block_member(pg_temp.id('arif')) $$, 'Maya blocks Arif');
 SELECT lives_ok($$ SELECT block_member(pg_temp.id('arif')) $$, 'and doing it twice is harmless');
-SELECT is(pg_temp.found('arif'), 'member_blocks, service_requests', 'Arif is gone for Maya, except in her own list and as an id in her own old request');
+SELECT is(pg_temp.found('arif'), 'member_blocks', 'Arif is gone for Maya, except in her own list of blocked members');
 SELECT is((SELECT string_agg(display_name, ',') FROM my_blocked_members()), 'Arif Khan', 'her list names him, so she can unblock him');
 SELECT pg_temp.become('arif');
 SELECT is(pg_temp.found('maya'), NULL, 'Maya is gone for Arif, everywhere');
