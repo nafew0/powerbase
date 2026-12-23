@@ -9,7 +9,8 @@ const RULES: [RegExp, (part: string) => string][] = [
     [/^\/(?:groups|leagues)\/([a-z0-9-]{1,80})$/, slug => `/leagues/${slug}`],
     [/^\/classrooms\/([a-z0-9-]{1,80})$/, slug => `/classrooms/${slug}`],
     [new RegExp(`^/events?/(${ID})$`, 'i'), id => `/event/${id}`],
-    [/^\/(classrooms|calendar|directory|contacts|leaderboard|points)$/, page => `/${page}`],
+    [new RegExp(`^/requests/(${ID})$`, 'i'), id => `/request/${id}`],
+    [/^\/(classrooms|calendar|directory|contacts|leaderboard|points|requests)$/, page => `/${page}`],
     [/^\/library\/rules$/, () => '/rules'],
     [/^\/(?:me)?$/, () => ''],
 ];
@@ -24,6 +25,8 @@ export function screenFor(link: string | null | undefined): string | null {
     // A lesson alert names its classroom and lesson; the app has a page per lesson.
     const lesson = path.startsWith('/classrooms/') && LESSON.exec(link)?.[1];
     if (lesson) return `/lesson/${lesson}`;
+    // "Several requests are open" is about the ones you can answer.
+    if (path === '/requests' && /[?&]tab=for-me\b/.test(link)) return '/requests?tab=for-me';
     for (const [rule, to] of RULES) {
         const match = rule.exec(path);
         if (match) return to(match[1] ?? '') || (path.length > 1 ? '/me' : '/');

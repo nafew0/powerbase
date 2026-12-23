@@ -9,6 +9,7 @@ import { memberPage, type MemberPage } from '@/api/members';
 import { queryClient } from '@/api/query';
 import { toggleStar } from '@/features/contacts/useStar';
 import { Feed } from '@/features/feed/Feed';
+import { waysToReach } from '@/features/profile/contact';
 import { LockedProfile } from '@/features/profile/LockedProfile';
 import { invitedText } from '@/features/profile/Marks';
 import { SOCIAL_LABEL, SOCIAL_SITES } from '@/features/profile/links';
@@ -21,7 +22,7 @@ import { HONEST, LEAGUES } from '@/theme/tokens';
 import { Avatar } from '@/ui/Avatar';
 import { Badge } from '@/ui/Badge';
 import { Button } from '@/ui/Button';
-import { ChevronRight, Globe, Mail, MessageCircle, Phone, Star, type LucideIcon } from '@/ui/icons';
+import { ChevronRight, Globe, Star, type LucideIcon } from '@/ui/icons';
 import { Photo } from '@/ui/Photo';
 import { PhotoViewer } from '@/ui/PhotoViewer';
 import { Sky } from '@/ui/Sky';
@@ -86,10 +87,7 @@ function Profile({ member, business, own }: { member: MemberPage; business: Busi
             {!own && (
                 <View style={{ gap: 20 }}>
                     <View style={styles.ways}>
-                        {contacts?.phone && <Round icon={Phone} label="Call" onPress={() => openLink(`tel:${contacts.phone!.replace(/[^\d+]/g, '')}`)} />}
-                        {contacts?.email && <Round icon={Mail} label="Email" onPress={() => openLink(`mailto:${contacts.email}`)} />}
-                        {contacts?.whatsapp && <Round icon={MessageCircle} label="WhatsApp" onPress={() => openLink(`https://wa.me/${contacts.whatsapp!.slice(1)}`)} />}
-                        {contacts?.messenger && <Round icon={MessageCircle} label="Messenger" onPress={() => openLink(contacts.messenger!)} />}
+                        {waysToReach(contacts).map(way => <Round key={way.label} icon={way.icon} label={way.label} onPress={() => openLink(way.href)} />)}
                         {business && <Round icon={Star} label={business.saved ? 'Saved' : 'Save'} on={business.saved} onPress={() => toggleStar({ user_id: member.id, name: member.name, saved: business.saved }, () => { setSaved(true); setBurst(n => n + 1); })} />}
                     </View>
                     {saved && business?.saved && (

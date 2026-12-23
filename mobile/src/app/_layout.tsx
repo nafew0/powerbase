@@ -55,6 +55,8 @@ function Routes() {
                     <Stack.Screen name="edit-profile" />
                     <Stack.Screen name="leaderboard" />
                     <Stack.Screen name="points" />
+                    <Stack.Screen name="new-request" />
+                    <Stack.Screen name="request/[id]" />
                 </Stack.Protected>
                 <Stack.Protected guard={signedOut} redirectTo={start}>
                     <Stack.Screen name="welcome" />

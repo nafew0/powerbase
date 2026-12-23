@@ -49,7 +49,7 @@ export function InboxProvider({ children }: { children: ReactNode }) {
         const channel = supabase.channel(`mobile-inbox-${userId}`)
             .on('postgres_changes', { event: '*', schema: 'public', table: 'messages', filter: `recipient_id=eq.${userId}` }, message)
             .on('postgres_changes', { event: '*', schema: 'public', table: 'messages', filter: `sender_id=eq.${userId}` }, message)
-            .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications', filter: `user_id=eq.${userId}` }, () => refresh(['unread'], ['alerts']))
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications', filter: `user_id=eq.${userId}` }, ({ new: row }) => refresh(['unread'], ['alerts'], ...(String((row as { type?: string }).type).startsWith('request_') ? [['requests']] : [])))
             .subscribe();
 
         const here = () => { if (AppState.currentState === 'active') void setOnline(userId, true).catch(() => undefined); };
@@ -58,7 +58,7 @@ export function InboxProvider({ children }: { children: ReactNode }) {
         const listener = AppState.addEventListener('change', state => {
             if (state === 'background') return void setOnline(userId, false).catch(() => undefined);
             // The live connection sleeps with the app, so catch up on return.
-            if (state === 'active') { here(); refresh(['unread'], ['conversations'], ['chat'], ['alerts']); }
+            if (state === 'active') { here(); refresh(['unread'], ['conversations'], ['chat'], ['alerts'], ['requests']); }
         });
         return () => { clearInterval(timer); listener.remove(); void supabase.removeChannel(channel); };
     }, [member, userId]);
