@@ -7,7 +7,7 @@ Four kinds of tests. Each finds a different kind of mistake.
 | Unit | Small functions and components in `src/` | `npm run test:run` | Seconds |
 | Database | Every rule and every "cannot": who reads what, points, requests, moderation | `scripts/dev/db-test.sh --alt` | Seconds, after a reset |
 | Server | Emails, file deletion, phone notifications | `npm run build:server`, then `cd server && node --test test/*.cjs` | Seconds |
-| Browser | The main flows, as members and admins do them | `npm run test:e2e:local` | See below |
+| Browser | The main flows, as members and admins do them | `npm run test:e2e:local` | 5 minutes on a quiet Mac, up to 10 on a busy one |
 
 The phone app has its own checks in `mobile/` (docs/MOBILE_PLAN.md).
 

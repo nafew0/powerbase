@@ -62,7 +62,16 @@ D is desktop (1440 px), P is a phone (375 px). Every test makes its own members 
 
 ## Run times
 
-RUNTIMES
+114 tests, four browsers, one reset, everything included. The Mac was shared with other builds and test runs all day (ten cores, load average between 3 and 80), so the time says more about the neighbours than about the suite.
+
+| Run | Load before | Total | Result |
+| --- | --- | --- | --- |
+| A | 3 | 4 min 43 s | 1 failed: a mistake in a test, since corrected |
+| **B, C, D: three in a row on the final version** | 15, 21, 28 | **6 min 50 s, 9 min 14 s, 5 min 10 s** | **113 passed, 1 skipped, each time** |
+
+On a quiet Mac expect about 5 minutes, of which 20 seconds are the reset and the builds. Eight of the nine full runs before B had one or two failures, from seven causes: four were tests that met each other or did not wait for a save, one was a scan during a fade, and two were real bugs in the app (below). At a load above 40 the database itself gives up after 8 seconds, and then tests fail for that reason: use `E2E_WORKERS=2`, or wait.
+
+First load: **226 kB** (gzip) of 235.
 
 ## Do the tests fail when a flow breaks?
 
@@ -102,6 +111,7 @@ One line broken for each flow, one build, then every file put back:
 
 ## Not covered, and why
 
+- **Starting a stack that is off** (the script's first step) was not tried: other sessions were using both stacks. A run also wipes what the phone app's session keeps in the opus stack.
 - **Real phones, Safari and Firefox.** Only Chromium. A phone's keyboard and Safari's video need a hand test in P11.
 - **"A request for you"** (`request_routed`) is not opened from its alert. It leads to the same page as `request_open`, which is.
 - **Backups:** no backup storage on this computer. The old test is skipped, as in P9.
@@ -114,6 +124,6 @@ One line broken for each flow, one build, then every file put back:
 
 ## Shared files touched
 
-`package.json` (one script), `.gitignore` (`.e2e/`), `playwright.config.ts` (leaves out the new folder), `scripts/dev/create-local-admin.sh` (`ADMIN_ENV_FILE`), `src/ui/Tabs.tsx`, `src/pages/GroupDetail.tsx`, `src/pages/Calendar.tsx`, `src/components/feed/{PostFeed,CommentSection,reactions}.tsx`, `src/components/groups/learn/{LessonPlayer,LessonVideo}.tsx`, `src/features/directory/DirectoryPage.tsx`, `src/features/leaderboard/LeaderboardPage.tsx`. Nothing in `src/game`.
+`package.json` (one script; `typecheck` covers `e2e/` too), `.gitignore` (`.e2e/`), `playwright.config.ts` (leaves out the new folder), `scripts/dev/create-local-admin.sh` (`ADMIN_ENV_FILE`), `src/ui/Tabs.tsx`, `src/pages/GroupDetail.tsx`, `src/pages/Calendar.tsx`, `src/components/feed/{PostFeed,CommentSection,CommentForm,reactions}.tsx`, `src/components/groups/learn/{LessonPlayer,LessonVideo}.tsx`, `src/features/directory/DirectoryPage.tsx`, `src/features/leaderboard/LeaderboardPage.tsx`. Nothing in `src/game`.
 
 For P11: `e2e/release.env` is the list of flags to set in hosting.
