@@ -24,6 +24,9 @@ No migration and no web change. Everything goes through P7's database functions.
 | What a provider can read about the buyer | Name and photo only |
 | Day 3, "Yes", with Rosa | Saved with the right name; day 7 is not asked |
 | Close | "You connected with Rosa Delgado" |
+| Tess changes the note, then takes it back | Saved; Ivy no longer sees Tess |
+| The team recommends Theo | His card shows on Tess's own request |
+| Day 3, "No" | Saved, and day 7 is asked again |
 | Day theme | Looks right |
 
 The app was signed in as Ivy and then as Tess. Arif and Rosa answered through the database, as themselves. The clock was moved in the test database.
@@ -34,5 +37,5 @@ The app was signed in as Ivy and then as Tess. Arif and Rosa answered through th
 
 - Not tried on Android or a real phone, and not between two phones at once. The plan's "done when" needs both.
 - Call, email, WhatsApp and Messenger were not opened: the simulator has no phone app.
-- Not seen on screen: a recommendation, changing or taking back a note, "No" and "Still looking", day 7, and the badge holder's own view.
+- Not seen on screen: the badge holder's own view (only the holder sees the request, with the same ring) and the "Still looking" answer.
 - As on the web, someone taking back an answer reaches the buyer's open page only on the next visit.
