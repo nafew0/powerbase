@@ -195,5 +195,6 @@ export default function GroupDetail({ kind }: { kind: GroupKind }) {
     const Layout = kind === 'classroom' || group.layout_mode === 'learn' ? LearnGroupLayout
         : group.layout_mode === 'default' ? DefaultGroupLayout : SidebarGroupLayout;
     // Announcements for this group only (P8): an alert about one opens this page.
-    return <><AnnouncementBanner groupId={group.id} /><Layout {...layoutProps} /></>;
+    // SidebarGroupLayout shows them itself, below its header.
+    return <>{Layout !== SidebarGroupLayout && <AnnouncementBanner groupId={group.id} />}<Layout {...layoutProps} /></>;
 }

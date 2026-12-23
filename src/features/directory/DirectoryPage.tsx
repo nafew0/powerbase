@@ -116,7 +116,7 @@ export default function DirectoryPage() {
             </div>
             {failed && !rows ? <EmptyState title="The directory could not be loaded." action={<Button onClick={() => void load(0)}>Try again</Button>} />
                 : !rows ? (
-                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="Loading">
+                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" role="status" aria-label="Loading members">
                         {[0, 1, 2, 3, 4, 5].map(i => <Skeleton key={i} className="h-52 w-full" rounded="rounded-2xl" />)}
                     </div>
                 ) : rows.length ? (

@@ -56,6 +56,8 @@ export default function CommentSection({ postId, recordingId, onCommentCountChan
     const linked = useSearchParams()[0].get('comment');
     const [marked, setMarked] = useState<string | null>(null);
     const [loaded, setLoaded] = useState<Loaded>();
+    const shown = useRef<CommentWithAuthor[]>([]);
+    shown.current = loaded?.comments ?? [];
     const [failed, setFailed] = useState(false);
     // A link may point below the first page, and a new comment stands at the end.
     const all = useRef(!!linked);
@@ -90,9 +92,12 @@ export default function CommentSection({ postId, recordingId, onCommentCountChan
 
     useEffect(() => {
         let timer: number | undefined;
+        const soon = () => { window.clearTimeout(timer); timer = window.setTimeout(() => void refresh(), 200); };
         const channel = supabase.channel(`comments-${isLesson ? 'recording' : 'post'}-${targetId}`)
             .on('postgres_changes', { event: '*', schema: 'public', table: 'comments', filter: `${isLesson ? 'recording_id' : 'post_id'}=eq.${targetId}` },
-                () => { window.clearTimeout(timer); timer = window.setTimeout(() => void refresh(), 200); })
+                soon)
+            // A deleted comment brings only its id, so the filter above never sees it.
+            .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'comments' }, ({ old }) => { if (find(shown.current, old.id)) soon(); })
             .subscribe();
         return () => { window.clearTimeout(timer); void supabase.removeChannel(channel); };
     }, [targetId, isLesson, refresh]);

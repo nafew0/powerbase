@@ -25,31 +25,37 @@ type Item = { kind: 'post' | 'comment'; id: string; counts: ReactionCounts; mine
 function useReactions({ kind, id, counts, mine }: Item) {
     const { user } = useAuth();
     const [now, setNow] = useState({ counts, mine });
-    const busy = useRef(false);
+    // Two quick choices are both kept: the second one waits for the first to be saved.
+    const shown = useRef(now);
+    const saving = useRef(0);
+    const line = useRef(Promise.resolve());
+    const show = (next: typeof now) => { shown.current = next; setNow(next); };
     // Newer numbers from the server replace these.
     const server = JSON.stringify([counts, mine]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    useEffect(() => { if (!busy.current) setNow({ counts, mine }); }, [server]);
+    useEffect(() => { if (!saving.current) show({ counts, mine }); }, [server]);
 
-    async function react(type: ReactionType) {
-        if (!user || busy.current || APP_CONFIG.demo.enabled) return;
-        busy.current = true;
-        const before = now;
+    function react(type: ReactionType) {
+        if (!user || APP_CONFIG.demo.enabled) return;
+        const before = shown.current;
         const next = { ...before.counts };
         if (before.mine) { next[before.mine]--; next.total--; }
         const chosen = before.mine === type ? null : type;
         if (chosen) { next[chosen]++; next.total++; }
-        setNow({ counts: next, mine: chosen });
-        try {
-            await toggleReaction(user.id, kind, id, type);
-            // Other pages read these numbers again.
-            ['posts:', 'post:', 'comments:'].forEach(cacheInvalidate);
-        } catch {
-            setNow(before);
-            tell('Your reaction was not saved. Please try again.', { bad: true });
-        } finally {
-            busy.current = false;
-        }
+        show({ counts: next, mine: chosen });
+        saving.current++;
+        line.current = line.current.then(async () => {
+            try {
+                await toggleReaction(user.id, kind, id, type);
+                // Other pages read these numbers again.
+                ['posts:', 'post:', 'comments:'].forEach(cacheInvalidate);
+            } catch {
+                show(before);
+                tell('Your reaction was not saved. Please try again.', { bad: true });
+            } finally {
+                saving.current--;
+            }
+        });
     }
     return { ...now, react };
 }
@@ -91,7 +97,7 @@ export function ReactionButton({ item, small = false, children }: { item: Item; 
         window.clearTimeout(timer.current);
         if (byKeyboard.current) root.current?.querySelector('button')?.focus();
         setOpen(false);
-        void react(type);
+        react(type);
     };
     const chosen = REACTIONS.find(reaction => reaction.type === mine);
     const Icon = chosen?.icon ?? ThumbsUp;
