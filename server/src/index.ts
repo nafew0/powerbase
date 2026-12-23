@@ -103,20 +103,20 @@ if (USE_REDIS_RATE_LIMIT) {
     windowMs: 15 * 60 * 1000,
     max: 300,
     skip: (req) => isVideoStream(req) || isImageRead(req),
-    message: 'Too many requests from this IP, please try again later.',
+    message: { error: 'Too many requests from this IP, please try again later.' },
   });
   const imageLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     max: 3000,
     skip: (req) => !isImageRead(req),
-    message: 'Too many requests from this IP, please try again later.',
+    message: { error: 'Too many requests from this IP, please try again later.' },
   });
   app.use('/api/', limiter, imageLimiter);
 
   const webhookLimiter = rateLimit({
     windowMs: 1 * 60 * 1000,
     max: 50,
-    message: 'Too many webhook requests.',
+    message: { error: 'Too many webhook requests.' },
   });
   app.use('/api/webhooks/', webhookLimiter);
 }
@@ -147,7 +147,7 @@ const adminLimiter = USE_REDIS_RATE_LIMIT
   : rateLimit({
       windowMs: 1 * 60 * 1000,
       max: 30,
-      message: 'Too many admin requests, please try again later.',
+      message: { error: 'Too many admin requests, please try again later.' },
       keyGenerator: extractUserIdFromToken,
     });
 
@@ -168,7 +168,7 @@ const authLimiterMiddleware = USE_REDIS_RATE_LIMIT
   : rateLimit({
       windowMs: 15 * 60 * 1000,
       max: 10,
-      message: 'Too many password reset attempts, please try again later.',
+      message: { error: 'Too many password reset attempts, please try again later.' },
     });
 
 // Routes

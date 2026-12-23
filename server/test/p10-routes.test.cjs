@@ -252,6 +252,9 @@ test('limits count per address, and a made-up address does not help', async () =
   const guess = i => call('POST', '/api/auth/validate-token', { body: { token: 'x' }, headers: { 'x-forwarded-for': `1.2.3.${i}, 9.9.9.9` } });
   const answers = []; for (let i = 0; i < 13; i++) answers.push((await guess(i)).status);
   assert.deepEqual([answers[0], answers[12]], [200, 429]);
+  // The web and the phone app read `error` from every refusal.
+  const refused = await guess(13);
+  assert.match(typeof refused.json === 'object' ? refused.json.error : JSON.parse(refused.text ?? refused.body).error, /^Too many/);
 });
 
 test('errors, headers and other sites', async () => {
