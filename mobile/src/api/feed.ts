@@ -24,6 +24,8 @@ export interface Comment {
     created_at: string;
     is_edited: boolean | null;
     parent_comment_id: string | null;
+    /** Set when the team hid it; only the writer and the team still get it. */
+    hidden_at: string | null;
     author: Person;
     likes: number;
     liked: boolean;
@@ -74,7 +76,7 @@ export async function react(userId: string, on: 'post' | 'comment', id: string, 
 }
 
 export async function listComments(target: { post: string } | { recording: string }, userId: string): Promise<Comment[]> {
-    const query = supabase.from('comments').select(`id, content, created_at, is_edited, parent_comment_id, author:profiles!author_id(${PERSON})`);
+    const query = supabase.from('comments').select(`id, content, created_at, is_edited, parent_comment_id, hidden_at, author:profiles!author_id(${PERSON})`);
     const { data, error } = await ('post' in target ? query.eq('post_id', target.post) : query.eq('recording_id', target.recording)).order('created_at').limit(500);
     if (error) throw error;
     const rows = data as unknown as Omit<Comment, 'likes' | 'liked'>[];

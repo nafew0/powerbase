@@ -13,7 +13,7 @@ import { PhotoViewer } from '@/ui/PhotoViewer';
 import { Txt } from '@/ui/Txt';
 
 /** A message still on its way, or one that did not leave the phone. */
-export interface Outgoing { id: string; text: string; photos: string[]; created_at: string; failed: boolean; progress: string | null }
+export interface Outgoing { id: string; text: string; photos: string[]; created_at: string; failed: boolean; progress: string | null; /** Why the database refused it, in words for the member. */ reason?: string }
 
 const WEB_LINK = /(https?:\/\/[^\s<>"]+[^\s<>".,;:!?)\]])/g;
 
@@ -60,7 +60,7 @@ export const Bubble = memo(function Bubble({ message, mine, by, day, time, last,
                     </Pressable>
                 ))}
                 {Boolean(words) && (
-                    <Pressable accessibilityHint={onHold ? 'Hold to delete' : undefined} onLongPress={onHold} style={[styles.bubble, mine
+                    <Pressable accessibilityHint={onHold ? 'Hold for more' : undefined} onLongPress={onHold} style={[styles.bubble, mine
                         ? { backgroundColor: colors.accent, borderBottomRightRadius: last ? 6 : 20, opacity: outgoing ? 0.75 : 1 }
                         : { backgroundColor: colors.surface, borderBottomLeftRadius: last ? 6 : 20 }]}>
                         <Txt style={{ fontSize: 16, lineHeight: 23, color: ink }}>
@@ -71,7 +71,7 @@ export const Bubble = memo(function Bubble({ message, mine, by, day, time, last,
                     </Pressable>
                 )}
                 {outgoing?.failed
-                    ? <Pressable accessibilityRole="button" onPress={onRetry} style={styles.retry}><Txt v="small" color="error" style={{ fontFamily: FONT.medium }}>Not sent. Tap to try again</Txt></Pressable>
+                    ? <Pressable accessibilityRole="button" onPress={onRetry} style={styles.retry}><Txt v="small" color="error" style={{ fontFamily: FONT.medium }}>{outgoing.reason ? `Not sent. ${outgoing.reason}` : 'Not sent. Tap to try again'}</Txt></Pressable>
                     : (outgoing || time) && <Txt v="small" color="faint" style={styles.time}>{outgoing ? outgoing.progress ?? 'Sending' : time}</Txt>}
             </View>
             {images.length > 0 && !outgoing && <PhotoViewer images={images} open={open} onClose={() => setOpen(null)} label={i => `Photo ${i + 1} of ${images.length} from ${by}`} />}

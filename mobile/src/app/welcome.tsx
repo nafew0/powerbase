@@ -8,6 +8,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
 import { ROLES, EASE_OUT, HONEST } from '@/theme/tokens';
 import { Button } from '@/ui/Button';
 import { LogoMark } from '@/ui/Logo';
+import { NightTheme } from '@/theme/ThemeProvider';
 import { Sky } from '@/ui/Sky';
 import { Txt } from '@/ui/Txt';
 
@@ -17,7 +18,7 @@ const STARS = [[46, 150, 3], [124, 96, 2.4], [206, 140, 3.4], [322, 88, 2.6], [2
 const LENGTH = 900;
 
 /** First screen: a constellation draws itself into the logo's starburst. */
-export default function Welcome() {
+function Night() {
     const { width } = useWindowDimensions();
     const { bottom } = useSafeAreaInsets();
     const still = useStill();
@@ -64,3 +65,8 @@ const styles = StyleSheet.create({
     actions: { gap: 12, paddingHorizontal: 24 },
     note: { color: night.faint, textAlign: 'center', marginTop: 4 },
 });
+
+/** The first page is always a night sky. */
+export default function Welcome() {
+    return <NightTheme><Night /></NightTheme>;
+}

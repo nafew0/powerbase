@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { deleteComment, listComments, react, type Comment } from '@/api/feed';
 import { queryClient } from '@/api/query';
 import { rewardHaptic, tap } from '@/game/haptics';
+import { HiddenNote, SafetySheet } from '@/features/safety/SafetySheet';
 import { toPlain } from '@/lib/html';
 import { ago } from '@/lib/time';
 import { lookNow } from '@/game/useRewards';
@@ -14,8 +15,9 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { HONEST } from '@/theme/tokens';
 import { Avatar } from '@/ui/Avatar';
 import { Button } from '@/ui/Button';
-import { Heart, Trash } from '@/ui/icons';
-import { Sheet, SheetItem } from '@/ui/Sheet';
+import { Ellipsis, Heart, Trash } from '@/ui/icons';
+import { tellRefusal } from '@/ui/refused';
+import { SheetItem } from '@/ui/Sheet';
 import { Txt } from '@/ui/Txt';
 import { thread } from './tree';
 
@@ -27,6 +29,9 @@ export function CommentList({ target, onReply, onCount, live = false }: { target
     const { userId, me } = useSession();
     const { colors } = useTheme();
     const [menu, setMenu] = useState<Comment | null>(null);
+    // Kept while the sheet slides away.
+    const last = useRef<Comment | null>(null);
+    if (menu) last.current = menu;
     const key = commentsKey(target);
     const { data, isPending, isError, refetch } = useQuery({ queryKey: key, queryFn: () => listComments(target, userId!), enabled: Boolean(userId), refetchInterval: live ? false : 60_000 });
     const patch = (id: string, change: (c: Comment) => Comment) => queryClient.setQueryData<Comment[]>(key, old => old?.map(c => (c.id === id ? change(c) : c)));
@@ -35,7 +40,7 @@ export function CommentList({ target, onReply, onCount, live = false }: { target
         if (!userId) return;
         if (comment.liked) tap(); else rewardHaptic(1);
         patch(comment.id, c => ({ ...c, liked: !c.liked, likes: c.likes + (c.liked ? -1 : 1) }));
-        react(userId, 'comment', comment.id, 'like').catch(() => patch(comment.id, () => comment));
+        react(userId, 'comment', comment.id, 'like').catch(error => { patch(comment.id, () => comment); tellRefusal(error); });
     };
     const remove = (comment: Comment) => {
         setMenu(null);
@@ -55,9 +60,10 @@ export function CommentList({ target, onReply, onCount, live = false }: { target
                 <View key={comment.id} style={[styles.row, reply && { paddingLeft: 50 }]}>
                     <Pressable accessibilityRole="button" accessibilityLabel={`${comment.author.name}'s posts`} onPress={() => router.push(`/member/${comment.author.id}`)}><Avatar name={comment.author.name} url={comment.author.avatar_url} size={reply ? 32 : 38} /></Pressable>
                     <View style={{ flex: 1 }}>
-                        <Pressable accessibilityHint={comment.author.id === userId || moderator ? 'Hold to delete' : undefined} onLongPress={comment.author.id === userId || moderator ? () => { tap(); setMenu(comment); } : undefined}>
+                        <Pressable accessibilityHint="Hold for more" onLongPress={() => { tap(); setMenu(comment); }}>
                             <Txt><Txt style={{ fontFamily: FONT.bold }}>{comment.author.name}</Txt><Txt v="small" color="muted">  {ago(comment.created_at)}</Txt></Txt>
                             <Txt style={{ marginTop: 3 }}>{toPlain(comment.content)}</Txt>
+                            {comment.hidden_at && <View style={{ marginTop: 8 }}><HiddenNote what="comment" /></View>}
                         </Pressable>
                         <View style={styles.actions}>
                             <Pressable accessibilityRole="button" accessibilityState={{ selected: comment.liked }} accessibilityLabel={`Like, ${comment.likes}`} onPress={() => like(comment)} style={styles.action}>
@@ -65,11 +71,14 @@ export function CommentList({ target, onReply, onCount, live = false }: { target
                                 {comment.likes > 0 && <Txt v="small" color="muted">{comment.likes}</Txt>}
                             </Pressable>
                             <Pressable accessibilityRole="button" accessibilityLabel={`Reply to ${comment.author.name}`} onPress={() => { tap(); onReply(comment); }} style={styles.action}><Txt v="small" color="muted" style={{ fontFamily: FONT.medium }}>Reply</Txt></Pressable>
+                            <Pressable accessibilityRole="button" accessibilityLabel={`More about ${comment.author.name}'s comment`} onPress={() => { tap(); setMenu(comment); }} style={[styles.action, { marginLeft: 'auto', justifyContent: 'center' }]}><Ellipsis size={18} color={colors.faint} /></Pressable>
                         </View>
                     </View>
                 </View>
             ))}
-            <Sheet open={Boolean(menu)} onClose={() => setMenu(null)}><SheetItem icon={Trash} danger label="Delete comment" onPress={() => menu && remove(menu)} /></Sheet>
+            <SafetySheet subject={last.current && { kind: 'comment', id: last.current.id, author: last.current.author }} open={Boolean(menu)} onClose={() => setMenu(null)}>
+                {last.current && (last.current.author.id === userId || moderator) && <SheetItem icon={Trash} danger label="Delete comment" onPress={() => menu && remove(menu)} />}
+            </SafetySheet>
         </View>
     );
 }

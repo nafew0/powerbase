@@ -10,22 +10,20 @@ import { ordinal } from '@/features/me/words';
 import { progressText, progressValue } from '@/features/profile/links';
 import { useGame } from '@/game/GameProvider';
 import { tap } from '@/game/haptics';
-import { setLessMotion, setSoundOn, useLessMotion, useSoundOn } from '@/game/settings';
 import { nextPlace } from '@/game/shared/board';
 import { useSession } from '@/session/SessionProvider';
 import { FONT } from '@/theme/fonts';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Arc } from '@/ui/Arc';
 import { Avatar } from '@/ui/Avatar';
-import { Button } from '@/ui/Button';
-import { CalendarDays, ChevronRight, GraduationCap, History, Lock, Star, Trophy, type LucideIcon } from '@/ui/icons';
+import { BookOpen, CalendarDays, ChevronRight, GraduationCap, History, Lock, Settings, Star, Trophy, type LucideIcon } from '@/ui/icons';
+import { IconButton } from '@/ui/IconButton';
 import { Screen } from '@/ui/Screen';
-import { Toggle } from '@/ui/Toggle';
 import { Txt } from '@/ui/Txt';
 
 const PLACES: [string, string, LucideIcon][] = [
     ['Contacts', '/contacts', Star], ['Classrooms', '/classrooms', GraduationCap], ['Calendar', '/calendar', CalendarDays],
-    ['Leaderboard', '/leaderboard', Trophy], ['Points', '/points', History],
+    ['Leaderboard', '/leaderboard', Trophy], ['Library', '/library', BookOpen], ['Points', '/points', History],
 ];
 const go = (path: string) => { tap(); router.push(path as never); };
 
@@ -62,15 +60,13 @@ function Unlock({ userId }: { userId: string }) {
 }
 
 export default function MeScreen() {
-    const { me, userId, signOut } = useSession();
+    const { me, userId } = useSession();
     const { colors } = useTheme();
     const { game } = useGame();
-    const sound = useSoundOn();
-    const calm = useLessMotion();
     const name = me?.display_name ?? '';
     return (
         <Screen title="Me" seed={131} right={(
-            <Pressable accessibilityRole="button" accessibilityLabel="My profile" onPress={() => go('/edit-profile')} style={styles.person}><Txt v="small" color="accentText" numberOfLines={1} style={{ flexShrink: 1 }}>Edit my profile</Txt><Avatar name={name} url={me?.avatar_url} size={42} /></Pressable>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, flexShrink: 1, marginRight: -10 }}><Pressable accessibilityRole="button" accessibilityLabel="My profile" onPress={() => go('/edit-profile')} style={styles.person}><Txt v="small" color="accentText" numberOfLines={1} style={{ flexShrink: 1 }}>Edit my profile</Txt><Avatar name={name} url={me?.avatar_url} size={42} /></Pressable><IconButton icon={Settings} size={22} label="Settings" color={colors.muted} onPress={() => router.push('/settings')} /></View>
         )}>
             <View style={{ gap: 34 }}>
                 {game && <Hero game={game} />}
@@ -84,14 +80,6 @@ export default function MeScreen() {
                     ))}
                 </View>
                 {userId && game && <BadgeShelf userId={userId} weekOne={Boolean(game.week_one)} version={game.total} />}
-                <View>
-                    <View style={styles.setting}><View style={{ flex: 1 }}><Txt v="strong">Reward sounds</Txt><Txt v="small" color="muted">Silent mode always wins</Txt></View><Toggle label="Reward sounds" on={sound} onChange={setSoundOn} /></View>
-                    <View style={styles.setting}><View style={{ flex: 1 }}><Txt v="strong">Less motion</Txt><Txt v="small" color="muted">No flying coins or confetti</Txt></View><Toggle label="Less motion" on={calm} onChange={setLessMotion} /></View>
-                </View>
-                <View style={{ gap: 12 }}>
-                    {__DEV__ && <Button title="Design kit" kind="secondary" onPress={() => router.push('/design-kit')} />}
-                    <Button title="Sign out" kind="ghost" onPress={() => void signOut()} />
-                </View>
             </View>
         </Screen>
     );
@@ -102,5 +90,4 @@ const styles = StyleSheet.create({
     row: { flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: 74 },
     tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
     tile: { flexBasis: '30%', flexGrow: 1, height: 96, alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 20, borderWidth: 1 },
-    setting: { flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: 68 },
 });

@@ -32,9 +32,12 @@ async function banReason(): Promise<string | null> {
 
 /** Same order as the web's join page: two-factor, ban, invite, application. */
 export async function loadMembership(userId: string): Promise<Membership> {
-    let me = await readProfile(userId);
+    // An account with a second step may read nothing, not even its profile, before its code.
+    const { data: level } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    const needsCode = level?.nextLevel === 'aal2' && level.currentLevel !== 'aal2';
+    let me = needsCode ? null : await readProfile(userId);
     if (!me) {
-        // The database hides the profile until a two-factor account enters its code.
+        // Also when the second step was added on the web after this phone signed in.
         const { data, error } = await supabase.auth.mfa.listFactors();
         if (error) throw error;
         const factor = data.totp.find(item => item.status === 'verified');

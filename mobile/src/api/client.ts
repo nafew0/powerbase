@@ -11,7 +11,18 @@ const secure = decoded(chunkedStore({
     remove: key => SecureStore.deleteItemAsync(key),
 }));
 
+/** A server that never answers counts as no connection. Photos go another way (upload.ts). */
+const ANSWER_WITHIN = 20_000;
+const patientFetch: typeof fetch = async (input, init) => {
+    const limit = new AbortController();
+    const stop = () => limit.abort();
+    const timer = setTimeout(stop, ANSWER_WITHIN);
+    init?.signal?.addEventListener('abort', stop);
+    try { return await fetch(input, { ...init, signal: limit.signal }); } finally { clearTimeout(timer); init?.signal?.removeEventListener('abort', stop); }
+};
+
 export const supabase = createClient<Database>(ENV.supabaseUrl, ENV.supabaseKey, {
+    global: { fetch: patientFetch },
     auth: {
         storageKey: 'powerbase-session',
         ...(Platform.OS === 'web' ? {} : { storage: secure }),

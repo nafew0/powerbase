@@ -75,6 +75,7 @@ export default function Directory() {
                     <Chip label="All" selected={!filters.trade} onPress={() => setFilters(old => ({ ...old, trade: null }))} />
                     {options?.trades.map(trade => <Chip key={trade.id} label={trade.name} selected={filters.trade === trade.id} onPress={() => setFilters(old => ({ ...old, trade: old.trade === trade.id ? null : trade.id }))} />)}
                 </ScrollView>
+                {filters.trade && filters.area && <View style={{ paddingHorizontal: 16 }}><Button title="Ask for help with this" kind="secondary" onPress={() => router.push({ pathname: '/new-request', params: { league: filters.league!, trade: filters.trade!, area: filters.area! } })} /></View>}
             </View>
             {query.isPending ? <ActivityIndicator color={colors.accent} style={{ margin: 40 }} /> : sky ? (
                 rows.length ? <SkyMap rows={rows} me={{ name: me?.display_name ?? '', url: me?.avatar_url ?? null }} bottom={space + 14} /> : <View style={{ padding: 40 }}>{nothing}</View>

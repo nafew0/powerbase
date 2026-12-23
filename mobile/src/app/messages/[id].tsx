@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
@@ -10,14 +10,15 @@ import { Bubble } from '@/features/chat/Bubble';
 import { ChatBar } from '@/features/chat/ChatBar';
 import { useChat } from '@/features/chat/useChat';
 import { layout } from '@/features/inbox/days';
+import { SafetySheet } from '@/features/safety/SafetySheet';
 import { tap } from '@/game/haptics';
 import { useSession } from '@/session/SessionProvider';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Avatar } from '@/ui/Avatar';
 import { Button } from '@/ui/Button';
-import { ChevronLeft, Trash } from '@/ui/icons';
+import { ChevronLeft, Ellipsis, Trash } from '@/ui/icons';
 import { IconButton } from '@/ui/IconButton';
-import { Sheet, SheetItem } from '@/ui/Sheet';
+import { SheetItem } from '@/ui/Sheet';
 import { Sky } from '@/ui/Sky';
 import { goBack } from '@/ui/TopBar';
 import { Txt } from '@/ui/Txt';
@@ -32,6 +33,10 @@ function Chat({ me, other }: { me: string; other: string }) {
     const { colors } = useTheme();
     const { top, bottom } = useSafeAreaInsets();
     const [chosen, setChosen] = useState<Message | null>(null);
+    const [menu, setMenu] = useState(false);
+    // Kept while the sheet slides away.
+    const last = useRef<Message | null>(null);
+    if (chosen) last.current = chosen;
     const { data: person, isPending: finding } = useQuery({ queryKey: ['member', other], queryFn: () => memberPage(other), refetchInterval: 60_000 });
     const chat = useChat(me, other);
     const rows = useMemo(() => layout(chat.all), [chat.all]);
@@ -56,6 +61,7 @@ function Chat({ me, other }: { me: string; other: string }) {
                         <View style={{ flex: 1 }}><Txt v="strong" numberOfLines={1}>{name}</Txt>{person.online && <Txt v="small" color="good" style={{ fontSize: 13, lineHeight: 17 }}>Online</Txt>}</View>
                     </Pressable>
                 )}
+                {person && <IconButton icon={Ellipsis} size={22} label={`More about ${name}`} color={colors.faint} onPress={() => setMenu(true)} />}
             </View>
             {!person && !finding ? <Txt color="muted" style={{ padding: 32, textAlign: 'center' }}>This member is no longer here.</Txt> : <>
                 {chat.isPending ? <ActivityIndicator color={colors.accent} style={{ flex: 1 }} /> : chat.isError && !chat.messages.length ? (
@@ -77,13 +83,16 @@ function Chat({ me, other }: { me: string; other: string }) {
                         renderItem={({ item: { message, ...place } }) => {
                             const outgoing = chat.outbox.find(item => item.id === message.id);
                             const mine = message.sender_id === me;
-                            return <Bubble message={message} mine={mine} by={mine ? 'you' : name} {...place} outgoing={outgoing} onRetry={outgoing && (() => chat.retry(outgoing))} onHold={mine && !outgoing ? () => { tap(); setChosen(message); } : undefined} />;
+                            return <Bubble message={message} mine={mine} by={mine ? 'you' : name} {...place} outgoing={outgoing} onRetry={outgoing && (() => chat.retry(outgoing))} onHold={!outgoing ? () => { tap(); setChosen(message); } : undefined} />;
                         }}
                     />
                 )}
                 {person && <ChatBar name={name} bottom={bottom} onSend={chat.send} />}
             </>}
-            <Sheet open={Boolean(chosen)} onClose={() => setChosen(null)}><SheetItem icon={Trash} danger label="Delete message" onPress={() => chosen && void remove(chosen)} /></Sheet>
+            <SafetySheet subject={last.current && person ? { kind: 'message', id: last.current.id, author: last.current.sender_id === me ? { ...person, id: me } : person } : null} open={Boolean(chosen)} onClose={() => setChosen(null)} onBlocked={goBack}>
+                {last.current?.sender_id === me && <SheetItem icon={Trash} danger label="Delete message" onPress={() => chosen && void remove(chosen)} />}
+            </SafetySheet>
+            <SafetySheet subject={person ? { kind: 'member', id: person.id, author: person } : null} open={menu} onClose={() => setMenu(false)} onBlocked={goBack} />
         </KeyboardAvoidingView>
     );
 }

@@ -107,7 +107,7 @@ function BoardView({ period, league }: { period: Period; league?: League }) {
                 {failed ? (
                     <Card><EmptyState title="The board could not load." action={<Button onClick={reload}>Try again</Button>} /></Card>
                 ) : !rows ? (
-                    <div className="space-y-3" aria-label="Loading the leaderboard">
+                    <div className="space-y-3" role="status" aria-label="Loading the leaderboard">
                         <Skeleton className="h-80 w-full" rounded="rounded-3xl" />
                         {[1, 2, 3, 4].map(n => <Skeleton key={n} className="h-14 w-full" rounded="rounded-2xl" />)}
                     </div>
@@ -167,9 +167,9 @@ function BoardView({ period, league }: { period: Period; league?: League }) {
                                 <button
                                     type="button"
                                     className="block w-full text-left"
-                                    aria-label={`Your place: number ${me.rank} with ${me.points} points. Go to your row.`}
                                     onClick={() => meElement?.scrollIntoView({ block: 'center', behavior: lessMotion ? 'auto' : 'smooth' })}
                                 >
+                                    <span className="sr-only">Go to your row: </span>
                                     <Row row={me} moved={moves.get(me.user_id)} note={placeText} pinned />
                                 </button>
                             ) : (

@@ -8,7 +8,7 @@ import { tap } from '@/game/haptics';
 
 interface ButtonProps extends Omit<PressableProps, 'children' | 'style'> {
     title: string;
-    kind?: 'primary' | 'secondary' | 'ghost';
+    kind?: 'primary' | 'secondary' | 'ghost' | 'danger';
     icon?: ReactNode;
     /** Shows a spinner and ignores taps. */
     busy?: boolean;
@@ -17,7 +17,7 @@ interface ButtonProps extends Omit<PressableProps, 'children' | 'style'> {
 export function Button({ title, kind = 'primary', icon, busy = false, onPress, disabled, ...props }: ButtonProps) {
     const { colors, mode } = useTheme();
     const primary = kind === 'primary';
-    const ink = primary ? colors.onAccent : kind === 'ghost' ? colors.muted : colors.accentText;
+    const ink = primary ? colors.onAccent : kind === 'danger' ? HONEST.void : kind === 'ghost' ? colors.muted : colors.accentText;
     return (
         <Pressable
             accessibilityRole="button"
@@ -28,6 +28,7 @@ export function Button({ title, kind = 'primary', icon, busy = false, onPress, d
             style={({ pressed }) => [
                 styles.box,
                 primary && { backgroundColor: colors.accent },
+                kind === 'danger' && { backgroundColor: HONEST.danger },
                 kind === 'secondary' && { borderWidth: 1, borderColor: `${HONEST.gold}73` },
                 { opacity: disabled ? 0.45 : 1, transform: [{ scale: pressed ? 0.97 : 1 }] },
             ]}

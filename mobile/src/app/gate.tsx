@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Linking } from 'react-native';
+import { router } from 'expo-router';
 import { verifyFactor } from '@/api/join';
 import { supportEmail } from '@/api/membership';
 import { CodeInput } from '@/features/join/CodeInput';
@@ -49,7 +50,7 @@ export default function Gate() {
         </Page>
     );
     if (access === 'paused') return (
-        <Page seed={251} footer={<>{support && <Button title="Contact support" kind="secondary" onPress={() => void Linking.openURL(`mailto:${support}`).catch(() => undefined)} />}<Button title="Sign out" kind="ghost" onPress={() => void signOut()} /></>}>
+        <Page seed={251} footer={<>{support && <Button title="Contact support" kind="secondary" onPress={() => void Linking.openURL(`mailto:${support}`).catch(() => undefined)} />}<Button title="Sign out" kind="ghost" onPress={() => void signOut()} /><Button title="Delete my account" kind="ghost" onPress={() => router.push('/delete-account')} /></>}>
             <ShieldAlert size={72} strokeWidth={1.2} color={colors.accentText} />
             <Txt v="title" accessibilityRole="header">Your account is paused</Txt>
             <Txt v="lead" color="muted">{me?.ban_expires_at ? `An admin paused it until ${day(me.ban_expires_at)}.` : 'An admin paused it.'}{me?.ban_reason ? ` Reason: ${me.ban_reason.replace(/[.\s]+$/, '')}.` : ''}</Txt>
