@@ -11,6 +11,7 @@ import { useSession } from '@/session/SessionProvider';
 import { Button } from '@/ui/Button';
 import { ErrorText } from '@/ui/ErrorText';
 import { Pencil, Trash, UserPlus } from '@/ui/icons';
+import { tellRefusal } from '@/ui/refused';
 import { SheetItem } from '@/ui/Sheet';
 import { Txt } from '@/ui/Txt';
 import { removePost } from './cache';
@@ -54,7 +55,7 @@ export function PostMenu({ post, open, onClose, onDeleted }: { post: Post; open:
                     {!mine && post.author.username !== FORMER_MEMBER && <SheetItem icon={UserPlus} label={following ? `Stop following ${post.author.name}` : `Follow ${post.author.name}`} onPress={() => {
                         if (!userId) return;
                         queryClient.setQueryData(key, !following);
-                        setFollowing(userId, post.author.id, !following).catch(() => queryClient.setQueryData(key, following));
+                        setFollowing(userId, post.author.id, !following).catch(error => { queryClient.setQueryData(key, following); tellRefusal(error); });
                         close();
                     }} />}
         </SafetySheet>

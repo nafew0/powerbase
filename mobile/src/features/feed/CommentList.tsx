@@ -16,6 +16,7 @@ import { HONEST } from '@/theme/tokens';
 import { Avatar } from '@/ui/Avatar';
 import { Button } from '@/ui/Button';
 import { Ellipsis, Heart, Trash } from '@/ui/icons';
+import { tellRefusal } from '@/ui/refused';
 import { SheetItem } from '@/ui/Sheet';
 import { Txt } from '@/ui/Txt';
 import { thread } from './tree';
@@ -39,7 +40,7 @@ export function CommentList({ target, onReply, onCount, live = false }: { target
         if (!userId) return;
         if (comment.liked) tap(); else rewardHaptic(1);
         patch(comment.id, c => ({ ...c, liked: !c.liked, likes: c.likes + (c.liked ? -1 : 1) }));
-        react(userId, 'comment', comment.id, 'like').catch(() => patch(comment.id, () => comment));
+        react(userId, 'comment', comment.id, 'like').catch(error => { patch(comment.id, () => comment); tellRefusal(error); });
     };
     const remove = (comment: Comment) => {
         setMenu(null);

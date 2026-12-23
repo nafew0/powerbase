@@ -1,3 +1,4 @@
+import { tellRefusal } from '@/ui/refused';
 import type { InfiniteData } from '@tanstack/react-query';
 import { react, type Post, type ReactionType } from '@/api/feed';
 import { queryClient } from '@/api/query';
@@ -20,5 +21,5 @@ export function removePost(id: string): void {
 export async function toggleReaction(post: Post, userId: string, type: ReactionType): Promise<void> {
     const before = { my_reaction: post.my_reaction, reactions: post.reactions };
     patchPost(post.id, old => withReaction(old, type));
-    try { await react(userId, 'post', post.id, type); } catch { patchPost(post.id, old => ({ ...old, ...before })); }
+    try { await react(userId, 'post', post.id, type); } catch (error) { patchPost(post.id, old => ({ ...old, ...before })); tellRefusal(error); }
 }

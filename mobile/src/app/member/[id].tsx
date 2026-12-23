@@ -26,6 +26,7 @@ import { Button } from '@/ui/Button';
 import { ChevronRight, Ellipsis, Globe, Star, type LucideIcon } from '@/ui/icons';
 import { IconButton } from '@/ui/IconButton';
 import { Photo } from '@/ui/Photo';
+import { tellRefusal } from '@/ui/refused';
 import { PhotoViewer } from '@/ui/PhotoViewer';
 import { Sky } from '@/ui/Sky';
 import { goBack, TopBar } from '@/ui/TopBar';
@@ -61,7 +62,7 @@ function Profile({ member, business, own }: { member: MemberPage; business: Busi
     const follow = () => {
         if (!userId) return;
         queryClient.setQueryData(key, !following);
-        setFollowing(userId, member.id, !following).catch(() => queryClient.setQueryData(key, following));
+        setFollowing(userId, member.id, !following).catch(error => { queryClient.setQueryData(key, following); tellRefusal(error); });
     };
     const first = member.name.split(' ')[0];
     const contacts = business?.contacts;
