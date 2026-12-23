@@ -1,10 +1,17 @@
 import { test, expect } from '@playwright/test';
+import { openPasswordForm } from './sign-in';
 
 test.describe('Authentication Flow', () => {
   test('should display login page', async ({ page }) => {
     await page.goto('/login');
 
-    // Check for login form elements
+    // PowerBase signs in with a code from an email (P3)
+    await expect(page.getByRole('heading', { name: 'Sign in to PowerBase' })).toBeVisible();
+    await expect(page.getByLabel('Email address')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Send code' })).toBeVisible();
+
+    // The password form stays for accounts that have a password
+    await page.getByRole('button', { name: 'Use a password' }).click();
     await expect(page.getByRole('heading', { name: /welcome back/i })).toBeVisible();
     await expect(page.getByLabel(/^email$/i)).toBeVisible();
     await expect(page.getByLabel(/^password$/i)).toBeVisible();
@@ -12,7 +19,7 @@ test.describe('Authentication Flow', () => {
   });
 
   test('should show validation errors for empty form submission', async ({ page }) => {
-    await page.goto('/login');
+    await openPasswordForm(page);
 
     // Click login button without filling form
     await page.getByRole('button', { name: /sign in|log in/i }).click();
@@ -23,7 +30,7 @@ test.describe('Authentication Flow', () => {
   });
 
   test('should navigate to signup page', async ({ page }) => {
-    await page.goto('/login');
+    await openPasswordForm(page);
 
     // Look for signup link
     const signupLink = page.getByRole('link', { name: /sign up|create account|register/i });
@@ -43,7 +50,7 @@ test.describe('Authentication Flow', () => {
   });
 
   test('should navigate to forgot password page', async ({ page }) => {
-    await page.goto('/login');
+    await openPasswordForm(page);
 
     // Look for forgot password link
     const forgotLink = page.getByRole('link', { name: /forgot|reset/i });
@@ -65,7 +72,7 @@ test.describe('Authentication Flow', () => {
 
 test.describe('Login Validation', () => {
   test('should show error for invalid email format', async ({ page }) => {
-    await page.goto('/login');
+    await openPasswordForm(page);
 
     await page.getByLabel(/^email$/i).fill('invalid-email');
     await page.getByLabel(/^password$/i).fill('password123');
@@ -77,7 +84,7 @@ test.describe('Login Validation', () => {
   });
 
   test('should show error for incorrect credentials', async ({ page }) => {
-    await page.goto('/login');
+    await openPasswordForm(page);
 
     await page.getByLabel(/^email$/i).fill('nonexistent@example.com');
     await page.getByLabel(/^password$/i).fill('wrongpassword');
