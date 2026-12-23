@@ -19,8 +19,12 @@ SELECT is((SELECT encrypted_password FROM auth.users WHERE email = 'p10_victim@e
 UPDATE auth.users SET encrypted_password = 'my own' WHERE email = 'p10_victim@example.test';
 UPDATE auth.users SET email_confirmed_at = now() + interval '1 second' WHERE email = 'p10_victim@example.test';
 SELECT is((SELECT encrypted_password FROM auth.users WHERE email = 'p10_victim@example.test'), 'my own', 'a password set later stays');
+SELECT pg_temp.sign_up('p10_made');
+UPDATE auth.users SET email_confirmed_at = now() WHERE email = 'p10_made@example.test';
+SELECT is((SELECT encrypted_password FROM auth.users WHERE email = 'p10_made@example.test'), 'a stranger''s password', 'an account the server makes keeps its password');
 INSERT INTO site_settings (key, value) VALUES ('feature_password_signup', 'enabled');
 SELECT pg_temp.sign_up('p10_roost');
+UPDATE auth.users SET confirmation_sent_at = now() WHERE email = 'p10_roost@example.test';
 UPDATE auth.users SET email_confirmed_at = now() WHERE email = 'p10_roost@example.test';
 SELECT is((SELECT encrypted_password FROM auth.users WHERE email = 'p10_roost@example.test'), 'a stranger''s password', 'Roost''s password sign-up still works when it is switched on');
 SELECT ok(NOT has_function_privilege('authenticated', 'end_sessions(uuid)', 'execute') AND NOT has_function_privilege('anon', 'end_sessions(uuid)', 'execute'), 'only the server ends sessions');

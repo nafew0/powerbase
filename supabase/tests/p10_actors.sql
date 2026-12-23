@@ -112,7 +112,7 @@ SELECT is(pg_temp.sees(''), 'site_settings ' || (SELECT count(*) FROM site_setti
 SELECT is(pg_temp.sees('jules'), 'applications 1, library_guides 2, profiles 1', 'someone who waits: their application, two guides, themselves');
 SELECT is(pg_temp.sees('rory'), 'applications 1, profiles 1', 'someone declined: their application and themselves');
 SELECT is(pg_temp.sees('ben'), 'profiles 1', 'someone removed: themselves');
-SELECT is(pg_temp.sees('rosa'), 'profiles 1', 'without the second step: themselves, although the profile does not know about it');
+SELECT is(pg_temp.sees('rosa'), '', 'without the second step: nothing, although the profile does not know about it');
 
 -- 4. Changing and deleting ----------------------------------------------------------------------
 -- Tries every table and takes each change back. Returns the tables where rows changed.

@@ -72,7 +72,10 @@ INSERT INTO announcements (id, title, content, scope, group_id, created_by) VALU
 INSERT INTO announcements (id, title, content, scope, created_by, starts_at) VALUES ('f0000000-0000-4000-8000-000000000003', 'Later', 'Tomorrow.', 'global', auth.uid(), now() + interval '1 day');
 SELECT is(pg_temp.last('noah'), 'announcement|Two new leagues|/|true', 'everyone hears an announcement');
 SELECT is(pg_temp.alerts('jules', 'announcement') || ' ' || pg_temp.alerts('sara', 'announcement'), '0 0', 'not people who wait for approval, and not its writer');
-SELECT is(pg_temp.last('maya'), 'announcement|Class moved|/classrooms/sales-basics|true', 'a classroom''s announcement goes to its members');
+-- By name: both arrive in the same moment, and which row is stored last is up to the table.
+RESET ROLE;
+SELECT is((SELECT link || '|' || email_pending FROM notifications WHERE user_id = pg_temp.id('maya') AND title = 'Class moved'), '/classrooms/sales-basics|true', 'a classroom''s announcement goes to its members');
+SET LOCAL ROLE authenticated;
 UPDATE announcements SET is_active = false WHERE id = 'f0000000-0000-4000-8000-000000000001';
 UPDATE announcements SET is_active = true WHERE id = 'f0000000-0000-4000-8000-000000000001';
 SELECT is(pg_temp.alerts('noah', 'announcement'), 1::bigint, 'switching it off and on does not repeat it');

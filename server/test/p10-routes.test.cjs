@@ -68,6 +68,7 @@ function standIn(req, res) {
       const group = url.searchParams.get('group_id');
       return rows(url.searchParams.get('user_id') === `eq.${PEOPLE.noah.id}` && (!group || group === `eq.${GROUP}`) ? [{ id: 'm' }] : []);
     }
+    if (url.pathname === '/rest/v1/content_reports') return rows(url.searchParams.get('snapshot')?.includes('/messages/reported-there.jpg') ? [{ id: 'r' }] : []);
     if (url.pathname === '/rest/v1/rpc/get_user_id_by_email') return setTimeout(() => rows(body.includes('here@example.test') ? [{ id: PEOPLE.maya.id, email: 'here@example.test' }] : []), 250);
     return rows([]);
   });
@@ -204,6 +205,14 @@ test('public pictures: only the public folders, and no way out of them', async (
   for (const value of [`users/${id(1)}/messages/there.jpg`, `users/${id(1)}/images/../messages/there.jpg`, `users/${id(1)}/business/there.jpg`, 'backups/there.jpg', '/etc/passwd', `users/${id(1)}/groups/${GROUP}/posts/there.jpg`]) assert.equal((await read(value)).status, 404, value);
   const missing = await read(`users/${id(1)}/images/gone.jpg`);
   assert.equal(missing.status, 404); assert.equal(missing.headers.get('cache-control'), 'no-store', 'a missing picture is not remembered for a year');
+});
+
+test('an admin opens files, but a chat photo only when it was reported', async () => {
+  const read = (as, name) => call('GET', `/api/upload/content/${key(`users/${PEOPLE.maya.id}/${name}`)}`, { as, headers: from() });
+  assert.equal((await read('sara', `groups/${GROUP}/posts/there.jpg`)).status, 200);
+  assert.equal((await read('sara', 'messages/there.jpg')).status, 403);
+  assert.equal((await read('sara', 'messages/reported-there.jpg')).status, 200);
+  assert.equal((await read('noah', 'messages/reported-there.jpg')).status, 403, 'a report opens it for nobody else');
 });
 
 test('a video link works for one video until it ends', async () => {

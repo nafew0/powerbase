@@ -5,7 +5,8 @@
 -- Anyone could register someone else's address with a password of their own. The
 -- account waits unconfirmed. When the real owner joined later with an emailed code,
 -- it was confirmed with the stranger's password still on it. A password set before
--- the address was proven is now dropped at that moment. Roost's password sign-up
+-- the address was proven is now dropped at that moment. An account made by the server
+-- (no confirmation email) keeps its password. Roost's password sign-up
 -- (VITE_FEATURE_PASSWORD_AUTH) needs the site setting feature_password_signup = 'enabled'.
 CREATE FUNCTION private.drop_unproven_password() RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
@@ -17,7 +18,7 @@ BEGIN
 END $$;
 REVOKE ALL ON FUNCTION private.drop_unproven_password() FROM PUBLIC, anon, authenticated;
 CREATE TRIGGER drop_unproven_password BEFORE UPDATE ON auth.users FOR EACH ROW
-    WHEN (OLD.email_confirmed_at IS NULL AND NEW.email_confirmed_at IS NOT NULL AND coalesce(NEW.encrypted_password, '') <> '')
+    WHEN (OLD.email_confirmed_at IS NULL AND NEW.email_confirmed_at IS NOT NULL AND OLD.confirmation_sent_at IS NOT NULL AND coalesce(NEW.encrypted_password, '') <> '')
     EXECUTE FUNCTION private.drop_unproven_password();
 
 -- After a password reset the server ends every session of that account, so whoever
@@ -30,14 +31,26 @@ REVOKE ALL ON FUNCTION public.end_sessions(uuid) FROM PUBLIC, anon, authenticate
 GRANT EXECUTE ON FUNCTION public.end_sessions(uuid) TO service_role;
 
 -- The second step counted only after the server had copied it to the profile. The
--- factor itself decides now.
+-- factor itself decides now, also about the member's own row, so the app asks for it.
+CREATE FUNCTION private.second_step_missing() RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
+    SELECT coalesce(auth.jwt()->>'aal', 'aal1') <> 'aal2' AND (
+        EXISTS (SELECT FROM profiles WHERE id = auth.uid() AND two_factor_enabled)
+        OR EXISTS (SELECT FROM auth.mfa_factors WHERE user_id = auth.uid() AND status = 'verified'))
+$$;
 CREATE OR REPLACE FUNCTION public.onboarding_allowed() RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
     SELECT EXISTS (SELECT FROM profiles p WHERE p.id=auth.uid()
-        AND NOT (p.is_banned AND (p.ban_expires_at IS NULL OR p.ban_expires_at>now()))
-        AND (auth.jwt()->>'aal'='aal2' OR NOT (coalesce(p.two_factor_enabled,false)
-            OR EXISTS (SELECT FROM auth.mfa_factors f WHERE f.user_id = p.id AND f.status = 'verified'))))
+        AND NOT (p.is_banned AND (p.ban_expires_at IS NULL OR p.ban_expires_at>now())))
+        AND NOT private.second_step_missing()
 $$;
+DO $$
+DECLARE rule text := (SELECT pg_get_expr(polqual, polrelid) FROM pg_policy WHERE polrelid = 'public.profiles'::regclass AND polname = 'Require active MFA-valid session'); changed text;
+BEGIN
+    changed := replace(rule, '((NOT COALESCE(two_factor_enabled, false)) OR (( SELECT (auth.jwt() ->> ''aal''::text)) = ''aal2''::text))', '(NOT (SELECT private.second_step_missing()))');
+    IF changed = rule THEN RAISE EXCEPTION 'The rule for profiles has changed'; END IF;
+    EXECUTE format('ALTER POLICY "Require active MFA-valid session" ON public.profiles USING (%s)', changed);
+END $$;
 
 -- 2. Names and pictures ------------------------------------------------------------
 -- A name could be a megabyte long, and a picture any address on the internet, which

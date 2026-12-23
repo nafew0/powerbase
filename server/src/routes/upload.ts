@@ -21,6 +21,7 @@ const VIDEO_TYPES = ['video/mp4', 'video/quicktime'];
 const LESSON_VIDEO_KEY = /^users\/([a-f0-9-]{36})\/groups\/([a-f0-9-]{36})\/videos\/[A-Za-z0-9._-]+$/;
 // Photos on a member's business profile (P4): private, readable once the profile shows them.
 const BUSINESS_PHOTO_KEY = /^users\/[a-f0-9-]{36}\/business\/[A-Za-z0-9._-]+$/;
+const CHAT_PHOTO_KEY = /^users\/[a-f0-9-]{36}\/messages\//;
 const PUBLIC_FOLDER = /^(images|avatars\/)/;
 // Course files and lesson videos, uploaded by the people who run the group.
 const MANAGED_FOLDER = /^groups\/([a-f0-9-]{36})\/(documents|videos)$/;
@@ -163,7 +164,9 @@ async function canReadPrivateKey(userId: string, key: string, token: string): Pr
     return data === true;
   }
   const { data: profile } = await supabaseAdmin.from('profiles').select('role, membership_type').eq('id', userId).single();
-  if (profile?.role === 'admin' || profile?.role === 'superadmin') return true;
+  const isAdmin = profile?.role === 'admin' || profile?.role === 'superadmin';
+  // Chats are closed to admins (P8), so their photos are too, unless one was reported.
+  if (isAdmin && !CHAT_PHOTO_KEY.test(key)) return true;
 
   // Photos and files follow the post, chat or library entry they belong to. The
   // member's own rights decide, so blocks and hidden posts count here too (P8).
@@ -171,6 +174,10 @@ async function canReadPrivateKey(userId: string, key: string, token: string): Pr
   if (asset) return true;
 
   const marker = `private:${key}`;
+  if (isAdmin) {
+    const { data: reported } = await supabaseAdmin.from('content_reports').select('id').contains('snapshot', { photos: [marker] }).limit(1).maybeSingle();
+    return Boolean(reported);
+  }
   const lesson = LESSON_VIDEO_KEY.exec(key);
   if (lesson) {
     const [, uploader, groupId] = lesson;
