@@ -380,6 +380,21 @@
   :root:not(.dark) .text-warning:not(.dark *) { color: rgb(138 80 8); }
   :root:not(.dark) :is(.text-danger, .text-error):not(.dark *) { color: rgb(163 53 41); }
 
+  /* The emoji picker, in our colours */
+  .EmojiPickerReact.EmojiPickerReact.EmojiPickerReact {
+    --epr-bg-color: rgb(var(--pb-surface));
+    --epr-category-label-bg-color: rgb(var(--pb-surface));
+    --epr-text-color: rgb(var(--pb-muted));
+    --epr-search-input-bg-color: rgb(var(--pb-raised));
+    --epr-search-input-bg-color-active: rgb(var(--pb-raised));
+    --epr-hover-bg-color: rgb(var(--pb-raised));
+    --epr-focus-bg-color: rgb(var(--pb-raised));
+    --epr-highlight-color: rgb(var(--pb-accent));
+    --epr-picker-border-color: transparent;
+    --epr-preview-border-color: rgb(var(--pb-border));
+    border: 0;
+  }
+
   /* Roost compatibility: its light greys for small text are below 4.5:1 in both
      themes, and so is its middle gold under light text on Day. */
   :root:not(.dark) :is(.text-surface-400, .text-gray-400):not(.dark *) { color: rgb(var(--pb-muted)); }

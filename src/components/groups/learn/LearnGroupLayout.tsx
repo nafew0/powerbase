@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Lock, Loader2 } from 'lucide-react';
-import { PostFeed } from '@/components/feed';
+import PostFeed from '@/components/feed/PostFeed';
 import { useRewardContext } from '@/game';
 import { groupKind, kindWords } from '@/lib/groupKind';
 import { Button, Tabs, askFirst, tell } from '@/ui';

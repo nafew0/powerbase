@@ -3,6 +3,8 @@ import type { Message, Profile, Asset } from '../types/database';
 import { deleteFile, uploadFile, type UploadResult } from './s3';
 import { APP_CONFIG } from '@/config/app';
 
+export { getUnreadMessageCount } from './unread';
+
 // Extended types for messages with author information
 export interface MessageWithSender extends Message {
   sender: Pick<Profile, 'id' | 'username' | 'display_name' | 'avatar_url' | 'is_online' | 'membership_type'>;
@@ -277,29 +279,6 @@ export async function markConversationAsRead(
   } catch (error) {
     console.error('Error in markConversationAsRead:', error);
     throw error;
-  }
-}
-
-/**
- * Get unread message count for current user
- */
-export async function getUnreadMessageCount(userId: string): Promise<number> {
-  try {
-    const { count, error } = await supabase
-      .from('messages')
-      .select('*', { count: 'exact', head: true })
-      .eq('recipient_id', userId)
-      .eq('is_read', false);
-
-    if (error) {
-      console.error('Error fetching unread count:', error);
-      throw error;
-    }
-
-    return count || 0;
-  } catch (error) {
-    console.error('Error in getUnreadMessageCount:', error);
-    return 0;
   }
 }
 

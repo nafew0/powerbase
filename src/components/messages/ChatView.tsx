@@ -10,7 +10,7 @@ import { getConversationMessages, getMessageById, markConversationAsRead, sendMe
 import { supabase } from '@/services/supabase';
 import type { Asset } from '@/types/database';
 import { Avatar, Button, EmptyState, Skeleton } from '@/ui';
-import { merge, place, type ChatMessage } from './chat';
+import { merge, place, preview, type ChatMessage } from './chat';
 import MessageBubble from './MessageBubble';
 import MessageInput from './MessageInput';
 
@@ -36,6 +36,8 @@ export default function ChatView({ member, onBack }: { member: ChatMember; onBac
     const [failed, setFailed] = useState(false);
     const [sendError, setSendError] = useState('');
     const [unseen, setUnseen] = useState(0);
+    // For screen readers: only what arrives, not every older message that loads.
+    const [heard, setHeard] = useState('');
 
     const scroller = useRef<HTMLDivElement>(null);
     const content = useRef<HTMLDivElement>(null);
@@ -118,6 +120,7 @@ export default function ChatView({ member, onBack }: { member: ChatMember; onBac
             if (!found) return;
             setMessages(before => merge(before ?? [], [found]));
             if (!fromThem) return;
+            if (!known_) setHeard(`${member.display_name}: ${preview(found)}`);
             if (!known_ && !atEnd.current) setUnseen(count => count + 1);
             markRead();
         };
@@ -140,7 +143,7 @@ export default function ChatView({ member, onBack }: { member: ChatMember; onBac
             })
             .subscribe();
         return () => { timers.forEach(timer => window.clearTimeout(timer)); void supabase.removeChannel(channel); };
-    }, [me, them, markRead]);
+    }, [me, them, markRead, member.display_name]);
 
     const send = async (text: string, files: File[] = []) => {
         if (!me || !profile) return;
@@ -188,7 +191,7 @@ export default function ChatView({ member, onBack }: { member: ChatMember; onBac
             </header>
 
             <div className="relative min-h-0 flex-1">
-                <div ref={scroller} data-scroller onScroll={onScroll} tabIndex={0} role="log" aria-label="Messages"
+                <div ref={scroller} data-scroller onScroll={onScroll} tabIndex={0} role="log" aria-live="off" aria-label="Messages"
                     className="h-full overflow-y-auto overscroll-contain px-3 [overflow-anchor:none] scrollbar-thin focus-visible:ring-inset focus-visible:ring-offset-0 sm:px-4">
                     <div ref={content} className="mx-auto flex min-h-full max-w-3xl flex-col justify-end pb-4">
                         {failed && <EmptyState title="This chat did not load. Check your connection." action={<Button onClick={() => void refresh()}>Try again</Button>} className="my-auto" />}
@@ -208,8 +211,9 @@ export default function ChatView({ member, onBack }: { member: ChatMember; onBac
                         ))}
                     </div>
                 </div>
+                <p className="sr-only" aria-live="polite">{heard}</p>
                 {unseen > 0 && (
-                    <div className="absolute inset-x-0 bottom-3 flex justify-center" aria-live="polite">
+                    <div className="absolute inset-x-0 bottom-3 flex justify-center">
                         <Button className="min-h-11 rounded-full" onClick={toEnd}><ArrowDown className="h-4 w-4" />{unseen} new {unseen === 1 ? 'message' : 'messages'}</Button>
                     </div>
                 )}
