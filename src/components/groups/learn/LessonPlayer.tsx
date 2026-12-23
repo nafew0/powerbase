@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, CheckCircle2, Circle, Edit2, Loader2 } from 'lucide-react';
 import { markLessonComplete, markLessonIncomplete } from '@/services/module';
 import type { RecordingWithCompletion } from '@/types';
@@ -33,6 +33,8 @@ export default function LessonPlayer({
 }: LessonPlayerProps) {
     const [isCompleted, setIsCompleted] = useState(recording.is_completed);
     const [isToggling, setIsToggling] = useState(false);
+    // On a reload the lesson is here before the member's progress is.
+    useEffect(() => setIsCompleted(recording.is_completed), [recording.is_completed]);
 
     const handleToggleComplete = async () => {
         try {

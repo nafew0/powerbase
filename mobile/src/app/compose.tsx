@@ -7,6 +7,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { createPost, onePost, saved, updatePost } from '@/api/feed';
 import { listLeagues } from '@/api/leagues';
+import { sayError } from '@/api/errors';
 import { queryClient } from '@/api/query';
 import { uploadPhoto } from '@/api/upload';
 import { useGameActions } from '@/game/GameProvider';
@@ -112,7 +113,7 @@ export default function Compose() {
             if (!edit) setTimeout(() => remember({ x: width / 2, y: height - insets.bottom - 60 }), 400);
         } catch (e) {
             if (__DEV__) console.warn('Post', e);
-            setError((e as Error).message?.startsWith('You can') ? (e as Error).message : 'Your post was not sent. It is saved here, so you can try again.');
+            setError(sayError(e, (e as Error).message?.startsWith('You can') ? (e as Error).message : 'Your post was not sent. It is saved here, so you can try again.'));
         } finally { setBusy(false); setProgress(null); }
     }
 

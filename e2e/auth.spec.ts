@@ -90,8 +90,7 @@ test.describe('Login Validation', () => {
     await page.getByLabel(/^password$/i).fill('wrongpassword');
     await page.getByRole('button', { name: /sign in|log in/i }).click();
 
-    // Wait for error message
-    await page.waitForTimeout(1000);
+    await expect(page.getByText('Invalid login credentials')).toBeVisible();
 
     // Should still be on login page (not redirected)
     await expect(page).toHaveURL(/login/);

@@ -59,7 +59,7 @@ export default function LessonVideo({ platform, videoId, videoUrl, title, autoPl
                 />
             ) : (
                 <div className="flex h-full items-center justify-center">
-                    <Loader2 className="h-8 w-8 animate-spin text-pb-accent-text" aria-label="Loading video" />
+                    <Loader2 className="h-8 w-8 animate-spin text-pb-accent-text" role="status" aria-label="Loading video" />
                 </div>
             )}
         </div>

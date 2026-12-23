@@ -114,7 +114,8 @@ export default function Calendar() {
     }
 
     // A group manager can only add to their own groups, even from another filter.
-    const defaultGroup = managed.some(group => group.id === groupId) ? groupId : undefined;
+    // Admins may add to every group, also before the list of groups is here.
+    const defaultGroup = isPlatformAdmin || managed.some(group => group.id === groupId) ? groupId : undefined;
     const openForm = (times: { start: Date; end: Date }) => setForm({ defaults: { ...times, groupId: defaultGroup } });
 
     return (

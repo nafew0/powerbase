@@ -1,10 +1,11 @@
 import * as Haptics from 'expo-haptics';
 import { Platform } from 'react-native';
+import { choice } from './settings';
 
 // One vibration per reward tier (docs/DESIGN.md §7.4). Phones without a
 // vibration motor ignore these.
 const run = (job: () => Promise<void>) => {
-    if (Platform.OS !== 'web') job().catch(() => undefined);
+    if (Platform.OS !== 'web' && choice('vibration')) job().catch(() => undefined);
 };
 
 export const tap = () => run(() => Haptics.selectionAsync());

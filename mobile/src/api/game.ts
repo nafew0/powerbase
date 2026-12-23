@@ -73,7 +73,26 @@ export async function communityRules(): Promise<{ title: string; body: string; r
     return { ...guide.data, readAt: read.data ?? null };
 }
 
+export async function rulesReadAt(): Promise<string | null> {
+    const { data, error } = await supabase.rpc('rules_read_at');
+    if (error) throw error;
+    return data ?? null;
+}
+
 export async function markRulesRead(): Promise<void> {
     const { error } = await supabase.rpc('mark_rules_read');
     if (error) throw error;
+}
+
+export interface GuideCard { id: string; slug: string; title: string; summary: string; minutes: number }
+/** What I may read, in order. Applicants get only the guides meant for them. */
+export async function guides(): Promise<GuideCard[]> {
+    const { data, error } = await supabase.from('library_guides').select('id, slug, title, summary, minutes').not('published_at', 'is', null).order('position');
+    if (error) throw error;
+    return data as GuideCard[];
+}
+export async function guideBody(slug: string): Promise<string | null> {
+    const { data, error } = await supabase.from('library_guides').select('body').eq('slug', slug).maybeSingle();
+    if (error) throw error;
+    return data?.body ?? null;
 }

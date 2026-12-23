@@ -9,9 +9,11 @@ import { memberPage, type MemberPage } from '@/api/members';
 import { queryClient } from '@/api/query';
 import { toggleStar } from '@/features/contacts/useStar';
 import { Feed } from '@/features/feed/Feed';
+import { waysToReach } from '@/features/profile/contact';
 import { LockedProfile } from '@/features/profile/LockedProfile';
 import { invitedText } from '@/features/profile/Marks';
 import { SOCIAL_LABEL, SOCIAL_SITES } from '@/features/profile/links';
+import { SafetySheet } from '@/features/safety/SafetySheet';
 import { Confetti } from '@/game/Confetti';
 import { tap } from '@/game/haptics';
 import { useSession } from '@/session/SessionProvider';
@@ -21,11 +23,13 @@ import { HONEST, LEAGUES } from '@/theme/tokens';
 import { Avatar } from '@/ui/Avatar';
 import { Badge } from '@/ui/Badge';
 import { Button } from '@/ui/Button';
-import { ChevronRight, Globe, Mail, MessageCircle, Phone, Star, type LucideIcon } from '@/ui/icons';
+import { ChevronRight, Ellipsis, Globe, Star, type LucideIcon } from '@/ui/icons';
+import { IconButton } from '@/ui/IconButton';
 import { Photo } from '@/ui/Photo';
+import { tellRefusal } from '@/ui/refused';
 import { PhotoViewer } from '@/ui/PhotoViewer';
 import { Sky } from '@/ui/Sky';
-import { TopBar } from '@/ui/TopBar';
+import { goBack, TopBar } from '@/ui/TopBar';
 import { Txt } from '@/ui/Txt';
 
 const openLink = (href: string) => void Linking.openURL(href).catch(() => undefined);
@@ -58,7 +62,7 @@ function Profile({ member, business, own }: { member: MemberPage; business: Busi
     const follow = () => {
         if (!userId) return;
         queryClient.setQueryData(key, !following);
-        setFollowing(userId, member.id, !following).catch(() => queryClient.setQueryData(key, following));
+        setFollowing(userId, member.id, !following).catch(error => { queryClient.setQueryData(key, following); tellRefusal(error); });
     };
     const first = member.name.split(' ')[0];
     const contacts = business?.contacts;
@@ -86,10 +90,7 @@ function Profile({ member, business, own }: { member: MemberPage; business: Busi
             {!own && (
                 <View style={{ gap: 20 }}>
                     <View style={styles.ways}>
-                        {contacts?.phone && <Round icon={Phone} label="Call" onPress={() => openLink(`tel:${contacts.phone!.replace(/[^\d+]/g, '')}`)} />}
-                        {contacts?.email && <Round icon={Mail} label="Email" onPress={() => openLink(`mailto:${contacts.email}`)} />}
-                        {contacts?.whatsapp && <Round icon={MessageCircle} label="WhatsApp" onPress={() => openLink(`https://wa.me/${contacts.whatsapp!.slice(1)}`)} />}
-                        {contacts?.messenger && <Round icon={MessageCircle} label="Messenger" onPress={() => openLink(contacts.messenger!)} />}
+                        {waysToReach(contacts).map(way => <Round key={way.label} icon={way.icon} label={way.label} onPress={() => openLink(way.href)} />)}
                         {business && <Round icon={Star} label={business.saved ? 'Saved' : 'Save'} on={business.saved} onPress={() => toggleStar({ user_id: member.id, name: member.name, saved: business.saved }, () => { setSaved(true); setBurst(n => n + 1); })} />}
                     </View>
                     {saved && business?.saved && (
@@ -138,6 +139,7 @@ export default function MemberScreen() {
     const { id: asked } = useLocalSearchParams<{ id: string }>();
     const { userId } = useSession();
     const { colors, mode } = useTheme();
+    const [menu, setMenu] = useState(false);
     const { data: member, isPending, isError, refetch } = useQuery({ queryKey: ['member', asked], queryFn: () => memberPage(asked) });
     const id = member?.id ?? '';
     const { data: business } = useQuery({ queryKey: ['business', id], queryFn: () => businessProfile(id), enabled: Boolean(id) });
@@ -145,7 +147,8 @@ export default function MemberScreen() {
         <View style={{ flex: 1, backgroundColor: colors.bg }}>
             <LinearGradient colors={[HONEST.nebulaDeep, `${HONEST.nebulaDeep}00`]} style={[StyleSheet.absoluteFill, { height: 460, opacity: mode === 'night' ? 0.9 : 0.12 }]} />
             <Sky strength={0.45} seed={44} />
-            <TopBar />
+            <TopBar right={member && member.id !== userId && <IconButton icon={Ellipsis} size={22} label={`More about ${member.name}`} color={colors.faint} onPress={() => setMenu(true)} />} />
+            <SafetySheet subject={member ? { kind: 'member', id: member.id, author: member } : null} open={menu} onClose={() => setMenu(false)} onBlocked={goBack} />
             {!member ? (
                 <View style={{ padding: 32, gap: 16 }}>{isPending ? <ActivityIndicator color={colors.accent} /> : <><Txt color="muted" style={{ textAlign: 'center' }}>{isError ? 'This profile could not be loaded. Check your connection.' : 'This member is no longer here.'}</Txt>{isError && <Button title="Try again" kind="secondary" onPress={() => void refetch()} />}</>}</View>
             ) : <Feed author={id} empty={`${member.name} has not posted yet.`} header={<Profile member={member} business={business ?? null} own={id === userId} />} />}

@@ -8,7 +8,8 @@
 #   scripts/dev/create-local-admin.sh --alt    # second stack (ports 553xx)
 #   ALT_NAME=opus scripts/dev/create-local-admin.sh --alt    # opus stack (563xx)
 #
-# Optional: ADMIN_EMAIL (default admin@powerbase.local).
+# Optional: ADMIN_EMAIL (default admin@powerbase.local), ADMIN_ENV_FILE (default
+# server/.env; the browser tests use their own file when server/.env belongs to another stack).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -52,7 +53,7 @@ docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -tA \
     -c "SELECT setup_first_admin('$EMAIL');" >/dev/null
 
 # Save the login in server/.env (replacing an older one)
-ENV_FILE="server/.env"
+ENV_FILE="${ADMIN_ENV_FILE:-server/.env}"
 touch "$ENV_FILE"
 grep -v -E '^(LOCAL_ADMIN_EMAIL|LOCAL_ADMIN_PASSWORD)=|^# Local-only superadmin' "$ENV_FILE" > "$ENV_FILE.tmp" || true
 mv "$ENV_FILE.tmp" "$ENV_FILE"

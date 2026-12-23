@@ -302,10 +302,10 @@ export default function PostFeed({
             .on(
                 'postgres_changes',
                 {
+                    // Without the filter: a deleted row brings only its id, so a filter would let nothing through.
                     event: 'DELETE',
                     schema: 'public',
                     table: 'posts',
-                    ...(filter && { filter }),
                 },
                 (payload) => {
                     const deletedId = payload.old.id;

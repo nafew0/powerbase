@@ -36,7 +36,7 @@ export function Tabs<T extends string>({ tabs, value, onChange, className = '' }
                         )}
                         <span className="relative">
                             {tab.label}
-                            {tab.count !== undefined && <span className="ml-1.5 opacity-70 num">{tab.count}</span>}
+                            {tab.count !== undefined && <span className="ml-1.5 num">{tab.count}</span>}
                         </span>
                     </button>
                 );

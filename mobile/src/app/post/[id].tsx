@@ -5,12 +5,15 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/api/client';
 import { onePost, type Comment, type Post } from '@/api/feed';
 import { queryClient } from '@/api/query';
+import { isHidden } from '@/api/safety';
 import { CommentBar } from '@/features/feed/CommentBar';
 import { CommentList } from '@/features/feed/CommentList';
 import { patchPost, type FeedData } from '@/features/feed/cache';
 import { HtmlText } from '@/features/feed/HtmlText';
 import { PostActions, PostHeader } from '@/features/feed/PostCard';
 import { PostPhotos } from '@/features/feed/PostPhotos';
+import { HiddenNote } from '@/features/safety/SafetySheet';
+import { useSession } from '@/session/SessionProvider';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Button } from '@/ui/Button';
 import { MyPoints } from '@/ui/PointsPill';
@@ -29,9 +32,12 @@ function fromFeed(id: string): Post | undefined {
 export default function PostScreen() {
     const { id } = useLocalSearchParams<{ id: string }>();
     const { colors } = useTheme();
+    const { userId } = useSession();
     const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
     const [replyTo, setReplyTo] = useState<Comment | null>(null);
     const { data: post, isPending, isError, refetch } = useQuery({ queryKey: ['post', id], queryFn: () => onePost(id), initialData: () => fromFeed(id), initialDataUpdatedAt: 0 });
+
+    const { data: hidden } = useQuery({ queryKey: ['hidden', id], queryFn: () => isHidden(id), enabled: Boolean(userId) && post?.author.id === userId, staleTime: 0 });
 
     useEffect(() => {
         const channel = supabase.channel(`mobile-comments-${id}`)
@@ -58,6 +64,7 @@ export default function PostScreen() {
                     <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 28, gap: 14 }}>
                         <PostHeader post={post} large onDeleted={goBack} />
                         {post.title && <Txt v="title" accessibilityRole="header">{post.title}</Txt>}
+                        {hidden && <HiddenNote what="post" />}
                         <HtmlText html={post.content} large />
                         <PostPhotos images={post.images} by={post.author.name} />
                         <PostActions post={post} onComment={() => scroll.current?.scrollToEnd()} />

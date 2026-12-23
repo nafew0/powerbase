@@ -13,7 +13,7 @@
         "build": "npm run check && vite build",
         "build:e2e": "cross-env VITE_SUPABASE_URL=http://127.0.0.1:54321 VITE_SUPABASE_PUBLISHABLE_KEY=test-anon-key VITE_API_URL=http://127.0.0.1:3001 vite build",
         "check": "npm run typecheck && npm run lint && npm run test:run",
-        "typecheck": "tsc --noEmit",
+        "typecheck": "tsc --noEmit && tsc --noEmit -p e2e",
         "build:server": "cd server && npm run build",
         "build:all": "npm run build && npm run build:server",
         "lint": "eslint src server/src e2e *.ts *.js --report-unused-disable-directives",
@@ -24,6 +24,7 @@
         "test:coverage": "vitest --coverage",
         "test:run": "vitest run",
         "test:e2e": "playwright test",
+        "test:e2e:local": "scripts/dev/e2e.sh",
         "test:website": "playwright test --config website/playwright.config.ts",
         "test:e2e:ui": "playwright test --ui",
         "test:e2e:headed": "playwright test --headed"

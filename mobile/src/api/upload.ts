@@ -1,6 +1,7 @@
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { supabase } from './client';
 import { ENV } from './env';
+import { uploadProblem } from './errors';
 
 export interface Uploaded { key: string; url: string }
 
@@ -29,7 +30,7 @@ function sendFile(uri: string, folder: string, access: string, onProgress?: (par
         request.onload = () => {
             let result: { key?: string; publicUrl?: string; error?: string } = {};
             try { result = JSON.parse(request.responseText); } catch { /* handled below */ }
-            if (request.status < 200 || request.status > 299 || !result.key || !result.publicUrl) return reject(new Error(result.error ?? 'The photo could not be sent.'));
+            if (request.status < 200 || request.status > 299 || !result.key || !result.publicUrl) return reject(uploadProblem(request.status, result.error));
             resolve({ key: result.key, url: result.publicUrl });
         };
         request.send(body);

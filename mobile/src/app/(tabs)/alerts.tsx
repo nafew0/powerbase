@@ -16,15 +16,17 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { HONEST } from '@/theme/tokens';
 import { Button } from '@/ui/Button';
 import { useTabBarSpace } from '@/ui/HorizonTabBar';
-import { AtSign, Bell, CalendarDays, Heart, MessageCircle, Settings, Sparkles, UserPlus, type LucideIcon } from '@/ui/icons';
+import { AtSign, Bell, CalendarDays, Flag, Flame, HandHelping, Heart, Megaphone, MessageCircle, Settings, ShieldAlert, Sparkles, Trophy, UserPlus, type LucideIcon } from '@/ui/icons';
 import { IconButton } from '@/ui/IconButton';
 import { Sky } from '@/ui/Sky';
 import { Txt } from '@/ui/Txt';
 import { usePull } from '@/ui/usePull';
 
 const ICONS: Record<string, LucideIcon> = {
+    request_routed: HandHelping, request_open: HandHelping, request_interest: HandHelping, request_recommendation: HandHelping, request_follow_up: HandHelping,
+    streak_reminder: Flame, week_one: Trophy, announcement: Megaphone, moderation_notice: ShieldAlert, content_report: Flag,
     new_comment: MessageCircle, comment_reply: MessageCircle, mention: AtSign, new_reaction: Heart, new_follower: UserPlus,
-    event_reminder: CalendarDays, application_decision: Sparkles, week_one: Sparkles,
+    event_reminder: CalendarDays, application_decision: Sparkles,
 };
 type Pages = InfiniteData<Alert[], string | undefined>;
 const KEY = ['alerts'];

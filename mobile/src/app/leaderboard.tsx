@@ -86,7 +86,7 @@ export default function Leaderboard() {
         <View style={{ flex: 1, backgroundColor: colors.bg }}>
             <Sky strength={0.8} seed={141} />
             <TopBar title={name} right={!group && <Pressable accessibilityRole="button" onPress={() => void lastWeek()} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 }}><Txt v="small" color="accentText" style={{ fontFamily: FONT.medium }}>Last week</Txt></Pressable>} />
-            <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', paddingHorizontal: 20, paddingBottom: 4 }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', columnGap: 12, paddingHorizontal: 20, paddingBottom: 4 }}>
                 <Txt v="title" accessibilityRole="header">Leaderboard</Txt>
                 {period === 'week' && game && <Txt v="small" color="muted">{timeLeft(game.week_ends_at)}</Txt>}
             </View>

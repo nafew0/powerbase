@@ -79,7 +79,8 @@ export default function CommentForm({
         setError('');
         try {
             await onSubmit(text);
-            setContent('');
+            // What was typed while it was saved belongs to the next one.
+            setContent(now => now.trim() === text ? '' : now);
             setMentionQuery(null);
         } catch (e) {
             setError(errorText(e, 'This was not saved. Please try again.'));
