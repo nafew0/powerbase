@@ -64,7 +64,7 @@ export default function AnnouncementBanner({ groupId }: AnnouncementBannerProps)
     if (visibleAnnouncements.length === 0) return null;
 
     return (
-        <div className={`mt-4 space-y-2 px-4 sm:px-6 lg:px-8 ${groupId ? 'mb-4' : ''}`}>
+        <div className={`mt-4 space-y-2 px-4 sm:px-6 ${groupId ? 'mb-4 lg:px-8' : ''}`}>
             {visibleAnnouncements.map((announcement) => {
                 const { icon: Icon, color } = TYPES[announcement.type];
                 return (

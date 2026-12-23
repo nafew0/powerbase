@@ -167,7 +167,7 @@ export async function getReactors(
 
     if (error) {
         console.error('Error fetching reactors:', error);
-        return [];
+        throw error;
     }
 
     return (data as unknown as ReactorInfo[]) || [];

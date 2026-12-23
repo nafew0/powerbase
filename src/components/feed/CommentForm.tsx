@@ -1,12 +1,13 @@
-import { useRewardContext } from '@/game';
-import { APP_CONFIG } from '@/config/app';
-import { useState, useRef, useCallback } from 'react';
-import { Send, Loader2, Smile } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Smile } from 'lucide-react';
 import type { EmojiClickData } from 'emoji-picker-react';
+import { APP_CONFIG } from '@/config/app';
 import EmojiPopover from '@/components/common/EmojiPopover';
+import { useRewardContext } from '@/game';
 import { errorText } from '@/lib/errors';
-import MentionDropdown from './MentionDropdown';
 import type { SearchResultUser } from '@/services/search';
+import { Button } from '@/ui';
+import MentionDropdown from './MentionDropdown';
 
 interface CommentFormProps {
     onSubmit: (content: string) => Promise<void>;
@@ -18,6 +19,7 @@ interface CommentFormProps {
     isReply?: boolean;
 }
 
+/** Writes or changes a comment. The field grows with the text. */
 export default function CommentForm({
     onSubmit,
     placeholder = 'Write a comment...',
@@ -25,7 +27,6 @@ export default function CommentForm({
     initialValue = '',
     submitLabel = 'Post',
     onCancel,
-    isReply = false,
 }: CommentFormProps) {
     const { rememberOrigin } = useRewardContext();
     const [content, setContent] = useState(initialValue);
@@ -33,188 +34,91 @@ export default function CommentForm({
     const [error, setError] = useState('');
     const [mentionQuery, setMentionQuery] = useState<string | null>(null);
     const [showEmojiPicker, setShowEmojiPicker] = useState(false);
-    const textareaRef = useRef<HTMLTextAreaElement>(null);
-    const emojiButtonRef = useRef<HTMLButtonElement>(null);
+    const field = useRef<HTMLTextAreaElement>(null);
+    const emojiButton = useRef<HTMLButtonElement>(null);
+    const submitButton = useRef<HTMLButtonElement>(null);
 
-    // Detect @mention trigger from textarea content
-    const detectMention = useCallback((text: string, cursorPos: number) => {
-        const textBeforeCursor = text.slice(0, cursorPos);
-        // Find the last @ that's either at start or preceded by a space/newline
-        const match = textBeforeCursor.match(/(?:^|[\s])@(\w*)$/);
-        if (match) {
-            setMentionQuery(match[1]);
-        } else {
-            setMentionQuery(null);
-        }
+    useEffect(() => {
+        if (!field.current) return;
+        field.current.style.height = 'auto';
+        field.current.style.height = `${Math.min(field.current.scrollHeight + 2, 240)}px`;
+    }, [content]);
+
+    // Changing a comment starts at its end.
+    useEffect(() => { if (autoFocus) { field.current?.focus(); field.current?.setSelectionRange(initialValue.length, initialValue.length); } }, [autoFocus, initialValue.length]);
+
+    const putCaret = (at: number) => window.setTimeout(() => { field.current?.focus(); field.current?.setSelectionRange(at, at); }, 0);
+
+    /** "@" at the start or after a space opens the list of members. */
+    const detectMention = useCallback((text: string, caret: number) => {
+        setMentionQuery(text.slice(0, caret).match(/(?:^|\s)@(\w*)$/)?.[1] ?? null);
     }, []);
 
-    const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-        const newContent = e.target.value;
-        setContent(newContent);
-        detectMention(newContent, e.target.selectionStart);
-    };
-
-    const handleMentionSelect = (user: SearchResultUser) => {
-        if (!textareaRef.current) return;
-
-        const textarea = textareaRef.current;
-        const cursorPos = textarea.selectionStart;
-        const textBeforeCursor = content.slice(0, cursorPos);
-        const textAfterCursor = content.slice(cursorPos);
-
-        // Replace the @query with @username
-        const mentionStart = textBeforeCursor.lastIndexOf('@');
-        const before = content.slice(0, mentionStart);
-        const newContent = `${before}@${user.username} ${textAfterCursor}`;
-
-        setContent(newContent);
+    const pickMention = (user: SearchResultUser) => {
+        const caret = field.current?.selectionStart ?? content.length;
+        const from = content.slice(0, caret).lastIndexOf('@');
+        setContent(`${content.slice(0, from)}@${user.username} ${content.slice(caret)}`);
         setMentionQuery(null);
-
-        // Focus and set cursor position after the inserted mention
-        setTimeout(() => {
-            const newCursorPos = mentionStart + user.username.length + 2; // +2 for @ and space
-            textarea.focus();
-            textarea.setSelectionRange(newCursorPos, newCursorPos);
-        }, 0);
+        putCaret(from + user.username.length + 2);
     };
 
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        if (!content.trim() || isSubmitting) return;
+    const pickEmoji = ({ emoji }: EmojiClickData) => {
+        const caret = field.current?.selectionStart ?? content.length;
+        setContent(content.slice(0, caret) + emoji + content.slice(caret));
+        setShowEmojiPicker(false);
+        putCaret(caret + emoji.length);
+    };
 
+    const submit = async () => {
+        const text = content.trim();
+        if (!text || isSubmitting) return;
+        // Nothing changed, so it is not an edit.
+        if (initialValue && text === initialValue.trim()) return onCancel?.();
+        if (!initialValue && submitButton.current) rememberOrigin(submitButton.current);
         setIsSubmitting(true);
         setError('');
         try {
-            await onSubmit(content.trim());
+            await onSubmit(text);
             setContent('');
             setMentionQuery(null);
-        } catch (error) {
-            setError(errorText(error, 'This was not saved. Please try again.'));
+        } catch (e) {
+            setError(errorText(e, 'This was not saved. Please try again.'));
         } finally {
             setIsSubmitting(false);
         }
     };
 
-    const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-        // Let MentionDropdown handle navigation keys when open
-        if (mentionQuery !== null && ['ArrowDown', 'ArrowUp', 'Enter', 'Escape'].includes(e.key)) {
-            // Don't submit on Enter when mention dropdown is open
-            if (e.key === 'Enter') {
-                e.preventDefault();
-            }
+    const onKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
+        // The list of members takes these keys while it is open.
+        if (mentionQuery !== null && ['ArrowDown', 'ArrowUp', 'Enter', 'Escape'].includes(event.key)) {
+            if (event.key === 'Enter') event.preventDefault();
             return;
         }
-
-        // Submit on Ctrl+Enter or Cmd+Enter
-        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-            e.preventDefault();
-            handleSubmit(e);
-        }
-        // Cancel on Escape
-        if (e.key === 'Escape' && onCancel) {
-            onCancel();
-        }
+        if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') { event.preventDefault(); void submit(); }
+        if (event.key === 'Escape' && onCancel) onCancel();
     };
 
-    const handleEmojiClick = (emojiData: EmojiClickData) => {
-        if (textareaRef.current) {
-            const textarea = textareaRef.current;
-            const cursorPos = textarea.selectionStart;
-            const before = content.slice(0, cursorPos);
-            const after = content.slice(cursorPos);
-            const newContent = before + emojiData.emoji + after;
-            setContent(newContent);
-            setShowEmojiPicker(false);
-
-            // Set cursor position after the inserted emoji
-            setTimeout(() => {
-                const newCursorPos = cursorPos + emojiData.emoji.length;
-                textarea.focus();
-                textarea.setSelectionRange(newCursorPos, newCursorPos);
-            }, 0);
-        }
-    };
-
-    if (APP_CONFIG.demo.enabled) return <p className="py-3 text-sm text-surface-500 dark:text-surface-400">Comments are read-only in this demo.</p>;
+    if (APP_CONFIG.demo.enabled) return <p className="py-3 text-sm text-pb-muted">Comments are read-only in this demo.</p>;
 
     return (
-        <form onSubmit={handleSubmit} className={`${isReply ? 'pl-12' : ''}`}>
-            <div className="flex gap-3">
-                <div className="flex-1">
-                    <div className="relative">
-                        <textarea
-                            ref={textareaRef}
-                            value={content}
-                            onChange={handleChange}
-                            onKeyDown={handleKeyDown}
-                            placeholder={placeholder}
-                            autoFocus={autoFocus}
-                            rows={isReply ? 2 : 3}
-                            className="w-full px-4 py-3 pr-12 bg-surface-50 dark:bg-surface-800 border border-surface-200 dark:border-surface-700 rounded-xl
-                                       text-surface-900 dark:text-surface-100 placeholder-surface-400 dark:placeholder-surface-500
-                                       focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent
-                                       resize-none transition-all"
-                        />
-                        {/* Emoji Picker Button */}
-                        <button
-                            ref={emojiButtonRef}
-                            type="button"
-                            onClick={() => setShowEmojiPicker(!showEmojiPicker)}
-                            className="absolute top-3 right-3 p-1.5 rounded-lg hover:bg-surface-100 dark:hover:bg-surface-700 transition-colors"
-                            title="Add emoji"
-                        >
-                            <Smile className="w-5 h-5 text-surface-500 dark:text-surface-400" />
-                        </button>
-
-                        {/* Emoji Picker Popup (lazy-loaded) */}
-                        {showEmojiPicker && (
-                            <EmojiPopover anchorRef={emojiButtonRef} onClose={() => setShowEmojiPicker(false)} onEmojiClick={handleEmojiClick} />
-                        )}
-
-                        {mentionQuery !== null && (
-                            <MentionDropdown
-                                query={mentionQuery}
-                                onSelect={handleMentionSelect}
-                                onClose={() => setMentionQuery(null)}
-                            />
-                        )}
-                    </div>
-                    {error && <p role="alert" className="mt-2 text-sm text-danger">{error}</p>}
-                    <div className="flex items-center justify-between mt-2">
-                        <span className="text-xs text-surface-400 dark:text-surface-500">
-                            Press Ctrl+Enter to submit | Type @ to mention
-                        </span>
-                        <div className="flex gap-2">
-                            {onCancel && (
-                                <button
-                                    type="button"
-                                    onClick={onCancel}
-                                    className="px-4 py-2 text-sm font-medium text-surface-600 dark:text-surface-400
-                                               hover:bg-surface-100 dark:hover:bg-surface-800 rounded-lg transition-colors"
-                                >
-                                    Cancel
-                                </button>
-                            )}
-                            <button
-                                type="submit"
-                                onClick={event => { if (!initialValue) rememberOrigin(event.currentTarget); }}
-                                disabled={!content.trim() || isSubmitting}
-                                className="flex items-center gap-2 px-4 py-2 bg-primary-600 text-white
-                                           text-sm font-medium rounded-lg
-                                           hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed
-                                           transition-colors"
-                            >
-                                {isSubmitting ? (
-                                    <Loader2 className="w-4 h-4 animate-spin" />
-                                ) : (
-                                    <Send className="w-4 h-4" />
-                                )}
-                                {submitLabel}
-                            </button>
-                        </div>
-                    </div>
-                </div>
+        <form onSubmit={event => { event.preventDefault(); void submit(); }} className="min-w-0">
+            <div className="relative">
+                <textarea ref={field} value={content} rows={1} placeholder={placeholder} aria-label={placeholder.replace(/\.+$/, '')}
+                    onChange={event => { setContent(event.target.value); detectMention(event.target.value, event.target.selectionStart); }}
+                    onKeyDown={onKeyDown} className="input block min-h-11 resize-none py-2.5 pr-12 text-base sm:text-sm" />
+                <button ref={emojiButton} type="button" onClick={() => setShowEmojiPicker(!showEmojiPicker)} aria-label="Add emoji" title="Add emoji"
+                    className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center rounded-xl text-pb-muted transition-colors hover:text-pb-text"><Smile className="h-5 w-5" /></button>
+                {showEmojiPicker && <EmojiPopover anchorRef={emojiButton} onClose={() => setShowEmojiPicker(false)} onEmojiClick={pickEmoji} />}
+                {mentionQuery !== null && <MentionDropdown query={mentionQuery} onSelect={pickMention} onClose={() => setMentionQuery(null)} />}
             </div>
+            {error && <p role="alert" className="mt-2 text-sm text-danger">{error}</p>}
+            {(content || onCancel) && (
+                <div className="mt-2 flex items-center justify-end gap-2">
+                    <span className="mr-auto hidden text-xs text-pb-muted sm:block">Type @ to mention a member. Ctrl+Enter posts.</span>
+                    {onCancel && <Button variant="ghost" className="min-h-11" onClick={onCancel}>Cancel</Button>}
+                    <Button ref={submitButton} type="submit" className="min-h-11" disabled={!content.trim() || isSubmitting}>{isSubmitting ? 'Saving…' : submitLabel}</Button>
+                </div>
+            )}
         </form>
     );
 }

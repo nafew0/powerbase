@@ -1,18 +1,22 @@
-import { PB_FEATURES } from '@/config/features';
-import { useState, useEffect, useCallback, useRef } from 'react';
-import { useNavigate, useSearchParams, Link } from 'react-router-dom';
+import { lazy, Suspense, useState, useEffect, useCallback, useRef } from 'react';
+import { useSearchParams, Link } from 'react-router-dom';
 import { useInView } from 'react-intersection-observer';
+import { ChevronUp } from 'lucide-react';
 import { onPeopleChanged } from '@/features/moderation/api';
+import { PB_FEATURES } from '@/config/features';
 import { PostWithDetails, getPosts, getCategories, getUserReactionsForItems, deletePost as deletePostService, togglePinPost, getPostById, supabase } from '@/services';
 import { toggleFollow, getFollowedUserIds, getFollowStatusForUsers } from '@/services/follow';
 import { cacheInvalidate } from '@/lib/cache';
 import { Category, ReactionType } from '@/types';
 import { useAuth } from '@/contexts/AuthContext';
 import { APP_CONFIG } from '@/config/app';
+import { askFirst, Avatar, Button, Card, EmptyState, tell } from '@/ui';
 import PostCard from './PostCard';
+import PostSkeleton from './PostSkeleton';
+import PinnedPosts from './PinnedPosts';
 import CategoryFilter, { SortOption } from './CategoryFilter';
-import CreatePostModal from './CreatePostModal';
-import { Loader2, Compass, UserPlus, ChevronUp, ChevronLeft, ChevronRight, Pin } from 'lucide-react';
+
+const CreatePostModal = lazy(() => import('./CreatePostModal'));
 
 // ── Module-level feed state cache ──
 // Persists feed data across component unmounts during SPA navigation
@@ -28,23 +32,18 @@ interface FeedCacheEntry {
 
 const feedCache = new Map<string, FeedCacheEntry>();
 const FEED_CACHE_TTL = 5 * 60 * 1000; // 5 minutes
+// Nobody finds a blocked member in a list that was kept for later.
+onPeopleChanged(() => feedCache.clear());
 
 function getFeedCacheKey(userId: string | undefined, feedMode: string, groupId?: string | null): string {
     return `feed:${userId ?? 'anonymous'}:${feedMode}:${groupId ?? 'general'}`;
 }
 
-// Lightweight offscreen wrapper: unmounts PostCard when far off-screen to reduce DOM size
-function OffscreenPostCard(props: React.ComponentProps<typeof PostCard>) {
-    const { ref, inView } = useInView({
-        rootMargin: '400px',
-        triggerOnce: false,
-    });
-
-    return (
-        <div ref={ref} style={!inView ? { minHeight: '200px' } : undefined}>
-            {inView ? <PostCard {...props} /> : null}
-        </div>
-    );
+// Cards below the screen wait until they come near it, and then stay: an open
+// comment field keeps its text and photos are not loaded twice.
+function LaterPostCard(props: React.ComponentProps<typeof PostCard>) {
+    const { ref, inView } = useInView({ rootMargin: '800px', triggerOnce: true });
+    return <div ref={ref}>{inView ? <PostCard {...props} /> : <PostSkeleton />}</div>;
 }
 
 interface PostFeedProps {
@@ -65,7 +64,6 @@ export default function PostFeed({
     filters,
     joinPrompt = <Link className="btn-secondary" to="/leagues">Join this league to post</Link>,
 }: PostFeedProps) {
-    const navigate = useNavigate();
     const { user, profile } = useAuth();
 
     // Check for cached feed state on initial render
@@ -90,12 +88,13 @@ export default function PostFeed({
     // Pending posts buffer: real-time new posts accumulate here instead of auto-prepending
     const [pendingPosts, setPendingPosts] = useState<PostWithDetails[]>([]);
 
-    // Pinned carousel state
-    const [pinnedSlide, setPinnedSlide] = useState(0);
-
     // Modal state
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingPost, setEditingPost] = useState<PostWithDetails | null>(null);
+    // The composer loads with its first use
+    const composerUsed = useRef(false);
+    if (isModalOpen) composerUsed.current = true;
+    const [failed, setFailed] = useState(false);
 
     // "/?compose=1" opens the composer (the checklist and the leaderboard link to it)
     const [searchParams, setSearchParams] = useSearchParams();
@@ -115,12 +114,18 @@ export default function PostFeed({
         loadCategories();
     }, [groupId]);
 
+    const shown = useRef(0);
+    shown.current = posts.length;
+
     // Fetch posts
-    const loadPosts = useCallback(async (reset = false) => {
+    /** `quiet` reads everything on the screen again without taking it away. */
+    const loadPosts = useCallback(async (reset = false, quiet = false) => {
         const newOffset = reset ? 0 : offset;
+        const limit = quiet ? Math.max(POSTS_PER_PAGE, shown.current) : POSTS_PER_PAGE;
+        setFailed(false);
 
         if (reset) {
-            setIsLoading(true);
+            if (!quiet) setIsLoading(true);
         } else {
             setIsLoadingMore(true);
         }
@@ -135,7 +140,7 @@ export default function PostFeed({
             }
 
             const { posts: newPosts, hasMore: more } = await getPosts(groupId, {
-                limit: POSTS_PER_PAGE,
+                limit,
                 offset: newOffset,
                 categoryId: selectedCategoryId || undefined,
                 adminOnly,
@@ -146,7 +151,7 @@ export default function PostFeed({
 
             if (reset) {
                 setPosts(newPosts);
-                setOffset(POSTS_PER_PAGE);
+                setOffset(limit);
             } else {
                 setPosts((prev) => {
                     const existingIds = new Set(prev.map(post => post.id));
@@ -186,20 +191,26 @@ export default function PostFeed({
             }
         } catch (error) {
             console.error('Error loading posts:', error);
+            setFailed(true);
         } finally {
             setIsLoading(false);
             setIsLoadingMore(false);
         }
     }, [groupId, feedMode, offset, selectedCategoryId, adminOnly, sortBy, user]);
 
+    // Callbacks inside memoised cards use the filters of now, not of their first render
+    const latestLoad = useRef(loadPosts);
+    latestLoad.current = loadPosts;
+
     // Track whether this is the initial mount (to skip reload if cache is fresh)
     const isInitialMount = useRef<boolean>(true);
 
     // Load posts on mount and when filters change
     useEffect(() => {
-        // On first mount with a fresh cache and default filters, skip the fetch
+        // On first mount with a fresh cache and default filters, show it and look for changes
         if (isInitialMount.current && hasFreshCache && !selectedCategoryId && !adminOnly && sortBy === 'newest') {
             isInitialMount.current = false;
+            void loadPosts(true, true);
             return;
         }
         isInitialMount.current = false;
@@ -243,7 +254,7 @@ export default function PostFeed({
                     cacheInvalidate('posts:');
                     const newPostId = payload.new.id;
                     // Fetch full post details (with author, counts, etc.)
-                    const post = await getPostById(newPostId);
+                    const post = await getPostById(newPostId).catch(() => null);
                     if (post) {
                         if (groupId === undefined && post.league?.kind === 'classroom') return;
                         // For home feed, only show posts from followed users, admin/mods, or self
@@ -277,11 +288,14 @@ export default function PostFeed({
                 },
                 async (payload) => {
                     const updatedPostId = payload.new.id;
-                    const updatedPost = await getPostById(updatedPostId);
+                    cacheInvalidate('posts:');
+                    cacheInvalidate(`post:${updatedPostId}`);
+                    const updatedPost = await getPostById(updatedPostId).catch(() => null);
                     if (updatedPost) {
                         setPosts((prev) =>
                             prev.map((p) => (p.id === updatedPostId ? updatedPost : p))
                         );
+                        setPendingPosts((prev) => prev.map((p) => (p.id === updatedPostId ? updatedPost : p)));
                     }
                 }
             )
@@ -312,18 +326,18 @@ export default function PostFeed({
     useEffect(() => onPeopleChanged(memberId => {
         setPosts(prev => prev.filter(post => post.author_id !== memberId));
         setPendingPosts(prev => prev.filter(post => post.author_id !== memberId));
-        void loadPosts(true);
-    }), [loadPosts]);
+        void latestLoad.current(true, true);
+    }), []);
 
     // Infinite scroll observer
     useEffect(() => {
         const observer = new IntersectionObserver(
             (entries) => {
-                if (entries[0].isIntersecting && hasMore && !isLoadingMore && !isLoading) {
+                if (entries[0].isIntersecting && hasMore && !isLoadingMore && !isLoading && !failed) {
                     loadPosts(false);
                 }
             },
-            { threshold: 0.1 }
+            { rootMargin: '600px' }
         );
 
         if (loadMoreRef.current) {
@@ -331,7 +345,7 @@ export default function PostFeed({
         }
 
         return () => observer.disconnect();
-    }, [hasMore, isLoadingMore, isLoading, loadPosts]);
+    }, [hasMore, isLoadingMore, isLoading, failed, loadPosts]);
 
     const handleCategoryChange = (categoryId: string | null) => {
         setAdminOnly(false);
@@ -353,14 +367,14 @@ export default function PostFeed({
     }, []);
 
     const handleDeletePost = useCallback(async (postId: string) => {
-        if (!window.confirm('Are you sure you want to delete this post?')) return;
+        if (!await askFirst({ title: 'Delete this post?', text: 'Its photos and comments are deleted too, and its points go back. This cannot be undone.', action: 'Delete', danger: true })) return;
 
         try {
             await deletePostService(postId);
             setPosts((prev) => prev.filter((p) => p.id !== postId));
         } catch (error) {
             console.error('Error deleting post:', error);
-            alert('Failed to delete post. Please try again.');
+            tell('The post was not deleted. Please try again.', { bad: true });
         }
     }, []);
 
@@ -370,12 +384,12 @@ export default function PostFeed({
             setPosts((prev) =>
                 prev.map((p) => (p.id === postId ? { ...p, is_pinned: updatedPost.is_pinned } : p))
             );
-            loadPosts(true);
+            tell(updatedPost.is_pinned ? 'Pinned. It stands above the feed now.' : 'Not pinned any more.');
         } catch (error) {
             console.error('Error toggling pin:', error);
-            alert('Failed to pin/unpin post. Please try again.');
+            tell('Nothing changed. Please try again.', { bad: true });
         }
-    }, [loadPosts]);
+    }, []);
 
     const handleFollowToggle = useCallback(async (authorId: string) => {
         if (!user) return;
@@ -443,73 +457,28 @@ export default function PostFeed({
 
     const handleSuccess = () => {
         feedCache.clear();
-        loadPosts(true);
+        void loadPosts(true, true);
     };
 
-    // Loading skeleton
-    if (isLoading) {
-        return (
-            <div className="space-y-6">
-                <CategoryFilter
-                    categories={categories}
-                    selectedCategoryId={selectedCategoryId}
-                    onSelectCategory={handleCategoryChange}
-                    adminOnly={adminOnly}
-                    onToggleAdminOnly={handleToggleAdminOnly}
-                    sortBy={sortBy}
-                    onSortChange={handleSortChange}
-                />
-                {[1, 2, 3].map((i) => (
-                    <div key={i} className="card p-6 animate-pulse shadow-none">
-                        <div className="flex items-center gap-3 mb-4">
-                            <div className="w-10 h-10 bg-surface-200 dark:bg-surface-800 rounded-full" />
-                            <div className="space-y-2">
-                                <div className="w-24 h-4 bg-surface-200 dark:bg-surface-800 rounded" />
-                                <div className="w-16 h-3 bg-surface-200 dark:bg-surface-800 rounded" />
-                            </div>
-                        </div>
-                        <div className="space-y-2">
-                            <div className="w-full h-4 bg-surface-200 dark:bg-surface-800 rounded" />
-                            <div className="w-3/4 h-4 bg-surface-200 dark:bg-surface-800 rounded" />
-                        </div>
-                    </div>
-                ))}
-            </div>
-        );
-    }
+    const isExplore = feedMode === 'explore';
+    const pinned = isExplore ? [] : posts.filter(p => p.is_pinned)
+        .sort((a, b) => Number(b.is_welcome) - Number(a.is_welcome) || new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime());
+    const regular = isExplore ? posts : posts.filter(p => !p.is_pinned);
 
     return (
-        <div className="space-y-6">
-            {/* Create post trigger */}
+        <div className="space-y-4">
             {!canPost && joinPrompt}
-            {canPost && !APP_CONFIG.demo.enabled && <div className="card p-4 shadow-none">
-                <div className="flex items-center gap-3">
-                    {profile?.avatar_url ? (
-                        <img
-                            src={profile.avatar_url}
-                            alt={profile.display_name}
-                            className="w-10 h-10 rounded-full object-cover"
-                            onError={(e) => {
-                                const target = e.target as HTMLImageElement;
-                                target.style.display = 'none';
-                                target.nextElementSibling?.classList.remove('hidden');
-                            }}
-                        />
-                    ) : null}
-                    <div className={`w-10 h-10 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center text-white font-medium ${profile?.avatar_url ? 'hidden' : ''}`}>
-                        {profile?.display_name?.charAt(0).toUpperCase() || '?'}
-                    </div>
-                    <button
-                        onClick={() => setIsModalOpen(true)}
-                        className="flex-1 text-left px-4 py-2.5 bg-surface-100 dark:bg-surface-800 rounded-lg text-surface-400 dark:text-surface-500 hover:bg-surface-200 dark:hover:bg-surface-700 transition-colors"
-                    >
+            {canPost && !APP_CONFIG.demo.enabled && (
+                <Card className="flex items-center gap-3 !p-3 sm:!p-4">
+                    <Avatar name={profile?.display_name ?? '?'} src={profile?.avatar_url} size={40} />
+                    <button type="button" onClick={() => setIsModalOpen(true)}
+                        className="min-h-11 flex-1 rounded-xl border border-pb-border bg-pb-raised/50 px-4 text-left text-sm text-pb-muted transition-colors hover:border-primary-400/60 hover:text-pb-text">
                         Write something...
                     </button>
-                </div>
-            </div>}
+                </Card>
+            )}
 
             {filters}
-            {/* Category filter */}
             {categories.length > 0 && (
                 <CategoryFilter
                     categories={categories}
@@ -522,183 +491,60 @@ export default function PostFeed({
                 />
             )}
 
-            {/* "Show new posts" banner — Twitter-style */}
             {pendingPosts.length > 0 && (
-                <button
-                    onClick={showPendingPosts}
-                    className="w-full py-3 px-4 bg-primary-50 dark:bg-primary-900/20 text-primary-600 dark:text-primary-400
-                        text-sm font-medium rounded-xl hover:bg-primary-100 dark:hover:bg-primary-900/30
-                        transition-colors flex items-center justify-center gap-2 border border-primary-200 dark:border-primary-800"
-                >
-                    <ChevronUp className="w-4 h-4" />
-                    Show {pendingPosts.length} new {pendingPosts.length === 1 ? 'post' : 'posts'}
-                </button>
+                <div className="sticky top-20 z-30 flex justify-center" aria-live="polite">
+                    <Button className="min-h-11 rounded-full" onClick={showPendingPosts}><ChevronUp className="h-4 w-4" />{pendingPosts.length} new {pendingPosts.length === 1 ? 'post' : 'posts'}</Button>
+                </div>
             )}
 
-            {/* Posts list */}
-            {(() => {
-                // Separate pinned posts for carousel on home/group feeds
-                const showPinnedCarousel = feedMode !== 'explore';
-                const pinnedPosts = showPinnedCarousel
-                    ? posts.filter(p => p.is_pinned).sort((a, b) => new Date(a.created_at || 0).getTime() - new Date(b.created_at || 0).getTime())
-                    : [];
-                const regularPosts = showPinnedCarousel ? posts.filter(p => !p.is_pinned) : posts;
-                const totalSlides = Math.ceil(pinnedPosts.length / 2);
-
-                // Clamp slide index if pinned posts change
-                const currentSlide = Math.min(pinnedSlide, Math.max(0, totalSlides - 1));
-
-                const allEmpty = posts.length === 0;
-
-                return (
-                    <>
-                        {/* Pinned posts carousel */}
-                        {pinnedPosts.length > 0 && (
-                            <div className="space-y-3">
-                                <div className="flex items-center justify-between">
-                                    <div className="flex items-center gap-2 text-sm font-medium text-surface-500 dark:text-surface-400">
-                                        <Pin className="w-4 h-4" />
-                                        <span>Pinned Posts</span>
-                                    </div>
-                                    {totalSlides > 1 && (
-                                        <div className="flex items-center gap-2">
-                                            <button
-                                                onClick={() => setPinnedSlide(Math.max(0, currentSlide - 1))}
-                                                disabled={currentSlide === 0}
-                                                className="p-1 rounded-full border border-surface-200 dark:border-surface-700 text-surface-500 dark:text-surface-400 hover:bg-surface-100 dark:hover:bg-surface-800 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-                                            >
-                                                <ChevronLeft className="w-4 h-4" />
-                                            </button>
-                                            <span className="text-xs text-surface-400 dark:text-surface-500 tabular-nums">
-                                                {currentSlide + 1} / {totalSlides}
-                                            </span>
-                                            <button
-                                                onClick={() => setPinnedSlide(Math.min(totalSlides - 1, currentSlide + 1))}
-                                                disabled={currentSlide >= totalSlides - 1}
-                                                className="p-1 rounded-full border border-surface-200 dark:border-surface-700 text-surface-500 dark:text-surface-400 hover:bg-surface-100 dark:hover:bg-surface-800 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-                                            >
-                                                <ChevronRight className="w-4 h-4" />
-                                            </button>
-                                        </div>
-                                    )}
-                                </div>
-                                <div className="overflow-hidden">
-                                    <div
-                                        className="flex transition-transform duration-300 ease-in-out"
-                                        style={{ transform: `translateX(-${currentSlide * 100}%)` }}
-                                    >
-                                        {Array.from({ length: totalSlides }).map((_, slideIdx) => {
-                                            const slidePosts = pinnedPosts.slice(slideIdx * 2, slideIdx * 2 + 2);
-                                            return (
-                                                <div key={slideIdx} className={`w-full flex-shrink-0 grid grid-cols-1 ${slidePosts.length > 1 ? 'sm:grid-cols-2' : ''} gap-4`}>
-                                                    {slidePosts.map((post) => (
-                                                        <PostCard
-                                                            key={post.id}
-                                                            post={post}
-                                                            userReaction={userReactions.get(post.id)}
-                                                            isFollowingAuthor={followedAuthors.has(post.author.id)}
-                                                            onFollowToggle={handleFollowToggle}
-                                                            onEdit={handleEditPost}
-                                                            onDelete={handleDeletePost}
-                                                            onPin={handlePinPost}
-                                                            onClick={() => navigate(`/post/${post.id}`)}
-                                                        />
-                                                    ))}
-                                                </div>
-                                            );
-                                        })}
-                                    </div>
-                                </div>
-                            </div>
+            {isLoading ? <div className="space-y-4" role="status" aria-label="Loading posts">{[1, 2, 3].map(n => <PostSkeleton key={n} />)}</div>
+                : failed && !posts.length ? <Card><EmptyState title="The posts did not load. Check your connection." action={<Button onClick={() => void loadPosts(true)}>Try again</Button>} /></Card>
+                    : <>
+                        <PinnedPosts posts={pinned} />
+                        {regular.length > 0 && <h2 className="sr-only">Posts</h2>}
+                        {regular.map((post, index) => {
+                            // The first three are on the screen at once
+                            const Item = index < 3 ? PostCard : LaterPostCard;
+                            return (
+                                <Item
+                                    key={post.id}
+                                    post={post}
+                                    userReaction={userReactions.get(post.id)}
+                                    isFollowingAuthor={followedAuthors.has(post.author.id)}
+                                    onFollowToggle={handleFollowToggle}
+                                    onEdit={handleEditPost}
+                                    onDelete={handleDeletePost}
+                                    onPin={handlePinPost}
+                                />
+                            );
+                        })}
+                        {posts.length === 0 && (
+                            <Card>
+                                <EmptyState
+                                    title={feedMode === 'home' ? 'Follow members to see their posts here. Posts by admins always show.' : canPost ? 'No posts yet. The first one can be yours.' : 'No posts yet.'}
+                                    action={feedMode === 'home' ? PB_FEATURES.explore && <Link to="/explore" className="btn-secondary">Explore posts</Link>
+                                        : canPost && !APP_CONFIG.demo.enabled && <Button onClick={() => setIsModalOpen(true)}>Write a post</Button>}
+                                />
+                            </Card>
                         )}
+                    </>}
 
-                        {/* Regular posts */}
-                        {allEmpty ? (
-                            feedMode === 'home' ? (
-                                <div className="card p-12 text-center shadow-none">
-                                    <div className="w-16 h-16 bg-primary-50 dark:bg-primary-900/20 rounded-full flex items-center justify-center mx-auto mb-4">
-                                        <UserPlus className="w-8 h-8 text-primary-500" />
-                                    </div>
-                                    <h3 className="text-lg font-medium text-surface-900 dark:text-surface-100 mb-2">Your feed is empty</h3>
-                                    <p className="text-surface-500 dark:text-surface-400 mb-4">
-                                        Follow community members to see their posts here. Admin and moderator posts will always appear.
-                                    </p>
-                                    {PB_FEATURES.explore && (<Link
-                                        to="/explore"
-                                        className="inline-flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors"
-                                    >
-                                        <Compass className="w-4 h-4" />
-                                        Explore Posts
-                                    </Link>)}
-                                </div>
-                            ) : (
-                                <div className="card p-12 text-center shadow-none">
-                                    <div className="w-16 h-16 bg-surface-100 dark:bg-surface-800 rounded-full flex items-center justify-center mx-auto mb-4">
-                                        <svg
-                                            className="w-8 h-8 text-surface-400"
-                                            fill="none"
-                                            viewBox="0 0 24 24"
-                                            stroke="currentColor"
-                                        >
-                                            <path
-                                                strokeLinecap="round"
-                                                strokeLinejoin="round"
-                                                strokeWidth={1.5}
-                                                d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
-                                            />
-                                        </svg>
-                                    </div>
-                                    <h3 className="text-lg font-medium text-surface-900 dark:text-surface-100 mb-2">No posts yet</h3>
-                                    <p className="text-surface-500 dark:text-surface-400 mb-4">
-                                        Be the first to share something with the community!
-                                    </p>
-                                </div>
-                            )
-                        ) : regularPosts.length > 0 ? (
-                            <div className="space-y-4">
-                                {regularPosts.map((post, index) => {
-                                    // First 3 posts render eagerly (above the fold), rest use offscreen pattern
-                                    const Card = index < 3 ? PostCard : OffscreenPostCard;
-                                    return (
-                                        <Card
-                                            key={post.id}
-                                            post={post}
-                                            userReaction={userReactions.get(post.id)}
-                                            isFollowingAuthor={followedAuthors.has(post.author.id)}
-                                            onFollowToggle={handleFollowToggle}
-                                            onEdit={handleEditPost}
-                                            onDelete={handleDeletePost}
-                                            onPin={handlePinPost}
-                                            onClick={() => navigate(`/post/${post.id}`)}
-                                        />
-                                    );
-                                })}
-                            </div>
-                        ) : null}
-                    </>
-                );
-            })()}
-
-            {/* Load more trigger */}
-            <div ref={loadMoreRef} className="py-4">
-                {isLoadingMore && (
-                    <div className="flex justify-center">
-                        <Loader2 className="w-6 h-6 animate-spin text-primary-600" />
-                    </div>
-                )}
+            <div ref={loadMoreRef}>
+                {isLoadingMore && <PostSkeleton />}
+                {failed && posts.length > 0 && <Card className="flex flex-wrap items-center justify-between gap-3 text-sm text-pb-text"><p role="alert">Older posts did not load.</p><Button variant="secondary" size="sm" className="min-h-11" onClick={() => void loadPosts(false)}>Try again</Button></Card>}
             </div>
 
-            {/* Create/Edit Modal */}
-            <CreatePostModal
-                isOpen={isModalOpen}
-                groupId={groupId}
-                editingPost={editingPost}
-                onClose={() => {
-                    setIsModalOpen(false);
-                    setEditingPost(null);
-                }}
-                onSuccess={handleSuccess}
-            />
+            {composerUsed.current && (
+                <Suspense fallback={null}>
+                    <CreatePostModal
+                        isOpen={isModalOpen}
+                        groupId={groupId}
+                        editingPost={editingPost}
+                        onClose={() => { setIsModalOpen(false); setEditingPost(null); }}
+                        onSuccess={handleSuccess}
+                    />
+                </Suspense>
+            )}
         </div>
     );
 }

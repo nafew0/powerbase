@@ -279,7 +279,7 @@ export default function AdminContent() {
                                         </td>
                                         <td className="hidden px-6 py-3 md:table-cell">
                                             <a
-                                                href={`/post/${comment.post.id}`}
+                                                href={`/post/${comment.post.id}?comment=${comment.id}`}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
                                                 className="text-sm text-pb-accent-text hover:underline flex items-center gap-1"

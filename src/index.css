@@ -507,5 +507,7 @@
   .rich-content a { @apply text-pb-accent-text underline; }
   .rich-content blockquote { @apply border-l-2 border-pb-accent pl-4 text-pb-muted; }
   .rich-content pre { @apply overflow-x-auto rounded-xl bg-pb-raised p-3; }
+  /* A long post in the feed ends softly until "See more" */
+  .pb-more-below { mask-image: linear-gradient(black 60%, transparent); -webkit-mask-image: linear-gradient(black 60%, transparent); }
   .rich-content img { @apply mx-auto h-auto max-w-full rounded-xl border border-pb-border; }
 }

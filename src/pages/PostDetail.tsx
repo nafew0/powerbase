@@ -1,225 +1,109 @@
-import { useState, useEffect, useCallback } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Calendar, MessageCircle, Users } from 'lucide-react';
-import { formatDistanceToNow } from 'date-fns';
-import { getPostById, PostWithDetails, getUserReactionsForItems } from '@/services';
-import { useAuth } from '@/contexts/AuthContext';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { useLocation, useNavigate, useParams, Link } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 import PostCard from '@/components/feed/PostCard';
+import PostSkeleton from '@/components/feed/PostSkeleton';
+import { useAuth } from '@/contexts/AuthContext';
 import TopFiveCard from '@/features/leaderboard/TopFiveCard';
-import { CommunityMembersWidget } from '@/components/members/CommunityMembersWidget';
-import { cacheInvalidate } from '@/lib/cache';
-import { deletePost } from '@/services/post';
 import { isFormerMember, onPeopleChanged } from '@/features/moderation/api';
 import MemberLink from '@/features/moderation/MemberLink';
-import { ReactionType } from '@/types';
+import { DESKTOP, useMediaQuery } from '@/hooks';
+import { cacheInvalidate } from '@/lib/cache';
+import { getPostById, getUserReactionsForItems, type PostWithDetails } from '@/services';
+import { deletePost, togglePinPost } from '@/services/post';
+import type { ReactionType } from '@/types';
+import { askFirst, Avatar, Button, Card, EmptyState, tell } from '@/ui';
 
+const CreatePostModal = lazy(() => import('@/components/feed/CreatePostModal'));
+
+/** One post with its comments open. `?comment=<id>` goes to one of them. */
 export default function PostDetail() {
     const { postId } = useParams<{ postId: string }>();
     const navigate = useNavigate();
+    const cameFromApp = useLocation().key !== 'default';
     const { user } = useAuth();
+    const userId = user?.id;
+    // Phones have no rail, and make none of its requests.
+    const isDesktop = useMediaQuery(DESKTOP);
 
-    const [post, setPost] = useState<PostWithDetails | null>(null);
-    const [userReaction, setUserReaction] = useState<ReactionType | null>(null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
+    const [post, setPost] = useState<PostWithDetails | null>();
+    const [mine, setMine] = useState<ReactionType | null>(null);
+    const [failed, setFailed] = useState(false);
+    const [isEditing, setIsEditing] = useState(false);
+    const editorUsed = useRef(false);
+    if (isEditing) editorUsed.current = true;
 
-    const fetchPost = useCallback(async () => {
-        if (!postId) {
-            setError('Post not found');
-            setLoading(false);
-            return;
-        }
-
+    const load = useCallback(async () => {
+        if (!postId) return;
+        setFailed(false);
         try {
-            setLoading(true);
-            const [fetchedPost, reactions] = await Promise.all([
+            const [found, reactions] = await Promise.all([
                 getPostById(postId),
-                user ? getUserReactionsForItems(user.id, 'post', [postId]) : Promise.resolve(new Map<string, ReactionType>()),
+                userId ? getUserReactionsForItems(userId, 'post', [postId]) : new Map<string, ReactionType>(),
             ]);
-
-            if (!fetchedPost) {
-                setError('Post not found');
-                return;
-            }
-
-            setPost(fetchedPost);
-            setUserReaction(reactions.get(postId) || null);
-        } catch (err) {
-            console.error('Error fetching post:', err);
-            setError('Failed to load post');
-        } finally {
-            setLoading(false);
-        }
-    }, [postId, user]);
-
-    useEffect(() => {
-        fetchPost();
-    }, [fetchPost]);
+            setPost(found);
+            setMine(reactions.get(postId) ?? null);
+        } catch { setFailed(true); }
+    }, [postId, userId]);
+    const reload = () => { cacheInvalidate(`post:${postId}`); return load(); };
+    useEffect(() => { setPost(undefined); void load(); }, [load]);
 
     // The author was blocked: this page is out of sight now.
     const authorId = post?.author_id;
     useEffect(() => onPeopleChanged(memberId => { if (memberId === authorId) navigate('/', { replace: true }); }), [authorId, navigate]);
 
-    const handleDelete = async (id: string) => {
-        if (!window.confirm('Delete this post and its comments?')) return;
-        try { await deletePost(id); navigate('/', { replace: true }); } catch { setError('The post was not deleted. Please try again.'); }
+    const remove = async (id: string) => {
+        if (!await askFirst({ title: 'Delete this post?', text: 'Its photos and comments are deleted too, and its points go back. This cannot be undone.', action: 'Delete', danger: true })) return;
+        try { await deletePost(id); navigate('/', { replace: true }); tell('Your post is deleted.'); } catch { tell('The post was not deleted. Please try again.', { bad: true }); }
     };
-
-    const handleReactionChange = () => {
-        // Refetch post to get updated reaction counts
-        fetchPost();
+    const pin = async (id: string) => {
+        try {
+            const { is_pinned } = await togglePinPost(id);
+            setPost(now => now && { ...now, is_pinned });
+            tell(is_pinned ? 'Pinned. It stands above the feed now.' : 'Not pinned any more.');
+        } catch { tell('Nothing changed. Please try again.', { bad: true }); }
     };
-
-    if (loading) {
-        return (
-            <div className="lg:mr-80">
-                <div className="py-8 px-4 sm:px-6 lg:px-8">
-                    <div className="animate-pulse space-y-6">
-                        <div className="h-8 bg-surface-200 dark:bg-surface-700 rounded w-32" />
-                        <div className="card p-6 shadow-none space-y-4">
-                            <div className="flex items-center gap-3">
-                                <div className="w-10 h-10 bg-surface-200 dark:bg-surface-700 rounded-full" />
-                                <div className="space-y-2">
-                                    <div className="h-4 bg-surface-200 dark:bg-surface-700 rounded w-32" />
-                                    <div className="h-3 bg-surface-200 dark:bg-surface-700 rounded w-24" />
-                                </div>
-                            </div>
-                            <div className="h-6 bg-surface-200 dark:bg-surface-700 rounded w-3/4" />
-                            <div className="space-y-2">
-                                <div className="h-4 bg-surface-200 dark:bg-surface-700 rounded w-full" />
-                                <div className="h-4 bg-surface-200 dark:bg-surface-700 rounded w-full" />
-                                <div className="h-4 bg-surface-200 dark:bg-surface-700 rounded w-2/3" />
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        );
-    }
-
-    if (error || !post) {
-        return (
-            <div className="lg:mr-80">
-                <div className="py-8 px-4 sm:px-6 lg:px-8">
-                    <button
-                        onClick={() => navigate(-1)}
-                        className="flex items-center gap-2 text-surface-600 dark:text-surface-400 hover:text-surface-900 dark:hover:text-surface-100 mb-6 transition-colors"
-                    >
-                        <ArrowLeft className="w-5 h-5" />
-                        <span>Go back</span>
-                    </button>
-                    <div className="card p-8 shadow-none text-center">
-                        <p className="text-surface-500 dark:text-surface-400 text-lg">
-                            {error || 'Post not found'}
-                        </p>
-                        <button
-                            onClick={() => navigate('/')}
-                            className="mt-4 text-primary-600 dark:text-primary-400 hover:underline"
-                        >
-                            Return to feed
-                        </button>
-                    </div>
-                </div>
-            </div>
-        );
-    }
 
     return (
         <>
-            {/* Fixed Right Sidebar - hidden on mobile */}
-            <div className="hidden lg:block fixed top-16 right-0 w-80 h-[calc(100vh-4rem)] overflow-y-auto scrollbar-thin p-4 space-y-6 bg-white dark:bg-surface-900 border-l border-surface-200 dark:border-surface-800">
-                {/* Author card */}
-                <div className="card p-6 shadow-none">
-                    <h3 className="font-semibold text-surface-900 dark:text-surface-100 mb-4">Posted by</h3>
-                    <MemberLink person={post.author} className="flex items-center gap-3 group">
-                        {post.author.avatar_url ? (
-                            <img
-                                src={post.author.avatar_url}
-                                alt={post.author.display_name}
-                                className="w-12 h-12 rounded-full object-cover ring-2 ring-transparent group-hover:ring-primary-200 dark:group-hover:ring-primary-700 transition-all"
-                            />
-                        ) : (
-                            <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center text-white font-medium text-lg">
-                                {post.author.display_name.charAt(0).toUpperCase()}
-                            </div>
-                        )}
-                        <div>
-                            <p className="font-medium text-surface-900 dark:text-surface-50 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
-                                {post.author.display_name}
-                            </p>
-                            {!isFormerMember(post.author) && <p className="text-sm text-surface-500 dark:text-surface-400">
-                                @{post.author.username}
-                            </p>}
+            {isDesktop && post && (
+                <aside aria-label="About this post" className="fixed right-0 top-16 h-[calc(100vh-4rem)] w-80 space-y-4 overflow-y-auto border-l border-pb-border p-4 scrollbar-thin">
+                    <Card className="space-y-4">
+                        <h2 className="text-lg text-pb-text">Posted by</h2>
+                        <div className="flex items-center gap-3">
+                            <Avatar name={post.author.display_name} src={post.author.avatar_url} size={48} />
+                            <p className="min-w-0"><span className="block truncate font-semibold text-pb-text">{post.author.display_name}</span>{!isFormerMember(post.author) && <span className="block truncate text-sm text-pb-muted">@{post.author.username}</span>}</p>
                         </div>
-                    </MemberLink>
-                    {!isFormerMember(post.author) && <MemberLink
-                        person={post.author}
-                        className="mt-4 block w-full text-center px-4 py-2 bg-surface-100 dark:bg-surface-800 text-surface-700 dark:text-surface-300 rounded-lg hover:bg-surface-200 dark:hover:bg-surface-700 transition-colors text-sm font-medium"
-                    >
-                        View Profile
-                    </MemberLink>}
-                </div>
-
-                {/* Post info card */}
-                <div className="card p-6 shadow-none">
-                    <h3 className="font-semibold text-surface-900 dark:text-surface-100 mb-4">Post Info</h3>
-                    <div className="space-y-3 text-sm">
-                        <div className="flex items-center gap-2 text-surface-600 dark:text-surface-400">
-                            <Calendar className="w-4 h-4" />
-                            <span>
-                                {formatDistanceToNow(new Date(post.created_at || Date.now()), { addSuffix: true })}
-                            </span>
-                        </div>
-                        {post.category && (
-                            <div className="flex items-center gap-2">
-                                <span
-                                    className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white"
-                                    style={{ backgroundColor: post.category.color ?? '#gray' }}
-                                >
-                                    {post.category.name}
-                                </span>
-                            </div>
-                        )}
-                        <div className="flex items-center gap-2 text-surface-600 dark:text-surface-400">
-                            <MessageCircle className="w-4 h-4" />
-                            <span>{post.comment_count} {post.comment_count === 1 ? 'comment' : 'comments'}</span>
-                        </div>
-                        <div className="flex items-center gap-2 text-surface-600 dark:text-surface-400">
-                            <Users className="w-4 h-4" />
-                            <span>{post.reaction_counts.total} {post.reaction_counts.total === 1 ? 'reaction' : 'reactions'}</span>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Leaderboard card */}
-                <TopFiveCard />
-
-                {/* Community Members Widget */}
-                <CommunityMembersWidget />
-            </div>
-
-            {/* Main content area - leaves space for fixed right sidebar on desktop */}
+                        {!isFormerMember(post.author) && <MemberLink person={post.author} className="btn-secondary min-h-11 w-full">View profile</MemberLink>}
+                    </Card>
+                    <TopFiveCard />
+                </aside>
+            )}
             <div className="lg:mr-80">
-                <div className="py-8 px-4 sm:px-6 lg:px-8 space-y-6">
-                    {/* Back navigation */}
-                    <button
-                        onClick={() => navigate(-1)}
-                        className="flex items-center gap-2 text-surface-600 dark:text-surface-400 hover:text-surface-900 dark:hover:text-surface-100 transition-colors"
-                    >
-                        <ArrowLeft className="w-5 h-5" />
-                        <span>Back</span>
-                    </button>
-
-                    {/* Post card with comments expanded by default */}
-                    <PostCard
-                        post={post}
-                        userReaction={userReaction}
-                        onReactionChange={handleReactionChange}
-                        onDelete={id => void handleDelete(id)}
-                        onModerated={id => { cacheInvalidate(`post:${id}`); void fetchPost(); }}
-                    />
+                <div className="mx-auto max-w-2xl space-y-3 px-4 py-4 sm:px-6 lg:py-6">
+                    <button type="button" onClick={() => cameFromApp ? navigate(-1) : navigate('/')} className="btn-ghost -ml-3 min-h-11 px-3"><ArrowLeft className="h-5 w-5" aria-hidden="true" />{cameFromApp ? 'Back' : 'Home'}</button>
+                    {failed ? <Card><EmptyState title="The post did not load. Check your connection." action={<Button onClick={() => void load()}>Try again</Button>} /></Card>
+                        : post === undefined ? <div role="status" aria-label="Loading the post"><PostSkeleton /></div>
+                            : post === null ? <Card><h1 className="sr-only">Post not found</h1><EmptyState title="Post not found. It may have been deleted, or it is not open to you." action={<Link to="/" className="btn-primary min-h-11">Open the feed</Link>} /></Card>
+                                : (
+                                    <PostCard
+                                        key={post.id}
+                                        page
+                                        post={post}
+                                        userReaction={mine}
+                                        onEdit={() => setIsEditing(true)}
+                                        onDelete={id => void remove(id)}
+                                        onPin={id => void pin(id)}
+                                        onModerated={() => void reload()}
+                                    />
+                                )}
                 </div>
             </div>
+            {editorUsed.current && post && (
+                <Suspense fallback={null}>
+                    <CreatePostModal isOpen={isEditing} editingPost={post} onClose={() => setIsEditing(false)} onSuccess={() => void reload()} />
+                </Suspense>
+            )}
         </>
     );
 }

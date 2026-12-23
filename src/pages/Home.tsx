@@ -28,7 +28,7 @@ export default function Home() {
             {/* Main feed area - leaves space for fixed right sidebar on desktop */}
             <div className="lg:mr-80">
                 {/* Announcements */}
-                <AnnouncementBanner />
+                <div className="mx-auto max-w-2xl"><AnnouncementBanner /></div>
 
                 {/* Live session banner */}
                 {isLive && liveSession && (
@@ -59,7 +59,7 @@ export default function Home() {
                     </Link>
                 )}
 
-                <div className="space-y-5 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+                <div className="mx-auto max-w-2xl space-y-4 px-4 py-6 sm:px-6 lg:py-8">
                     <h1 className="text-2xl text-pb-text">Welcome back{profile?.display_name ? `, ${profile.display_name.split(' ')[0]}` : ''}</h1>
                     <GameStrip />
 

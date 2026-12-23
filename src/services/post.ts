@@ -1,12 +1,21 @@
 import { supabase } from './supabase';
 import { cached, cachedSWR, cacheInvalidate } from '@/lib/cache';
+import type { Asset } from './asset';
 import type { Post, PostInsert, PostUpdate, Profile, Category, ReactionType } from '@/types';
+
+/** After a write: the lists and the single posts are read again. */
+function clearPosts() {
+    cacheInvalidate('posts:');
+    cacheInvalidate('post:');
+}
 
 // Extended post type with author and category info
 export interface PostWithDetails extends Post {
     league?: { name: string; description: string | null; kind: string } | null;
     author: Pick<Profile, 'id' | 'username' | 'display_name' | 'avatar_url' | 'membership_type' | 'role'>;
     category: Pick<Category, 'id' | 'name' | 'slug' | 'color'> | null;
+    /** The photos, oldest first. They come with the post, so a list needs no request per post. */
+    assets?: Asset[];
     comment_count: number;
     reaction_counts: {
         like: number;
@@ -68,8 +77,9 @@ export async function getPosts(
         .select(`
       *,
       author:profiles!author_id(id, username, display_name, avatar_url, membership_type, role),
-      league:groups!group_id${groupId === undefined ? '!inner' : ''}(name, description, kind), category:categories!category_id(id, name, slug, color)
+      league:groups!group_id${groupId === undefined ? '!inner' : ''}(name, description, kind), category:categories!category_id(id, name, slug, color), assets(*)
     `)
+        .order('created_at', { referencedTable: 'assets' })
         .range(offset, offset + limit);
 
     // Filter by group_id
@@ -137,7 +147,8 @@ export async function getPosts(
         throw error;
     }
 
-    const postList = posts || [];
+    // One more than asked for says whether there is another page.
+    const postList = (posts || []).slice(0, limit);
     if (postList.length === 0) {
         return { posts: [], hasMore: false };
     }
@@ -194,7 +205,7 @@ export async function getPosts(
 
     return {
         posts: postsWithCounts,
-        hasMore: postsWithCounts.length > limit,
+        hasMore: (posts || []).length > limit,
     };
     }); // end cached()
 }
@@ -210,13 +221,16 @@ export async function getPostById(postId: string): Promise<PostWithDetails | nul
             .select(`
           *,
           author:profiles!author_id(id, username, display_name, avatar_url, membership_type, role),
-          league:groups!group_id(name, description, kind), category:categories!category_id(id, name, slug, color)
+          league:groups!group_id(name, description, kind), category:categories!category_id(id, name, slug, color), assets(*)
         `)
+            .order('created_at', { referencedTable: 'assets' })
             .eq('id', postId)
             .single();
 
         const post = data as RawPostResult | null;
 
+        // No code: the connection failed. That says nothing about the post.
+        if (error && !error.code) throw error;
         if (error || !post) {
             console.error('Error fetching post:', error);
             return null;
@@ -267,7 +281,7 @@ export async function createPost(post: PostInsert): Promise<Post> {
         throw error;
     }
 
-    cacheInvalidate('posts:');
+    clearPosts();
     return data as Post;
 }
 
@@ -289,7 +303,7 @@ export async function updatePost(postId: string, updates: PostUpdate): Promise<P
         throw error;
     }
 
-    cacheInvalidate('posts:');
+    clearPosts();
     return data as Post;
 }
 
@@ -304,7 +318,7 @@ export async function deletePost(postId: string): Promise<void> {
         throw error;
     }
 
-    cacheInvalidate('posts:');
+    clearPosts();
 }
 
 /**
@@ -333,7 +347,7 @@ export async function togglePinPost(postId: string): Promise<Post> {
         throw error;
     }
 
-    cacheInvalidate('posts:');
+    clearPosts();
     return data as Post;
 }
 

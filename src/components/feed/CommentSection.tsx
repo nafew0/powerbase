@@ -1,323 +1,184 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
-import { MessageCircle, Loader2 } from 'lucide-react';
-import {
-    getComments,
-    createComment,
-    getRecordingComments,
-    createRecordingComment,
-    updateComment,
-    deleteComment,
-    supabase,
-    CommentWithAuthor,
-} from '@/services';
-import { ReactionType } from '@/types';
-import type { VoteType } from '@/services/commentVote';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { onPeopleChanged } from '@/features/moderation/api';
+import { cacheInvalidate } from '@/lib/cache';
+import {
+    createComment, createRecordingComment, deleteComment, getComments, getRecordingComments, supabase, updateComment,
+    type CommentWithAuthor,
+} from '@/services';
+import type { VoteType } from '@/services/commentVote';
+import type { ReactionType } from '@/types';
+import { Avatar, Button, Skeleton } from '@/ui';
 import CommentForm from './CommentForm';
 import CommentItem from './CommentItem';
+import { NO_REACTIONS } from './reactions';
 
 interface CommentSectionProps {
     postId?: string;
+    /** A lesson instead of a post. */
     recordingId?: string;
-    commentCount: number;
-    isExpanded?: boolean;
     onCommentCountChange?: (count: number) => void;
+    /** Without it the list follows the buttons of a card in the feed. */
+    title?: string;
 }
 
-export default function CommentSection({
-    postId,
-    recordingId,
-    commentCount: initialCount,
-    isExpanded = false,
-    onCommentCountChange,
-}: CommentSectionProps) {
+interface Loaded { comments: CommentWithAuthor[]; hasMore: boolean; reactions: Map<string, ReactionType>; votes: Map<string, VoteType> }
+
+const count = (tree: CommentWithAuthor[]): number => tree.reduce((sum, comment) => sum + 1 + count(comment.replies ?? []), 0);
+const find = (tree: CommentWithAuthor[], id: string): boolean => tree.some(comment => comment.id === id || find(comment.replies ?? [], id));
+const without = (tree: CommentWithAuthor[], id: string): CommentWithAuthor[] =>
+    tree.filter(comment => comment.id !== id).map(comment => comment.replies?.length ? { ...comment, replies: without(comment.replies, id) } : comment);
+const withReply = (tree: CommentWithAuthor[], parent: string, reply: CommentWithAuthor): CommentWithAuthor[] =>
+    tree.map(comment => comment.id === parent ? { ...comment, replies: [...(comment.replies ?? []), reply] }
+        : comment.replies?.length ? { ...comment, replies: withReply(comment.replies, parent, reply) } : comment);
+
+/** Brings one comment into view and keeps it there while photos above it still load. */
+function holdInView(id: string) {
+    const target = () => document.getElementById(`comment-${id}`);
+    const show = () => target()?.scrollIntoView({ block: 'center', behavior: 'instant' });
+    show();
+    const observer = new ResizeObserver(show);
+    observer.observe(document.body);
+    const stop = () => { observer.disconnect(); events.forEach(event => window.removeEventListener(event, stop)); window.clearTimeout(timer); };
+    const events = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
+    events.forEach(event => window.addEventListener(event, stop, { passive: true }));
+    const timer = window.setTimeout(stop, 3000);
+    return stop;
+}
+
+/** Comments under a post or a lesson, live. `?comment=<id>` in the address opens that one. */
+export default function CommentSection({ postId, recordingId, onCommentCountChange, title }: CommentSectionProps) {
     const targetId = postId || recordingId || '';
-    const targetType = recordingId ? 'recording' : 'post';
+    const isLesson = !!recordingId;
     const { user, profile } = useAuth();
-    const [comments, setComments] = useState<CommentWithAuthor[]>([]);
-    const [userReactions, setUserReactions] = useState<Map<string, ReactionType>>(new Map());
-    const [userVotes, setUserVotes] = useState<Map<string, VoteType>>(new Map());
-    const [isLoading, setIsLoading] = useState(false);
-    const [isOpen, setIsOpen] = useState(isExpanded);
-    const [commentCount, setCommentCount] = useState(initialCount);
-    const [hasMoreComments, setHasMoreComments] = useState(false);
+    const userId = user?.id;
+    const linked = useSearchParams()[0].get('comment');
+    const [marked, setMarked] = useState<string | null>(null);
+    const [loaded, setLoaded] = useState<Loaded>();
+    const [failed, setFailed] = useState(false);
+    // A link may point below the first page, and a new comment stands at the end.
+    const all = useRef(!!linked);
+    const request = useRef(0);
+    const newest = useRef<string | null>(null);
+    const report = useRef(onCommentCountChange);
+    report.current = onCommentCountChange;
 
-    // Fetch comments (with user reactions and votes in a single parallel call)
-    const loadComments = useCallback(async (showLoading = true, limit?: number) => {
-        if (!isOpen || !targetId) return;
-
-        if (showLoading) {
-            setIsLoading(true);
-        }
+    const load = useCallback(async () => {
+        if (!targetId) return;
+        const mine = ++request.current;
         try {
-            const fetchFn = targetType === 'recording' ? getRecordingComments : getComments;
-            const { comments: fetchedComments, hasMore, userReactions: fetchedReactions, userVotes: fetchedVotes } =
-                await fetchFn(targetId, limit, user?.id);
-            setComments(fetchedComments);
-            setHasMoreComments(hasMore);
-            setUserReactions(fetchedReactions as Map<string, ReactionType>);
-            setUserVotes(fetchedVotes as Map<string, VoteType>);
-        } catch (error) {
-            console.error('Error loading comments:', error);
-        } finally {
-            setIsLoading(false);
+            const result = await (isLesson ? getRecordingComments : getComments)(targetId, all.current ? 0 : undefined, userId);
+            if (mine !== request.current) return;
+            setLoaded({ comments: result.comments, hasMore: result.hasMore, reactions: result.userReactions as Loaded['reactions'], votes: result.userVotes as Loaded['votes'] });
+            if (!result.hasMore) report.current?.(count(result.comments));
+            setFailed(false);
+        } catch {
+            if (mine === request.current) setFailed(true);
         }
-    }, [targetId, targetType, isOpen, user]);
+    }, [targetId, isLesson, userId]);
+    /** Reads past the cache: someone changed something. */
+    const refresh = useCallback(() => {
+        cacheInvalidate(isLesson ? `comments:recording:${targetId}` : `comments:${targetId}`);
+        return load();
+    }, [isLesson, targetId, load]);
+    const loadAll = useCallback(() => { all.current = true; return load(); }, [load]);
 
-    // Load comments when section is opened
-    useEffect(() => {
-        if (isOpen) {
-            loadComments();
-        }
-    }, [isOpen, loadComments]);
-
+    useEffect(() => { void load(); }, [load]);
     // A member was blocked or unblocked: their comments go or come back.
-    useEffect(() => onPeopleChanged(() => { void loadComments(false); }), [loadComments]);
-
-    // Debounced real-time subscription for comments
-    const realtimeDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    useEffect(() => onPeopleChanged(() => void refresh()), [refresh]);
 
     useEffect(() => {
-        if (!isOpen) return;
-
-        const filterColumn = targetType === 'recording' ? 'recording_id' : 'post_id';
-        const channel = supabase
-            .channel(`comments-${targetType}-${targetId}`)
-            .on(
-                'postgres_changes',
-                {
-                    event: '*',
-                    schema: 'public',
-                    table: 'comments',
-                    filter: `${filterColumn}=eq.${targetId}`,
-                },
-                () => {
-                    // Debounce: if multiple changes fire rapidly, only reload once
-                    if (realtimeDebounceRef.current) {
-                        clearTimeout(realtimeDebounceRef.current);
-                    }
-                    realtimeDebounceRef.current = setTimeout(() => {
-                        loadComments(false);
-                    }, 200);
-                }
-            )
+        let timer: number | undefined;
+        const channel = supabase.channel(`comments-${isLesson ? 'recording' : 'post'}-${targetId}`)
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'comments', filter: `${isLesson ? 'recording_id' : 'post_id'}=eq.${targetId}` },
+                () => { window.clearTimeout(timer); timer = window.setTimeout(() => void refresh(), 200); })
             .subscribe();
+        return () => { window.clearTimeout(timer); void supabase.removeChannel(channel); };
+    }, [targetId, isLesson, refresh]);
 
-        return () => {
-            supabase.removeChannel(channel);
-            if (realtimeDebounceRef.current) {
-                clearTimeout(realtimeDebounceRef.current);
-            }
-        };
-    }, [targetId, targetType, isOpen, loadComments]);
+    // The comment from the address.
+    const ready = !!loaded;
+    const here = !!linked && !!loaded && find(loaded.comments, linked);
+    const missing = !!linked && ready && !here && !loaded.hasMore;
+    useEffect(() => { if (linked && ready && !here && !all.current) void loadAll(); }, [linked, ready, here, loadAll]);
+    useEffect(() => {
+        if (!linked || !here) return;
+        setMarked(linked);
+        const stop = holdInView(linked);
+        const timer = window.setTimeout(() => setMarked(null), 4000);
+        return () => { stop(); window.clearTimeout(timer); };
+    }, [linked, here, setMarked]);
 
-    // Handle creating a new comment
-    const handleCreateComment = async (content: string, parentCommentId?: string) => {
+    // My new comment stands at the end of the list, which may be off screen.
+    useEffect(() => {
+        if (!newest.current) return;
+        document.getElementById(`comment-${newest.current}`)?.scrollIntoView({ block: 'nearest' });
+        newest.current = null;
+    }, [loaded]);
+
+    const change = (edit: (tree: CommentWithAuthor[]) => CommentWithAuthor[]) => setLoaded(now => now && { ...now, comments: edit(now.comments) });
+    /** The feed and the post page read their numbers again. */
+    const elsewhere = () => { if (postId) { cacheInvalidate('posts:'); cacheInvalidate(`post:${postId}`); } };
+
+    const create = async (content: string, parentId?: string) => {
         if (!user || !profile) return;
-
-        // Build optimistic comment for instant feedback
-        const tempId = `temp-${Date.now()}`;
-        const optimisticComment: CommentWithAuthor = {
-            id: tempId,
-            post_id: postId || null,
-            recording_id: recordingId || null,
-            author_id: user.id,
-            content,
-            parent_comment_id: parentCommentId || null,
-            is_edited: false,
-            created_at: new Date().toISOString(),
-            updated_at: new Date().toISOString(),
-            hidden_at: null,
-            author: {
-                id: user.id,
-                username: profile.username || '',
-                display_name: profile.display_name || '',
-                avatar_url: profile.avatar_url || null,
-                membership_type: profile.membership_type || null,
-                role: profile.role || null,
-            },
-            replies: [],
-            reaction_counts: { like: 0, love: 0, fire: 0, clap: 0, think: 0, haha: 0, total: 0 },
-            vote_counts: { upvotes: 0, downvotes: 0, score: 0 },
+        const id = `temp-${Date.now()}`;
+        const now = new Date().toISOString();
+        const draft: CommentWithAuthor = {
+            id, post_id: postId || null, recording_id: recordingId || null, author_id: user.id, content, parent_comment_id: parentId || null,
+            is_edited: false, created_at: now, updated_at: now, hidden_at: null, replies: [],
+            author: { id: user.id, username: profile.username, display_name: profile.display_name, avatar_url: profile.avatar_url, membership_type: profile.membership_type, role: profile.role },
+            reaction_counts: NO_REACTIONS, vote_counts: { upvotes: 0, downvotes: 0, score: 0 },
         };
-
-        // Optimistically insert into UI
-        if (parentCommentId) {
-            setComments(prev => addReplyToTree(prev, parentCommentId, optimisticComment));
-        } else {
-            setComments(prev => [...prev, optimisticComment]);
-        }
-        const newCount = commentCount + 1;
-        setCommentCount(newCount);
-        onCommentCountChange?.(newCount);
-
+        newest.current = id;
+        change(tree => parentId ? withReply(tree, parentId, draft) : [...tree, draft]);
         try {
-            if (targetType === 'recording' && recordingId) {
-                await createRecordingComment(recordingId, user.id, content, parentCommentId);
-            } else if (postId) {
-                await createComment(postId, user.id, content, parentCommentId);
-            }
-            // Silent background refresh to reconcile real IDs
-            loadComments(false);
-            // Note: Mention notifications are automatically handled by the database trigger 'notify_on_mention'
+            if (recordingId) await createRecordingComment(recordingId, user.id, content, parentId);
+            else if (postId) await createComment(postId, user.id, content, parentId);
         } catch (error) {
-            // Revert optimistic insert
-            setComments(prev => removeFromTree(prev, tempId));
-            setCommentCount(prev => Math.max(0, prev - 1));
-            onCommentCountChange?.(Math.max(0, commentCount));
-            console.error('Error creating comment:', error);
+            change(tree => without(tree, id));
             throw error;
         }
+        elsewhere();
+        all.current = true;
+        await refresh();
     };
+    const edit = async (id: string, content: string) => { await updateComment(id, content, targetId); await refresh(); };
+    const remove = async (id: string) => { await deleteComment(id, targetId); elsewhere(); await refresh(); };
 
-    // Helper: insert a reply into the nested comment tree
-    const addReplyToTree = (
-        tree: CommentWithAuthor[],
-        parentId: string,
-        newReply: CommentWithAuthor
-    ): CommentWithAuthor[] => {
-        return tree.map(c => {
-            if (c.id === parentId) {
-                return { ...c, replies: [...(c.replies || []), newReply] };
-            }
-            if (c.replies && c.replies.length > 0) {
-                return { ...c, replies: addReplyToTree(c.replies, parentId, newReply) };
-            }
-            return c;
-        });
-    };
-
-    // Helper: remove a comment (by id) from the nested tree
-    const removeFromTree = (
-        tree: CommentWithAuthor[],
-        targetId: string
-    ): CommentWithAuthor[] => {
-        return tree
-            .filter(c => c.id !== targetId)
-            .map(c => {
-                if (c.replies && c.replies.length > 0) {
-                    return { ...c, replies: removeFromTree(c.replies, targetId) };
-                }
-                return c;
-            });
-    };
-
-    // Handle editing a comment
-    const handleEditComment = async (commentId: string, content: string) => {
-        try {
-            await updateComment(commentId, content, targetId);
-            // Immediately reload comments for instant feedback (no loading spinner)
-            await loadComments(false);
-        } catch (error) {
-            console.error('Error updating comment:', error);
-            throw error;
-        }
-    };
-
-    // Handle deleting a comment
-    const handleDeleteComment = async (commentId: string) => {
-        try {
-            await deleteComment(commentId, targetId);
-            const newCount = Math.max(0, commentCount - 1);
-            setCommentCount(newCount);
-            onCommentCountChange?.(newCount);
-            // Immediately reload comments for instant feedback (no loading spinner)
-            await loadComments(false);
-        } catch (error) {
-            console.error('Error deleting comment:', error);
-            throw error;
-        }
-    };
-
-    // Handle reply (creates a nested comment)
-    const handleReply = async (content: string, parentId: string) => {
-        await handleCreateComment(content, parentId);
-    };
+    // The rows are memoised, so they call through this.
+    const actions = useRef({ create, edit, remove });
+    actions.current = { create, edit, remove };
+    const onReply = useCallback((content: string, parentId: string) => actions.current.create(content, parentId), []);
+    const onEdit = useCallback((id: string, content: string) => actions.current.edit(id, content), []);
+    const onDelete = useCallback((id: string) => actions.current.remove(id), []);
 
     return (
-        <div className="border-t border-surface-100 dark:border-surface-800 mt-4 pt-4">
-            {/* Toggle Button */}
-            <button
-                onClick={() => setIsOpen(!isOpen)}
-                className="flex items-center gap-2 text-sm font-medium text-surface-600 dark:text-surface-400 hover:text-surface-900 dark:hover:text-surface-100 transition-colors mb-4"
-            >
-                <MessageCircle className="w-5 h-5" />
-                <span>
-                    {commentCount > 0
-                        ? `${commentCount} ${commentCount === 1 ? 'Comment' : 'Comments'}`
-                        : 'Add a comment'}
-                </span>
-            </button>
-
-            {isOpen && (
-                <div className="space-y-4">
-                    {/* New Comment Form */}
-                    {user && (
-                        <div className="flex gap-3">
-                            {profile?.avatar_url ? (
-                                <img
-                                    src={profile.avatar_url}
-                                    alt={profile.display_name}
-                                    className="w-8 h-8 rounded-full object-cover flex-shrink-0"
-                                />
-                            ) : (
-                                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center text-white text-sm font-medium flex-shrink-0">
-                                    {profile?.display_name?.charAt(0).toUpperCase() || '?'}
-                                </div>
-                            )}
-                            <div className="flex-1">
-                                <CommentForm
-                                    onSubmit={(content) => handleCreateComment(content)}
-                                    placeholder="Write a comment..."
-                                />
-                            </div>
-                        </div>
-                    )}
-
-                    {/* Loading State */}
-                    {isLoading && (
-                        <div className="flex justify-center py-8">
-                            <Loader2 className="w-6 h-6 animate-spin text-primary-600" />
-                        </div>
-                    )}
-
-                    {/* Comments List */}
-                    {!isLoading && comments.length === 0 && (
-                        <div className="text-center py-8 text-surface-400 dark:text-surface-500">
-                            <MessageCircle className="w-8 h-8 mx-auto mb-2 opacity-50" />
-                            <p className="text-sm">No comments yet. Be the first to comment!</p>
-                        </div>
-                    )}
-
-                    {!isLoading && comments.length > 0 && (
-                        <div className="space-y-2">
-                            {comments.map((comment) => (
-                                <CommentItem
-                                    key={comment.id}
-                                    comment={comment}
-                                    postId={targetId}
-                                    userReaction={userReactions.get(comment.id) as ReactionType | undefined}
-                                    userVote={userVotes.get(comment.id) as VoteType | undefined}
-                                    onReply={handleReply}
-                                    onEdit={handleEditComment}
-                                    onDelete={handleDeleteComment}
-                                    userReactionsMap={userReactions as Map<string, ReactionType>}
-                                    userVotesMap={userVotes as Map<string, VoteType>}
-                                />
-                            ))}
-                            {hasMoreComments && (
-                                <button
-                                    onClick={() => loadComments(false, 0)}
-                                    className="w-full py-2 text-sm text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 font-medium transition-colors"
-                                >
-                                    Load all comments
-                                </button>
-                            )}
-                        </div>
-                    )}
+        <section aria-label="Comments" className="mt-3 border-t border-pb-border pt-4">
+            {title && <h2 className="mb-3 text-lg text-pb-text">{title}</h2>}
+            {user && (
+                <div className="flex items-start gap-3">
+                    <Avatar name={profile?.display_name ?? '?'} src={profile?.avatar_url} size={36} className="mt-1" />
+                    <div className="min-w-0 flex-1"><CommentForm onSubmit={content => create(content)} /></div>
                 </div>
             )}
-        </div>
+            {missing && <p role="status" className="mt-3 rounded-xl border border-pb-border bg-pb-raised/50 px-3 py-2 text-sm text-pb-muted">The comment from your link is not here any more.</p>}
+            {failed && <div className="mt-4 flex flex-wrap items-center gap-3 text-sm text-pb-text"><p role="alert">The comments did not load.</p><Button variant="secondary" size="sm" className="min-h-11" onClick={() => void refresh()}>Try again</Button></div>}
+            {!loaded && !failed && (
+                <div role="status" aria-label="Loading comments" className="mt-4 space-y-4">
+                    {[0, 1].map(n => <div key={n} className="flex gap-3"><Skeleton className="h-9 w-9 shrink-0" rounded="rounded-full" /><div className="flex-1 space-y-2"><Skeleton className="h-4 w-32" /><Skeleton className="h-4 w-full" /></div></div>)}
+                </div>
+            )}
+            {loaded?.comments.length === 0 && <p className="mt-4 text-sm text-pb-muted">No comments yet. Yours can be the first.</p>}
+            {loaded && loaded.comments.length > 0 && (
+                <div className="mt-2">
+                    {loaded.comments.map(comment => (
+                        <CommentItem key={comment.id} comment={comment} onReply={onReply} onEdit={onEdit} onDelete={onDelete} userReactions={loaded.reactions} userVotes={loaded.votes} marked={marked} />
+                    ))}
+                    {loaded.hasMore && <Button variant="secondary" block className="mt-3 min-h-11" onClick={() => void loadAll()}>Show all comments</Button>}
+                </div>
+            )}
+        </section>
     );
 }

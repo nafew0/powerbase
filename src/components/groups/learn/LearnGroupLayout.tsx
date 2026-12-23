@@ -365,11 +365,7 @@ export default function LearnGroupLayout({
                             onCompletionChange={handleCompletionChange}
                             onEdit={canManage ? () => { setEditingRecording(activeRecording); setShowRecordingModal(true); } : undefined}
                             commentSection={
-                                <CommentSection
-                                    recordingId={activeRecording.id}
-                                    commentCount={0}
-                                    isExpanded={true}
-                                />
+                                <CommentSection recordingId={activeRecording.id} title="Comments" />
                             }
                         />
                     )}

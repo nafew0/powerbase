@@ -120,7 +120,7 @@ function TopNav() {
                         </button>
 
                         {PB_FEATURES.messages && (
-                            <Link to="/messages" className={iconButton} title="Messages" aria-label={unreadMessages ? `Messages, ${unreadMessages} unread` : 'Messages'}>
+                            <Link to="/messages" className={iconButton} title="Messages" aria-label={unreadMessages ? `Messages, ${unreadMessages > 9 ? '9+' : unreadMessages} unread` : 'Messages'}>
                                 <MessageSquare className="h-5 w-5" />
                                 <NotificationBadge count={unreadMessages} />
                             </Link>
@@ -128,7 +128,7 @@ function TopNav() {
 
                         <div className="relative hidden lg:block">
                             <button
-                                aria-label={unreadNotifications ? `Alerts, ${unreadNotifications} unread` : 'Alerts'}
+                                aria-label={unreadNotifications ? `Alerts, ${unreadNotifications > 9 ? '9+' : unreadNotifications} unread` : 'Alerts'}
                                 aria-expanded={isNotificationCenterOpen}
                                 onClick={() => setIsNotificationCenterOpen(!isNotificationCenterOpen)}
                                 className={iconButton}

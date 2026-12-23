@@ -1,4 +1,4 @@
-import { useCallback, useState, type ReactNode } from 'react';
+import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { Ban, Eye, EyeOff, Flag } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { isFormerMember, isStaffRole, type Decision, type ItemKind } from './api';
@@ -21,6 +21,9 @@ export function useSafety({ kind, id, author, hidden = false, onDecided }: Subje
     const [decision, setDecision] = useState<Decision | null>(null);
     const close = useCallback(() => setOpen(null), []);
     const closeDecision = useCallback(() => setDecision(null), []);
+    // A page has one of these per post, comment and message: the dialogs wait for their first use.
+    const used = useRef(false);
+    if (open || decision) used.current = true;
     if (!user || user.id === author.id) return { items: [], dialogs: null };
 
     const former = isFormerMember(author);
@@ -37,7 +40,7 @@ export function useSafety({ kind, id, author, hidden = false, onDecided }: Subje
 
     return {
         items,
-        dialogs: <>
+        dialogs: used.current && <>
             <ReportDialog open={open === 'report'} onClose={close} kind={kind} id={id} name={name} onBlock={mayBlock ? () => setOpen('block') : undefined} />
             {mayBlock && <BlockDialog open={open === 'block'} onClose={close} id={author.id} name={name} />}
             <DecisionDialog action={decision} onClose={closeDecision} kind={kind} id={id} name={name} onDone={action => onDecided?.(action)} />
