@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
-import Animated, { useAnimatedStyle, useReducedMotion, withSpring } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, withSpring } from 'react-native-reanimated';
+import { useStill } from '@/game/settings';
 import Svg, { Circle } from 'react-native-svg';
 import type { DirectoryRow } from '@/api/business';
 import { places, SKY, type Place } from '@/features/contacts/sky';
@@ -17,7 +18,7 @@ import { place } from './ListingRow';
 
 function PersonStar({ row, at, scale, on, onPress }: { row: DirectoryRow; at: Place; scale: number; on: boolean; onPress: () => void }) {
     const { colors } = useTheme();
-    const still = useReducedMotion();
+    const still = useStill();
     const size = 50 * Math.max(0.8, scale);
     const grow = useAnimatedStyle(() => ({ transform: [{ scale: still ? 1 : withSpring(on ? 1.16 : 0.94, SPRING_REWARD) }] }));
     return (

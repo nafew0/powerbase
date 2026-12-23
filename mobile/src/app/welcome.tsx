@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { router } from 'expo-router';
-import Animated, { Easing, FadeInDown, useAnimatedProps, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, FadeInDown, useAnimatedProps, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { useStill } from '@/game/settings';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { ROLES, EASE_OUT, HONEST } from '@/theme/tokens';
@@ -19,7 +20,7 @@ const LENGTH = 900;
 export default function Welcome() {
     const { width } = useWindowDimensions();
     const { bottom } = useSafeAreaInsets();
-    const still = useReducedMotion();
+    const still = useStill();
     const drawn = useSharedValue(still ? 1 : 0);
     const rise = useSharedValue(still ? 1 : 0);
     useEffect(() => {

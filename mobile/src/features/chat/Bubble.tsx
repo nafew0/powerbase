@@ -1,7 +1,8 @@
 import { memo, useState } from 'react';
 import { Alert, Linking, Pressable, StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
-import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated';
+import Animated, { FadeInDown } from 'react-native-reanimated';
+import { useStill } from '@/game/settings';
 import { PHOTO_ONLY, type Message } from '@/api/chat';
 import { openFile } from '@/features/learn/openFile';
 import { FONT } from '@/theme/fonts';
@@ -30,7 +31,7 @@ interface Props {
 
 export const Bubble = memo(function Bubble({ message, mine, by, day, time, last, outgoing, onHold, onRetry }: Props) {
     const { colors } = useTheme();
-    const still = useReducedMotion();
+    const still = useStill();
     const [open, setOpen] = useState<number | null>(null);
     const images = message.files.filter(file => file.type === 'image');
     const others = message.files.filter(file => file.type !== 'image');

@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { deletePost, isFollowing, setFollowing, type Post } from '@/api/feed';
 import { queryClient } from '@/api/query';
+import { lookNow } from '@/game/useRewards';
 import { useSession } from '@/session/SessionProvider';
 import { Button } from '@/ui/Button';
 import { ErrorText } from '@/ui/ErrorText';
@@ -32,7 +33,7 @@ export function PostMenu({ post, open, onClose, onDeleted }: { post: Post; open:
             close();
             onDeleted?.();
             removePost(post.id);
-            void queryClient.invalidateQueries({ queryKey: ['points'] });
+            lookNow();
         } catch { setError('The post could not be deleted. Check your connection and try again.'); } finally { setBusy(false); }
     }
 

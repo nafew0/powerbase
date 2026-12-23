@@ -7,6 +7,7 @@ import { queryClient } from '@/api/query';
 import { rewardHaptic, tap } from '@/game/haptics';
 import { toPlain } from '@/lib/html';
 import { ago } from '@/lib/time';
+import { lookNow } from '@/game/useRewards';
 import { useSession } from '@/session/SessionProvider';
 import { FONT } from '@/theme/fonts';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -40,7 +41,7 @@ export function CommentList({ target, onReply, onCount, live = false }: { target
         setMenu(null);
         const before = queryClient.getQueryData<Comment[]>(key);
         queryClient.setQueryData<Comment[]>(key, old => old?.filter(c => c.id !== comment.id));
-        deleteComment(comment.id).then(() => { onCount?.(-1); void queryClient.invalidateQueries({ queryKey: key }); void queryClient.invalidateQueries({ queryKey: ['points'] }); })
+        deleteComment(comment.id).then(() => { onCount?.(-1); void queryClient.invalidateQueries({ queryKey: key }); lookNow(); })
             .catch(() => { queryClient.setQueryData(key, before); Alert.alert('The comment was not deleted', 'Check your connection and try again.'); });
     };
 

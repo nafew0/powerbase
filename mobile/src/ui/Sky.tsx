@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import { useStill } from '@/game/settings';
 import Svg, { Circle, Defs, Ellipse, RadialGradient, Stop } from 'react-native-svg';
 import { useTheme } from '@/theme/ThemeProvider';
 import { HONEST } from '@/theme/tokens';
@@ -11,7 +12,7 @@ const STARS = [HONEST.starlight, HONEST.starlight, HONEST.goldLight, HONEST.nebu
 
 function Cloud({ color, strength, size, style, drift }: { color: string; strength: number; size: number; style: object; drift: number }) {
     const id = useSvgId();
-    const still = useReducedMotion();
+    const still = useStill();
     const t = useSharedValue(0);
     useEffect(() => {
         t.value = still ? 0 : withRepeat(withTiming(1, { duration: 26000, easing: Easing.inOut(Easing.quad) }), -1, true);

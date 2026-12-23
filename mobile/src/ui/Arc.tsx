@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { Easing, useAnimatedProps, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedProps, useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming } from 'react-native-reanimated';
+import { useStill } from '@/game/settings';
 import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 import { useTheme } from '@/theme/ThemeProvider';
 import { DURATION, EASE_OUT, HONEST, SPRING_REWARD } from '@/theme/tokens';
@@ -26,7 +27,7 @@ interface ArcProps {
 export function Arc({ progress, size = 96, stroke = 5, start = -135, sweep = 270, label, children }: ArcProps) {
     const { colors } = useTheme();
     const id = useSvgId();
-    const still = useReducedMotion();
+    const still = useStill();
     const value = Math.min(1, Math.max(0, progress));
     const spark = Math.max(20, stroke * 5.2);
     const radius = size / 2 - spark / 2;

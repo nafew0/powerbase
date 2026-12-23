@@ -9,7 +9,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { FONT_FILES } from '@/theme/fonts';
 import { queryClient } from '@/api/query';
 import { InboxProvider } from '@/features/inbox/InboxProvider';
-import { PointsProvider } from '@/game/PointsProvider';
+import { GameProvider } from '@/game/GameProvider';
 import { LogoMark } from '@/ui/Logo';
 import { HONEST } from '@/theme/tokens';
 import { SessionProvider, useSession } from '@/session/SessionProvider';
@@ -53,6 +53,8 @@ function Routes() {
                     <Stack.Screen name="event/[id]" />
                     <Stack.Screen name="contacts" />
                     <Stack.Screen name="edit-profile" />
+                    <Stack.Screen name="leaderboard" />
+                    <Stack.Screen name="points" />
                 </Stack.Protected>
                 <Stack.Protected guard={signedOut} redirectTo={start}>
                     <Stack.Screen name="welcome" />
@@ -77,7 +79,7 @@ export default function RootLayout() {
     if (!ready) return null;
     return (
         <SafeAreaProvider>
-            <ThemeProvider><QueryClientProvider client={queryClient}><SessionProvider><InboxProvider><PointsProvider><Routes /></PointsProvider></InboxProvider></SessionProvider></QueryClientProvider></ThemeProvider>
+            <ThemeProvider><QueryClientProvider client={queryClient}><SessionProvider><InboxProvider><GameProvider><Routes /></GameProvider></InboxProvider></SessionProvider></QueryClientProvider></ThemeProvider>
         </SafeAreaProvider>
     );
 }

@@ -110,7 +110,7 @@ export function isOverlay(event: RewardEvent): event is OverlayEvent {
  * same kind and go before full-screen ones; full-screen ones wait in line, one by one.
  */
 export function enqueue(waiting: RewardEvent[], incoming: RewardEvent[]): RewardEvent[] {
-    let small = waiting.filter(event => !isOverlay(event));
+    let small: RewardEvent[] = waiting.filter(event => !isOverlay(event));
     const large = waiting.filter(isOverlay);
     for (const event of incoming) {
         if (isOverlay(event)) {

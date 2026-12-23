@@ -9,7 +9,8 @@ import { createPost, onePost, saved, updatePost } from '@/api/feed';
 import { listLeagues } from '@/api/leagues';
 import { queryClient } from '@/api/query';
 import { uploadPhoto } from '@/api/upload';
-import { usePoints } from '@/game/PointsProvider';
+import { useGameActions } from '@/game/GameProvider';
+import { holdRewards } from '@/game/useRewards';
 import { fromTyped, hasFormatting, toPlain } from '@/lib/html';
 import { useSession } from '@/session/SessionProvider';
 import { FONT } from '@/theme/fonts';
@@ -34,7 +35,9 @@ export default function Compose() {
     const { colors, mode } = useTheme();
     const insets = useSafeAreaInsets();
     const { width, height } = useWindowDimensions();
-    const { settle } = usePoints();
+    const { remember } = useGameActions();
+    // This page covers the points, so what a post earns plays once it is gone.
+    useEffect(() => { const release = holdRewards(); return () => { setTimeout(release, 500); }; }, []);
     const [draft, setDraft] = useState<Draft>({ league: preset ?? null, title: '', body: '' });
     const [photos, setPhotos] = useState<Picked[]>([]);
     const [ready, setReady] = useState(false);
@@ -106,7 +109,7 @@ export default function Compose() {
             void queryClient.invalidateQueries({ queryKey: ['feed'] });
             if (edit) void queryClient.invalidateQueries({ queryKey: ['post', edit] });
             goBack();
-            if (!edit) setTimeout(() => settle({ x: width / 2, y: height - insets.bottom - 60 }), 650);
+            if (!edit) setTimeout(() => remember({ x: width / 2, y: height - insets.bottom - 60 }), 400);
         } catch (e) {
             if (__DEV__) console.warn('Post', e);
             setError((e as Error).message?.startsWith('You can') ? (e as Error).message : 'Your post was not sent. It is saved here, so you can try again.');

@@ -55,3 +55,10 @@ export function seeded(seed: number): () => number {
         return s / 4294967296;
     };
 }
+
+/** Light rays around a middle point: `count` wedges, each a third of its slice. */
+export function rayPath(radius: number, count: number): string {
+    const at = (degrees: number) => { const a = (degrees * Math.PI) / 180; return `${(radius + Math.cos(a) * radius).toFixed(1)} ${(radius + Math.sin(a) * radius).toFixed(1)}`; };
+    const slice = 360 / count;
+    return Array.from({ length: count }, (_, i) => `M${radius} ${radius}L${at(i * slice)}L${at(i * slice + slice / 3)}Z`).join('');
+}

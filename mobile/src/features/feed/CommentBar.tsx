@@ -3,7 +3,7 @@ import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { addComment, type Comment } from '@/api/feed';
 import { queryClient } from '@/api/query';
-import { usePoints } from '@/game/PointsProvider';
+import { useGameActions } from '@/game/GameProvider';
 import { useSession } from '@/session/SessionProvider';
 import { FONT } from '@/theme/fonts';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -17,7 +17,7 @@ export function CommentBar({ target, replyTo, onCancelReply, onSent }: { target:
     const { userId } = useSession();
     const { colors, mode } = useTheme();
     const { bottom } = useSafeAreaInsets();
-    const { settle } = usePoints();
+    const { remember } = useGameActions();
     const button = useRef<ComponentRef<typeof View>>(null);
     const input = useRef<ComponentRef<typeof TextInput>>(null);
     const [text, setText] = useState('');
@@ -35,12 +35,14 @@ export function CommentBar({ target, replyTo, onCancelReply, onSent }: { target:
         setBusy(true);
         setError(null);
         try {
+            const fromHere = () => button.current?.measureInWindow((x, y, width, height) => remember({ x: x + width / 2, y: y + height / 2 }));
+            fromHere();
             await addComment(target, userId, words, replyTo?.id ?? null);
+            fromHere(); // again: a slow connection outlasts the first one
             if (typed.current === words) { input.current?.clear(); type(''); }
             onCancelReply();
             onSent?.();
             void queryClient.invalidateQueries({ queryKey: commentsKey(target) });
-            button.current?.measureInWindow((x, y, width, height) => settle({ x: x + width / 2, y: y + height / 2 }));
         } catch { setError('Your comment was not sent. Check your connection and try again.'); } finally { setBusy(false); }
     }
 

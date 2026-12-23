@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
+import { useStill } from './settings';
 import { CONFETTI } from '@/theme/tokens';
 import { seeded } from '@/ui/geometry';
 
@@ -32,7 +33,7 @@ function Bit({ piece, clock, x, y }: { piece: Piece; clock: SharedValue<number>;
  */
 export function Confetti({ burst, count = 40, x, y }: { burst: number; count?: number; x?: number; y?: number }) {
     const { width, height } = useWindowDimensions();
-    const still = useReducedMotion();
+    const still = useStill();
     const clock = useSharedValue(0);
     const pieces = useMemo(() => {
         const next = seeded(burst * 97 + 11);

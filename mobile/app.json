@@ -23,6 +23,7 @@
       "expo-status-bar",
       ["expo-splash-screen", { "image": "./assets/splash-icon.png", "imageWidth": 180, "resizeMode": "contain", "backgroundColor": "#0e0e14" }],
       "expo-font",
+      ["expo-audio", { "microphonePermission": false, "recordAudioAndroid": false }],
       ["expo-video", { "supportsBackgroundPlayback": false, "supportsPictureInPicture": false }],
       ["expo-calendar", { "calendarPermission": "PowerBase adds the events you choose to your calendar.", "remindersPermission": false }],
       ["expo-secure-store", { "faceIDPermission": false }],

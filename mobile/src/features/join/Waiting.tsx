@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { AppState, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
-import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import { useStill } from '@/game/settings';
 import Svg, { Circle } from 'react-native-svg';
 import { memberStatus } from '@/api/join';
 import { PushPrompt } from '@/features/inbox/PushPrompt';
@@ -16,7 +17,7 @@ import { Txt } from '@/ui/Txt';
 const SIZE = 270;
 
 function Orbit({ name, url }: { name: string; url: string | null }) {
-    const still = useReducedMotion();
+    const still = useStill();
     const turn = useSharedValue(0);
     useEffect(() => {
         turn.value = still ? 0 : withRepeat(withTiming(1, { duration: 16000, easing: Easing.linear }), -1);

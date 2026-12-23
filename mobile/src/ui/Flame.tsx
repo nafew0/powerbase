@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
-import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import { useStill } from '@/game/settings';
 import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 import { HONEST } from '@/theme/tokens';
 import { useSvgId } from './useSvgId';
@@ -7,7 +8,7 @@ import { useSvgId } from './useSvgId';
 /** The streak flame. Grey and still when today's post is missing. */
 export function Flame({ size = 22, lit = true }: { size?: number; lit?: boolean }) {
     const id = useSvgId();
-    const still = useReducedMotion() || !lit;
+    const still = useStill() || !lit;
     const flicker = useSharedValue(0);
     useEffect(() => {
         flicker.value = still ? 0 : withRepeat(withTiming(1, { duration: 1100, easing: Easing.inOut(Easing.quad) }), -1, true);

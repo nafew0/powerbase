@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
-import Animated, { Easing, useAnimatedProps, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedProps, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
+import { useStill } from '@/game/settings';
 import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { businessProfile, saveContact, savedContacts, type SavedContact } from '@/api/business';
@@ -27,7 +28,7 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
 const LONG = 2400;
 
 function Friend({ who, at, on, onPress }: { who: SavedContact; at: Place; on: boolean; onPress: () => void }) {
-    const still = useReducedMotion();
+    const still = useStill();
     const grow = useAnimatedStyle(() => ({ transform: [{ scale: still ? 1 : withSpring(on ? 1.12 : 0.92, SPRING_REWARD) }] }));
     return (
         <Animated.View style={[{ position: 'absolute', left: at.x - 55, top: at.y - 33, width: 110 }, grow]}>
@@ -90,7 +91,7 @@ export default function Contacts() {
     const { me } = useSession();
     const { colors } = useTheme();
     const { width } = useWindowDimensions();
-    const still = useReducedMotion();
+    const still = useStill();
     const [picked, setPicked] = useState<string | null>(open ?? null);
     const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
     const { data, isPending, isError, refetch } = useQuery({ queryKey: ['contacts'], queryFn: savedContacts });

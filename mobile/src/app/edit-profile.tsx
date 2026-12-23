@@ -9,6 +9,7 @@ import { deleteUpload, uploadPhoto } from '@/api/upload';
 import { LockedProfile } from '@/features/profile/LockedProfile';
 import { SOCIAL_LABEL, SOCIAL_SITES, toHttps, toMessengerLink, toSocialLink, toWhatsApp, type SocialSite } from '@/features/profile/links';
 import { rewardHaptic } from '@/game/haptics';
+import { lookNow } from '@/game/useRewards';
 import { useSession } from '@/session/SessionProvider';
 import { useTheme } from '@/theme/ThemeProvider';
 import { HONEST } from '@/theme/tokens';
@@ -53,7 +54,8 @@ function useSaving(id: string) {
             await job();
             rewardHaptic(1);
             setState({ ...IDLE, done: true });
-            for (const key of [['business', id], ['directory'], ['points']]) void queryClient.invalidateQueries({ queryKey: key });
+            for (const key of [['business', id], ['directory']]) void queryClient.invalidateQueries({ queryKey: key });
+            lookNow();
         } catch (error) { fail((error as Error).message); }
     };
     return { state, touch, fail, save };

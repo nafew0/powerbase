@@ -1,7 +1,8 @@
 import { memo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import { useStill } from '@/game/settings';
 import type { Post, ReactionType } from '@/api/feed';
 import { rewardHaptic, tap } from '@/game/haptics';
 import { ago } from '@/lib/time';
@@ -50,7 +51,7 @@ export function PostHeader({ post, large, onDeleted }: { post: Post; large?: boo
 export function PostActions({ post, onComment }: { post: Post; onComment: () => void }) {
     const { colors } = useTheme();
     const { userId } = useSession();
-    const still = useReducedMotion();
+    const still = useStill();
     const [picking, setPicking] = useState(false);
     const beat = useSharedValue(1);
     const pop = useAnimatedStyle(() => ({ transform: [{ scale: beat.value }] }));

@@ -9,8 +9,9 @@ const RULES: [RegExp, (part: string) => string][] = [
     [/^\/(?:groups|leagues)\/([a-z0-9-]{1,80})$/, slug => `/leagues/${slug}`],
     [/^\/classrooms\/([a-z0-9-]{1,80})$/, slug => `/classrooms/${slug}`],
     [new RegExp(`^/events?/(${ID})$`, 'i'), id => `/event/${id}`],
-    [/^\/(classrooms|calendar|directory|contacts)$/, page => `/${page}`],
-    [/^\/(?:me|leaderboard|points)?$/, () => ''],
+    [/^\/(classrooms|calendar|directory|contacts|leaderboard|points)$/, page => `/${page}`],
+    [/^\/library\/rules$/, () => '/rules'],
+    [/^\/(?:me)?$/, () => ''],
 ];
 
 /**

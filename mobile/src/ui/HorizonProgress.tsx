@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import Animated, { Easing, useAnimatedProps, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedProps, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { useStill } from '@/game/settings';
 import Svg, { Path } from 'react-native-svg';
 import { useTheme } from '@/theme/ThemeProvider';
 import { DURATION, EASE_OUT, HONEST } from '@/theme/tokens';
@@ -15,7 +16,7 @@ const PEAK = -8;
 export function HorizonProgress({ step, steps }: { step: number; steps: number }) {
     const { colors } = useTheme();
     const width = useWindowDimensions().width - 48;
-    const still = useReducedMotion();
+    const still = useStill();
     const target = 0.08 + (0.92 * step) / Math.max(1, steps);
     const at = useSharedValue(target);
     useEffect(() => {

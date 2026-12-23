@@ -1,3 +1,4 @@
+import { forgetBoards } from '@/features/leaderboard/useBoard';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState } from 'react-native';
 import { supabase } from '@/api/client';
@@ -83,6 +84,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
             // Nothing from this account stays for the next person on this phone.
             queryClient.clear();
             forgetFiles();
+            forgetBoards();
             await Promise.all([saved.clear(), forgetPhotos()]).catch(() => undefined);
             if (error) await load(null);
         },

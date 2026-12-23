@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useReducedMotion, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, withTiming } from 'react-native-reanimated';
+import { useStill } from '@/game/settings';
 import { tap } from '@/game/haptics';
 import { FONT } from '@/theme/fonts';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -7,7 +8,7 @@ import { EASE_OUT, HONEST } from '@/theme/tokens';
 import { Txt } from './Txt';
 
 function Tab({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
-    const still = useReducedMotion();
+    const still = useStill();
     const line = useAnimatedStyle(() => ({ transform: [{ scaleX: still ? Number(on) : withTiming(Number(on), { duration: 400, easing: Easing.bezier(...EASE_OUT) }) }] }));
     return (
         <Pressable accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => { tap(); onPress(); }} style={styles.tab}>

@@ -11,6 +11,7 @@
     "@supabase/supabase-js": "^2.121.0",
     "@tanstack/react-query": "^5.108.9",
     "expo": "~58.1.4",
+    "expo-audio": "~58.0.12",
     "expo-calendar": "~58.0.8",
     "expo-constants": "~58.0.16",
     "expo-file-system": "~58.0.18",
@@ -50,10 +51,12 @@
     "ios": "expo run:ios",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
-    "test": "node --test test/*.check.ts",
+    "test": "node --experimental-transform-types --no-warnings --test test/*.check.ts",
     "check": "npm run typecheck && npm test",
     "bundle": "expo export --platform ios --platform android --output-dir dist",
-    "icons": "node scripts/build-icons.mjs"
+    "icons": "node scripts/build-icons.mjs",
+    "sounds": "node scripts/build-sounds.mjs",
+    "sync-game": "node scripts/sync-game.mjs"
   },
   "private": true
 }

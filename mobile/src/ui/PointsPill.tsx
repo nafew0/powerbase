@@ -1,7 +1,9 @@
-import { useEffect, useRef, type ComponentRef, type Ref } from 'react';
+import { useCallback, useEffect, useRef, type ComponentRef, type Ref } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
-import { usePoints } from '@/game/PointsProvider';
+import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import { useStill } from '@/game/settings';
+import { useFocusEffect } from 'expo-router';
+import { useGame, useGameActions } from '@/game/GameProvider';
 import { FONT } from '@/theme/fonts';
 import { useTheme } from '@/theme/ThemeProvider';
 import { SPRING_REWARD } from '@/theme/tokens';
@@ -12,7 +14,7 @@ import { Txt } from './Txt';
 /** Points and streak in the top bar. */
 export function PointsPill({ points, streak, ref }: { points: number; streak?: number; ref?: Ref<ComponentRef<typeof View>> }) {
     const { colors } = useTheme();
-    const still = useReducedMotion();
+    const still = useStill();
     const scale = useSharedValue(1);
     const last = useRef(points);
     useEffect(() => {
@@ -37,8 +39,15 @@ export function PointsPill({ points, streak, ref }: { points: number; streak?: n
 
 /** The signed-in member's own pill. */
 export function MyPoints() {
-    const { points, streak, target } = usePoints();
-    return points === null ? null : <PointsPill ref={target} points={points} streak={streak} />;
+    const { game, total } = useGame();
+    const { target } = useGameActions();
+    const own = useRef<ComponentRef<typeof View>>(null);
+    // Coins land on the pill of the page in front.
+    useFocusEffect(useCallback(() => {
+        target.current = own.current;
+        return () => { if (target.current === own.current) target.current = null; };
+    }, [target, Boolean(game)]));
+    return game && <PointsPill ref={own} points={total} streak={game.streak.current} />;
 }
 
 const styles = StyleSheet.create({

@@ -2,7 +2,8 @@ import { useEffect } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View, type PressableProps } from 'react-native';
 import { TabTrigger, type TabTriggerSlotProps } from 'expo-router/ui';
 import { Bell, CircleUserRound, HandHelping, House, Orbit, type LucideIcon } from './icons';
-import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { useStill } from '@/game/settings';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 import { tap } from '@/game/haptics';
@@ -52,7 +53,7 @@ export function HorizonTabBar({ active, counts = {} }: { active: number; counts?
     const { width } = useWindowDimensions();
     const { bottom } = useSafeAreaInsets();
     const id = useSvgId();
-    const still = useReducedMotion();
+    const still = useStill();
     const position = useSharedValue(tabCenter(active));
     const height = HORIZON.height + bottom;
     const curve = `M0 ${HORIZON.edge} Q${width / 2} ${HORIZON.control} ${width} ${HORIZON.edge}`;
