@@ -318,7 +318,9 @@ SELECT is(pg_temp.told('ella','request_follow_up'),2::bigint,'and tells the buye
 SELECT is(run_request_jobs(now()+interval '20 days'),0,'and nothing after that');
 SET LOCAL ROLE authenticated; SELECT pg_temp.become('ella');
 SELECT lives_ok($$SELECT answer_follow_up(pg_temp.id('shop'),'yes')$$,'an open question can still be answered: yes, someone else');
+RESET ROLE;
 SELECT is((SELECT (connected_at IS NOT NULL)::text||coalesce(connected_with::text,'-') FROM service_requests WHERE id=pg_temp.id('shop')),'true-','and counts as a connection');
+SET LOCAL ROLE authenticated;
 
 -- A connection confirmed on day 3 is not asked about again.
 SELECT pg_temp.send('shop3','dfwbl','builder','dallas');

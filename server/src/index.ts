@@ -52,8 +52,11 @@ const PORT = process.env.PORT || 3000;
 // Conditional trust proxy - only enable in production or when explicitly configured
 // This prevents IP spoofing in development environments
 const shouldTrustProxy = process.env.NODE_ENV === 'production' || process.env.TRUST_PROXY === 'true';
+// How many proxies stand before this server (default one). The limits count per
+// address, and X-Forwarded-For is only believed for this many hops.
+const PROXY_HOPS = Math.max(1, Number.parseInt(process.env.TRUST_PROXY_HOPS ?? '', 10) || 1);
 if (shouldTrustProxy) {
-  app.set('trust proxy', 1);
+  app.set('trust proxy', PROXY_HOPS);
 }
 console.log(`Trust proxy: ${shouldTrustProxy ? 'enabled' : 'disabled'}`);
 
@@ -100,20 +103,20 @@ if (USE_REDIS_RATE_LIMIT) {
     windowMs: 15 * 60 * 1000,
     max: 300,
     skip: (req) => isVideoStream(req) || isImageRead(req),
-    message: 'Too many requests from this IP, please try again later.',
+    message: { error: 'Too many requests from this IP, please try again later.' },
   });
   const imageLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     max: 3000,
     skip: (req) => !isImageRead(req),
-    message: 'Too many requests from this IP, please try again later.',
+    message: { error: 'Too many requests from this IP, please try again later.' },
   });
   app.use('/api/', limiter, imageLimiter);
 
   const webhookLimiter = rateLimit({
     windowMs: 1 * 60 * 1000,
     max: 50,
-    message: 'Too many webhook requests.',
+    message: { error: 'Too many webhook requests.' },
   });
   app.use('/api/webhooks/', webhookLimiter);
 }
@@ -144,7 +147,7 @@ const adminLimiter = USE_REDIS_RATE_LIMIT
   : rateLimit({
       windowMs: 1 * 60 * 1000,
       max: 30,
-      message: 'Too many admin requests, please try again later.',
+      message: { error: 'Too many admin requests, please try again later.' },
       keyGenerator: extractUserIdFromToken,
     });
 
@@ -165,7 +168,7 @@ const authLimiterMiddleware = USE_REDIS_RATE_LIMIT
   : rateLimit({
       windowMs: 15 * 60 * 1000,
       max: 10,
-      message: 'Too many password reset attempts, please try again later.',
+      message: { error: 'Too many password reset attempts, please try again later.' },
     });
 
 // Routes
@@ -198,6 +201,11 @@ app.use((err: Error & { type?: string; status?: number }, req: express.Request, 
   if (err.type === 'entity.parse.failed' || err.status === 400) {
     return res.status(400).json({ error: 'Malformed request body' });
   }
+  // Too large, or not the form that was expected (multer)
+  if (err.type === 'entity.too.large' || (err as { code?: string }).code === 'LIMIT_FILE_SIZE') {
+    return res.status(413).json({ error: 'File is larger than the allowed limit' });
+  }
+  if (err.name === 'MulterError') return res.status(400).json({ error: 'Malformed request body' });
   console.error('Server error:', err);
   return res.status(500).json({
     error: 'Internal server error',

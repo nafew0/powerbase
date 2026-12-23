@@ -31,7 +31,8 @@ export async function enforceAccountStatus(req: Request, res: Response, next: Ne
   const leaving = req.method === 'DELETE' && req.path === '/auth/account';
   const banActive = !leaving && profile.is_banned && (!profile.ban_expires_at || new Date(profile.ban_expires_at) > new Date());
   if (banActive) return res.status(403).json({ error: 'Account is suspended', code: 'ACCOUNT_BANNED' });
-  if (profile.two_factor_enabled && tokenAal(token) !== 'aal2') {
+  const hasSecondStep = profile.two_factor_enabled || data.user.factors?.some((factor) => factor.status === 'verified');
+  if (hasSecondStep && tokenAal(token) !== 'aal2') {
     return res.status(403).json({ error: 'Two-factor verification required', code: 'MFA_REQUIRED' });
   }
   // Downstream service-role routes bypass RLS. Only onboarding avatars are

@@ -2,8 +2,8 @@ import { Router, Request, Response } from 'express';
 
 const router = Router();
 
-// Only enable in development
-const isDev = process.env.NODE_ENV !== 'production';
+// Only in development, and not when the variable was forgotten
+const isDev = process.env.NODE_ENV === 'development';
 
 // HTML escape function
 function escapeHtml(unsafe: string): string {
