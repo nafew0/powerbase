@@ -21,7 +21,9 @@ accountRouter.get('/mfa/status', async (req, res) => {
   const { error: updateError } = await supabaseAdmin
     .from('profiles')
     .update({ two_factor_enabled: enabled })
-    .eq('id', data.user.id);
+    .eq('id', data.user.id)
+    // Only when it changed: a write here waits for, and holds up, the member's other updates.
+    .not('two_factor_enabled', 'is', enabled);
 
   if (updateError) {
     console.error('Failed to synchronize MFA status:', updateError);

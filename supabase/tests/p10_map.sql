@@ -22,97 +22,97 @@ CREATE TEMP VIEW table_map AS
     FROM pg_class c WHERE c.relnamespace = 'public'::regnamespace AND c.relkind IN ('r', 'p', 'v', 'm', 'f');
 CREATE TEMP TABLE reviewed_tables (line text);
 INSERT INTO reviewed_tables SELECT btrim(line) FROM regexp_split_to_table($map$
-achievements | r |  | 2 135af2
+achievements | r |  | 2 79550f
 activation_product_secrets |  |  | 0 -
-activation_products | rawd | r | 6 bb93f5
-activation_requests | rad | r | 6 e7ffb9
-activation_usage | rawd | r | 4 188386
+activation_products | rawd | r | 6 be610e
+activation_requests | rad | r | 6 6f5d47
+activation_usage | rawd | r | 4 34852b
 admin_minutes |  |  | 1 ee21c4
 alert_rules |  |  | 1 ee21c4
-announcement_dismissals | rawd | r | 3 00c3c9
-announcements | rawd | r | 6 d774ea
-applications | r |  | 1 320ed1
-assets | rawd | r | 6 50fd30
+announcement_dismissals | rawd | r | 3 9c308b
+announcements | rawd | r | 6 95f789
+applications | r |  | 1 ab665b
+assets | rawd | r | 6 8fdf59
 blocked_words | rad |  | 2 d93fbd
-business_areas | r |  | 2 79bb5c
-business_profiles | r |  | 2 aab9ba
-categories | rawd | r | 5 92833f
-checklist_progress | r |  | 2 135af2
+business_areas | r |  | 2 e390b3
+business_profiles | r |  | 2 351bab
+categories | rawd | r | 5 1d0f96
+checklist_progress | r |  | 2 79550f
 closed_weeks | r |  | 2 a20a3c
-comment_votes | rawd | r | 6 4df6b4
-comments | rawd | r | 10 2f2343
-contact_methods | r |  | 2 489e59
+comment_votes | rawd | r | 6 b9da23
+comments | rawd | r | 10 07804e
+contact_methods | r |  | 2 df4b62
 content_reports |  |  | 1 ee21c4
-device_tokens | rd |  | 2 9456f7
-event_attendees | rawd | r | 6 0fdbac
-events | rawd | r | 5 3d5e9e
-feature_request_comments | rawd |  | 8 ba05eb
-feature_requests | rawd |  | 9 d0d564
+device_tokens | rd |  | 2 131c9f
+event_attendees | rawd | r | 6 1e2530
+events | rawd | r | 5 6ca86c
+feature_request_comments | rawd |  | 8 cea3c8
+feature_requests | rawd |  | 9 e3586f
 file_deletions |  |  | 1 ee21c4
-follows | rawd | r | 5 629c61
-full_profile_unlocks | r |  | 2 aa46ec
-group_assets | rawd | r | 4 c4ac88
-group_members | rawd | r | 9 61526e
-groups | rawd |  | 5 5e0e00
-invites | r |  | 1 33cce7
+follows | rawd | r | 5 3bade3
+full_profile_unlocks | r |  | 2 b110f3
+group_assets | rawd | r | 4 1a93c2
+group_members | rawd | r | 9 3f1432
+groups | rawd |  | 5 229833
+invites | r |  | 1 8c21e6
 leaderboard_all_time | r |  | none
-leaderboard_entries | r |  | 2 26514b
+leaderboard_entries | r |  | 2 0b317b
 leaderboard_weekly | r |  | none
-lesson_completions | rawd | r | 4 223ee3
-library_guide_versions | r |  | 2 409ec8
-library_guides | r |  | 4 ce753b
-live_session_messages | rawd | r | 7 f83d6f
-live_session_rsvps | rawd | r | 6 60275a
-live_sessions | rawd | r | 4 059d7f
-markets | rawd | r | 2 8518d6
+lesson_completions | rawd | r | 4 b6d7f2
+library_guide_versions | r |  | 2 ca0af6
+library_guides | r |  | 4 8f117a
+live_session_messages | rawd | r | 7 89af80
+live_session_rsvps | rawd | r | 6 86aca8
+live_sessions | rawd | r | 4 887d19
+markets | rawd | r | 2 e622a5
 member_blocks | r |  | 2 ba6d9d
 member_listings |  |  | none
-member_streaks | r |  | 2 135af2
-member_verifications | r |  | 2 cff282
+member_streaks | r |  | 2 79550f
+member_verifications | r |  | 2 8bb447
 member_visits |  |  | 1 ee21c4
-messages | rawd | r | 6 d97037
+messages | rawd | r | 6 c3b802
 moderation_log | r |  | 2 cb7c03
-modules | rawd | r | 5 1b8007
-notification_preferences | rawd | r | 4 3cb09a
-notifications | r(w)d | r | 4 981205
+modules | rawd | r | 5 45ddb4
+notification_preferences | rawd | r | 4 37c69e
+notifications | r(w)d | r | 4 84be96
 password_reset_tokens |  |  | 1 2b7e24
-point_activities | r |  | 2 c79ab7
-point_reports | r |  | 2 790c29
-points_admin_log | r |  | 2 b38b1b
-posts | rawd | r | 7 82a271
-profiles | rawd |  | 5 627711
+point_activities | r |  | 2 170960
+point_reports | r |  | 2 3aed5e
+points_admin_log | r |  | 2 cb7c03
+posts | rawd | r | 7 8e6c07
+profiles | rawd |  | 5 26ae5d
 push_jobs |  |  | 0 -
-push_muted | rad |  | 1 d87da1
+push_muted | rad |  | 1 6f8611
 push_rules |  |  | 0 -
 push_tickets |  |  | 0 -
-qr_sources | r |  | 1 67b5ce
-reactions | rawd | r | 6 52e9a5
-recordings | rawd | r | 5 0aef31
+qr_sources | r |  | 1 6e416f
+reactions | rawd | r | 6 f3e4c5
+recordings | rawd | r | 5 00866e
 removed_accounts |  |  | 1 ee21c4
-request_followups | r |  | 2 0f7805
-request_interests | r |  | 2 ca9648
-request_recommendations | r |  | 2 3b91d9
-reward_inbox | r |  | 2 3aa076
+request_followups | r |  | 2 276eef
+request_interests | r |  | 2 a0ab4c
+request_recommendations | r |  | 2 91ade2
+reward_inbox | r |  | 2 5b49e9
 reward_state |  |  | 1 ee21c4
-saved_contacts | r |  | 3 a507c4
+saved_contacts | r |  | 3 8abcd7
 sent_reminders |  |  | 1 ee21c4
-service_requests | (r) |  | 2 7e4c10
-showcase_images | rawd | r | 7 39128f
-showcase_reviews | rawd | r | 10 cadd1d
-showcase_tag_relations | rawd | r | 6 5463a2
-showcase_tags | rawd | r | 7 b8935f
-showcases | rawd | r | 12 3939bf
-site_settings | rawd | r | 4 81d6b4
-streak_restores | r |  | 2 71790a
-stripe_customers | rawd | r | 2 c27cf2
-stripe_subscriptions | rawd | r | 2 891409
+service_requests | (r) |  | 2 512e4d
+showcase_images | rawd | r | 7 b1431c
+showcase_reviews | rawd | r | 10 a8ba6a
+showcase_tag_relations | rawd | r | 6 4d9cea
+showcase_tags | rawd | r | 7 e6c68f
+showcases | rawd | r | 12 978348
+site_settings | rawd | r | 4 696fa1
+streak_restores | r |  | 2 08cedb
+stripe_customers | rawd | r | 2 02cc4c
+stripe_subscriptions | rawd | r | 2 49fcb6
 stripe_webhook_logs |  |  | 0 -
-trade_badges | r |  | 2 8e4de1
-trades | rawd | r | 2 9ef48f
+trade_badges | r |  | 2 c76c60
+trades | rawd | r | 2 0898f2
 week_boards |  |  | none
-week_one_actions | r |  | 2 6ef83e
-week_one_checks | r |  | 2 53fdbc
-weekly_standings | r |  | 2 61cc48
+week_one_actions | r |  | 2 51b3fc
+week_one_checks | r |  | 2 213107
+weekly_standings | r |  | 2 3e9e55
 $map$, E'\n') line WHERE btrim(line) <> '';
 SELECT is_empty('SELECT line FROM table_map EXCEPT SELECT line FROM reviewed_tables', 'every table and view has been reviewed as it is now');
 SELECT is_empty('SELECT line FROM reviewed_tables EXCEPT SELECT line FROM table_map', 'and the list holds nothing that is gone');
