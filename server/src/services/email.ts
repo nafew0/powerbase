@@ -85,10 +85,10 @@ class EmailService {
         html: options.html,
         text: options.text,
       });
-      console.log(`Email sent successfully to ${options.to}`);
       return true;
     } catch (error) {
-      console.error('Failed to send email:', error);
+      // Without the address: logs are read by more people than the member list.
+      console.error('Failed to send email:', (error as { code?: string }).code ?? 'unknown');
       return false;
     }
   }

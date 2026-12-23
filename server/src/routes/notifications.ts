@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import { Router, Request, Response } from 'express';
 import { supabaseAdmin } from '../lib/supabase.js';
 import { emailService } from '../services/email.js';
@@ -19,8 +20,9 @@ export const alertMailer = {
  * POST /api/notifications/process-emails
  */
 router.post('/process-emails', async (req: Request, res: Response) => {
+    const digest = (value: unknown) => crypto.createHash('sha256').update(String(value)).digest();
     const expectedKey = process.env.NOTIFICATIONS_API_KEY;
-    if (!expectedKey || req.headers['x-api-key'] !== expectedKey) return res.status(401).json({ error: 'Unauthorized' });
+    if (!expectedKey || !crypto.timingSafeEqual(digest(req.headers['x-api-key']), digest(expectedKey))) return res.status(401).json({ error: 'Unauthorized' });
     try {
         const result = await sendWaitingEmails(supabaseAdmin, alertMailer, parseInt(req.query.batch_size as string) || 50);
         return res.json({ processed: result.sent + result.failed, ...result });

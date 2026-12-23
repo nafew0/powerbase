@@ -52,8 +52,11 @@ const PORT = process.env.PORT || 3000;
 // Conditional trust proxy - only enable in production or when explicitly configured
 // This prevents IP spoofing in development environments
 const shouldTrustProxy = process.env.NODE_ENV === 'production' || process.env.TRUST_PROXY === 'true';
+// How many proxies stand before this server (default one). The limits count per
+// address, and X-Forwarded-For is only believed for this many hops.
+const PROXY_HOPS = Math.max(1, Number.parseInt(process.env.TRUST_PROXY_HOPS ?? '', 10) || 1);
 if (shouldTrustProxy) {
-  app.set('trust proxy', 1);
+  app.set('trust proxy', PROXY_HOPS);
 }
 console.log(`Trust proxy: ${shouldTrustProxy ? 'enabled' : 'disabled'}`);
 
@@ -198,6 +201,11 @@ app.use((err: Error & { type?: string; status?: number }, req: express.Request, 
   if (err.type === 'entity.parse.failed' || err.status === 400) {
     return res.status(400).json({ error: 'Malformed request body' });
   }
+  // Too large, or not the form that was expected (multer)
+  if (err.type === 'entity.too.large' || (err as { code?: string }).code === 'LIMIT_FILE_SIZE') {
+    return res.status(413).json({ error: 'File is larger than the allowed limit' });
+  }
+  if (err.name === 'MulterError') return res.status(400).json({ error: 'Malformed request body' });
   console.error('Server error:', err);
   return res.status(500).json({
     error: 'Internal server error',

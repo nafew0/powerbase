@@ -1,4 +1,4 @@
-import { Router, type Request, type Response } from 'express';
+import { Router, type Request, type RequestHandler, type Response } from 'express';
 import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3';
 import multer from 'multer';
 import crypto from 'crypto';
@@ -22,11 +22,17 @@ const LESSON_VIDEO_KEY = /^users\/([a-f0-9-]{36})\/groups\/([a-f0-9-]{36})\/vide
 // Photos on a member's business profile (P4): private, readable once the profile shows them.
 const BUSINESS_PHOTO_KEY = /^users\/[a-f0-9-]{36}\/business\/[A-Za-z0-9._-]+$/;
 const PUBLIC_FOLDER = /^(images|avatars\/)/;
+// Course files and lesson videos, uploaded by the people who run the group.
+const MANAGED_FOLDER = /^groups\/([a-f0-9-]{36})\/(documents|videos)$/;
 const MAX_FILE_SIZE = 100 * 1024 * 1024;
-const upload = multer({
+const MAX_IMAGE_SIZE = 10 * 1024 * 1024;
+const receiver = (fileSize: number) => multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: MAX_FILE_SIZE, files: 1, fields: 2, parts: 3 },
-});
+  limits: { fileSize, files: 1, fields: 2, parts: 3 },
+}).single('file');
+// Members send pictures. Course files and videos come from people who run a group.
+const receivePicture = receiver(MAX_IMAGE_SIZE);
+const receiveFile = receiver(MAX_FILE_SIZE);
 
 async function authenticateUser(req: Request) {
   const header = req.headers.authorization;
@@ -55,6 +61,37 @@ function publicFileUrl(req: Request, key: string) {
   return `${origin}/api/upload/public/${encodeKey(key)}`;
 }
 
+// The file waits in memory, so who sends it is checked before the first byte is read,
+// and one member sends a few at a time.
+const MAX_AT_ONCE = 5;
+const MAX_PER_QUARTER = 80;
+const sending = new Map<string, number>();
+const recent = new Map<string, { count: number; until: number }>();
+setInterval(() => { for (const [id, entry] of recent) if (entry.until < Date.now()) recent.delete(id); }, 60_000).unref();
+
+const mayUpload: RequestHandler = async (req, res, next) => {
+  const user = await authenticateUser(req);
+  if (!user) return res.status(401).json({ error: 'Authentication required' });
+  let seen = recent.get(user.id);
+  if (!seen || seen.until < Date.now()) recent.set(user.id, seen = { count: 0, until: Date.now() + 15 * 60_000 });
+  const now = sending.get(user.id) ?? 0;
+  if (now >= MAX_AT_ONCE || ++seen.count > MAX_PER_QUARTER) return res.status(429).json({ error: 'Too many uploads at once. Wait a moment and try again.' });
+  sending.set(user.id, now + 1);
+  res.once('close', () => {
+    const left = (sending.get(user.id) ?? 1) - 1;
+    if (left > 0) sending.set(user.id, left); else sending.delete(user.id);
+  });
+  res.locals.uploader = user.id;
+  const { data: runsGroup } = res.locals.adminId ? { data: true } : await supabaseAdmin.from('group_members')
+    .select('id').eq('user_id', user.id).in('role', ['admin', 'moderator']).limit(1).maybeSingle();
+  return (runsGroup ? receiveFile : receivePicture)(req, res, next);
+};
+
+async function managesGroup(userId: string, groupId: string) {
+  const { data } = await supabaseAdmin.from('group_members').select('id').eq('group_id', groupId).eq('user_id', userId).in('role', ['admin', 'moderator']).maybeSingle();
+  return Boolean(data);
+}
+
 async function streamObject(key: string, res: Response) {
   const object = await s3Client.send(new GetObjectCommand({ Bucket: bucketName, Key: key }));
   if (object.ContentType) res.type(object.ContentType);
@@ -65,21 +102,24 @@ async function streamObject(key: string, res: Response) {
   body.pipe(res);
 }
 
-uploadRouter.post('/file', upload.single('file'), async (req, res) => {
-  const user = await authenticateUser(req);
-  if (!user) return res.status(401).json({ error: 'Authentication required' });
+uploadRouter.post('/file', mayUpload, async (req, res) => {
+  const user = { id: res.locals.uploader as string };
   if (!req.file) return res.status(400).json({ error: 'A file is required' });
   const folder = String(req.body.folder || 'uploads');
   if (res.locals.avatarOnly && (folder !== `avatars/${user.id}` || !ALLOWED_IMAGE_TYPES.includes(req.file.mimetype))) return res.status(403).end();
   if (!ALLOWED_FOLDER.test(folder)) return res.status(400).json({ error: 'Invalid upload folder' });
   if (!ALLOWED_TYPES.has(req.file.mimetype)) return res.status(400).json({ error: `File type not allowed: ${req.file.mimetype}` });
   if (folder.endsWith('/videos') && !VIDEO_TYPES.includes(req.file.mimetype)) return res.status(400).json({ error: 'Upload an MP4 or MOV video. WebM does not play on iPhones.' });
+  // Anyone with the address can open these, so they hold pictures and nothing else.
+  if (PUBLIC_FOLDER.test(folder) && !ALLOWED_IMAGE_TYPES.includes(req.file.mimetype)) return res.status(400).json({ error: 'Upload a JPG, PNG, GIF or WebP picture' });
+  const managed = MANAGED_FOLDER.exec(folder);
+  if (managed && !res.locals.adminId && !(await managesGroup(user.id, managed[1]))) return res.status(403).json({ error: 'Only the people who run this group add files to it' });
   if (folder === 'business') {
     if (!ALLOWED_IMAGE_TYPES.includes(req.file.mimetype)) return res.status(400).json({ error: 'Upload a JPG, PNG, GIF or WebP picture' });
     const { data: unlock } = await supabaseAdmin.from('full_profile_unlocks').select('user_id').eq('user_id', user.id).maybeSingle();
     if (!unlock) return res.status(403).json({ error: 'Your full profile is still locked' });
   }
-  const typeLimit = folder.startsWith('avatars/') ? 5 * 1024 * 1024 : ALLOWED_IMAGE_TYPES.includes(req.file.mimetype) ? 10 * 1024 * 1024 : MAX_FILE_SIZE;
+  const typeLimit = folder.startsWith('avatars/') ? 5 * 1024 * 1024 : ALLOWED_IMAGE_TYPES.includes(req.file.mimetype) ? MAX_IMAGE_SIZE : MAX_FILE_SIZE;
   if (req.file.size > typeLimit) return res.status(413).json({ error: 'File is larger than the allowed limit' });
 
   const key = `users/${user.id}/${folder}/${Date.now()}-${crypto.randomUUID()}-${cleanKeyPart(req.file.originalname)}`;
@@ -110,6 +150,8 @@ uploadRouter.get('/public/:encodedKey', async (req, res) => {
     return await streamObject(key, res);
   } catch (error) {
     console.error('[Upload] Public read failed:', error);
+    // A picture that is missing now must not stay missing for a year.
+    res.setHeader('Cache-Control', 'no-store');
     return res.status(404).end();
   }
 });

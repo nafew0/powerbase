@@ -65,6 +65,13 @@ router.post('/request-reset', async (req: Request, res: Response) => {
     const { email } = validation.data;
     const normalizedEmail = email.toLowerCase().trim();
 
+    // The same answer at the same moment for every address. Sending the email takes
+    // longer than finding nobody, and that told strangers who has an account.
+    res.json({
+      success: true,
+      message: 'If an account exists with this email, a reset link has been sent.',
+    });
+
     // Find user by email using the database function
     // This is more efficient than listUsers() which has pagination limits
     const { data: authUser, error: authError } = await supabaseAdmin
@@ -72,12 +79,7 @@ router.post('/request-reset', async (req: Request, res: Response) => {
       .single<{ id: string; email: string }>();
 
     if (authError || !authUser) {
-      // Don't reveal if email exists - always return success
-      console.log(`Password reset requested for non-existent email: ${normalizedEmail}`);
-      return res.json({
-        success: true,
-        message: 'If an account exists with this email, a reset link has been sent.',
-      });
+      return;
     }
 
     const userId = authUser.id;
@@ -113,9 +115,7 @@ router.post('/request-reset', async (req: Request, res: Response) => {
 
     if (insertError) {
       console.error('Error storing reset token:', insertError);
-      return res.status(500).json({
-        error: 'Failed to create reset token',
-      });
+      return;
     }
 
     // Build reset URL
@@ -129,19 +129,11 @@ router.post('/request-reset', async (req: Request, res: Response) => {
       resetUrl,
     });
 
-    if (!emailSent) {
-      console.error('Failed to send password reset email to:', normalizedEmail);
-      // Still return success to not reveal if email exists
-    } else {
-      console.log(`Password reset email sent to: ${normalizedEmail}`);
-    }
-
-    return res.json({
-      success: true,
-      message: 'If an account exists with this email, a reset link has been sent.',
-    });
+    if (!emailSent) console.error('Failed to send the password reset email of user:', userId);
+    return;
   } catch (error) {
     console.error('Error in request-reset:', error);
+    if (res.headersSent) return;
     return res.status(500).json({
       error: 'Internal server error',
     });
@@ -212,13 +204,14 @@ router.post('/reset-password', async (req: Request, res: Response) => {
     const { token, password } = validation.data;
     const tokenHash = hashToken(token);
 
-    // Look up token
+    // Take the token. One statement, so a link that is sent twice works once.
     const { data: tokenData, error: tokenError } = await supabaseAdmin
       .from('password_reset_tokens')
-      .select('*')
+      .update({ used_at: new Date().toISOString() })
       .eq('token_hash', tokenHash)
       .is('used_at', null)
       .gt('expires_at', new Date().toISOString())
+      .select('id, user_id')
       .single();
 
     if (tokenError || !tokenData) {
@@ -227,28 +220,25 @@ router.post('/reset-password', async (req: Request, res: Response) => {
       });
     }
 
-    // Update user's password using admin API
-    // Also confirm email since they verified ownership via email reset link
-    const { error: updateError } = await supabaseAdmin.auth.admin.updateUserById(
-      tokenData.user_id,
-      {
-        password,
-        email_confirm: true
-      }
-    );
+    // The link proves the address. First that, then the password: confirming an
+    // address drops whatever password was set before (migration 20261229100000).
+    const { error: confirmError } = await supabaseAdmin.auth.admin.updateUserById(tokenData.user_id, { email_confirm: true });
+    const { error: updateError } = confirmError
+      ? { error: confirmError }
+      : await supabaseAdmin.auth.admin.updateUserById(tokenData.user_id, { password });
 
     if (updateError) {
       console.error('Error updating password:', updateError);
+      // The link stays good for another try, for example with a stronger password.
+      await supabaseAdmin.from('password_reset_tokens').update({ used_at: null }).eq('id', tokenData.id);
       return res.status(500).json({
         error: 'Failed to update password. Please try again.',
       });
     }
 
-    // Mark token as used
-    await supabaseAdmin
-      .from('password_reset_tokens')
-      .update({ used_at: new Date().toISOString() })
-      .eq('id', tokenData.id);
+    // Whoever was signed in with the old password is out.
+    const { error: sessionError } = await supabaseAdmin.rpc('end_sessions', { p_user: tokenData.user_id });
+    if (sessionError) console.error('Sessions were not ended after a password reset:', sessionError.message);
 
     console.log(`Password reset successful for user: ${tokenData.user_id}`);
 
@@ -387,6 +377,9 @@ router.post('/change-password', async (req: Request, res: Response) => {
       });
     }
 
+    // This device stays signed in, the others do not.
+    const { error: signOutError } = await supabaseAdmin.auth.admin.signOut(token, 'others');
+    if (signOutError) console.error('Other sessions were not ended after a password change:', signOutError.message);
     console.log(`Password changed successfully for user: ${user.id}`);
 
     return res.json({

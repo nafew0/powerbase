@@ -27,10 +27,11 @@ healthRouter.get('/', async (_req, res) => {
       },
     });
   } catch (error) {
+    // The details are for the log. This page is open to everyone.
+    console.error('[Health]', error instanceof Error ? error.message : 'failed');
     res.status(503).json({
       status: 'unhealthy',
       timestamp: new Date().toISOString(),
-      error: error instanceof Error ? error.message : 'Unknown error',
     });
   }
 });
