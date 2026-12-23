@@ -1,295 +1,96 @@
-import { useState } from 'react';
-import { X, Eye, EyeOff, Loader2, Check, AlertCircle, Lock } from 'lucide-react';
+import { useId, useState } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
 import { supabase } from '@/services/supabase';
+import { Button, Modal } from '@/ui';
 
 interface ChangePasswordModalProps {
     isOpen: boolean;
     onClose: () => void;
 }
 
+function problem(password: string): string | null {
+    if (password.length < 8) return 'Your new password needs at least 8 characters.';
+    if (!/[A-Z]/.test(password)) return 'Your new password needs a capital letter.';
+    if (!/[a-z]/.test(password)) return 'Your new password needs a small letter.';
+    if (!/[0-9]/.test(password)) return 'Your new password needs a number.';
+    return null;
+}
+
+function PasswordField({ label, value, onChange, autoComplete, hint, disabled }: { label: string; value: string; onChange: (value: string) => void; autoComplete: string; hint?: string; disabled: boolean }) {
+    const id = useId();
+    const [shown, setShown] = useState(false);
+    return (
+        <div>
+            <label htmlFor={id} className="label">{label}</label>
+            <div className="relative">
+                <input id={id} type={shown ? 'text' : 'password'} value={value} disabled={disabled} autoComplete={autoComplete} aria-describedby={hint ? `${id}-hint` : undefined} onChange={event => onChange(event.target.value)} className="input min-h-11 pr-12" />
+                <button type="button" aria-label={shown ? `Hide: ${label.toLowerCase()}` : `Show: ${label.toLowerCase()}`} aria-pressed={shown} onClick={() => setShown(!shown)} className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center rounded-xl text-pb-muted hover:text-pb-text">
+                    {shown ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+            </div>
+            {hint && <p id={`${id}-hint`} className="mt-1 text-xs text-pb-muted">{hint}</p>}
+        </div>
+    );
+}
+
 export default function ChangePasswordModal({ isOpen, onClose }: ChangePasswordModalProps) {
+    const form = useId();
     const [currentPassword, setCurrentPassword] = useState('');
     const [newPassword, setNewPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
-    const [showCurrentPassword, setShowCurrentPassword] = useState(false);
-    const [showNewPassword, setShowNewPassword] = useState(false);
-    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
-    const [error, setError] = useState<string | null>(null);
+    const [error, setError] = useState('');
     const [success, setSuccess] = useState(false);
 
-    const handleClose = () => {
-        if (!isLoading) {
-            setCurrentPassword('');
-            setNewPassword('');
-            setConfirmPassword('');
-            setError(null);
-            setSuccess(false);
-            onClose();
-        }
+    const close = () => {
+        if (isLoading) return;
+        setCurrentPassword('');
+        setNewPassword('');
+        setConfirmPassword('');
+        setError('');
+        setSuccess(false);
+        onClose();
     };
 
-    const validatePassword = (password: string): string | null => {
-        if (password.length < 8) {
-            return 'Password must be at least 8 characters';
-        }
-        if (!/[A-Z]/.test(password)) {
-            return 'Password must contain at least one uppercase letter';
-        }
-        if (!/[a-z]/.test(password)) {
-            return 'Password must contain at least one lowercase letter';
-        }
-        if (!/[0-9]/.test(password)) {
-            return 'Password must contain at least one number';
-        }
-        return null;
-    };
-
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        setError(null);
-
-        // Validation
-        if (!currentPassword) {
-            setError('Current password is required');
-            return;
-        }
-
-        const passwordError = validatePassword(newPassword);
-        if (passwordError) {
-            setError(passwordError);
-            return;
-        }
-
-        if (newPassword !== confirmPassword) {
-            setError('New passwords do not match');
-            return;
-        }
-
-        if (currentPassword === newPassword) {
-            setError('New password must be different from current password');
-            return;
-        }
-
+    const save = async () => {
+        const wrong = problem(newPassword)
+            ?? (newPassword !== confirmPassword ? 'The two new passwords are not the same.' : null)
+            ?? (currentPassword === newPassword ? 'Choose a password you do not use now.' : null);
+        if (wrong) return setError(wrong);
+        setError('');
         setIsLoading(true);
-
         try {
-            // Get current session token
             const { data: { session } } = await supabase.auth.getSession();
-            if (!session) {
-                throw new Error('You must be logged in to change your password');
-            }
-
-            // Call backend to verify current password and change it
-            const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000';
-            const response = await fetch(`${apiUrl}/api/auth/change-password`, {
+            if (!session) throw new Error('Please sign in again.');
+            // The server checks the current password and changes it
+            const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:3000'}/api/auth/change-password`, {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${session.access_token}`,
-                },
+                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
                 body: JSON.stringify({ currentPassword, newPassword }),
             });
-
             const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(data.error || 'Failed to change password');
-            }
-
+            if (!response.ok) throw new Error(data.error || 'Your password was not changed. Please try again.');
             setSuccess(true);
-
-            // Auto-close after success
-            setTimeout(() => {
-                handleClose();
-            }, 2000);
         } catch (err) {
-            setError(err instanceof Error ? err.message : 'Failed to change password');
+            setError(err instanceof Error ? err.message : 'Your password was not changed. Please try again.');
         } finally {
             setIsLoading(false);
         }
     };
 
-    if (!isOpen) return null;
-
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center">
-            {/* Backdrop */}
-            <div
-                className="absolute inset-0 bg-black/50 dark:bg-black/70"
-                onClick={handleClose}
-            />
-
-            {/* Modal */}
-            <div role="dialog" aria-modal="true" aria-label="Change Password" className="relative w-full max-w-md mx-4 bg-white dark:bg-surface-900 rounded-xl shadow-xl max-h-[90dvh] overflow-y-auto">
-                {/* Header */}
-                <div className="flex items-center justify-between p-6 border-b border-surface-200 dark:border-surface-700">
-                    <div className="flex items-center gap-3">
-                        <div className="p-2 bg-primary-100 dark:bg-primary-900/30 rounded-lg">
-                            <Lock className="w-5 h-5 text-primary-600 dark:text-primary-400" />
-                        </div>
-                        <h2 className="text-lg font-semibold text-surface-900 dark:text-surface-100">
-                            Change Password
-                        </h2>
-                    </div>
-                    <button
-                        onClick={handleClose}
-                        aria-label="Close change password dialog"
-                        disabled={isLoading}
-                        className="p-2 text-surface-500 hover:text-surface-700 dark:text-surface-400 dark:hover:text-surface-200 hover:bg-surface-100 dark:hover:bg-surface-800 rounded-lg transition-colors"
-                    >
-                        <X className="w-5 h-5" />
-                    </button>
-                </div>
-
-                {/* Content */}
-                <form onSubmit={handleSubmit} className="p-6 space-y-5">
-                    {/* Success message */}
-                    {success && (
-                        <div className="p-4 bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-800 text-green-700 dark:text-green-400 rounded-lg flex items-center gap-3">
-                            <Check className="w-5 h-5 flex-shrink-0" />
-                            <span>Password changed successfully!</span>
-                        </div>
-                    )}
-
-                    {/* Error message */}
-                    {error && (
-                        <div className="p-4 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 rounded-lg flex items-center gap-3">
-                            <AlertCircle className="w-5 h-5 flex-shrink-0" />
-                            <span>{error}</span>
-                        </div>
-                    )}
-
-                    {!success && (
-                        <>
-                            {/* Current Password */}
-                            <div>
-                                <label htmlFor="currentPassword" className="block text-sm font-medium text-surface-700 dark:text-surface-300 mb-2">
-                                    Current Password
-                                </label>
-                                <div className="relative">
-                                    <input
-                                        id="currentPassword"
-                                        type={showCurrentPassword ? 'text' : 'password'}
-                                        value={currentPassword}
-                                        onChange={(e) => setCurrentPassword(e.target.value)}
-                                        placeholder="Enter your current password"
-                                        className="input pr-10"
-                                        disabled={isLoading}
-                                        autoComplete="current-password"
-                                    />
-                                    <button
-                                        type="button"
-                                        onClick={() => setShowCurrentPassword(!showCurrentPassword)}
-                                        aria-label={showCurrentPassword ? "Hide current password" : "Show current password"}
-                                        aria-pressed={showCurrentPassword}
-                                        className="absolute right-3 top-1/2 -translate-y-1/2 text-surface-400 hover:text-surface-600 dark:hover:text-surface-300"
-                                    >
-                                        {showCurrentPassword ? (
-                                            <EyeOff className="w-4 h-4" />
-                                        ) : (
-                                            <Eye className="w-4 h-4" />
-                                        )}
-                                    </button>
-                                </div>
-                            </div>
-
-                            {/* New Password */}
-                            <div>
-                                <label htmlFor="newPassword" className="block text-sm font-medium text-surface-700 dark:text-surface-300 mb-2">
-                                    New Password
-                                </label>
-                                <div className="relative">
-                                    <input
-                                        id="newPassword"
-                                        type={showNewPassword ? 'text' : 'password'}
-                                        value={newPassword}
-                                        onChange={(e) => setNewPassword(e.target.value)}
-                                        placeholder="Enter your new password"
-                                        className="input pr-10"
-                                        disabled={isLoading}
-                                        autoComplete="new-password"
-                                    />
-                                    <button
-                                        type="button"
-                                        onClick={() => setShowNewPassword(!showNewPassword)}
-                                        aria-label={showNewPassword ? "Hide new password" : "Show new password"}
-                                        aria-pressed={showNewPassword}
-                                        className="absolute right-3 top-1/2 -translate-y-1/2 text-surface-400 hover:text-surface-600 dark:hover:text-surface-300"
-                                    >
-                                        {showNewPassword ? (
-                                            <EyeOff className="w-4 h-4" />
-                                        ) : (
-                                            <Eye className="w-4 h-4" />
-                                        )}
-                                    </button>
-                                </div>
-                                <p className="text-xs text-surface-500 dark:text-surface-400 mt-1.5">
-                                    At least 8 characters with uppercase, lowercase, and a number
-                                </p>
-                            </div>
-
-                            {/* Confirm Password */}
-                            <div>
-                                <label htmlFor="confirmPassword" className="block text-sm font-medium text-surface-700 dark:text-surface-300 mb-2">
-                                    Confirm New Password
-                                </label>
-                                <div className="relative">
-                                    <input
-                                        id="confirmPassword"
-                                        type={showConfirmPassword ? 'text' : 'password'}
-                                        value={confirmPassword}
-                                        onChange={(e) => setConfirmPassword(e.target.value)}
-                                        placeholder="Confirm your new password"
-                                        className="input pr-10"
-                                        disabled={isLoading}
-                                        autoComplete="new-password"
-                                    />
-                                    <button
-                                        type="button"
-                                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                                        aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
-                                        aria-pressed={showConfirmPassword}
-                                        className="absolute right-3 top-1/2 -translate-y-1/2 text-surface-400 hover:text-surface-600 dark:hover:text-surface-300"
-                                    >
-                                        {showConfirmPassword ? (
-                                            <EyeOff className="w-4 h-4" />
-                                        ) : (
-                                            <Eye className="w-4 h-4" />
-                                        )}
-                                    </button>
-                                </div>
-                            </div>
-
-                            {/* Actions */}
-                            <div className="flex gap-3 pt-2">
-                                <button
-                                    type="button"
-                                    onClick={handleClose}
-                                    disabled={isLoading}
-                                    className="flex-1 px-4 py-2.5 border border-surface-300 dark:border-surface-600 text-surface-700 dark:text-surface-300 rounded-lg font-medium hover:bg-surface-50 dark:hover:bg-surface-800 transition-colors disabled:opacity-50"
-                                >
-                                    Cancel
-                                </button>
-                                <button
-                                    type="submit"
-                                    disabled={isLoading || !currentPassword || !newPassword || !confirmPassword}
-                                    className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-primary-600 text-white rounded-lg font-medium hover:bg-primary-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                                >
-                                    {isLoading ? (
-                                        <>
-                                            <Loader2 className="w-4 h-4 animate-spin" />
-                                            <span>Changing...</span>
-                                        </>
-                                    ) : (
-                                        <span>Change Password</span>
-                                    )}
-                                </button>
-                            </div>
-                        </>
-                    )}
+        <Modal open={isOpen} onClose={close} title="Change password" footer={success ? <Button className="min-h-11" onClick={close}>Done</Button> : <>
+            <Button variant="secondary" className="min-h-11" disabled={isLoading} onClick={close}>Cancel</Button>
+            <Button type="submit" form={form} className="min-h-11" disabled={isLoading || !currentPassword || !newPassword || !confirmPassword}>{isLoading ? 'Saving…' : 'Change password'}</Button>
+        </>}>
+            {success ? <p role="status" className="text-sm text-pb-text">Your password is changed. Use it the next time you sign in.</p> : (
+                <form id={form} className="space-y-4" onSubmit={event => { event.preventDefault(); void save(); }}>
+                    <PasswordField label="Current password" autoComplete="current-password" value={currentPassword} onChange={setCurrentPassword} disabled={isLoading} />
+                    <PasswordField label="New password" autoComplete="new-password" value={newPassword} onChange={setNewPassword} disabled={isLoading} hint="At least 8 characters, with a capital letter, a small letter and a number." />
+                    <PasswordField label="New password again" autoComplete="new-password" value={confirmPassword} onChange={setConfirmPassword} disabled={isLoading} />
+                    {error && <p role="alert" className="text-sm text-danger">{error}</p>}
                 </form>
-            </div>
-        </div>
+            )}
+        </Modal>
     );
 }
