@@ -19,6 +19,9 @@ export interface Conversation {
 
 const MESSAGES_PER_PAGE = 50;
 
+/** A message needs words in the database. This stands for a photo without any, and is not shown. */
+export const PHOTO_ONLY = 'Attachment';
+
 /**
  * Get all conversations for the current user
  * Aggregates messages grouped by conversation partner
@@ -155,7 +158,9 @@ export async function getConversationMessages(
 export async function sendMessage(
   recipientId: string,
   content: string,
-  files?: File[]
+  files?: File[],
+  /** Chosen by the sender, so the live copy of the message is recognised as this one. */
+  id: string = crypto.randomUUID()
 ): Promise<MessageWithSender> {
   try {
     // Validate content
@@ -182,9 +187,10 @@ export async function sendMessage(
     const { data: message, error: messageError } = (await supabase
       .from('messages')
       .insert({
+        id,
         sender_id: user.id,
         recipient_id: recipientId,
-        content: content.trim() || 'Attachment'
+        content: content.trim() || PHOTO_ONLY
       } as any)
       .select(`
         *,

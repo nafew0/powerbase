@@ -1,316 +1,222 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
-import { ArrowLeft, Loader2, AlertCircle } from 'lucide-react';
-import { getConversationMessages, sendMessage, markConversationAsRead, getMessageById } from '../../services/message';
-import { supabase } from '../../services/supabase';
-import type { Conversation, MessageWithSender } from '../../services/message';
-import { useAuth } from '../../contexts/AuthContext';
-import MessageBubble from './MessageBubble';
-import MessageInput from './MessageInput';
-import OnlineIndicator from '../common/OnlineIndicator';
-import { ProBadge } from '../common/ProBadge';
-import { errorText } from '@/lib/errors';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { ArrowDown, ArrowLeft } from 'lucide-react';
+import { useAuth } from '@/contexts/AuthContext';
+import MemberLink from '@/features/moderation/MemberLink';
 import MoreMenu from '@/features/moderation/MoreMenu';
 import { useSafety } from '@/features/moderation/useSafety';
+import { keepUrl } from '@/hooks/useAssetUrl';
+import { errorText } from '@/lib/errors';
+import { getConversationMessages, getMessageById, markConversationAsRead, sendMessage, PHOTO_ONLY, type Conversation } from '@/services/message';
+import { supabase } from '@/services/supabase';
+import type { Asset } from '@/types/database';
+import { Avatar, Button, EmptyState, Skeleton } from '@/ui';
+import { merge, place, type ChatMessage } from './chat';
+import MessageBubble from './MessageBubble';
+import MessageInput from './MessageInput';
 
-interface ChatViewProps {
-  conversation: Conversation | null;
-  onBack?: () => void;
+export type ChatMember = Conversation['otherUser'];
+
+const PAGE = 50;
+/** This close to the end counts as reading the newest message. */
+const NEAR_END = 80;
+
+function ChatMenu({ member }: { member: ChatMember }) {
+    const { items, dialogs } = useSafety({ kind: 'member', id: member.id, author: member });
+    return <><MoreMenu items={items} label={`${member.display_name}: menu`} />{dialogs}</>;
 }
 
-const MESSAGES_PER_PAGE = 50;
+/** One chat, live. Give it `key={member.id}`: another member is another chat. */
+export default function ChatView({ member, onBack }: { member: ChatMember; onBack?: () => void }) {
+    const { user, profile } = useAuth();
+    const me = user?.id;
+    const them = member.id;
+    const [messages, setMessages] = useState<ChatMessage[]>();
+    const [hasOlder, setHasOlder] = useState(false);
+    const [isLoadingOlder, setIsLoadingOlder] = useState(false);
+    const [failed, setFailed] = useState(false);
+    const [sendError, setSendError] = useState('');
+    const [unseen, setUnseen] = useState(0);
 
-function ChatMenu({ member }: { member: Conversation['otherUser'] }) {
-  const { items, dialogs } = useSafety({ kind: 'member', id: member.id, author: member });
-  return <><MoreMenu items={items} label={`${member.display_name}: menu`} />{dialogs}</>;
-}
+    const scroller = useRef<HTMLDivElement>(null);
+    const content = useRef<HTMLDivElement>(null);
+    const atEnd = useRef(true);
+    /** Where the reader was before older messages came in above. */
+    const anchor = useRef<{ height: number; top: number } | null>(null);
+    const known = useRef<ChatMessage[]>([]);
+    known.current = messages ?? [];
 
-export default function ChatView({ conversation, onBack }: ChatViewProps) {
-  const { user } = useAuth();
-  const [messages, setMessages] = useState<MessageWithSender[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
-  const [isLoadingMore, setIsLoadingMore] = useState(false);
-  const [hasMore, setHasMore] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
-  const messagesContainerRef = useRef<HTMLDivElement>(null);
-  const previousScrollHeight = useRef<number>(0);
+    const toEnd = useCallback(() => {
+        atEnd.current = true;
+        setUnseen(0);
+        scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: 'instant' });
+    }, []);
 
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  };
+    // Keeps the newest message in view while the reader is at the end: a new message, the
+    // phone's keyboard, a growing text field. Anyone reading further up is left alone.
+    useEffect(() => {
+        if (!scroller.current || !content.current) return;
+        const observer = new ResizeObserver(() => { if (atEnd.current) scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: 'instant' }); });
+        observer.observe(scroller.current);
+        observer.observe(content.current);
+        return () => observer.disconnect();
+    }, []);
+    useLayoutEffect(() => {
+        if (!anchor.current || !scroller.current) return;
+        scroller.current.scrollTo({ top: scroller.current.scrollHeight - anchor.current.height + anchor.current.top, behavior: 'instant' });
+        anchor.current = null;
+    }, [messages]);
 
-  const loadMessages = useCallback(async (showLoading = true) => {
-    if (!user || !conversation) return;
+    const markRead = useCallback(() => {
+        if (!me || document.visibilityState !== 'visible') return;
+        void markConversationAsRead(me, them).catch(() => undefined);
+    }, [me, them]);
 
-    if (showLoading) {
-      setIsLoading(true);
-    }
-    setError(null);
+    /** The newest page. Also after a phone slept: Realtime does not repeat what it missed. */
+    const refresh = useCallback(async () => {
+        if (!me) return;
+        try {
+            const found = await getConversationMessages(me, them, PAGE, 0);
+            setHasOlder(before => known.current.length ? before : found.length >= PAGE);
+            setMessages(before => merge(before ?? [], found));
+            setFailed(false);
+            markRead();
+        } catch { if (!known.current.length) setFailed(true); }
+    }, [me, them, markRead]);
+    useEffect(() => { void refresh(); }, [refresh]);
+    useEffect(() => {
+        const onVisible = () => { if (document.visibilityState === 'visible') void refresh(); };
+        document.addEventListener('visibilitychange', onVisible);
+        window.addEventListener('online', onVisible);
+        return () => { document.removeEventListener('visibilitychange', onVisible); window.removeEventListener('online', onVisible); };
+    }, [refresh]);
 
-    try {
-      const [data] = await Promise.all([
-        getConversationMessages(user.id, conversation.otherUser.id, MESSAGES_PER_PAGE, 0),
-        markConversationAsRead(user.id, conversation.otherUser.id),
-      ]);
-      setMessages(data);
-      setHasMore(data.length >= MESSAGES_PER_PAGE);
+    const loadOlder = async () => {
+        if (!me || !hasOlder || isLoadingOlder) return;
+        setIsLoadingOlder(true);
+        try {
+            const older = await getConversationMessages(me, them, PAGE, known.current.filter(message => !message.pending).length);
+            if (scroller.current) anchor.current = { height: scroller.current.scrollHeight, top: scroller.current.scrollTop };
+            setMessages(before => merge(before ?? [], older));
+            setHasOlder(older.length >= PAGE);
+        } catch { /* the button stays */ } finally { setIsLoadingOlder(false); }
+    };
+    const onScroll = () => {
+        const box = scroller.current;
+        if (!box) return;
+        atEnd.current = box.scrollHeight - box.scrollTop - box.clientHeight < NEAR_END;
+        if (atEnd.current && unseen) setUnseen(0);
+        if (box.scrollTop < 200) void loadOlder();
+    };
 
-      // Scroll to bottom after initial load
-      if (showLoading) {
-        setTimeout(scrollToBottom, 100);
-      }
-    } catch (err) {
-      console.error('Error loading messages:', err);
-      setError('Failed to load messages');
-    } finally {
-      if (showLoading) {
-        setIsLoading(false);
-      }
-    }
-  }, [user, conversation]);
+    useEffect(() => {
+        if (!me) return;
+        const timers: number[] = [];
+        const bring = async (id: string, fromThem: boolean) => {
+            const known_ = known.current.find(message => message.id === id);
+            if (known_ && !fromThem) return;
+            const found = await getMessageById(id);
+            if (!found) return;
+            setMessages(before => merge(before ?? [], [found]));
+            if (!fromThem) return;
+            if (!known_ && !atEnd.current) setUnseen(count => count + 1);
+            markRead();
+        };
+        const table = { schema: 'public', table: 'messages' } as const;
+        const channel = supabase.channel(`conversation-${them}`)
+            .on('postgres_changes', { event: 'INSERT', ...table, filter: `sender_id=eq.${them},recipient_id=eq.${me}` }, payload => {
+                void bring(payload.new.id, true);
+                // Photos are stored a moment after their message.
+                const waits = payload.new.content === PHOTO_ONLY ? [1200, 3000, 6000] : [2500];
+                waits.forEach(wait => timers.push(window.setTimeout(() => {
+                    if (!known.current.find(message => message.id === payload.new.id)?.assets?.length) void bring(payload.new.id, true);
+                }, wait)));
+            })
+            // From another tab or phone of mine
+            .on('postgres_changes', { event: 'INSERT', ...table, filter: `sender_id=eq.${me},recipient_id=eq.${them}` }, payload => void bring(payload.new.id, false))
+            // They read it
+            .on('postgres_changes', { event: 'UPDATE', ...table, filter: `sender_id=eq.${me},recipient_id=eq.${them}` }, payload => {
+                const { id, is_read, read_at } = payload.new;
+                setMessages(before => before?.map(message => message.id === id ? { ...message, is_read, read_at } : message));
+            })
+            .subscribe();
+        return () => { timers.forEach(timer => window.clearTimeout(timer)); void supabase.removeChannel(channel); };
+    }, [me, them, markRead]);
 
-  const loadMoreMessages = useCallback(async () => {
-    if (!user || !conversation || isLoadingMore || !hasMore) return;
-
-    setIsLoadingMore(true);
-    const container = messagesContainerRef.current;
-    if (container) {
-      previousScrollHeight.current = container.scrollHeight;
-    }
-
-    try {
-      const olderMessages = await getConversationMessages(
-        user.id,
-        conversation.otherUser.id,
-        MESSAGES_PER_PAGE,
-        messages.length
-      );
-
-      if (olderMessages.length > 0) {
-        setMessages(prev => [...olderMessages, ...prev]);
-        setHasMore(olderMessages.length >= MESSAGES_PER_PAGE);
-
-        // Restore scroll position
-        setTimeout(() => {
-          if (container) {
-            const newScrollHeight = container.scrollHeight;
-            container.scrollTop = newScrollHeight - previousScrollHeight.current;
-          }
-        }, 0);
-      } else {
-        setHasMore(false);
-      }
-    } catch (err) {
-      console.error('Error loading more messages:', err);
-    } finally {
-      setIsLoadingMore(false);
-    }
-  }, [user, conversation, messages.length, isLoadingMore, hasMore]);
-
-  // Initial load
-  useEffect(() => {
-    if (conversation) {
-      loadMessages();
-    }
-  }, [conversation, loadMessages]);
-
-  // Real-time subscription for new messages
-  useEffect(() => {
-    if (!user || !conversation) return;
-
-    const channel = supabase
-      .channel(`conversation-${conversation.otherUser.id}`)
-      .on('postgres_changes', {
-        event: 'INSERT',
-        schema: 'public',
-        table: 'messages',
-        filter: `sender_id=eq.${conversation.otherUser.id},recipient_id=eq.${user.id}`
-      }, async (payload) => {
-        const newMessage = await getMessageById(payload.new.id);
-        if (newMessage) {
-          setMessages(prev => [...prev, newMessage]);
-          setTimeout(scrollToBottom, 100);
-
-          // Mark as read if chat is focused
-          if (document.hasFocus()) {
-            await markConversationAsRead(user.id, conversation.otherUser.id);
-          }
+    const send = async (text: string, files: File[] = []) => {
+        if (!me || !profile) return;
+        setSendError('');
+        const id = crypto.randomUUID();
+        const local = files.map(file => URL.createObjectURL(file));
+        const draft: ChatMessage = {
+            id, pending: true, sender_id: me, recipient_id: them, content: text.trim() || PHOTO_ONLY, is_read: false, read_at: null, created_at: new Date().toISOString(),
+            sender: { id: me, username: profile.username, display_name: profile.display_name, avatar_url: profile.avatar_url, is_online: true, membership_type: profile.membership_type },
+            assets: files.map((file, index) => ({ id: `${id}-${index}`, asset_type: 'image', file_url: local[index], filename: file.name }) as Asset),
+        };
+        setMessages(before => merge(before ?? [], [draft]));
+        toEnd();
+        try {
+            const saved = await sendMessage(them, text, files, id);
+            // The photos are on this device already.
+            saved.assets?.forEach((asset, index) => keepUrl(asset.file_url, local[index]));
+            setMessages(before => merge(before ?? [], [saved]));
+        } catch (error) {
+            setMessages(before => before?.filter(message => message.id !== id));
+            local.forEach(url => URL.revokeObjectURL(url));
+            setSendError((error as { code?: string }).code
+                ? errorText(error, 'Your message was not sent. This member may no longer be available.')
+                : 'Your message was not sent. Check your connection and try again.');
+            throw error;
         }
-      })
-      .on('postgres_changes', {
-        event: 'INSERT',
-        schema: 'public',
-        table: 'messages',
-        filter: `sender_id=eq.${user.id},recipient_id=eq.${conversation.otherUser.id}`
-      }, async (payload) => {
-        // Handle messages sent from another tab/device
-        const newMessage = await getMessageById(payload.new.id);
-        if (newMessage) {
-          const exists = messages.find(m => m.id === newMessage.id);
-          if (!exists) {
-            setMessages(prev => [...prev, newMessage]);
-            setTimeout(scrollToBottom, 100);
-          }
-        }
-      })
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [user, conversation, messages]);
-
-  // Infinite scroll observer
-  useEffect(() => {
-    const container = messagesContainerRef.current;
-    if (!container || !hasMore) return;
-
-    const handleScroll = () => {
-      if (container.scrollTop < 100 && !isLoadingMore) {
-        loadMoreMessages();
-      }
     };
 
-    container.addEventListener('scroll', handleScroll);
-    return () => container.removeEventListener('scroll', handleScroll);
-  }, [hasMore, isLoadingMore, loadMoreMessages]);
+    const placed = useMemo(() => place(messages ?? []), [messages]);
+    const newestMine = messages?.filter(message => message.sender_id === me).pop();
+    const Name = onBack ? 'h1' : 'h2';
 
-  const handleSendMessage = async (content: string, files?: File[]) => {
-    if (!user || !conversation) return;
-    setError(null);
+    return (
+        <section aria-label={`Chat with ${member.display_name}`} className="flex h-full min-h-0 flex-col bg-pb-bg/60">
+            <header className="flex shrink-0 items-center gap-3 border-b border-pb-border bg-pb-surface px-3 py-2 sm:px-4">
+                {onBack && <button type="button" aria-label="Back to conversations" onClick={onBack} className="-ml-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-pb-muted hover:bg-pb-raised hover:text-pb-text"><ArrowLeft className="h-5 w-5" /></button>}
+                <MemberLink person={member} className="flex min-w-0 flex-1 items-center gap-3 rounded-xl">
+                    <Avatar name={member.display_name} src={member.avatar_url} size={40} online={!!member.is_online} />
+                    <span className="min-w-0">
+                        <Name className="truncate font-sans text-base font-semibold tracking-normal text-pb-text">{member.display_name}</Name>
+                        <span className="block truncate text-xs text-pb-muted">{member.is_online ? 'Online' : `@${member.username}`}</span>
+                    </span>
+                </MemberLink>
+                <ChatMenu member={member} />
+            </header>
 
-    // Optimistic update
-    const optimisticMessage: MessageWithSender = {
-      id: crypto.randomUUID(),
-      sender_id: user.id,
-      recipient_id: conversation.otherUser.id,
-      content,
-      is_read: false,
-      read_at: null,
-      created_at: new Date().toISOString(),
-      sender: {
-        id: user.id,
-        username: user.email?.split('@')[0] || '',
-        display_name: user.user_metadata?.display_name || 'You',
-        avatar_url: user.user_metadata?.avatar_url,
-        is_online: true,
-        membership_type: user.user_metadata?.membership_type || null
-      }
-    };
-
-    setMessages(prev => [...prev, optimisticMessage]);
-    setTimeout(scrollToBottom, 100);
-
-    try {
-      const actualMessage = await sendMessage(conversation.otherUser.id, content, files);
-      // Replace optimistic with real
-      setMessages(prev => prev.map(m => m.id === optimisticMessage.id ? actualMessage : m));
-    } catch (err) {
-      console.error('Error sending message:', err);
-      // Remove optimistic message on error
-      setMessages(prev => prev.filter(m => m.id !== optimisticMessage.id));
-      setError(errorText(err, 'Your message was not sent. This member may no longer be available.'));
-      throw err;
-    }
-  };
-
-  if (!conversation) {
-    return null;
-  }
-
-  return (
-    <div className="flex flex-col h-full bg-surface-50 dark:bg-surface-950">
-      {/* Header */}
-      <div className="flex items-center gap-3 p-4 bg-white dark:bg-surface-900 border-b border-surface-200 dark:border-surface-700">
-        {onBack && (
-          <button
-            aria-label="Back to conversations"
-            onClick={onBack}
-            className="md:hidden p-2 -ml-2 text-surface-600 dark:text-surface-400 hover:bg-surface-100 dark:hover:bg-surface-800 rounded-lg"
-          >
-            <ArrowLeft className="w-5 h-5" />
-          </button>
-        )}
-
-        <div className="relative flex-shrink-0">
-          {conversation.otherUser.avatar_url ? (
-            <img
-              src={conversation.otherUser.avatar_url}
-              alt={conversation.otherUser.display_name}
-              className="w-10 h-10 rounded-full object-cover"
-            />
-          ) : (
-            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary-500 to-secondary-500 flex items-center justify-center text-white font-semibold">
-              {conversation.otherUser.display_name.charAt(0).toUpperCase()}
+            <div className="relative min-h-0 flex-1">
+                <div ref={scroller} data-scroller onScroll={onScroll} tabIndex={0} role="log" aria-label="Messages"
+                    className="h-full overflow-y-auto overscroll-contain px-3 [overflow-anchor:none] scrollbar-thin focus-visible:ring-inset focus-visible:ring-offset-0 sm:px-4">
+                    <div ref={content} className="mx-auto flex min-h-full max-w-3xl flex-col justify-end pb-4">
+                        {failed && <EmptyState title="This chat did not load. Check your connection." action={<Button onClick={() => void refresh()}>Try again</Button>} className="my-auto" />}
+                        {!messages && !failed && (
+                            <div role="status" aria-label="Loading messages" className="space-y-3">
+                                {['w-48', 'ml-auto w-56', 'w-64', 'ml-auto w-40'].map(width => <Skeleton key={width} className={`h-10 ${width}`} rounded="rounded-2xl" />)}
+                            </div>
+                        )}
+                        {messages?.length === 0 && <EmptyState title={`Say hello to ${member.display_name}. Only the two of you can read this chat.`} className="my-auto" />}
+                        {hasOlder && <Button variant="ghost" className="mx-auto mt-3 min-h-11" disabled={isLoadingOlder} onClick={() => void loadOlder()}>{isLoadingOlder ? 'Loading…' : 'Older messages'}</Button>}
+                        {placed.map(({ message, day, first, last }) => (
+                            <div key={message.id}>
+                                {day && <p className="eyebrow mt-6 flex items-center gap-3 before:h-px before:flex-1 before:bg-pb-border after:h-px after:flex-1 after:bg-pb-border">{day}</p>}
+                                <MessageBubble message={message} isSent={message.sender_id === me} first={first} last={last}
+                                    status={message.id !== newestMine?.id ? undefined : message.pending ? 'Sending…' : message.is_read ? 'Read' : 'Sent'} />
+                            </div>
+                        ))}
+                    </div>
+                </div>
+                {unseen > 0 && (
+                    <div className="absolute inset-x-0 bottom-3 flex justify-center" aria-live="polite">
+                        <Button className="min-h-11 rounded-full" onClick={toEnd}><ArrowDown className="h-4 w-4" />{unseen} new {unseen === 1 ? 'message' : 'messages'}</Button>
+                    </div>
+                )}
             </div>
-          )}
-          <div className="absolute bottom-0 right-0">
-            <OnlineIndicator
-              isOnline={conversation.otherUser.is_online ?? false}
-              size="sm"
-            />
-          </div>
-        </div>
 
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-1.5">
-            <h2 className="font-semibold text-surface-900 dark:text-surface-100 truncate">
-              {conversation.otherUser.display_name}
-            </h2>
-            {conversation.otherUser.membership_type === 'premium' && <ProBadge size="xs" />}
-          </div>
-          <p className="text-xs text-surface-500 dark:text-surface-400">
-            @{conversation.otherUser.username}
-          </p>
-        </div>
-        <ChatMenu member={conversation.otherUser} />
-      </div>
-
-      {/* Error message */}
-      {error && (
-        <div className="flex items-center gap-2 p-3 bg-red-50 dark:bg-red-900/20 border-b border-red-200 dark:border-red-800 text-error text-sm">
-          <AlertCircle className="w-4 h-4 flex-shrink-0" />
-          <span>{error}</span>
-        </div>
-      )}
-
-      {/* Messages */}
-      <div ref={messagesContainerRef} className="flex-1 overflow-y-auto p-4">
-        {isLoadingMore && (
-          <div className="flex justify-center mb-4">
-            <Loader2 className="w-6 h-6 text-primary-600 animate-spin" />
-          </div>
-        )}
-
-        {isLoading ? (
-          <div className="flex items-center justify-center h-full">
-            <Loader2 className="w-8 h-8 text-primary-600 animate-spin" />
-          </div>
-        ) : messages.length === 0 ? (
-          <div className="flex items-center justify-center h-full text-center">
-            <p className="text-sm text-surface-500 dark:text-surface-400">
-              No messages yet. Start the conversation!
-            </p>
-          </div>
-        ) : (
-          <>
-            {messages.map((message) => (
-              <MessageBubble
-                key={message.id}
-                message={message}
-                isSent={message.sender_id === user?.id}
-              />
-            ))}
-            <div ref={messagesEndRef} />
-          </>
-        )}
-      </div>
-
-      {/* Input */}
-      <MessageInput
-        onSend={handleSendMessage}
-        disabled={isLoading}
-      />
-    </div>
-  );
+            {sendError && <p role="alert" className="shrink-0 border-t border-danger bg-danger/10 px-4 py-2 text-sm text-pb-text">{sendError}</p>}
+            <div className="shrink-0"><MessageInput draftKey={`${me}:${them}`} onSend={send} /></div>
+        </section>
+    );
 }
