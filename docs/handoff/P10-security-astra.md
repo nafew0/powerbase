@@ -111,3 +111,5 @@ Two items from the open list were plain mistakes, not product decisions, so they
 
 - Only the admin of a league or classroom, or a PowerBase admin, gives roles there, and removes someone who has one.
 - Boards asked for by date count whole weeks. A member's own rank, and an admin's question, keep exact dates.
+
+`20261229120000_astra_p10_rule_speed.sql` changes no rights. Many row rules asked "is this session allowed" and "is this an admin" again for every row, and the stricter second-step check made that expensive: on a busy computer, reading the 44 areas took up to a second. Every rule now asks once per query. Before and after were compared for 41 accounts and all 91 tables and views: no difference. Write new rules with `(SELECT is_session_allowed())` and `(SELECT auth.uid())`.
