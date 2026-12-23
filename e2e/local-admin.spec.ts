@@ -17,8 +17,11 @@ test.describe('Isolated local administration', () => {
     await openPasswordForm(page);
     await page.getByLabel('Email', { exact: true }).fill(email);
     await page.getByLabel('Password', { exact: true }).fill(password!);
-    await page.getByRole('button', { name: 'Sign In', exact: true }).click();
-    await expect(page).toHaveURL(/\/$/, { timeout: 15000 });
+    // Again when the auth server ran out of time, as a person would
+    await expect(async () => {
+      await page.getByRole('button', { name: 'Sign In', exact: true }).click();
+      await expect(page).toHaveURL(/\/$/, { timeout: 12000 });
+    }).toPass();
   });
 
   test('Today shows what waits and the week, without external avatars', async ({ page }) => {

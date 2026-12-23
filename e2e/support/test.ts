@@ -50,8 +50,9 @@ export const test = base.extend<Tools>({
                 if (response.status() < 500 || response.url().includes('/api/backup/')) return; // no backup storage on this Mac
                 const line = `${who}: ${response.status()} from ${response.request().method()} ${response.url()}`;
                 // A database that ran out of time says how busy the computer is. It is noted in the report;
-                // if it hurt the flow, the flow fails by itself. HEAD answers have no text to look at.
-                const text = await response.text().catch(() => '');
+                // if it hurt the flow, the flow fails by itself. HEAD answers have no text to look at, and the
+                // text of an answer to a page that is gone may never come.
+                const text = await Promise.race([response.text().catch(() => ''), new Promise<string>(done => setTimeout(done, 3000, ''))]);
                 if (text.includes('57014') || response.request().method() === 'HEAD') info.annotations.push({ type: 'out of time', description: line });
                 else problems.push(line);
             })()));

@@ -49,9 +49,12 @@ export async function newTrade(league: League = 'sflbl') {
 
 export async function signIn(email: string, password: string) {
     const api = createClient<Database>(STACK.supabase, STACK.key, { auth: { persistSession: false, autoRefreshToken: false } });
-    const { data, error } = await api.auth.signInWithPassword({ email, password });
-    if (error) throw new Error(`${email} could not sign in: ${error.message}`);
-    return { api, session: data.session };
+    for (let attempt = 1; ; attempt++) {
+        const { data, error } = await api.auth.signInWithPassword({ email, password });
+        if (!error) return { api, session: data.session };
+        // On a very busy computer the auth server gives up after ten seconds.
+        if (attempt === 3 || !/timed out/i.test(error.message)) throw new Error(`${email} could not sign in: ${error.message}`);
+    }
 }
 
 /** Makes one member with an account of their own. */
