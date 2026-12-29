@@ -277,3 +277,27 @@ test('the email previews need development by name, and a broken database is not 
     assert.equal(health.status, 503); assert.doesNotMatch(text, /127\.0\.0\.1|fetch|Supabase|error/i);
   } finally { forgotten.child.kill(); }
 });
+
+test('the same routes with files on this machine (STORAGE_DIR)', async () => {
+  const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'pb-files-'));
+  const own = await start({ STORAGE_DIR: dir, STORAGE_MIN_FREE_GB: '0', AWS_S3_BUCKET: '', AWS_ACCESS_KEY_ID: '', AWS_SECRET_ACCESS_KEY: '', S3_ENDPOINT: '' });
+  const ask = (url, as, options = {}) => fetch(own.url + url, { ...options, headers: { ...bearer(as), ...from(), ...options.headers } });
+  try {
+    stored.length = 0;
+    const up = await (await ask('/api/upload/file', 'maya', { method: 'POST', body: file('images', { size: 5000 }) })).json();
+    const address = new URL(up.publicUrl).pathname;
+    const seen = await ask(address);
+    assert.deepEqual([seen.status, seen.headers.get('content-type'), (await seen.arrayBuffer()).byteLength], [200, 'image/jpeg', 5000]);
+    assert.match(seen.headers.get('cache-control'), /immutable/);
+    assert.equal(stored.length, 0, 'nothing went to S3');
+    const chat = await (await ask('/api/upload/file', 'maya', { method: 'POST', body: file('messages') })).json();
+    assert.equal((await ask(`/api/upload/public/${key(chat.key)}`)).status, 404, 'a private file has no public address');
+    assert.equal((await ask(`/api/upload/content/${key(chat.key)}`)).status, 401);
+    assert.equal((await ask(`/api/upload/content/${key(chat.key)}`, 'omar')).status, 403);
+    for (const bad of ['branding/../users/x', 'branding//x', 'branding/%00', 'branding/none.png']) assert.equal((await ask(`/api/upload/public/${key(bad)}`)).status, 404, bad);
+    const remove = as => ask('/api/upload/delete', as, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key: up.key }) });
+    assert.equal((await remove('omar')).status, 403);
+    assert.equal((await remove('maya')).status, 200);
+    assert.equal((await ask(address)).status, 404);
+  } finally { own.child.kill(); fs.rmSync(dir, { recursive: true, force: true }); }
+});

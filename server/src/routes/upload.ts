@@ -98,8 +98,11 @@ async function streamObject(key: string, res: Response) {
   if (object.ContentType) res.type(object.ContentType);
   if (object.ContentLength !== undefined) res.setHeader('Content-Length', object.ContentLength.toString());
   res.setHeader('X-Content-Type-Options', 'nosniff');
-  const body = object.Body as NodeJS.ReadableStream | undefined;
+  const body = object.Body as (NodeJS.ReadableStream & { destroy?: () => void }) | undefined;
   if (!body || typeof (body as { pipe?: unknown }).pipe !== 'function') throw new Error('Storage returned an unreadable body');
+  // A visitor who leaves early must not keep the file open.
+  body.on('error', () => res.destroy());
+  res.on('close', () => body.destroy?.());
   body.pipe(res);
 }
 

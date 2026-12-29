@@ -3,24 +3,10 @@ import { supabaseAdmin } from '../lib/supabase.js';
 import { getCachedUserProfile } from '../services/cache.js';
 import multer from 'multer';
 import crypto from 'crypto';
-import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
+import { PutObjectCommand } from '@aws-sdk/client-s3';
+import { bucketName, s3Client } from '../lib/storage.js';
 
 export const siteSettingsRouter = Router();
-
-// S3 client (reuse existing config)
-const s3Region = process.env.AWS_REGION || 'us-east-1';
-const s3Bucket = process.env.AWS_S3_BUCKET || '';
-const s3AccessKey = process.env.AWS_ACCESS_KEY_ID;
-const s3SecretKey = process.env.AWS_SECRET_ACCESS_KEY;
-const s3Endpoint = process.env.S3_ENDPOINT?.trim().replace(/\/+$/, '') || undefined;
-if (!s3Bucket) throw new Error('AWS_S3_BUCKET is required');
-if (Boolean(s3AccessKey) !== Boolean(s3SecretKey)) throw new Error('Both AWS access-key variables must be configured together');
-if (s3Endpoint && (!s3AccessKey || !s3SecretKey)) throw new Error('S3-compatible storage requires explicit access credentials');
-const s3Client = new S3Client({
-  region: s3Region,
-  ...(s3AccessKey && s3SecretKey ? { credentials: { accessKeyId: s3AccessKey, secretAccessKey: s3SecretKey } } : {}),
-  ...(s3Endpoint ? { endpoint: s3Endpoint, forcePathStyle: true } : {}),
-});
 
 // Multer for file uploads (max 2MB for logos/favicons)
 const upload = multer({
@@ -182,7 +168,7 @@ siteSettingsRouter.post('/upload', requireSuperadmin, upload.single('file'), asy
     const filename = `branding/${type}-${crypto.randomBytes(8).toString('hex')}${ext}`;
 
     await s3Client.send(new PutObjectCommand({
-      Bucket: s3Bucket,
+      Bucket: bucketName,
       Key: filename,
       Body: file.buffer,
       ContentType: file.mimetype,

@@ -1,0 +1,26 @@
+[Unit]
+Description=PowerBase API (Express)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=powerbase
+Group=powerbase
+WorkingDirectory=/srv/powerbase/current/server
+EnvironmentFile=/etc/powerbase/server.env
+Environment=NODE_ENV=production
+Environment=HOST=127.0.0.1
+Environment=PORT=3200
+Environment=STORAGE_DIR=/srv/powerbase/files
+UMask=0027
+ExecStart=/usr/bin/node dist/index.js
+Restart=always
+RestartSec=5
+MemoryMax=2G
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=full
+ProtectHome=yes
+
+[Install]
+WantedBy=multi-user.target
