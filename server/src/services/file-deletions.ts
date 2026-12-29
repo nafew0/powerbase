@@ -41,7 +41,7 @@ export async function deleteWaitingFiles(db: SupabaseClient, s3: Pick<S3Client, 
   return removed;
 }
 
-export function startFileDeletions(db: SupabaseClient, s3: S3Client, bucket: string): () => void {
+export function startFileDeletions(db: SupabaseClient, s3: Pick<S3Client, 'send'>, bucket: string): () => void {
   const run = () => void deleteWaitingFiles(db, s3, bucket).catch(error => console.error('[Files]', error instanceof Error ? error.message : 'failed'));
   const timer = setInterval(run, EVERY);
   timer.unref();
