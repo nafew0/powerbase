@@ -436,3 +436,34 @@ enabled = true
 # formatted with uppercase keywords, indent 2, max width 180, trailing commas,
 # and column/key alignment. Set to "null" to emit raw, unformatted SQL.
 # format_options = "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":180,\"commaStyle\":\"trailing\"}"
+
+# The live project on Supabase Cloud. These values replace the local ones above when
+# a command names it: npx supabase config push --remote=hkjnmlwcqljubpjncjup
+[remotes.production]
+project_id = "hkjnmlwcqljubpjncjup"
+
+[remotes.production.db.seed]
+# seed.sql holds demo people with a known password. Never on the live project.
+enabled = false
+
+[remotes.production.auth]
+site_url = "https://powerbase.hnst.marketing"
+additional_redirect_urls = ["https://powerbase.hnst.marketing/**"]
+
+[remotes.production.auth.email]
+max_frequency = "1m0s"
+
+[remotes.production.storage]
+# The most the Free plan allows.
+file_size_limit = "50MiB"
+
+[remotes.production.storage.buckets.uploads]
+public = false
+file_size_limit = "50MiB"
+
+[remotes.production.storage.vector]
+enabled = false
+
+[remotes.production.db.pooler]
+default_pool_size = 15
+max_client_conn = 200

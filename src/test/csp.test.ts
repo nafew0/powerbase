@@ -16,6 +16,10 @@ describe('the rules a browser gets with the page (nginx.conf)', () => {
         expect(scripts).not.toMatch(/unsafe|\*|https:\s|data:/);
     });
 
+    it('are the same on our own server (deploy/native)', () => {
+        expect(/add_header Content-Security-Policy "([^"]+)"/.exec(read('deploy/native/powerbase-headers.conf'))?.[1]).toBe(policy);
+    });
+
     it('keep the page out of other sites and other addresses out of the page', () => {
         for (const rule of ["object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'self'"]) expect(policy).toContain(rule);
     });

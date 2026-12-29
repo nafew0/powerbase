@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# Update PowerBase from GitHub, or go back. Run as root on the server.
+#   powerbase-update              newest main
+#   powerbase-update <ref>        a branch, tag or commit
+#   powerbase-update --rollback   the release before the live one
+# The live site stays up until the new release is built. If the new API does not
+# get healthy, the old release comes back by itself. Database migrations are not
+# run here: run "supabase db push" from the project first.
+set -euo pipefail
+
+BASE=/srv/powerbase
+REPO=$BASE/repo
+RELEASES=$BASE/releases
+WEB_ENV=/etc/powerbase/web.env
+[[ $EUID -eq 0 ]] || { echo "Run with sudo." >&2; exit 1; }
+exec 9>/run/powerbase-update.lock
+flock -n 9 || { echo "Another update is running." >&2; exit 1; }
+
+as_app() { runuser -u powerbase -- env HOME=$BASE PATH=/usr/bin:/bin "$@"; }
+healthy() {
+    for _ in $(seq 1 20); do
+        curl -fsS -m 5 http://127.0.0.1:3200/api/health >/dev/null 2>&1 && return 0
+        sleep 1
+    done
+    return 1
+}
+switch_to() {
+    ln -sfn "$1" "$BASE/next" && mv -T "$BASE/next" "$BASE/current"
+    systemctl restart powerbase-api
+}
+
+# Empty on the very first run ("readlink -f" would name the missing link itself).
+OLD=$(readlink -e "$BASE/current" 2>/dev/null || true)
+if [[ "${1:-}" == "--rollback" ]]; then
+    PREV=$(ls -1d "$RELEASES"/*/ | sed 's:/$::' | awk -v live="$OLD" '$0 == live {print last} {last = $0}')
+    [[ -n "$PREV" ]] || { echo "There is no older release." >&2; exit 1; }
+    switch_to "$PREV"
+    healthy && echo "Live: $(basename "$PREV")" || { echo "The API is not healthy. See: journalctl -u powerbase-api" >&2; exit 1; }
+    exit 0
+fi
+
+REF=${1:-main}
+as_app git -C "$REPO" fetch -q --prune origin
+COMMIT=$(as_app git -C "$REPO" rev-parse --verify -q "origin/$REF^{commit}" || as_app git -C "$REPO" rev-parse --verify "$REF^{commit}")
+as_app git -C "$REPO" checkout -q --detach "$COMMIT"
+NEW=$RELEASES/$(date -u +%Y%m%d%H%M%S)-${COMMIT:0:8}
+echo "Building ${COMMIT:0:8}"
+
+# Low priority: other sites run on this server.
+as_app nice -n 15 bash -c '
+    set -euo pipefail
+    set -a; . "$1"; set +a
+    cd "$2"
+    npm ci --no-audit --no-fund --loglevel=error
+    npx tsc --noEmit
+    npx vite build --logLevel warn
+    cd server
+    npm ci --no-audit --no-fund --loglevel=error
+    npm run build
+    mkdir -p "$3/server"
+    cp -a ../dist "$3/web"
+    cp -a dist package.json package-lock.json "$3/server/"
+    cd "$3/server"
+    npm ci --omit=dev --no-audit --no-fund --loglevel=error
+' _ "$WEB_ENV" "$REPO" "$NEW"
+
+switch_to "$NEW"
+if healthy; then
+    echo "Live: $(basename "$NEW")"
+else
+    echo "The new release is not healthy. See: journalctl -u powerbase-api" >&2
+    if [[ -n "$OLD" && -d "$OLD" ]]; then switch_to "$OLD"; echo "Went back to $(basename "$OLD")." >&2; fi
+    exit 1
+fi

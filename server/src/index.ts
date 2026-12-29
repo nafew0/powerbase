@@ -228,7 +228,9 @@ async function startServer() {
   const stopEmails = startNotificationEmails(supabaseAdmin, alertMailer, process.env);
   const stopFiles = startFileDeletions(supabaseAdmin, s3Client, bucketName);
 
-  const server = app.listen(PORT, () => {
+  // HOST=127.0.0.1 behind nginx on the same machine, so nobody can go around the
+  // proxy and make up an X-Forwarded-For. Unset (Docker, local): every address.
+  const server = app.listen({ port: Number(PORT), host: process.env.HOST || undefined }, () => {
     console.log(`Server running on port ${PORT}`);
     console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
     console.log(`Allowed origins: ${allowedOrigins.join(', ')}`);
