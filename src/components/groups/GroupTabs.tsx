@@ -1,4 +1,5 @@
 import { groupTabs } from './groupTabsConfig';
+import { PAGE_FRAME } from '@/ui';
 
 export type TabValue = 'feed' | 'assets' | 'recordings';
 
@@ -43,7 +44,7 @@ export default function GroupTabs({ activeTab, onTabChange, variant = 'full-widt
     // Full-width variant (default)
     return (
         <div className="border-b border-pb-border bg-pb-surface">
-            <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className={PAGE_FRAME}>
                 <div className="flex gap-1 overflow-x-auto scrollbar-hide -mb-px">
                     {tabButtons}
                 </div>

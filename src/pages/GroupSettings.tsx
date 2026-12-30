@@ -1,4 +1,4 @@
-import { tell } from '@/ui';
+import { PAGE_FRAME, tell } from '@/ui';
 import { PB_FEATURES } from '@/config/features';
 import { useState, useEffect, useCallback } from 'react';
 import { Navigate, useParams, useNavigate } from 'react-router-dom';
@@ -114,7 +114,7 @@ export default function GroupSettings({ kind }: { kind: GroupKind }) {
 
     if (error || !group) {
         return (
-            <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div className={`${PAGE_FRAME} py-8`}>
                 <div className="text-center py-12">
                     <h2 className="text-xl font-semibold text-pb-text mb-2">
                         {error || `${words.One} not found`}
@@ -136,9 +136,9 @@ export default function GroupSettings({ kind }: { kind: GroupKind }) {
     const canDelete = hasPermission(group.user_role, 'delete_group') || (kind === 'classroom' && isPlatformAdmin);
 
     return (
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className={`${PAGE_FRAME} py-6 lg:py-8`}>
             {/* Header */}
-            <div className="flex items-center gap-4 mb-8">
+            <div className="flex items-center gap-4 mb-6">
                 <button
                     onClick={() => navigate(groupPath(group))}
                     aria-label="Back"

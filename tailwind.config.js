@@ -205,6 +205,11 @@ export default {
             maxWidth: {
                 '8xl': '88rem',
                 '9xl': '96rem',
+                // The one page width, gutters included (src/ui/Page.tsx)
+                page: 'clamp(80rem, 72vw, 100rem)',
+            },
+            gridTemplateColumns: {
+                rail: 'minmax(0, 1fr) var(--pb-rail)',
             },
         },
     },

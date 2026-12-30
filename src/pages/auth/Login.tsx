@@ -127,7 +127,7 @@ function PasswordLogin() {
     };
 
     // Tab toggle component
-    const TabToggle = ({ active }: { active: 'login' | 'signup' }) => (
+    const TabToggle = ({ active }: { active: 'login' | 'signup' }) => APP_CONFIG.features.signup && (
         <div className="flex bg-pb-raised rounded-xl p-1 mb-8">
             <Link
                 to="/login"

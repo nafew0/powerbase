@@ -5,7 +5,7 @@ import { useGame } from '@/game/RewardProvider';
 import type { BoardRow } from '@/game/contract';
 import { supabase } from '@/services/supabase';
 import type { Tables } from '@/types';
-import { Avatar, Badge, Button, Card, Chip, EASE, EmptyState, LEAGUE_COLORS, NightPanel, Skeleton, StatCounter, Tabs, useLessMotion } from '@/ui';
+import { Avatar, Badge, Button, Card, Chip, EASE, EmptyState, LEAGUE_COLORS, NightPanel, Page, PageHead, RAIL_GRID, Skeleton, StatCounter, Tabs, useLessMotion } from '@/ui';
 import { nextPlace, timeLeft, useBoard, type Period } from './board';
 import Podium from './Podium';
 import RankChange from './RankChange';
@@ -65,16 +65,12 @@ export default function LeaderboardPage() {
     }
 
     return (
-        <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-            <header className="flex flex-wrap items-end justify-between gap-4">
-                <div>
-                    <p className="eyebrow">{league ? 'League board' : 'Community board'}</p>
-                    <h1 className="mt-1 text-2xl text-pb-text">{league ? `${league.name} leaderboard` : 'Leaderboard'}</h1>
-                </div>
+        <Page>
+            <PageHead title={league ? `${league.name} leaderboard` : 'Leaderboard'} text={league ? 'Points earned in this league.' : 'Everyone in PowerBase, by points.'}>
                 <Tabs value={period} onChange={setPeriod} tabs={[{ value: 'week', label: 'This week' }, { value: 'all', label: 'All time' }]} />
-            </header>
+            </PageHead>
 
-            <nav aria-label="Boards" className="mt-4 flex flex-wrap gap-1.5 sm:gap-2">
+            <nav aria-label="Boards" className="flex flex-wrap gap-1.5 sm:gap-2">
                 <Link to="/leaderboard" aria-current={slug ? undefined : 'page'}><Chip selected={!slug} className="min-h-11">All</Chip></Link>
                 {leagues?.map(item => (
                     <Link key={item.id} to={`/leagues/${item.slug}/leaderboard`} aria-current={league?.id === item.id ? 'page' : undefined}>
@@ -86,7 +82,7 @@ export default function LeaderboardPage() {
             {!slug || league
                 ? <BoardView key={league?.id ?? 'all'} period={period} league={league} />
                 : <Skeleton className="mt-6 h-96 w-full" rounded="rounded-3xl" />}
-        </div>
+        </Page>
     );
 }
 
@@ -102,7 +98,7 @@ function BoardView({ period, league }: { period: Period; league?: League }) {
     const week = period === 'week';
 
     return (
-        <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_19rem]">
+        <div className={`mt-6 ${RAIL_GRID}`}>
             <div className="min-w-0">
                 {failed ? (
                     <Card><EmptyState title="The board could not load." action={<Button onClick={reload}>Try again</Button>} /></Card>

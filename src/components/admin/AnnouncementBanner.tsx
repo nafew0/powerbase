@@ -3,6 +3,7 @@ import { X, AlertCircle, AlertTriangle, CheckCircle, Info } from 'lucide-react';
 import { getActiveAnnouncements, dismissAnnouncement, getDismissedAnnouncementIds } from '../../services';
 import type { Announcement, AnnouncementType } from '../../services';
 import { useAuth } from '../../contexts/AuthContext';
+import { PAGE_FRAME } from '@/ui';
 
 interface AnnouncementBannerProps {
     groupId?: string | null;
@@ -64,7 +65,7 @@ export default function AnnouncementBanner({ groupId }: AnnouncementBannerProps)
     if (visibleAnnouncements.length === 0) return null;
 
     return (
-        <div className={`mt-4 space-y-2 px-4 sm:px-6 ${groupId ? 'mb-4 lg:px-8' : ''}`}>
+        <div className={groupId ? `${PAGE_FRAME} mt-4 space-y-2` : 'space-y-2'}>
             {visibleAnnouncements.map((announcement) => {
                 const { icon: Icon, color } = TYPES[announcement.type];
                 return (

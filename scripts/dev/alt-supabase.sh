@@ -34,13 +34,15 @@ FRONTEND_PORT="${ALT_FRONTEND_PORT:-$DEFAULT_FRONTEND}"
 mkdir -p "$ALT/supabase"
 
 # Regenerate the alternate config from the committed one on every run, so it
-# always follows changes on the branch.
+# always follows changes on the branch. The settings of the live project ([remotes.*])
+# stay out: a test stack has nothing to do with it.
 sed -E \
     -e 's/^project_id = "[^"]+"/project_id = "powerbase-'"$ALT_NAME"'"/' \
     -e 's/^([a-z_]*port) = 543([0-9]{2})$/\1 = '"$PREFIX"'\2/' \
     -e 's/^inspector_port = 8083$/inspector_port = '"$INSPECTOR"'/' \
     -e "s#^site_url = .*#site_url = \"http://localhost:${FRONTEND_PORT}\"#" \
-    "$ROOT/supabase/config.toml" > "$ALT/supabase/config.toml"
+    "$ROOT/supabase/config.toml" \
+    | awk '/^\[/ { live = /^\[remotes\./ } !live' > "$ALT/supabase/config.toml"
 
 ln -sfn "$ROOT/supabase/migrations" "$ALT/supabase/migrations"
 ln -sfn "$ROOT/supabase/seed.sql" "$ALT/supabase/seed.sql"

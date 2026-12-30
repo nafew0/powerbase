@@ -5,6 +5,7 @@ import CompactGroupHeader from './learn/CompactGroupHeader';
 import type { TabValue } from '@/components/groups/GroupTabs';
 import type { GroupWithDetails } from '@/services/group';
 import PostFeed from '@/components/feed/PostFeed';
+import { PAGE_FRAME, RAIL_GRID } from '@/ui';
 
 interface SidebarGroupLayoutProps {
     group: GroupWithDetails;
@@ -31,7 +32,7 @@ export default function SidebarGroupLayout({
 }: SidebarGroupLayoutProps) {
     if (!canViewContent) {
         return (
-            <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div className={`${PAGE_FRAME} py-8`}>
                 <div className="card p-12 text-center">
                     <div className="w-16 h-16 mx-auto mb-4 bg-pb-raised rounded-full flex items-center justify-center">
                         <Lock className="w-8 h-8 text-pb-muted" />
@@ -52,9 +53,9 @@ export default function SidebarGroupLayout({
             {/* First on every screen: which league this is, join or leave, its board. */}
             <CompactGroupHeader group={group} onJoin={onJoin} onLeave={onLeave} isJoining={isJoining} isLeaving={isLeaving} />
             <AnnouncementBanner groupId={group.id} />
-            <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
-                <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-8">
-                    <div className="min-w-0 space-y-4 lg:col-span-2">
+            <div className={`${PAGE_FRAME} py-6`}>
+                <div className={RAIL_GRID}>
+                    <div className="min-w-0 space-y-4">
                         <div className="overflow-x-auto border-b border-pb-border scrollbar-hide">
                             <GroupTabs activeTab={activeTab} onTabChange={onTabChange} variant="inline" />
                         </div>

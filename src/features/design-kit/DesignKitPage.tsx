@@ -1,24 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Briefcase, MapPin, Volume2, VolumeX } from 'lucide-react';
 import { useTheme } from '@/contexts/ThemeContext';
-import {
-    Avatar,
-    Badge,
-    Button,
-    Card,
-    Chip,
-    Countdown,
-    EmptyState,
-    Logo,
-    Modal,
-    ProgressBar,
-    ProgressRing,
-    Skeleton,
-    StatCounter,
-    StreakFlame,
-    Tabs,
-    type BadgeKind,
-} from '@/ui';
+import { Avatar, Badge, Button, Card, Chip, Countdown, EmptyState, Logo, Modal, PAGE_FRAME, ProgressBar, ProgressRing, Skeleton, StatCounter, StreakFlame, Tabs, type BadgeKind } from '@/ui';
 import { ACHIEVEMENT_COPY, originOf, playSound, useRewardContext, type SoundName } from '@/game';
 
 // Development-only page (P1): every component and every celebration, for
@@ -90,7 +73,7 @@ export default function DesignKitPage() {
     const [endsAt] = useState(() => new Date(Date.now() + 7 * 60 * 60 * 1000 + 25 * 60 * 1000));
 
     return (
-        <div className="mx-auto max-w-5xl space-y-14 px-4 py-8 sm:px-6">
+        <div className={`${PAGE_FRAME} space-y-14 py-8`}>
             <header className="flex flex-wrap items-center justify-between gap-4">
                 <div>
                     <Logo size={44} tagline />

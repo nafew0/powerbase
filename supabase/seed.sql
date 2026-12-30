@@ -1,18 +1,5 @@
 -- Local demo only. The auth trigger creates each profile. Business fields arrive in P4.
-INSERT INTO trades (scope,name) VALUES
- ('regional','Real Estate Agency / Brokerage'),('regional','Videographer'),('regional','Content Creator'),
- ('regional','P&C Insurance Agent'),('regional','Life Insurance Agent'),('regional','Health Insurance Agent'),
- ('regional','Contractor'),('regional','Builder'),('esmg','Marketing'),('esmg','Sales'),('esmg','CRM'),
- ('esmg','Digital Marketing'),('esmg','Website'),('all','Other');
-
--- Sample areas pending Dylan's list.
-INSERT INTO markets (group_id,name)
-SELECT g.id, unnest(CASE slug
- WHEN 'esmg' THEN ARRAY['Worldwide','United States','Canada','United Kingdom','Bangladesh']
- WHEN 'sflbl' THEN ARRAY['Miami','Fort Lauderdale','Boca Raton','West Palm Beach','Hollywood']
- WHEN 'dfwbl' THEN ARRAY['Dallas','Fort Worth','McKinney','Plano','Arlington']
- WHEN 'mibl' THEN ARRAY['Detroit','Ann Arbor','Kalamazoo','Lansing','Grand Rapids']
- END) FROM groups g;
+-- Trades and areas come from the migration 20261230090000_astra_trades_and_areas.sql.
 
 DO $$
 DECLARE

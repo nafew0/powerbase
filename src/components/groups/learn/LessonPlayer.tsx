@@ -56,7 +56,7 @@ export default function LessonPlayer({
     };
 
     return (
-        <div className="mx-auto max-w-3xl space-y-6">
+        <div className="space-y-6">
             {recording.video_platform && (
                 <LessonVideo platform={recording.video_platform} videoId={recording.video_id} videoUrl={recording.video_url} title={recording.title} />
             )}
@@ -73,7 +73,7 @@ export default function LessonPlayer({
                 {recording.description && <p className="mt-2 text-sm text-pb-muted">{recording.description}</p>}
             </div>
 
-            {recording.content && <LessonNotes html={recording.content} />}
+            {recording.content && <div className="max-w-4xl"><LessonNotes html={recording.content} /></div>}
 
             {/* Navigation & Complete */}
             <div className="flex items-center gap-3 py-4 border-t border-b border-pb-border">

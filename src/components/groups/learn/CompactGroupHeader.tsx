@@ -4,7 +4,7 @@ import type { GroupWithDetails } from '@/services/group';
 import { hasPermission } from '@/services/group';
 import { groupKind, groupPath, kindWords } from '@/lib/groupKind';
 import { PB_FEATURES } from '@/config/features';
-import { Button } from '@/ui';
+import { Button, PAGE_FRAME } from '@/ui';
 
 interface CompactGroupHeaderProps {
     group: GroupWithDetails;
@@ -27,8 +27,8 @@ export default function CompactGroupHeader({ group, canEditSettings = false, onJ
                     <div className="absolute inset-0 bg-gradient-to-r from-pb-surface via-pb-surface/80 to-transparent" />
                 </>
             )}
-            <div className="relative flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-4 sm:px-6">
-                <Link to={words.base} className="btn-ghost min-h-11 min-w-11 p-2" aria-label={`All ${words.many}`}><ArrowLeft className="h-5 w-5" /></Link>
+            <div className={`${PAGE_FRAME} relative flex flex-wrap items-center gap-x-4 gap-y-3 py-4`}>
+                <Link to={words.base} className="btn-ghost -ml-3 min-h-11 min-w-11 p-2" aria-label={`All ${words.many}`}><ArrowLeft className="h-5 w-5" /></Link>
                 {group.avatar_url && <img src={group.avatar_url} alt="" className="h-12 w-12 flex-shrink-0 rounded-xl object-cover" />}
                 <div className="min-w-0 flex-1 basis-48">
                     <h1 className="flex items-center gap-2 text-2xl font-semibold text-pb-text">

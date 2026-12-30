@@ -15,7 +15,7 @@ nginx serves the built site and sends `/api/` to the API on 127.0.0.1:3200, so o
 sudo powerbase-update              # newest main
 sudo powerbase-update --rollback   # the release before
 sudo powerbase-secrets             # paste the Supabase secret key (hidden)
-sudo powerbase-secrets smtp        # paste the email provider's login (hidden)
+sudo powerbase-secrets smtp        # paste the mail password (hidden)
 journalctl -u powerbase-api -n 100
 ```
 

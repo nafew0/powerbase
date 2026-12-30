@@ -31,7 +31,7 @@ export default function LessonVideo({ platform, videoId, videoUrl, title, autoPl
 
     const embed = embedUrl(platform, videoId, autoPlay);
     return (
-        <div className="relative aspect-video overflow-hidden rounded-xl bg-black">
+        <div className="relative aspect-video max-h-[70vh] w-full overflow-hidden rounded-xl bg-black">
             {embed ? (
                 <iframe
                     src={embed}
