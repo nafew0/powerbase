@@ -448,6 +448,7 @@ enabled = false
 
 [remotes.production.auth]
 site_url = "https://powerbase.hnst.marketing"
+minimum_password_length = 8
 additional_redirect_urls = ["https://powerbase.hnst.marketing/**"]
 
 [remotes.production.auth.email]

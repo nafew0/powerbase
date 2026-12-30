@@ -48,7 +48,7 @@ export default defineConfig({
             use: { ...devices['Desktop Chrome'], viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, launchOptions },
         },
         {
-            // The same build with VITE_FEATURE_PASSWORD_AUTH on.
+            // The same build with Roost's password sign-up page on (VITE_ENABLE_SIGNUP).
             name: 'password',
             testMatch: ['password.spec.ts', 'auth.spec.ts', 'branding.spec.ts', 'local-admin.spec.ts'],
             use: { ...devices['Desktop Chrome'], baseURL: process.env.E2E_PASSWORD_WEB_URL, screenshot: 'only-on-failure', launchOptions },

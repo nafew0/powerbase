@@ -53,7 +53,7 @@ test('every admin page of a release opens', async ({ member, open }) => {
     await expect(page.getByRole('navigation', { name: 'Admin' }).getByRole('link')).toHaveCount(18);
 });
 
-test('no development page, no hidden Roost page, no password sign-in', async ({ member, open }) => {
+test('no development page, no hidden Roost page, no password sign-up', async ({ member, open }) => {
     const page = await open(await member({ name: 'Dylan', role: 'admin' }));
     for (const path of ['/design-kit', '/explore', '/showcase', '/roadmap', '/live', '/activations', '/upgrade', '/subscription-required', '/nothing-here']) {
         await page.goto(path);
@@ -66,8 +66,9 @@ test('no development page, no hidden Roost page, no password sign-in', async ({ 
     const guest = await open(null, '/signup');
     await expect(guest).toHaveURL(/\/login$/);
     await expect(guest.getByRole('button', { name: 'Send code' })).toBeVisible();
-    await expect(guest.getByRole('button', { name: 'Use a password' })).toHaveCount(0);
-    await expect(guest.locator('input[type=password]')).toHaveCount(0);
+    await guest.getByRole('button', { name: 'Use a password' }).click();
+    await expect(guest.getByLabel('Password', { exact: true })).toBeVisible();
+    await expect(guest.getByRole('link', { name: 'Sign Up' })).toHaveCount(0);
 });
 
 test('signed out, every page leads to the sign-in', async ({ open }) => {

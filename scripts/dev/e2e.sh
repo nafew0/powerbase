@@ -101,7 +101,7 @@ if [[ "$KEEP_DATA" == 0 ]]; then say "Resetting the $STACK database"; reset_data
 if [[ "$KEEP_BUILD" == 0 || ! -f "$RUN/web/index.html" || ! -f "$RUN/web-password/index.html" || ! -f server/dist/index.js ]]; then
     say "Building the web app and the API"
     build_web web & JOBS+=($!)
-    build_web web-password VITE_FEATURE_PASSWORD_AUTH=true & JOBS+=($!)
+    build_web web-password VITE_ENABLE_SIGNUP=true & JOBS+=($!)
     (npm run build:server >"$LOGS/build-server.log" 2>&1 || { tail -30 "$LOGS/build-server.log" >&2; exit 1; }) & JOBS+=($!)
     (node node_modules/typescript/bin/tsc --noEmit -p e2e || exit 1) & JOBS+=($!)
 fi
