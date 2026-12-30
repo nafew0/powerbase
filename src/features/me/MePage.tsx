@@ -10,7 +10,7 @@ import PointsReportDialog from '@/features/points/PointsReportDialog';
 import { getUnlockProgress, progressText, progressValue, type UnlockProgress } from '@/features/profile-business/business';
 import { useGame, useRewardContext } from '@/game/RewardProvider';
 import { WEEK_ONE_GOAL, type GameState } from '@/game/contract';
-import { Badge, Card, Coin, deviceWantsLessMotion, NightPanel, ProgressBar, ProgressRing, setMotionReduced, Skeleton, StatCounter, StreakFlame, Switch, useLessMotion } from '@/ui';
+import { Badge, Card, Coin, deviceWantsLessMotion, NightPanel, Page, ProgressBar, ProgressRing, RAIL_GRID, setMotionReduced, Skeleton, StatCounter, StreakFlame, Switch, useLessMotion } from '@/ui';
 import BadgesCard from './BadgesCard';
 import PointHistory from './PointHistory';
 import { nextStreakBadge, streakText } from './streak';
@@ -30,17 +30,17 @@ export default function MePage() {
     const checklistOpen = useChecklistOpen(game);
 
     return (
-        <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <Page className="space-y-6">
             <Hero />
-            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_21rem]">
-                {/* On phones the two columns become one: next steps first, then the history. */}
-                <div className="contents lg:block lg:space-y-6">
+            <div className={RAIL_GRID}>
+                {/* On smaller screens the two columns become one: next steps first, then the history. */}
+                <div className="contents xl:block xl:space-y-6">
                     {game && checklistOpen && <div className="order-1"><ChecklistCard game={game} /></div>}
                     <div className="order-4">
                         {user && <PointHistory userId={user.id} version={game} onReport={() => setReporting(true)} />}
                     </div>
                 </div>
-                <div className="contents lg:block lg:space-y-6">
+                <div className="contents xl:block xl:space-y-6">
                     <div className="order-2"><FullProfileCard version={game} /></div>
                     <div className="order-3">{user && <BadgesCard userId={user.id} version={game} inWeekOne={Boolean(game?.week_one)} />}</div>
                     <div className="order-5"><LinksCard /></div>
@@ -48,7 +48,7 @@ export default function MePage() {
                 </div>
             </div>
             <PointsReportDialog open={reporting} onClose={closeReport} />
-        </div>
+        </Page>
     );
 }
 

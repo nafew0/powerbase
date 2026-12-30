@@ -13,6 +13,7 @@ export { EmptyState } from './EmptyState';
 export { Logo, LogoMark, LogoTile } from './Logo';
 export { Modal } from './Modal';
 export { NightPanel } from './NightPanel';
+export { Page, PageHead, PAGE_FRAME, RAIL_GRID } from './Page';
 export { ProgressBar, ProgressRing } from './Progress';
 export { Skeleton } from './Skeleton';
 export { StatCounter } from './StatCounter';

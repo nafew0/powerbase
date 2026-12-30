@@ -13,5 +13,8 @@ export function useMediaQuery(query: string): boolean {
     );
 }
 
-/** The width where the side menu and the right rail appear (docs/DESIGN.md §5). */
+/** The width where the side menu appears (docs/DESIGN.md §5). */
 export const DESKTOP = '(min-width: 1024px)';
+
+/** The width where a page has room for a right rail too. The same as Tailwind's `xl`. */
+export const WIDE = '(min-width: 1280px)';

@@ -4,7 +4,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { getGroups, getUserGroups, joinGroup, leaveGroup } from '@/services/group';
 import type { GroupWithDetails } from '@/services/group';
 import { groupKind, leaveQuestion } from '@/lib/groupKind';
-import { Button, EmptyState, Skeleton, Tabs, askFirst, tell } from '@/ui';
+import { askFirst, Button, EmptyState, Page, PageHead, Skeleton, Tabs, tell } from '@/ui';
 import { GroupCard, CreateGroupModal } from '@/components/groups';
 
 const GROUPS_PER_PAGE = 12;
@@ -133,15 +133,8 @@ export default function Groups() {
     const displayedGroups = activeTab === 'my-groups' ? myGroups : allGroups;
 
     return (
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-            {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
-                <div>
-                    <h1 className="text-2xl text-pb-text">Leagues</h1>
-                    <p className="mt-1 text-sm text-pb-muted">
-                        Join a league to post in it. You can be in more than one.
-                    </p>
-                </div>
+        <Page>
+            <PageHead title="Leagues" text="Join a league to post in it. You can be in more than one.">
                 {isPlatformAdmin && (
                     <button
                         onClick={() => setShowCreateModal(true)}
@@ -151,7 +144,7 @@ export default function Groups() {
                         New league
                     </button>
                 )}
-            </div>
+            </PageHead>
 
             {/* Search and tabs */}
             <div className="flex flex-col sm:flex-row gap-4 mb-6">
@@ -173,7 +166,7 @@ export default function Groups() {
 
             {/* Groups grid */}
             {isLoading ? (
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3" role="status" aria-label="Loading leagues">{[0, 1, 2].map(n => <Skeleton key={n} className="h-56 w-full" rounded="rounded-2xl" />)}</div>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" role="status" aria-label="Loading leagues">{[0, 1, 2].map(n => <Skeleton key={n} className="h-56 w-full" rounded="rounded-2xl" />)}</div>
             ) : displayedGroups.length === 0 ? (
                 <EmptyState
                     title={activeTab === 'my-groups' ? 'You are not in a league yet.' : searchQuery ? 'No league matches.' : 'No leagues yet.'}
@@ -181,7 +174,7 @@ export default function Groups() {
                 />
             ) : (
                 <>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                         {displayedGroups.map((group) => (
                             <GroupCard
                                 key={group.id}
@@ -216,6 +209,6 @@ export default function Groups() {
                     void fetchGroups();
                 }}
             />
-        </div>
+        </Page>
     );
 }

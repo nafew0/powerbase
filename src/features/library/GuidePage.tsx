@@ -52,10 +52,10 @@ export default function GuidePage({ base, waiting = false }: { base: string; wai
                 {back}
                 {isPlatformAdmin && !waiting && <Link to={`/admin/library/${guide.slug}`} className="btn-ghost min-h-11"><Pencil className="h-4 w-4" aria-hidden="true" />Edit</Link>}
             </div>
-            <div className={text.headings.length > 2 && !waiting ? 'xl:grid xl:grid-cols-[minmax(0,1fr)_14rem] xl:gap-8' : ''}>
+            <div className={text.headings.length > 2 && !waiting ? 'xl:grid xl:grid-cols-rail xl:gap-6' : ''}>
                 <div className="min-w-0 space-y-4">
                     <Card padded={false} className="px-5 py-6 sm:px-8 sm:py-8">
-                        <article>
+                        <article className="mx-auto max-w-[46rem]">
                             <header className="mb-6 border-b border-pb-border pb-6">
                                 <p className="eyebrow">{minutes(guide.minutes)}{!guide.published_at && ' · Hidden'}</p>
                                 <h1 className="mt-2 text-2xl text-pb-text">{guide.title}</h1>

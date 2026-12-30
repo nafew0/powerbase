@@ -2,10 +2,11 @@ import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { ArrowLeft, ClipboardList } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
-import { Avatar, Button, Card, Countdown, EmptyState, Modal, Skeleton, askFirst } from '@/ui';
+import { askFirst, Avatar, Button, Card, Countdown, EmptyState, Modal, Page, Skeleton } from '@/ui';
 import ListingCard from '../directory/ListingCard';
 import { ContactButtons } from '../profile-business/BusinessSections';
 import { RequestFacts } from './RequestCard';
+import RequestsRail from './RequestsRail';
 import {
     answerFollowUp, buyerStatus, closeRequest, contactsOf, expressInterest, getRequest, nextOpening, providerStatus, useLiveReload, withdrawInterest,
     type BuyerRequest, type ProviderRequest, type RequestBase, type RequestMember,
@@ -25,7 +26,7 @@ export default function RequestDetail() {
     useLiveReload(user?.id, load, request ? nextOpening([request]) : null);
 
     return (
-        <div className="mx-auto max-w-2xl space-y-5 px-4 py-6 sm:px-6">
+        <Page rail={<RequestsRail />} railLabel="About requests" className="space-y-5">
             <Link to={request ? `/requests?tab=${request.role === 'buyer' ? 'mine' : 'for-me'}` : '/requests'} className="inline-flex min-h-11 items-center gap-2 text-sm text-pb-muted hover:text-pb-text">
                 <ArrowLeft className="h-4 w-4" />Requests
             </Link>
@@ -34,7 +35,7 @@ export default function RequestDetail() {
                     : request === null ? <EmptyState icon={<ClipboardList className="h-12 w-12 text-pb-accent-text" />}
                         title="This request is not available. It may be closed, or meant for someone else." action={<Link to="/requests" className="btn-primary">Open Requests</Link>} />
                         : request.role === 'buyer' ? <BuyerView request={request} reload={load} sentTo={sentTo} /> : <ProviderView request={request} reload={load} />}
-        </div>
+        </Page>
     );
 }
 

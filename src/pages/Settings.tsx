@@ -16,7 +16,7 @@ import ChangePasswordModal from '@/components/settings/ChangePasswordModal';
 import TwoFactorSetupModal from '@/components/settings/TwoFactorSetupModal';
 import TwoFactorDisableModal from '@/components/settings/TwoFactorDisableModal';
 import { Ban, Bell, Check, CreditCard, ImageIcon, Shield, User } from 'lucide-react';
-import { Button, Card, Skeleton, tell } from '@/ui';
+import { Button, Card, Page, PageHead, Skeleton, tell } from '@/ui';
 
 type SettingsTab = 'profile' | 'account' | 'privacy' | 'subscription' | 'notifications';
 
@@ -224,7 +224,7 @@ export default function Settings() {
     };
 
     if (!user || !profile) {
-        return <div role="status" aria-label="Loading your settings" className="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8"><Skeleton className="h-8 w-40" /><Skeleton className="h-96 w-full" rounded="rounded-2xl" /></div>;
+        return <Page><div role="status" aria-label="Loading your settings" className="space-y-6"><Skeleton className="h-8 w-40" /><Skeleton className="h-96 w-full" rounded="rounded-2xl" /></div></Page>;
     }
 
     const usernameHint = {
@@ -237,8 +237,8 @@ export default function Settings() {
     const usernameBad = usernameStatus === 'taken' || usernameStatus === 'invalid';
 
     return (
-        <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-            <h1 className="mb-4 text-2xl text-pb-text lg:mb-6">Settings</h1>
+        <Page>
+            <PageHead title="Settings" />
 
             {APP_CONFIG.demo.enabled && <p className="mb-6 text-sm text-pb-muted">Settings are read-only in this shared demo.</p>}
 
@@ -256,7 +256,7 @@ export default function Settings() {
                     })}
                 </nav>
 
-                <fieldset disabled={APP_CONFIG.demo.enabled} className="m-0 min-w-0 max-w-2xl flex-1 border-0 p-0">
+                <fieldset disabled={APP_CONFIG.demo.enabled} className="m-0 min-w-0 flex-1 border-0 p-0">
                     {activeTab === 'profile' && (
                         <div className="space-y-4">
                             <Card className="space-y-6">
@@ -414,6 +414,6 @@ export default function Settings() {
                     fetch2FAStatus();
                 }}
             />
-        </div>
+        </Page>
     );
 }

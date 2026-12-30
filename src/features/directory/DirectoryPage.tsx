@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Search, Star, Users } from 'lucide-react';
 import { PB_FEATURES } from '@/config/features';
 import { useAuth } from '@/contexts/AuthContext';
-import { Button, Chip, EmptyState, Skeleton } from '@/ui';
+import { Button, Chip, EmptyState, Page, PageHead, Skeleton } from '@/ui';
 import { PAGE_SIZE, searchDirectory, useLookups, type DirectoryRow } from '../profile-business/business';
 import ListingCard from './ListingCard';
 
@@ -64,14 +64,10 @@ export default function DirectoryPage() {
     const areaLeagues = lookups?.leagues.filter(item => !league || item.id === league) ?? [];
 
     return (
-        <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
-            <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-                <div>
-                    <h1 className="text-2xl font-semibold text-pb-text">Directory</h1>
-                    <p className="mt-1 text-sm text-pb-muted">Find a member by trade, area or name.</p>
-                </div>
+        <Page>
+            <PageHead title="Directory" text="Find a member by trade, area or name.">
                 {PB_FEATURES.contacts && <Link to="/contacts" className="btn-secondary min-h-11"><Star className="h-4 w-4" />Saved contacts</Link>}
-            </div>
+            </PageHead>
 
             <div role="search" className="mb-6 space-y-3">
                 <div className="grid gap-3 md:grid-cols-[2fr_1fr_1fr]">
@@ -119,12 +115,12 @@ export default function DirectoryPage() {
             </div>
             {failed && !rows ? <EmptyState title="The directory could not be loaded." action={<Button onClick={() => void load(0)}>Try again</Button>} />
                 : !rows ? (
-                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" role="status" aria-label="Loading members">
+                    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4" role="status" aria-label="Loading members">
                         {[0, 1, 2, 3, 4, 5].map(i => <Skeleton key={i} className="h-52 w-full" rounded="rounded-2xl" />)}
                     </div>
                 ) : rows.length ? (
                     <>
-                        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
                             {rows.map(row => (
                                 <li key={row.user_id} className="min-w-0">
                                     <ListingCard member={row} own={row.user_id === user?.id} saved={row.saved}
@@ -146,6 +142,6 @@ export default function DirectoryPage() {
                         title={filtered ? 'Nobody matches yet. Try fewer words or another area.' : 'The first listings are on their way.'}
                         action={filtered && <Button variant="secondary" onClick={() => { setText(''); setParams({}, { replace: true }); }}>Clear the search</Button>} />
                 )}
-        </div>
+        </Page>
     );
 }

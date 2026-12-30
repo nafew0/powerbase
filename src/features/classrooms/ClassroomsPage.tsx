@@ -5,7 +5,7 @@ import { CreateGroupModal } from '@/components/groups';
 import { useAuth } from '@/contexts/AuthContext';
 import { groupPath } from '@/lib/groupKind';
 import { getGroups, type GroupWithDetails } from '@/services/group';
-import { Button, EmptyState, ProgressBar, Skeleton } from '@/ui';
+import { Button, EmptyState, Page, PageHead, ProgressBar, Skeleton } from '@/ui';
 import { getClassroomProgress, type ClassroomProgress } from './progress';
 
 function ClassroomCard({ classroom, progress }: { classroom: GroupWithDetails; progress?: ClassroomProgress }) {
@@ -67,14 +67,10 @@ export default function ClassroomsPage() {
     const visible = classrooms?.filter(room => `${room.name} ${room.description ?? ''}`.toLowerCase().includes(text));
 
     return (
-        <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
-            <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-                <div>
-                    <h1 className="text-2xl font-semibold text-pb-text">Classrooms</h1>
-                    <p className="mt-1 text-sm text-pb-muted">Learn at your own pace, one lesson at a time.</p>
-                </div>
+        <Page>
+            <PageHead title="Classrooms" text="Learn at your own pace, one lesson at a time.">
                 {isPlatformAdmin && <Button onClick={() => setCreating(true)}><Plus className="h-4 w-4" />Create classroom</Button>}
-            </div>
+            </PageHead>
 
             {Boolean(classrooms?.length) && (
                 <div className="relative mb-6 max-w-md">
@@ -86,11 +82,11 @@ export default function ClassroomsPage() {
 
             {failed ? <EmptyState title="Classrooms could not be loaded." action={<Button onClick={() => void load()}>Try again</Button>} />
                 : !visible ? (
-                    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                    <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
                         {[0, 1, 2].map(i => <Skeleton key={i} className="h-72 w-full" rounded="rounded-2xl" />)}
                     </div>
                 ) : visible.length ? (
-                    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                    <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
                         {visible.map(room => <ClassroomCard key={room.id} classroom={room} progress={progress[room.id]} />)}
                     </div>
                 ) : (
@@ -102,6 +98,6 @@ export default function ClassroomsPage() {
                 )}
 
             <CreateGroupModal kind="classroom" isOpen={creating} onClose={() => setCreating(false)} onSuccess={room => navigate(groupPath(room))} />
-        </div>
+        </Page>
     );
 }

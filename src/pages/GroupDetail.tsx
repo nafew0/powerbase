@@ -9,7 +9,7 @@ import { getGroupBySlug, joinGroup, leaveGroup } from '@/services/group';
 import type { GroupWithDetails } from '@/services/group';
 import { DefaultGroupLayout, SidebarGroupLayout, LearnGroupLayout } from '@/components/groups';
 import { groupKind, groupPath, kindWords, type GroupKind, leaveQuestion } from '@/lib/groupKind';
-import { askFirst, tell } from '@/ui';
+import { askFirst, PAGE_FRAME, tell } from '@/ui';
 import type { TabValue } from '@/components/groups/GroupTabs';
 
 export default function GroupDetail({ kind }: { kind: GroupKind }) {
@@ -103,7 +103,7 @@ export default function GroupDetail({ kind }: { kind: GroupKind }) {
 
     if (error || !group) {
         return (
-            <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div className={`${PAGE_FRAME} py-8`}>
                 <div className="text-center py-12">
                     <h2 className="text-xl font-semibold text-pb-text mb-2">
                         {error || `${words.One} not found`}

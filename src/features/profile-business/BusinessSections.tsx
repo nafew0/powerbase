@@ -51,7 +51,7 @@ export function ContactButtons({ contacts }: { contacts: ContactMethods }) {
         contacts.messenger && { href: contacts.messenger, icon: MessageCircle, label: 'Messenger', text: contacts.messenger.replace(/^https:\/\/(www\.)?/, '') },
     ].filter(link => !!link);
     return (
-        <ul className="grid gap-2 sm:grid-cols-2">
+        <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-1">
             {links.map(({ href, icon: Icon, label, text }) => (
                 <li key={label} className="min-w-0">
                     <a href={href} {...(href.startsWith('https') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
@@ -71,7 +71,7 @@ function LockedSections({ name, own, progress }: { name: string; own: boolean; p
         <div className="relative overflow-hidden rounded-2xl border border-pb-border">
             <div aria-hidden="true" className="pointer-events-none select-none space-y-4 p-5 blur-[5px]">
                 <div className="space-y-2">{['w-full', 'w-11/12', 'w-2/3'].map(w => <div key={w} className={`h-3 rounded bg-pb-muted/40 ${w}`} />)}</div>
-                <div className="grid grid-cols-3 gap-3 sm:grid-cols-5">{[0, 1, 2, 3, 4].map(i => <div key={i} className={`aspect-square rounded-xl bg-pb-muted/30 ${i > 2 ? 'hidden sm:block' : ''}`} />)}</div>
+                <div className="grid grid-cols-3 gap-3 sm:grid-cols-5 xl:grid-cols-3">{[0, 1, 2, 3, 4].map(i => <div key={i} className={`aspect-square rounded-xl bg-pb-muted/30 ${i > 2 ? 'hidden sm:block xl:hidden' : ''}`} />)}</div>
                 <div className="flex gap-2">{[0, 1, 2].map(i => <div key={i} className="h-8 w-24 rounded-xl bg-pb-muted/30" />)}</div>
             </div>
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-pb-surface/50 p-5 text-center">
@@ -124,8 +124,8 @@ export default function BusinessSections({ name, own, business, failed, reload }
         if (own && locked) void getUnlockProgress().then(setProgress, () => setProgress(null));
     }, [own, locked]);
 
-    if (failed) return <Card className="mt-6 flex flex-wrap items-center justify-between gap-3 text-sm text-pb-muted">This business profile could not be loaded.<Button variant="secondary" size="sm" onClick={() => void reload()}>Try again</Button></Card>;
-    if (business === undefined) return <Skeleton className="mt-6 h-48 w-full" rounded="rounded-2xl" />;
+    if (failed) return <Card className="flex flex-wrap items-center justify-between gap-3 text-sm text-pb-muted">This business profile could not be loaded.<Button variant="secondary" size="sm" onClick={() => void reload()}>Try again</Button></Card>;
+    if (business === undefined) return <Skeleton className="h-48 w-full" rounded="rounded-2xl" />;
     if (!business) return null;
 
     const { full, contacts } = business;
@@ -134,7 +134,7 @@ export default function BusinessSections({ name, own, business, failed, reload }
     const hasContacts = Boolean(contacts && Object.values(contacts).some(Boolean));
 
     return (
-        <div className="mt-6 space-y-6">
+        <div className="space-y-6">
             <Card className="space-y-6">
                 <Section title={own ? 'Your listing' : 'Business'} action={own && lookups && <EditButton label={complete ? 'Edit listing' : 'Fill in'} onClick={() => setEditing('listing')} />}>
                     {business.headline && <p className="break-words font-display text-xl text-pb-text">{business.headline}</p>}
@@ -170,7 +170,7 @@ export default function BusinessSections({ name, own, business, failed, reload }
                             {full.bio ? <p className="whitespace-pre-line break-words text-sm text-pb-text">{full.bio}</p>
                                 : own && <p className="text-sm text-pb-muted">Tell members about your work, and add up to 5 photos and 5 more areas.</p>}
                             {full.photos.length > 0 && (
-                                <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5" aria-label="Photos">
+                                <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-2" aria-label="Photos">
                                     {full.photos.map((marker, index) => (
                                         <li key={marker}>
                                             <button type="button" onClick={() => setPhoto(index)} aria-label={`Open photo ${index + 1} of ${full.photos.length}`}

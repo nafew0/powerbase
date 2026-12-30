@@ -21,7 +21,7 @@ import { deletePost, getPosts, type PostWithDetails } from '@/services/post';
 import { getProfileByUsername, getUserStats } from '@/services/profile';
 import type { ReactionType, UserRankInfo } from '@/types';
 import type { Profile } from '@/types/database';
-import { askFirst, Avatar, Button, Card, EmptyState, Skeleton, tell } from '@/ui';
+import { askFirst, Avatar, Button, Card, EmptyState, Page, RAIL_GRID, Skeleton, tell } from '@/ui';
 
 const CreatePostModal = lazy(() => import('@/components/feed/CreatePostModal'));
 const POSTS_PER_PAGE = 5;
@@ -55,12 +55,12 @@ export default function ProfilePage() {
 
     const member = own ? me : other;
     return (
-        <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <Page>
             {failed ? <Card><EmptyState title="This profile did not load. Check your connection." action={<Button className="min-h-11" onClick={() => void load()}>Try again</Button>} /></Card>
                 : member === undefined ? <div role="status" aria-label="Loading the profile" className="space-y-6"><Skeleton className="h-96 w-full" rounded="rounded-2xl" /><Skeleton className="h-48 w-full" rounded="rounded-2xl" /></div>
                     : !member ? <Card><h1 className="sr-only">This profile is not available</h1><EmptyState title="This profile is not available. The member may have left PowerBase." action={<Link to="/" className="btn-primary min-h-11">Open the feed</Link>} /></Card>
                         : <MemberPage key={member.id} member={member} own={own} />}
-        </div>
+        </Page>
     );
 }
 
@@ -116,8 +116,8 @@ function MemberPage({ member, own }: { member: Profile; own: boolean }) {
             <div className="px-4 pb-5 sm:px-6 sm:pb-6">
                 <div className="flex flex-col items-center gap-x-5 gap-y-3 sm:flex-row sm:items-start">
                     <Avatar name={member.display_name} src={member.avatar_url} size={112} className="relative -mt-14 rounded-full ring-4 ring-pb-surface" />
-                    <div className="flex min-w-0 flex-1 flex-col items-center gap-4 sm:flex-row sm:items-start sm:justify-between sm:pt-4">
-                        <div className="min-w-0 text-center sm:text-left">
+                    <div className="flex min-w-0 flex-1 flex-col items-center gap-4 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between sm:pt-4">
+                        <div className="min-w-0 text-center sm:min-w-56 sm:text-left">
                             <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
                                 <h1 className="break-words text-2xl text-pb-text">{member.display_name}</h1>
                                 {isStaff ? <RoleBadge role={member.role} size="sm" /> : member.membership_type === 'premium' && <ProBadge size="sm" />}
@@ -147,20 +147,26 @@ function MemberPage({ member, own }: { member: Profile; own: boolean }) {
             </div>
         </div>
 
-        <BusinessSections name={member.display_name} own={own} business={business} failed={failed} reload={reload} />
+        <div className={`mt-6 ${RAIL_GRID}`}>
+            <div className="min-w-0 xl:order-2">
+                <BusinessSections name={member.display_name} own={own} business={business} failed={failed} reload={reload} />
+            </div>
 
-        <div ref={tabs} role="tablist" aria-label="More about this member" className="mt-6 flex scroll-mt-20 gap-1 overflow-x-auto border-b border-pb-border scrollbar-hide">
-            {TABS.map(item => (
-                <button key={item.id} type="button" role="tab" aria-selected={tab === item.id} onClick={() => setTab(item.id)}
-                    className={`min-h-11 whitespace-nowrap border-b-2 px-3 text-sm font-medium transition-colors focus-visible:ring-inset focus-visible:ring-offset-0 sm:px-4 ${tab === item.id ? 'border-pb-accent text-pb-accent-text' : 'border-transparent text-pb-muted hover:text-pb-text'}`}>
-                    {item.label}{item.count !== undefined && <span className="ml-1.5 text-xs text-pb-muted num">{item.count}</span>}
-                </button>
-            ))}
-        </div>
-        <div className="mx-auto mt-4 max-w-2xl">
-            {tab === 'posts' && <MemberPosts member={member} own={own} onDeleted={() => setCounts(now => now && { ...now, posts: Math.max(0, now.posts - 1) })} />}
-            {tab === 'activity' && <PointHistory userId={id} version={0} />}
-            {(tab === 'followers' || tab === 'following') && <FollowList key={tab} kind={tab} userId={id} own={own} name={member.display_name} />}
+            <div className="min-w-0">
+                <div ref={tabs} role="tablist" aria-label="More about this member" className="flex scroll-mt-20 gap-1 overflow-x-auto border-b border-pb-border scrollbar-hide">
+                    {TABS.map(item => (
+                        <button key={item.id} type="button" role="tab" aria-selected={tab === item.id} onClick={() => setTab(item.id)}
+                            className={`min-h-11 whitespace-nowrap border-b-2 px-3 text-sm font-medium transition-colors focus-visible:ring-inset focus-visible:ring-offset-0 sm:px-4 ${tab === item.id ? 'border-pb-accent text-pb-accent-text' : 'border-transparent text-pb-muted hover:text-pb-text'}`}>
+                            {item.label}{item.count !== undefined && <span className="ml-1.5 text-xs text-pb-muted num">{item.count}</span>}
+                        </button>
+                    ))}
+                </div>
+                <div className="mt-4">
+                    {tab === 'posts' && <MemberPosts member={member} own={own} onDeleted={() => setCounts(now => now && { ...now, posts: Math.max(0, now.posts - 1) })} />}
+                    {tab === 'activity' && <PointHistory userId={id} version={0} />}
+                    {(tab === 'followers' || tab === 'following') && <FollowList key={tab} kind={tab} userId={id} own={own} name={member.display_name} />}
+                </div>
+            </div>
         </div>
     </>;
 }

@@ -9,6 +9,8 @@
    ============================================================================= */
 
 :root {
+  --pb-rail: 20rem;              /* right rail (src/ui/Page.tsx) */
+
   /* Day */
   --pb-bg: 245 243 239;          /* starlight */
   --pb-surface: 251 250 247;
@@ -39,6 +41,12 @@
     radial-gradient(48rem 32rem at -10% 110%, rgb(184 164 227 / 0.10), transparent 60%);
 
   color-scheme: light;
+}
+
+@media (min-width: 1536px) {
+  :root {
+    --pb-rail: 24rem;
+  }
 }
 
 .dark {

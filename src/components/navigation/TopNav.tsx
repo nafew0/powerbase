@@ -13,6 +13,7 @@ import NotificationBadge from '@/components/notifications/NotificationBadge';
 import GlobalSearch from '@/components/search/GlobalSearch';
 import { Avatar } from '@/ui/Avatar';
 import { LogoTile } from '@/ui/Logo';
+import { PAGE_FRAME } from '@/ui/Page';
 import { PointsPill } from '@/game/PointsPill';
 import { useRewardContext } from '@/game/RewardProvider';
 import { getNavigationItems } from './items';
@@ -99,7 +100,7 @@ function TopNav() {
                 isCollapsed ? 'lg:left-16' : 'lg:left-64'
             }`}
         >
-            <div className="w-full px-3 sm:px-6 lg:px-8">
+            <div className={PAGE_FRAME}>
                 <div className="flex h-16 items-center justify-between gap-3">
                     <Link to="/" className="flex-shrink-0 lg:hidden" aria-label="PowerBase home">
                         <LogoTile size={32} />

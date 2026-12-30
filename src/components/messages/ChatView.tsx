@@ -193,7 +193,7 @@ export default function ChatView({ member, onBack }: { member: ChatMember; onBac
             <div className="relative min-h-0 flex-1">
                 <div ref={scroller} data-scroller onScroll={onScroll} tabIndex={0} role="log" aria-live="off" aria-label="Messages"
                     className="h-full overflow-y-auto overscroll-contain px-3 [overflow-anchor:none] scrollbar-thin focus-visible:ring-inset focus-visible:ring-offset-0 sm:px-4">
-                    <div ref={content} className="mx-auto flex min-h-full max-w-3xl flex-col justify-end pb-4">
+                    <div ref={content} className="mx-auto flex min-h-full max-w-5xl flex-col justify-end pb-4">
                         {failed && <EmptyState title="This chat did not load. Check your connection." action={<Button onClick={() => void refresh()}>Try again</Button>} className="my-auto" />}
                         {!messages && !failed && (
                             <div role="status" aria-label="Loading messages" className="space-y-3">

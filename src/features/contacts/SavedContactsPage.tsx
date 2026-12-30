@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Search, Star, Users } from 'lucide-react';
-import { Button, EmptyState, Skeleton } from '@/ui';
+import { Button, EmptyState, Page, PageHead, Skeleton } from '@/ui';
 import ListingCard from '../directory/ListingCard';
 import { listSavedContacts, type SavedContact } from '../profile-business/business';
 import NoteEditor from './NoteEditor';
@@ -22,14 +22,10 @@ export default function SavedContactsPage() {
         return words.every(word => text.includes(word));
     });
     return (
-        <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
-            <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-                <div>
-                    <h1 className="text-2xl font-semibold text-pb-text">Saved contacts</h1>
-                    <p className="mt-1 text-sm text-pb-muted">Your own list, with notes only you can see.</p>
-                </div>
+        <Page>
+            <PageHead title="Saved contacts" text="Your own list, with notes only you can see.">
                 <Link to="/directory" className="btn-secondary min-h-11"><Users className="h-4 w-4" />Directory</Link>
-            </div>
+            </PageHead>
             {Boolean(contacts?.length) && (
                 <div className="relative mb-6 max-w-md">
                     <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-pb-muted" />
@@ -38,9 +34,9 @@ export default function SavedContactsPage() {
                 </div>
             )}
             {failed ? <EmptyState title="Your contacts could not be loaded." action={<Button onClick={() => void load()}>Try again</Button>} />
-                : !visible ? <div className="grid gap-4 sm:grid-cols-2">{[0, 1].map(i => <Skeleton key={i} className="h-64 w-full" rounded="rounded-2xl" />)}</div>
+                : !visible ? <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{[0, 1].map(i => <Skeleton key={i} className="h-64 w-full" rounded="rounded-2xl" />)}</div>
                     : visible.length ? (
-                        <ul className="grid gap-4 sm:grid-cols-2">
+                        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                             {visible.map(contact => (
                                 <li key={contact.user_id} className="min-w-0">
                                     <ListingCard member={contact} saved onSavedChange={() => setContacts(list => list?.filter(c => c.user_id !== contact.user_id))}>
@@ -55,6 +51,6 @@ export default function SavedContactsPage() {
                             title={words.length ? 'No saved contact matches.' : 'Tap the star on a member to keep them here.'}
                             action={!words.length && <Link to="/directory" className="btn-primary">Open the directory</Link>} />
                     )}
-        </div>
+        </Page>
     );
 }

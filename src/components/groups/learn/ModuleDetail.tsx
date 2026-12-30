@@ -112,7 +112,7 @@ export default function ModuleDetail({
     }
 
     return (
-        <div className="mx-auto max-w-3xl space-y-6">
+        <div className="space-y-6">
             <div className="flex flex-wrap items-start gap-3">
                 <button type="button" onClick={onBack} className={iconButton} aria-label="Back to modules"><ArrowLeft className="h-5 w-5" /></button>
                 <div className="min-w-0 flex-1 basis-48">

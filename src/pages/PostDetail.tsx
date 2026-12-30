@@ -7,12 +7,11 @@ import { useAuth } from '@/contexts/AuthContext';
 import TopFiveCard from '@/features/leaderboard/TopFiveCard';
 import { isFormerMember, onPeopleChanged } from '@/features/moderation/api';
 import MemberLink from '@/features/moderation/MemberLink';
-import { DESKTOP, useMediaQuery } from '@/hooks';
 import { cacheInvalidate } from '@/lib/cache';
 import { getPostById, getUserReactionsForItems, type PostWithDetails } from '@/services';
 import { deletePost, togglePinPost } from '@/services/post';
 import type { ReactionType } from '@/types';
-import { askFirst, Avatar, Button, Card, EmptyState, tell } from '@/ui';
+import { askFirst, Avatar, Button, Card, EmptyState, Page, tell } from '@/ui';
 
 const CreatePostModal = lazy(() => import('@/components/feed/CreatePostModal'));
 
@@ -23,8 +22,6 @@ export default function PostDetail() {
     const cameFromApp = useLocation().key !== 'default';
     const { user } = useAuth();
     const userId = user?.id;
-    // Phones have no rail, and make none of its requests.
-    const isDesktop = useMediaQuery(DESKTOP);
 
     const [post, setPost] = useState<PostWithDetails | null>();
     const [mine, setMine] = useState<ReactionType | null>(null);
@@ -66,8 +63,8 @@ export default function PostDetail() {
 
     return (
         <>
-            {isDesktop && post && (
-                <aside aria-label="About this post" className="fixed right-0 top-16 h-[calc(100vh-4rem)] w-80 space-y-4 overflow-y-auto border-l border-pb-border p-4 scrollbar-thin">
+            <Page railLabel="About this post" className="space-y-3" rail={<>
+                {post && (
                     <Card className="space-y-4">
                         <h2 className="text-lg text-pb-text">Posted by</h2>
                         <div className="flex items-center gap-3">
@@ -76,29 +73,26 @@ export default function PostDetail() {
                         </div>
                         {!isFormerMember(post.author) && <MemberLink person={post.author} className="btn-secondary min-h-11 w-full">View profile</MemberLink>}
                     </Card>
-                    <TopFiveCard />
-                </aside>
-            )}
-            <div className="lg:mr-80">
-                <div className="mx-auto max-w-2xl space-y-3 px-4 py-4 sm:px-6 lg:py-6">
-                    <button type="button" onClick={() => cameFromApp ? navigate(-1) : navigate('/')} className="btn-ghost -ml-3 min-h-11 px-3"><ArrowLeft className="h-5 w-5" aria-hidden="true" />{cameFromApp ? 'Back' : 'Home'}</button>
-                    {failed ? <Card><EmptyState title="The post did not load. Check your connection." action={<Button onClick={() => void load()}>Try again</Button>} /></Card>
-                        : post === undefined ? <div role="status" aria-label="Loading the post"><PostSkeleton /></div>
-                            : post === null ? <Card><h1 className="sr-only">Post not found</h1><EmptyState title="Post not found. It may have been deleted, or it is not open to you." action={<Link to="/" className="btn-primary min-h-11">Open the feed</Link>} /></Card>
-                                : (
-                                    <PostCard
-                                        key={post.id}
-                                        page
-                                        post={post}
-                                        userReaction={mine}
-                                        onEdit={() => setIsEditing(true)}
-                                        onDelete={id => void remove(id)}
-                                        onPin={id => void pin(id)}
-                                        onModerated={() => void reload()}
-                                    />
-                                )}
-                </div>
-            </div>
+                )}
+                <TopFiveCard />
+            </>}>
+                <button type="button" onClick={() => cameFromApp ? navigate(-1) : navigate('/')} className="btn-ghost -ml-3 min-h-11 px-3"><ArrowLeft className="h-5 w-5" aria-hidden="true" />{cameFromApp ? 'Back' : 'Home'}</button>
+                {failed ? <Card><EmptyState title="The post did not load. Check your connection." action={<Button onClick={() => void load()}>Try again</Button>} /></Card>
+                    : post === undefined ? <div role="status" aria-label="Loading the post"><PostSkeleton /></div>
+                        : post === null ? <Card><h1 className="sr-only">Post not found</h1><EmptyState title="Post not found. It may have been deleted, or it is not open to you." action={<Link to="/" className="btn-primary min-h-11">Open the feed</Link>} /></Card>
+                            : (
+                                <PostCard
+                                    key={post.id}
+                                    page
+                                    post={post}
+                                    userReaction={mine}
+                                    onEdit={() => setIsEditing(true)}
+                                    onDelete={id => void remove(id)}
+                                    onPin={id => void pin(id)}
+                                    onModerated={() => void reload()}
+                                />
+                            )}
+            </Page>
             {editorUsed.current && post && (
                 <Suspense fallback={null}>
                     <CreatePostModal isOpen={isEditing} editingPost={post} onClose={() => setIsEditing(false)} onSuccess={() => void reload()} />

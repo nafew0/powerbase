@@ -2,10 +2,11 @@ import { useCallback, useEffect, useState } from 'react';
 import { Route, Routes, useSearchParams } from 'react-router-dom';
 import { ClipboardList, Inbox } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
-import { Button, EmptyState, Skeleton, Tabs } from '@/ui';
+import { Button, EmptyState, Page, PageHead, Skeleton, Tabs } from '@/ui';
 import NewRequest from './NewRequest';
 import { BuyerCard, ProviderCard } from './RequestCard';
 import RequestDetail from './RequestDetail';
+import RequestsRail from './RequestsRail';
 import { getForMe, getMine, MAX_OPEN, nextOpening, useLiveReload, type BuyerRequest, type ProviderRequest } from './requests';
 
 type Tab = 'new' | 'mine' | 'for-me';
@@ -47,10 +48,9 @@ function RequestTabs() {
     const waiting = lists?.forMe.filter(r => r.can_answer && !r.my_interest).length ?? 0;
 
     return (
-        <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6">
-            <h1 className="text-2xl font-semibold text-pb-text">Requests</h1>
-            <p className="mt-1 text-sm text-pb-muted">Say what you need. The right people answer, and you choose.</p>
-            <Tabs<Tab> className="mb-6 mt-5" value={tab ?? 'new'} onChange={show} tabs={[
+        <Page rail={<RequestsRail />} railLabel="About requests">
+            <PageHead title="Requests" text="Say what you need. The right people answer, and you choose." />
+            <Tabs<Tab> className="mb-6" value={tab ?? 'new'} onChange={show} tabs={[
                 { value: 'new', label: 'New' },
                 { value: 'mine', label: 'Mine', count: open || undefined },
                 { value: 'for-me', label: 'For me', count: waiting || undefined },
@@ -70,6 +70,6 @@ function RequestTabs() {
                                 ? <ul className="space-y-4">{lists.forMe.map(r => <li key={r.id}><ProviderCard request={r} /></li>)}</ul>
                                 : <EmptyState icon={<Inbox className="h-12 w-12 text-pb-accent-text" />}
                                     title="No requests for you right now. They match the trade and areas on your profile." />}
-        </div>
+        </Page>
     );
 }

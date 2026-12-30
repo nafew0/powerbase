@@ -4,7 +4,7 @@ import { Lock, Loader2 } from 'lucide-react';
 import PostFeed from '@/components/feed/PostFeed';
 import { useRewardContext } from '@/game';
 import { groupKind, kindWords } from '@/lib/groupKind';
-import { Button, Tabs, askFirst, tell } from '@/ui';
+import { askFirst, Button, PAGE_FRAME, RAIL_GRID, Tabs, tell } from '@/ui';
 import { useAuth } from '@/contexts/AuthContext';
 import type { GroupWithDetails } from '@/services/group';
 import type { TabValue } from '@/components/groups/GroupTabs';
@@ -251,7 +251,7 @@ export default function LearnGroupLayout({
 
     if (!canViewContent) {
         return (
-            <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div className={`${PAGE_FRAME} py-8`}>
                 <div className="card p-12 text-center">
                     <div className="w-16 h-16 mx-auto mb-4 bg-pb-raised rounded-full flex items-center justify-center">
                         <Lock className="w-8 h-8 text-pb-muted" />
@@ -304,7 +304,7 @@ export default function LearnGroupLayout({
                     isLeaving={isLeaving}
                 />
 
-                <div className="p-4 sm:p-6">
+                <div className={`${PAGE_FRAME} py-6`}>
                     <Tabs<Section>
                         className="mb-6 max-w-full overflow-x-auto"
                         value={section}
@@ -313,19 +313,24 @@ export default function LearnGroupLayout({
                     />
 
                     {section === 'discussion' && (
-                        <div className="mx-auto max-w-2xl">
-                            <PostFeed
-                                groupId={group.id}
-                                canPost={group.is_member || isPlatformAdmin}
-                                joinPrompt={!group.is_private && (
-                                    <Button block disabled={isJoining} onClick={onJoin}>Join this {words.one} to post</Button>
-                                )}
-                            />
+                        <div className={RAIL_GRID}>
+                            <div className="min-w-0">
+                                <PostFeed
+                                    groupId={group.id}
+                                    canPost={group.is_member || isPlatformAdmin}
+                                    joinPrompt={!group.is_private && (
+                                        <Button block disabled={isJoining} onClick={onJoin}>Join this {words.one} to post</Button>
+                                    )}
+                                />
+                            </div>
+                            <aside aria-label="Members">
+                                <GroupMembers groupId={group.id} userRole={role} compact limit={5} />
+                            </aside>
                         </div>
                     )}
 
                     {section === 'members' && (
-                        <div className="mx-auto max-w-3xl space-y-4">
+                        <div className="space-y-4">
                             {canManage && <AddMember groupId={group.id} onAdded={() => { setMemberRevision(n => n + 1); onMemberChange(); }} />}
                             <GroupMembers key={memberRevision} groupId={group.id} userRole={role} compact={false} limit={50} />
                         </div>

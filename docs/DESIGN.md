@@ -126,7 +126,12 @@ Load from Google Fonts in `index.html`: Bodoni Moda (500, 600), Inter (400, 500,
 - **Mobile first.** Design for 375 px, then widen.
 - **Below 768 px:** top bar (logo, points coin, streak flame, avatar) and a bottom tab bar with five tabs: **Home, Directory, Requests, Alerts, Me**. The middle of the bar never holds a floating "create" button; posting starts from Home.
 - **768–1023 px:** the same with wider content.
-- **1024 px and up:** left side navigation with the same five destinations plus Classrooms, Calendar, Leaderboard and Library, a centre column (max 680 px for feeds) and a right rail (this week's top five, your streak, your checklist).
+- **1024 px and up:** left side navigation with the same five destinations plus Classrooms, Calendar, Leaderboard and Library.
+- **1280 px and up:** pages may add a right rail (20 rem, 24 rem from 1536 px). Home's rail holds this week's top five, your streak and your checklist.
+- **One page width.** Every page, the top bar and the admin area use the same frame (`Page`, or `PAGE_FRAME`, in `src/ui/Page.tsx`), so the left and right edges never move between pages. The frame fills the space beside the menu and grows with the screen: `clamp(80rem, 72vw, 100rem)`. Do not set `max-w-*` with `mx-auto` on a page.
+- A page with little to show gets a rail or more columns of cards, not a narrow column in the middle. Only long text is limited (guides 46 rem, lesson notes 56 rem), inside its own card.
+- Page titles use `PageHead`: title, one line of text, buttons on the right.
+- Messages fills the whole area beside the menu.
 - The admin area keeps a desktop sidebar layout and does not need the game layer.
 
 ## 6. Components
@@ -231,7 +236,7 @@ These are the layouts to build to. Page owners follow them; Opus does a polish p
 
 - **Join (apply):** full-screen nebula backdrop, the PowerBase logo, one question per step (email → code → name and photo → "Find services / Offer services / Both" → leagues → trade and area → the value question → how you heard about us). A gold progress bar at the top. Finishing plays a tier 3 milestone and shows the waiting screen.
 - **Waiting for approval:** calm card, "Dylan or Lexi will review your application", links to the rules and the library.
-- **Home:** composer card, league filter chips, feed. Right rail on desktop: top five this week, your streak, your checklist. Below 1024 px one slim line instead: streak, rank, checklist.
+- **Home:** composer card, league filter chips, feed. Right rail on desktop: top five this week, your streak, your checklist. Below 1280 px one slim line instead: streak, rank, checklist.
 - **Directory:** search field, trade and area filters, results as cards (avatar, name, trade, primary area, one-line offer, badges, a "Save" star). Badge holders first.
 - **Profile:** header with avatar ring, name, badges, league chips; contact buttons; offer; areas; photos. When the full profile is locked, the locked sections show a blurred preview and "Unlocks at 7 days and 75 points: 18 points to go" with a progress bar.
 - **Requests:** three tabs: New, Mine, For me. A request card shows the trade, area, status, the 24-hour countdown ring while it is with the badge holder, and interested providers as avatars.

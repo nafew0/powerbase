@@ -12,7 +12,7 @@ import { getGroups, type GroupWithDetails } from '@/services/group';
 import { groupKind } from '@/lib/groupKind';
 import type { EventWithDetails } from '@/types';
 import type { RSVPStatus } from '@/types/database';
-import { Button } from '@/ui';
+import { Button, Page, PageHead, RAIL_GRID } from '@/ui';
 
 function nextHour() {
     const start = new Date();
@@ -119,28 +119,22 @@ export default function Calendar() {
     const openForm = (times: { start: Date; end: Date }) => setForm({ defaults: { ...times, groupId: defaultGroup } });
 
     return (
-        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-            <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-                <div>
-                    <h1 className="text-2xl font-semibold text-pb-text">Calendar</h1>
-                    <p className="mt-1 text-sm text-pb-muted">Live classes, meetups and community events.</p>
-                </div>
-                <div className="flex flex-wrap items-center gap-3">
-                    <select aria-label="Show events for" className="input w-auto max-w-full" value={groupId ?? ''}
-                        onChange={event => setParams(event.target.value ? { group: event.target.value } : {}, { replace: true })}>
-                        <option value="">All events</option>
-                        {(['league', 'classroom'] as const).map(kind => {
-                            const rows = groups.filter(group => groupKind(group) === kind);
-                            return rows.length > 0 && (
-                                <optgroup key={kind} label={kind === 'league' ? 'Leagues' : 'Classrooms'}>
-                                    {rows.map(group => <option key={group.id} value={group.id}>{group.name}</option>)}
-                                </optgroup>
-                            );
-                        })}
-                    </select>
-                    {canCreate && <Button onClick={() => openForm(nextHour())}><Plus className="h-4 w-4" />New event</Button>}
-                </div>
-            </div>
+        <Page>
+            <PageHead title="Calendar" text="Live classes, meetups and community events.">
+                <select aria-label="Show events for" className="input w-auto max-w-full" value={groupId ?? ''}
+                    onChange={event => setParams(event.target.value ? { group: event.target.value } : {}, { replace: true })}>
+                    <option value="">All events</option>
+                    {(['league', 'classroom'] as const).map(kind => {
+                        const rows = groups.filter(group => groupKind(group) === kind);
+                        return rows.length > 0 && (
+                            <optgroup key={kind} label={kind === 'league' ? 'Leagues' : 'Classrooms'}>
+                                {rows.map(group => <option key={group.id} value={group.id}>{group.name}</option>)}
+                            </optgroup>
+                        );
+                    })}
+                </select>
+                {canCreate && <Button onClick={() => openForm(nextHour())}><Plus className="h-4 w-4" />New event</Button>}
+            </PageHead>
 
             {linked === null && <p role="status" className="mb-4 text-sm text-pb-muted">This event is no longer in the calendar.</p>}
             {failed && (
@@ -149,7 +143,7 @@ export default function Calendar() {
                 </p>
             )}
 
-            <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_18rem]">
+            <div className={RAIL_GRID}>
                 <section aria-label="Coming up" className="space-y-3 xl:order-2">
                     <h2 className="text-lg font-semibold text-pb-text">Coming up</h2>
                     {upcoming?.length === 0 && <p className="text-sm text-pb-muted">{canCreate ? 'Nothing planned yet. Add the first event.' : 'Nothing planned yet.'}</p>}
@@ -184,6 +178,6 @@ export default function Calendar() {
                 groups={managed}
                 canAddCommunity={isPlatformAdmin}
             />
-        </div>
+        </Page>
     );
 }

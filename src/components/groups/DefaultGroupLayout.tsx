@@ -3,6 +3,7 @@ import { GroupHeader, GroupMembers, GroupTabs, GroupAssets, GroupRecordings } fr
 import type { TabValue } from '@/components/groups/GroupTabs';
 import type { GroupWithDetails } from '@/services/group';
 import PostFeed from '@/components/feed/PostFeed';
+import { PAGE_FRAME, RAIL_GRID } from '@/ui';
 
 interface DefaultGroupLayoutProps {
     group: GroupWithDetails;
@@ -30,7 +31,7 @@ export default function DefaultGroupLayout({
     return (
         <div>
             {/* Group Header */}
-            <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div className={`${PAGE_FRAME} py-8`}>
                 <GroupHeader
                     group={group}
                     onJoin={onJoin}
@@ -47,10 +48,10 @@ export default function DefaultGroupLayout({
 
             {/* Content */}
             {canViewContent ? (
-                <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div className={`${PAGE_FRAME} py-8`}>
+                    <div className={RAIL_GRID}>
                         {/* Main content area */}
-                        <div className="lg:col-span-2">
+                        <div className="min-w-0">
                             {activeTab === 'feed' && <PostFeed groupId={group.id} canPost={group.is_member} />}
                             {activeTab === 'assets' && (
                                 <GroupAssets groupId={group.id} userRole={group.user_role} />
@@ -73,7 +74,7 @@ export default function DefaultGroupLayout({
                     </div>
                 </div>
             ) : (
-                <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <div className={`${PAGE_FRAME} py-8`}>
                     <div className="card p-12 text-center">
                         <div className="w-16 h-16 mx-auto mb-4 bg-pb-raised rounded-full flex items-center justify-center">
                             <Lock className="w-8 h-8 text-pb-muted" />
